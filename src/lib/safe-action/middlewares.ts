@@ -3,7 +3,7 @@ import "server-only";
 import { AccessControl } from "better-auth/plugins/access";
 import { createMiddleware } from "next-safe-action";
 import { headers } from "next/headers";
-import { auth } from "../auth/server";
+import { auth } from "../auth";
 
 export const authenticate = createMiddleware().define(async ({ next }) => {
   const requestHeaders = await headers();

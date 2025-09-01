@@ -5,13 +5,13 @@ Rent Yetu - Property Management System
 ✔ add ts reset @setup @low @done(25-09-01 14:15)
 ✔ Add Prisma database integration @setup @high @done(25-09-01 15:52)
 ✔ Add next-safe-action for server actions @setup @medium @done(25-09-01 16:06)
-☐ Complete shadcn/ui setup @setup @medium
-☐ Configure development environment @setup @low
+✔ Configure development environment @setup @low @done(25-09-01 17:13)
+✔ Complete shadcn/ui setup @setup @medium @done(25-09-01 20:51)
 
 ## Authentication System +auth
-☐ Implement auth UI components @auth @high
-☐ Configure better-auth integration @auth @high
-☐ Setup Google OAuth authentication @auth @high
+✔ Implement auth UI components @auth @high @done(25-09-01 19:49)
+✔ Configure better-auth integration @auth @high @done(25-09-01 19:49)
+✔ Setup Google OAuth authentication @auth @high @done(25-09-01 20:09)
 ☐ Implement access control system @auth @medium
 ☐ Add role-based permissions (landlord/tenant/admin) @auth @medium
 

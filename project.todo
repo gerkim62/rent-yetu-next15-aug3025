@@ -1,0 +1,116 @@
+Rent Yetu - Property Management System
+
+## Setup Phase +setup
+☐ Add Prisma database integration @setup @high
+☐ Add next-safe-action for server actions @setup @medium
+☐ Complete shadcn/ui setup @setup @medium
+☐ Configure development environment @setup @low
+
+## Authentication System +auth
+☐ Implement auth UI components @auth @high
+☐ Configure better-auth integration @auth @high
+☐ Setup Google OAuth authentication @auth @high
+☐ Implement access control system @auth @medium
+☐ Add role-based permissions (landlord/tenant/admin) @auth @medium
+
+## Database Schema +database
+☐ Design properties table schema @database @high
+☐ Design units table schema @database @high
+☐ Design tenants table schema @database @high
+☐ Design payments table schema @database @high
+☐ Design invoices table schema @database @high
+☐ Design maintenance requests table schema @database @medium
+☐ Design expenses table schema @database @medium
+☐ Design SMS history table schema @database @medium
+☐ Setup database relationships and constraints @database @medium
+
+## Property Management +properties
+☐ Create add/edit property form @properties @high
+☐ Create property listing page @properties @high
+☐ Implement property switcher for dashboard @properties @high
+☐ Add units management to properties @properties @high
+☐ Create tenant assignment to units (1 per unit) @properties @high
+☐ Implement tenant shifting functionality @properties @medium
+☐ Add property image upload @properties @low
+
+## Communication System +communication
+☐ Integrate SMS service provider @communication @high
+☐ Create custom SMS sending interface @communication @high
+☐ Implement rent due reminder SMS @communication @high
+☐ Create SMS template configuration @communication @medium
+☐ Build SMS history tracking @communication @medium
+☐ Add bulk SMS functionality @communication @medium
+
+## Invoice Management +invoices
+☐ Create invoice generation for single tenant @invoices @high
+☐ Create bulk invoice generation (unit/property/all) @invoices @high
+☐ Design invoice template @invoices @high
+☐ Implement invoice storage system @invoices @medium
+☐ Add UploadThing integration for invoice storage @invoices @medium
+☐ Create invoice listing page with filters @invoices @medium
+☐ Add invoice download/email functionality @invoices @low
+
+## Payment Processing +payments
+☐ Create payment recording form (single tenant) @payments @high
+☐ Implement bulk payment recording @payments @high
+☐ Create payment history listing with filters @payments @high
+☐ Add payment verification system @payments @medium
+☐ Implement payment receipt generation @payments @medium
+☐ Track arrears and advance payments @payments @high
+
+## Maintenance Requests +maintenance
+☐ Create maintenance request form @maintenance @medium
+☐ Implement unit-specific maintenance requests @maintenance @medium
+☐ Add property-wide maintenance requests @maintenance @medium
+☐ Create maintenance status tracking @maintenance @medium
+☐ Add maintenance history @maintenance @low
+
+## Expense Management +expenses
+☐ Create one-time expense recording @expenses @medium
+☐ Implement recurring expense setup @expenses @medium
+☐ Add expense categorization @expenses @low
+☐ Create expense reporting @expenses @low
+
+## Dashboard +dashboard
+☐ Create main dashboard layout @dashboard @high
+☐ Add property switcher component @dashboard @high
+☐ Display arrears summary (count, total amount) @dashboard @high
+☐ Display advance payments summary @dashboard @high
+☐ Add quick payment recording CTA @dashboard @high
+☐ Implement arrears reminder functionality @dashboard @medium
+☐ Add financial overview charts @dashboard @low
+
+## Client Interface +client
+☐ Create tenant login system @client @medium
+☐ Display tenant's organizations/properties @client @medium
+☐ Create maintenance request form for tenants @client @medium
+☐ Add feedback system for tenants @client @low
+☐ Implement email verification for new tenants @client @medium
+☐ Create tenant dashboard @client @medium
+
+## Testing & Quality +testing
+☐ Setup unit testing framework @testing @medium
+☐ Write tests for authentication system @testing @medium
+☐ Write tests for payment processing @testing @medium
+☐ Setup integration testing @testing @low
+☐ Implement error handling and logging @testing @medium
+
+## Deployment & DevOps +deployment
+☐ Setup production database @deployment @medium
+☐ Configure environment variables @deployment @medium
+☐ Setup CI/CD pipeline @deployment @low
+☐ Configure domain and SSL @deployment @low
+☐ Setup monitoring and analytics @deployment @low
+
+## Settings & Configuration +settings
+☐ Create settings page layout @settings @medium
+☐ Implement auto SMS reminder configuration @settings @high
+☐ Add reminder schedule options (daily, weekly, monthly) @settings @high
+☐ Configure specific reminder dates (e.g., 5th and 20th) @settings @high
+☐ Create arrears reminder message templates @settings @medium
+☐ Set arrears threshold configuration @settings @medium
+☐ Add per-property reminder enable/disable @settings @medium
+☐ Configure SMS provider settings @settings @medium
+☐ Implement notification preferences @settings @low
+☐ Add backup and restore settings @settings @low
+☐ Create system-wide default configurations @settings @medium

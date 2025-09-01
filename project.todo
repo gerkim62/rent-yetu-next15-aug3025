@@ -1,8 +1,8 @@
 Rent Yetu - Property Management System
 
 ## Setup Phase +setup
-☐ add eslint rules @setup @low
-☐ add ts reset @setup @low
+✔ add eslint rules @setup @low @done(25-09-01 14:09)
+✔ add ts reset @setup @low @done(25-09-01 14:15)
 ☐ Add Prisma database integration @setup @high
 ☐ Add next-safe-action for server actions @setup @medium
 ☐ Complete shadcn/ui setup @setup @medium

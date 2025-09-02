@@ -2,10 +2,15 @@ import React from "react";
 import {
   DollarSign,
   Home,
-  TrendingUp,
   Plus,
   MessageSquare,
   FileText,
+  Building2,
+  Users,
+  AlertTriangle,
+  CheckCircle,
+  Calendar,
+  Star,
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -21,11 +26,12 @@ import {
 
 const PropertyDashboard = () => {
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 container mx-auto">
       {/* Header with Property Chooser */}
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight mb-2">
+          <h1 className="text-3xl font-bold tracking-tight mb-2 flex items-center gap-2">
+            <Building2 className="h-8 w-8 text-primary" />
             Property Dashboard
           </h1>
           <p className="text-muted-foreground">
@@ -52,7 +58,7 @@ const PropertyDashboard = () => {
         <Card>
           <CardHeader className="flex flex-row items-center gap-3 space-y-0">
             <div className="p-2 bg-destructive/10 rounded-lg">
-              <TrendingUp className="h-5 w-5 text-destructive" />
+              <AlertTriangle className="h-5 w-5 text-destructive" />
             </div>
             <CardTitle className="text-lg">Tenant Arrears</CardTitle>
           </CardHeader>
@@ -66,16 +72,26 @@ const PropertyDashboard = () => {
                 <p className="text-2xl font-bold text-destructive">$12,450</p>
               </div>
               <div>
-                <p className="text-sm text-muted-foreground">Tenant Count</p>
+                <p className="text-sm text-muted-foreground flex items-center gap-1">
+                  <Users className="h-3 w-3" />
+                  Tenant Count
+                </p>
                 <p className="text-2xl font-bold">8</p>
               </div>
             </div>
             <Separator className="mb-4" />
             <div className="flex gap-3">
-              <Button variant="outline" className="flex-1">
+              <Button
+                variant="outline"
+                className="flex-1 flex items-center gap-2"
+              >
+                <Users className="h-4 w-4" />
                 View All
               </Button>
-              <Button className="flex-1">Send Reminder</Button>
+              <Button className="flex-1 flex items-center gap-2">
+                <MessageSquare className="h-4 w-4" />
+                Send Reminder
+              </Button>
             </div>
           </CardContent>
         </Card>
@@ -83,8 +99,8 @@ const PropertyDashboard = () => {
         {/* Advance Payments */}
         <Card>
           <CardHeader className="flex flex-row items-center gap-3 space-y-0">
-            <div className="p-2 bg-green-100 rounded-lg">
-              <DollarSign className="h-5 w-5 text-green-600" />
+            <div className="p-2 bg-secondary rounded-lg">
+              <CheckCircle className="h-5 w-5 text-primary" />
             </div>
             <CardTitle className="text-lg">Advance Payments</CardTitle>
           </CardHeader>
@@ -95,15 +111,22 @@ const PropertyDashboard = () => {
                 <p className="text-sm text-muted-foreground">
                   Total Advance Amount
                 </p>
-                <p className="text-2xl font-bold text-green-600">$8,750</p>
+                <p className="text-2xl font-bold text-primary">$8,750</p>
               </div>
               <div>
-                <p className="text-sm text-muted-foreground">Tenant Count</p>
+                <p className="text-sm text-muted-foreground flex items-center gap-1">
+                  <Users className="h-3 w-3" />
+                  Tenant Count
+                </p>
                 <p className="text-2xl font-bold">12</p>
               </div>
             </div>
             <Separator className="mb-4" />
-            <Button variant="outline" className="w-full">
+            <Button
+              variant="outline"
+              className="w-full flex items-center gap-2"
+            >
+              <Users className="h-4 w-4" />
               View All
             </Button>
           </CardContent>
@@ -112,8 +135,8 @@ const PropertyDashboard = () => {
         {/* Payments This Month */}
         <Card>
           <CardHeader className="flex flex-row items-center gap-3 space-y-0">
-            <div className="p-2 bg-blue-100 rounded-lg">
-              <DollarSign className="h-5 w-5 text-blue-600" />
+            <div className="p-2 bg-secondary rounded-lg">
+              <Calendar className="h-5 w-5 text-primary" />
             </div>
             <CardTitle className="text-lg">Payments This Month</CardTitle>
           </CardHeader>
@@ -126,7 +149,7 @@ const PropertyDashboard = () => {
               </div>
               <div>
                 <p className="text-sm text-muted-foreground">Paid Rent</p>
-                <p className="text-2xl font-bold text-blue-600">$38,250</p>
+                <p className="text-2xl font-bold text-primary">$38,250</p>
               </div>
             </div>
             <div className="mb-6">
@@ -139,15 +162,18 @@ const PropertyDashboard = () => {
               <Progress value={85} />
             </div>
             <Separator className="mb-4" />
-            <Button className="w-full">Record Payment</Button>
+            <Button className="w-full flex items-center gap-2">
+              <DollarSign className="h-4 w-4" />
+              Record Payment
+            </Button>
           </CardContent>
         </Card>
 
         {/* Occupancy */}
         <Card>
           <CardHeader className="flex flex-row items-center gap-3 space-y-0">
-            <div className="p-2 bg-purple-100 rounded-lg">
-              <Home className="h-5 w-5 text-purple-600" />
+            <div className="p-2 bg-secondary rounded-lg">
+              <Home className="h-5 w-5 text-primary" />
             </div>
             <CardTitle className="text-lg">Occupancy</CardTitle>
           </CardHeader>
@@ -160,13 +186,13 @@ const PropertyDashboard = () => {
               </div>
               <div>
                 <p className="text-sm text-muted-foreground">Occupied Units</p>
-                <p className="text-2xl font-bold text-purple-600">42</p>
+                <p className="text-2xl font-bold text-primary">42</p>
               </div>
             </div>
             <div className="grid grid-cols-2 gap-4 mb-6">
               <div>
                 <p className="text-sm text-muted-foreground">Vacant Units</p>
-                <p className="text-2xl font-bold text-orange-600">8</p>
+                <p className="text-2xl font-bold text-muted-foreground">8</p>
               </div>
               <div>
                 <p className="text-sm text-muted-foreground">Occupancy %</p>
@@ -175,8 +201,15 @@ const PropertyDashboard = () => {
             </div>
             <Separator className="mb-4" />
             <div className="flex gap-3">
-              <Button className="flex-1">Add Tenant</Button>
-              <Button variant="outline" className="flex-1">
+              <Button className="flex-1 flex items-center gap-2">
+                <Plus className="h-4 w-4" />
+                Add Tenant
+              </Button>
+              <Button
+                variant="outline"
+                className="flex-1 flex items-center gap-2"
+              >
+                <Users className="h-4 w-4" />
                 Remove Tenant
               </Button>
             </div>
@@ -188,7 +221,7 @@ const PropertyDashboard = () => {
       <Card>
         <CardHeader className="flex flex-row items-center gap-3 space-y-0">
           <div className="p-2 bg-muted rounded-lg">
-            <Plus className="h-5 w-5 text-muted-foreground" />
+            <Star className="h-5 w-5 text-primary" />
           </div>
           <CardTitle className="text-lg">Quick Actions</CardTitle>
         </CardHeader>
@@ -196,7 +229,7 @@ const PropertyDashboard = () => {
         <CardContent>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             <Button variant="outline" className="flex gap-2">
-              <Home className="h-4 w-4" />
+              <Building2 className="h-4 w-4" />
               Add Property
             </Button>
             <Button variant="outline" className="flex gap-2">

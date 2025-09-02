@@ -37,6 +37,7 @@ export type PropertyMinAggregateOutputType = {
   id: number | null
   name: string | null
   location: string | null
+  organizationId: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -45,6 +46,7 @@ export type PropertyMaxAggregateOutputType = {
   id: number | null
   name: string | null
   location: string | null
+  organizationId: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -53,6 +55,7 @@ export type PropertyCountAggregateOutputType = {
   id: number
   name: number
   location: number
+  organizationId: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -71,6 +74,7 @@ export type PropertyMinAggregateInputType = {
   id?: true | runtime.Types.Skip
   name?: true | runtime.Types.Skip
   location?: true | runtime.Types.Skip
+  organizationId?: true | runtime.Types.Skip
   createdAt?: true | runtime.Types.Skip
   updatedAt?: true | runtime.Types.Skip
 }
@@ -79,6 +83,7 @@ export type PropertyMaxAggregateInputType = {
   id?: true | runtime.Types.Skip
   name?: true | runtime.Types.Skip
   location?: true | runtime.Types.Skip
+  organizationId?: true | runtime.Types.Skip
   createdAt?: true | runtime.Types.Skip
   updatedAt?: true | runtime.Types.Skip
 }
@@ -87,6 +92,7 @@ export type PropertyCountAggregateInputType = {
   id?: true | runtime.Types.Skip
   name?: true | runtime.Types.Skip
   location?: true | runtime.Types.Skip
+  organizationId?: true | runtime.Types.Skip
   createdAt?: true | runtime.Types.Skip
   updatedAt?: true | runtime.Types.Skip
   _all?: true | runtime.Types.Skip
@@ -182,6 +188,7 @@ export type PropertyGroupByOutputType = {
   id: number
   name: string
   location: string
+  organizationId: string
   createdAt: Date
   updatedAt: Date
   _count: PropertyCountAggregateOutputType | null
@@ -213,18 +220,22 @@ export type PropertyWhereInput = {
   id?: Prisma.IntFilter<"Property"> | number | runtime.Types.Skip
   name?: Prisma.StringFilter<"Property"> | string | runtime.Types.Skip
   location?: Prisma.StringFilter<"Property"> | string | runtime.Types.Skip
+  organizationId?: Prisma.StringFilter<"Property"> | string | runtime.Types.Skip
   createdAt?: Prisma.DateTimeFilter<"Property"> | Date | string | runtime.Types.Skip
   updatedAt?: Prisma.DateTimeFilter<"Property"> | Date | string | runtime.Types.Skip
   units?: Prisma.UnitListRelationFilter | runtime.Types.Skip
+  organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput> | runtime.Types.Skip
 }
 
 export type PropertyOrderByWithRelationInput = {
   id?: Prisma.SortOrder | runtime.Types.Skip
   name?: Prisma.SortOrder | runtime.Types.Skip
   location?: Prisma.SortOrder | runtime.Types.Skip
+  organizationId?: Prisma.SortOrder | runtime.Types.Skip
   createdAt?: Prisma.SortOrder | runtime.Types.Skip
   updatedAt?: Prisma.SortOrder | runtime.Types.Skip
   units?: Prisma.UnitOrderByRelationAggregateInput | runtime.Types.Skip
+  organization?: Prisma.OrganizationOrderByWithRelationInput | runtime.Types.Skip
 }
 
 export type PropertyWhereUniqueInput = Prisma.AtLeast<{
@@ -234,15 +245,18 @@ export type PropertyWhereUniqueInput = Prisma.AtLeast<{
   NOT?: Prisma.PropertyWhereInput | Prisma.PropertyWhereInput[] | runtime.Types.Skip
   name?: Prisma.StringFilter<"Property"> | string | runtime.Types.Skip
   location?: Prisma.StringFilter<"Property"> | string | runtime.Types.Skip
+  organizationId?: Prisma.StringFilter<"Property"> | string | runtime.Types.Skip
   createdAt?: Prisma.DateTimeFilter<"Property"> | Date | string | runtime.Types.Skip
   updatedAt?: Prisma.DateTimeFilter<"Property"> | Date | string | runtime.Types.Skip
   units?: Prisma.UnitListRelationFilter | runtime.Types.Skip
+  organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput> | runtime.Types.Skip
 }, "id">
 
 export type PropertyOrderByWithAggregationInput = {
   id?: Prisma.SortOrder | runtime.Types.Skip
   name?: Prisma.SortOrder | runtime.Types.Skip
   location?: Prisma.SortOrder | runtime.Types.Skip
+  organizationId?: Prisma.SortOrder | runtime.Types.Skip
   createdAt?: Prisma.SortOrder | runtime.Types.Skip
   updatedAt?: Prisma.SortOrder | runtime.Types.Skip
   _count?: Prisma.PropertyCountOrderByAggregateInput | runtime.Types.Skip
@@ -259,6 +273,7 @@ export type PropertyScalarWhereWithAggregatesInput = {
   id?: Prisma.IntWithAggregatesFilter<"Property"> | number | runtime.Types.Skip
   name?: Prisma.StringWithAggregatesFilter<"Property"> | string | runtime.Types.Skip
   location?: Prisma.StringWithAggregatesFilter<"Property"> | string | runtime.Types.Skip
+  organizationId?: Prisma.StringWithAggregatesFilter<"Property"> | string | runtime.Types.Skip
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Property"> | Date | string | runtime.Types.Skip
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Property"> | Date | string | runtime.Types.Skip
 }
@@ -269,12 +284,14 @@ export type PropertyCreateInput = {
   createdAt?: Date | string | runtime.Types.Skip
   updatedAt?: Date | string | runtime.Types.Skip
   units?: Prisma.UnitCreateNestedManyWithoutPropertyInput | runtime.Types.Skip
+  organization: Prisma.OrganizationCreateNestedOneWithoutPropertiesInput
 }
 
 export type PropertyUncheckedCreateInput = {
   id?: number | runtime.Types.Skip
   name: string
   location: string
+  organizationId: string
   createdAt?: Date | string | runtime.Types.Skip
   updatedAt?: Date | string | runtime.Types.Skip
   units?: Prisma.UnitUncheckedCreateNestedManyWithoutPropertyInput | runtime.Types.Skip
@@ -286,12 +303,14 @@ export type PropertyUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string | runtime.Types.Skip
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string | runtime.Types.Skip
   units?: Prisma.UnitUpdateManyWithoutPropertyNestedInput | runtime.Types.Skip
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutPropertiesNestedInput | runtime.Types.Skip
 }
 
 export type PropertyUncheckedUpdateInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number | runtime.Types.Skip
   name?: Prisma.StringFieldUpdateOperationsInput | string | runtime.Types.Skip
   location?: Prisma.StringFieldUpdateOperationsInput | string | runtime.Types.Skip
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string | runtime.Types.Skip
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string | runtime.Types.Skip
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string | runtime.Types.Skip
   units?: Prisma.UnitUncheckedUpdateManyWithoutPropertyNestedInput | runtime.Types.Skip
@@ -301,6 +320,7 @@ export type PropertyCreateManyInput = {
   id?: number | runtime.Types.Skip
   name: string
   location: string
+  organizationId: string
   createdAt?: Date | string | runtime.Types.Skip
   updatedAt?: Date | string | runtime.Types.Skip
 }
@@ -316,6 +336,7 @@ export type PropertyUncheckedUpdateManyInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number | runtime.Types.Skip
   name?: Prisma.StringFieldUpdateOperationsInput | string | runtime.Types.Skip
   location?: Prisma.StringFieldUpdateOperationsInput | string | runtime.Types.Skip
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string | runtime.Types.Skip
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string | runtime.Types.Skip
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string | runtime.Types.Skip
 }
@@ -324,6 +345,7 @@ export type PropertyCountOrderByAggregateInput = {
   id?: Prisma.SortOrder | runtime.Types.Skip
   name?: Prisma.SortOrder | runtime.Types.Skip
   location?: Prisma.SortOrder | runtime.Types.Skip
+  organizationId?: Prisma.SortOrder | runtime.Types.Skip
   createdAt?: Prisma.SortOrder | runtime.Types.Skip
   updatedAt?: Prisma.SortOrder | runtime.Types.Skip
 }
@@ -336,6 +358,7 @@ export type PropertyMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder | runtime.Types.Skip
   name?: Prisma.SortOrder | runtime.Types.Skip
   location?: Prisma.SortOrder | runtime.Types.Skip
+  organizationId?: Prisma.SortOrder | runtime.Types.Skip
   createdAt?: Prisma.SortOrder | runtime.Types.Skip
   updatedAt?: Prisma.SortOrder | runtime.Types.Skip
 }
@@ -344,6 +367,7 @@ export type PropertyMinOrderByAggregateInput = {
   id?: Prisma.SortOrder | runtime.Types.Skip
   name?: Prisma.SortOrder | runtime.Types.Skip
   location?: Prisma.SortOrder | runtime.Types.Skip
+  organizationId?: Prisma.SortOrder | runtime.Types.Skip
   createdAt?: Prisma.SortOrder | runtime.Types.Skip
   updatedAt?: Prisma.SortOrder | runtime.Types.Skip
 }
@@ -355,6 +379,16 @@ export type PropertySumOrderByAggregateInput = {
 export type PropertyScalarRelationFilter = {
   is?: Prisma.PropertyWhereInput | runtime.Types.Skip
   isNot?: Prisma.PropertyWhereInput | runtime.Types.Skip
+}
+
+export type PropertyListRelationFilter = {
+  every?: Prisma.PropertyWhereInput | runtime.Types.Skip
+  some?: Prisma.PropertyWhereInput | runtime.Types.Skip
+  none?: Prisma.PropertyWhereInput | runtime.Types.Skip
+}
+
+export type PropertyOrderByRelationAggregateInput = {
+  _count?: Prisma.SortOrder | runtime.Types.Skip
 }
 
 export type PropertyCreateNestedOneWithoutUnitsInput = {
@@ -371,17 +405,61 @@ export type PropertyUpdateOneRequiredWithoutUnitsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.PropertyUpdateToOneWithWhereWithoutUnitsInput, Prisma.PropertyUpdateWithoutUnitsInput>, Prisma.PropertyUncheckedUpdateWithoutUnitsInput> | runtime.Types.Skip
 }
 
+export type PropertyCreateNestedManyWithoutOrganizationInput = {
+  create?: Prisma.XOR<Prisma.PropertyCreateWithoutOrganizationInput, Prisma.PropertyUncheckedCreateWithoutOrganizationInput> | Prisma.PropertyCreateWithoutOrganizationInput[] | Prisma.PropertyUncheckedCreateWithoutOrganizationInput[] | runtime.Types.Skip
+  connectOrCreate?: Prisma.PropertyCreateOrConnectWithoutOrganizationInput | Prisma.PropertyCreateOrConnectWithoutOrganizationInput[] | runtime.Types.Skip
+  createMany?: Prisma.PropertyCreateManyOrganizationInputEnvelope | runtime.Types.Skip
+  connect?: Prisma.PropertyWhereUniqueInput | Prisma.PropertyWhereUniqueInput[] | runtime.Types.Skip
+}
+
+export type PropertyUncheckedCreateNestedManyWithoutOrganizationInput = {
+  create?: Prisma.XOR<Prisma.PropertyCreateWithoutOrganizationInput, Prisma.PropertyUncheckedCreateWithoutOrganizationInput> | Prisma.PropertyCreateWithoutOrganizationInput[] | Prisma.PropertyUncheckedCreateWithoutOrganizationInput[] | runtime.Types.Skip
+  connectOrCreate?: Prisma.PropertyCreateOrConnectWithoutOrganizationInput | Prisma.PropertyCreateOrConnectWithoutOrganizationInput[] | runtime.Types.Skip
+  createMany?: Prisma.PropertyCreateManyOrganizationInputEnvelope | runtime.Types.Skip
+  connect?: Prisma.PropertyWhereUniqueInput | Prisma.PropertyWhereUniqueInput[] | runtime.Types.Skip
+}
+
+export type PropertyUpdateManyWithoutOrganizationNestedInput = {
+  create?: Prisma.XOR<Prisma.PropertyCreateWithoutOrganizationInput, Prisma.PropertyUncheckedCreateWithoutOrganizationInput> | Prisma.PropertyCreateWithoutOrganizationInput[] | Prisma.PropertyUncheckedCreateWithoutOrganizationInput[] | runtime.Types.Skip
+  connectOrCreate?: Prisma.PropertyCreateOrConnectWithoutOrganizationInput | Prisma.PropertyCreateOrConnectWithoutOrganizationInput[] | runtime.Types.Skip
+  upsert?: Prisma.PropertyUpsertWithWhereUniqueWithoutOrganizationInput | Prisma.PropertyUpsertWithWhereUniqueWithoutOrganizationInput[] | runtime.Types.Skip
+  createMany?: Prisma.PropertyCreateManyOrganizationInputEnvelope | runtime.Types.Skip
+  set?: Prisma.PropertyWhereUniqueInput | Prisma.PropertyWhereUniqueInput[] | runtime.Types.Skip
+  disconnect?: Prisma.PropertyWhereUniqueInput | Prisma.PropertyWhereUniqueInput[] | runtime.Types.Skip
+  delete?: Prisma.PropertyWhereUniqueInput | Prisma.PropertyWhereUniqueInput[] | runtime.Types.Skip
+  connect?: Prisma.PropertyWhereUniqueInput | Prisma.PropertyWhereUniqueInput[] | runtime.Types.Skip
+  update?: Prisma.PropertyUpdateWithWhereUniqueWithoutOrganizationInput | Prisma.PropertyUpdateWithWhereUniqueWithoutOrganizationInput[] | runtime.Types.Skip
+  updateMany?: Prisma.PropertyUpdateManyWithWhereWithoutOrganizationInput | Prisma.PropertyUpdateManyWithWhereWithoutOrganizationInput[] | runtime.Types.Skip
+  deleteMany?: Prisma.PropertyScalarWhereInput | Prisma.PropertyScalarWhereInput[] | runtime.Types.Skip
+}
+
+export type PropertyUncheckedUpdateManyWithoutOrganizationNestedInput = {
+  create?: Prisma.XOR<Prisma.PropertyCreateWithoutOrganizationInput, Prisma.PropertyUncheckedCreateWithoutOrganizationInput> | Prisma.PropertyCreateWithoutOrganizationInput[] | Prisma.PropertyUncheckedCreateWithoutOrganizationInput[] | runtime.Types.Skip
+  connectOrCreate?: Prisma.PropertyCreateOrConnectWithoutOrganizationInput | Prisma.PropertyCreateOrConnectWithoutOrganizationInput[] | runtime.Types.Skip
+  upsert?: Prisma.PropertyUpsertWithWhereUniqueWithoutOrganizationInput | Prisma.PropertyUpsertWithWhereUniqueWithoutOrganizationInput[] | runtime.Types.Skip
+  createMany?: Prisma.PropertyCreateManyOrganizationInputEnvelope | runtime.Types.Skip
+  set?: Prisma.PropertyWhereUniqueInput | Prisma.PropertyWhereUniqueInput[] | runtime.Types.Skip
+  disconnect?: Prisma.PropertyWhereUniqueInput | Prisma.PropertyWhereUniqueInput[] | runtime.Types.Skip
+  delete?: Prisma.PropertyWhereUniqueInput | Prisma.PropertyWhereUniqueInput[] | runtime.Types.Skip
+  connect?: Prisma.PropertyWhereUniqueInput | Prisma.PropertyWhereUniqueInput[] | runtime.Types.Skip
+  update?: Prisma.PropertyUpdateWithWhereUniqueWithoutOrganizationInput | Prisma.PropertyUpdateWithWhereUniqueWithoutOrganizationInput[] | runtime.Types.Skip
+  updateMany?: Prisma.PropertyUpdateManyWithWhereWithoutOrganizationInput | Prisma.PropertyUpdateManyWithWhereWithoutOrganizationInput[] | runtime.Types.Skip
+  deleteMany?: Prisma.PropertyScalarWhereInput | Prisma.PropertyScalarWhereInput[] | runtime.Types.Skip
+}
+
 export type PropertyCreateWithoutUnitsInput = {
   name: string
   location: string
   createdAt?: Date | string | runtime.Types.Skip
   updatedAt?: Date | string | runtime.Types.Skip
+  organization: Prisma.OrganizationCreateNestedOneWithoutPropertiesInput
 }
 
 export type PropertyUncheckedCreateWithoutUnitsInput = {
   id?: number | runtime.Types.Skip
   name: string
   location: string
+  organizationId: string
   createdAt?: Date | string | runtime.Types.Skip
   updatedAt?: Date | string | runtime.Types.Skip
 }
@@ -407,9 +485,99 @@ export type PropertyUpdateWithoutUnitsInput = {
   location?: Prisma.StringFieldUpdateOperationsInput | string | runtime.Types.Skip
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string | runtime.Types.Skip
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string | runtime.Types.Skip
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutPropertiesNestedInput | runtime.Types.Skip
 }
 
 export type PropertyUncheckedUpdateWithoutUnitsInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number | runtime.Types.Skip
+  name?: Prisma.StringFieldUpdateOperationsInput | string | runtime.Types.Skip
+  location?: Prisma.StringFieldUpdateOperationsInput | string | runtime.Types.Skip
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string | runtime.Types.Skip
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string | runtime.Types.Skip
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string | runtime.Types.Skip
+}
+
+export type PropertyCreateWithoutOrganizationInput = {
+  name: string
+  location: string
+  createdAt?: Date | string | runtime.Types.Skip
+  updatedAt?: Date | string | runtime.Types.Skip
+  units?: Prisma.UnitCreateNestedManyWithoutPropertyInput | runtime.Types.Skip
+}
+
+export type PropertyUncheckedCreateWithoutOrganizationInput = {
+  id?: number | runtime.Types.Skip
+  name: string
+  location: string
+  createdAt?: Date | string | runtime.Types.Skip
+  updatedAt?: Date | string | runtime.Types.Skip
+  units?: Prisma.UnitUncheckedCreateNestedManyWithoutPropertyInput | runtime.Types.Skip
+}
+
+export type PropertyCreateOrConnectWithoutOrganizationInput = {
+  where: Prisma.PropertyWhereUniqueInput
+  create: Prisma.XOR<Prisma.PropertyCreateWithoutOrganizationInput, Prisma.PropertyUncheckedCreateWithoutOrganizationInput>
+}
+
+export type PropertyCreateManyOrganizationInputEnvelope = {
+  data: Prisma.PropertyCreateManyOrganizationInput | Prisma.PropertyCreateManyOrganizationInput[]
+  skipDuplicates?: boolean | runtime.Types.Skip
+}
+
+export type PropertyUpsertWithWhereUniqueWithoutOrganizationInput = {
+  where: Prisma.PropertyWhereUniqueInput
+  update: Prisma.XOR<Prisma.PropertyUpdateWithoutOrganizationInput, Prisma.PropertyUncheckedUpdateWithoutOrganizationInput>
+  create: Prisma.XOR<Prisma.PropertyCreateWithoutOrganizationInput, Prisma.PropertyUncheckedCreateWithoutOrganizationInput>
+}
+
+export type PropertyUpdateWithWhereUniqueWithoutOrganizationInput = {
+  where: Prisma.PropertyWhereUniqueInput
+  data: Prisma.XOR<Prisma.PropertyUpdateWithoutOrganizationInput, Prisma.PropertyUncheckedUpdateWithoutOrganizationInput>
+}
+
+export type PropertyUpdateManyWithWhereWithoutOrganizationInput = {
+  where: Prisma.PropertyScalarWhereInput
+  data: Prisma.XOR<Prisma.PropertyUpdateManyMutationInput, Prisma.PropertyUncheckedUpdateManyWithoutOrganizationInput>
+}
+
+export type PropertyScalarWhereInput = {
+  AND?: Prisma.PropertyScalarWhereInput | Prisma.PropertyScalarWhereInput[] | runtime.Types.Skip
+  OR?: Prisma.PropertyScalarWhereInput[] | runtime.Types.Skip
+  NOT?: Prisma.PropertyScalarWhereInput | Prisma.PropertyScalarWhereInput[] | runtime.Types.Skip
+  id?: Prisma.IntFilter<"Property"> | number | runtime.Types.Skip
+  name?: Prisma.StringFilter<"Property"> | string | runtime.Types.Skip
+  location?: Prisma.StringFilter<"Property"> | string | runtime.Types.Skip
+  organizationId?: Prisma.StringFilter<"Property"> | string | runtime.Types.Skip
+  createdAt?: Prisma.DateTimeFilter<"Property"> | Date | string | runtime.Types.Skip
+  updatedAt?: Prisma.DateTimeFilter<"Property"> | Date | string | runtime.Types.Skip
+}
+
+export type PropertyCreateManyOrganizationInput = {
+  id?: number | runtime.Types.Skip
+  name: string
+  location: string
+  createdAt?: Date | string | runtime.Types.Skip
+  updatedAt?: Date | string | runtime.Types.Skip
+}
+
+export type PropertyUpdateWithoutOrganizationInput = {
+  name?: Prisma.StringFieldUpdateOperationsInput | string | runtime.Types.Skip
+  location?: Prisma.StringFieldUpdateOperationsInput | string | runtime.Types.Skip
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string | runtime.Types.Skip
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string | runtime.Types.Skip
+  units?: Prisma.UnitUpdateManyWithoutPropertyNestedInput | runtime.Types.Skip
+}
+
+export type PropertyUncheckedUpdateWithoutOrganizationInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number | runtime.Types.Skip
+  name?: Prisma.StringFieldUpdateOperationsInput | string | runtime.Types.Skip
+  location?: Prisma.StringFieldUpdateOperationsInput | string | runtime.Types.Skip
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string | runtime.Types.Skip
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string | runtime.Types.Skip
+  units?: Prisma.UnitUncheckedUpdateManyWithoutPropertyNestedInput | runtime.Types.Skip
+}
+
+export type PropertyUncheckedUpdateManyWithoutOrganizationInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number | runtime.Types.Skip
   name?: Prisma.StringFieldUpdateOperationsInput | string | runtime.Types.Skip
   location?: Prisma.StringFieldUpdateOperationsInput | string | runtime.Types.Skip
@@ -452,9 +620,11 @@ export type PropertySelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   id?: boolean | runtime.Types.Skip
   name?: boolean | runtime.Types.Skip
   location?: boolean | runtime.Types.Skip
+  organizationId?: boolean | runtime.Types.Skip
   createdAt?: boolean | runtime.Types.Skip
   updatedAt?: boolean | runtime.Types.Skip
   units?: boolean | Prisma.Property$unitsArgs<ExtArgs> | runtime.Types.Skip
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs> | runtime.Types.Skip
   _count?: boolean | Prisma.PropertyCountOutputTypeDefaultArgs<ExtArgs> | runtime.Types.Skip
 }, ExtArgs["result"]["property"]>
 
@@ -462,43 +632,55 @@ export type PropertySelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exte
   id?: boolean | runtime.Types.Skip
   name?: boolean | runtime.Types.Skip
   location?: boolean | runtime.Types.Skip
+  organizationId?: boolean | runtime.Types.Skip
   createdAt?: boolean | runtime.Types.Skip
   updatedAt?: boolean | runtime.Types.Skip
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs> | runtime.Types.Skip
 }, ExtArgs["result"]["property"]>
 
 export type PropertySelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean | runtime.Types.Skip
   name?: boolean | runtime.Types.Skip
   location?: boolean | runtime.Types.Skip
+  organizationId?: boolean | runtime.Types.Skip
   createdAt?: boolean | runtime.Types.Skip
   updatedAt?: boolean | runtime.Types.Skip
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs> | runtime.Types.Skip
 }, ExtArgs["result"]["property"]>
 
 export type PropertySelectScalar = {
   id?: boolean | runtime.Types.Skip
   name?: boolean | runtime.Types.Skip
   location?: boolean | runtime.Types.Skip
+  organizationId?: boolean | runtime.Types.Skip
   createdAt?: boolean | runtime.Types.Skip
   updatedAt?: boolean | runtime.Types.Skip
 }
 
-export type PropertyOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "location" | "createdAt" | "updatedAt", ExtArgs["result"]["property"], runtime.Types.Skip>
+export type PropertyOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "location" | "organizationId" | "createdAt" | "updatedAt", ExtArgs["result"]["property"], runtime.Types.Skip>
 export type PropertyInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   units?: boolean | Prisma.Property$unitsArgs<ExtArgs> | runtime.Types.Skip
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs> | runtime.Types.Skip
   _count?: boolean | Prisma.PropertyCountOutputTypeDefaultArgs<ExtArgs> | runtime.Types.Skip
 }
-export type PropertyIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
-export type PropertyIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
+export type PropertyIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs> | runtime.Types.Skip
+}
+export type PropertyIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs> | runtime.Types.Skip
+}
 
 export type $PropertyPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "Property"
   objects: {
     units: Prisma.$UnitPayload<ExtArgs>[]
+    organization: Prisma.$OrganizationPayload<ExtArgs>
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: number
     name: string
     location: string
+    organizationId: string
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["property"]>
@@ -896,6 +1078,7 @@ readonly fields: PropertyFieldRefs;
 export interface Prisma__PropertyClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   units<T extends Prisma.Property$unitsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Property$unitsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$UnitPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  organization<T extends Prisma.OrganizationDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.OrganizationDefaultArgs<ExtArgs>>): Prisma.Prisma__OrganizationClient<runtime.Types.Result.GetResult<Prisma.$OrganizationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -928,6 +1111,7 @@ export interface PropertyFieldRefs {
   readonly id: Prisma.FieldRef<"Property", 'Int'>
   readonly name: Prisma.FieldRef<"Property", 'String'>
   readonly location: Prisma.FieldRef<"Property", 'String'>
+  readonly organizationId: Prisma.FieldRef<"Property", 'String'>
   readonly createdAt: Prisma.FieldRef<"Property", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Property", 'DateTime'>
 }
@@ -1185,6 +1369,10 @@ export type PropertyCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extens
    */
   data: Prisma.PropertyCreateManyInput | Prisma.PropertyCreateManyInput[]
   skipDuplicates?: boolean | runtime.Types.Skip
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PropertyIncludeCreateManyAndReturn<ExtArgs> | null
 }
 
 /**
@@ -1256,6 +1444,10 @@ export type PropertyUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Extens
    * Limit how many Properties to update.
    */
   limit?: number | runtime.Types.Skip
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PropertyIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**

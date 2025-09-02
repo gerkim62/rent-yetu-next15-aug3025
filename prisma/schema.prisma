@@ -82,6 +82,10 @@ model Organization {
   members     Member[]
   invitations Invitation[]
 
+  // my_fields_start
+  properties Property[]
+  // my_fields_end
+
   @@unique([slug])
   @@map("organization")
 }

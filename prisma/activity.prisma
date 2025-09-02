@@ -1,9 +1,10 @@
 model Activity {
   id     Int    @id @default(autoincrement())
   action String
+  status Status
 
-  user   User   @relation(fields: [userId], references: [id])
-  userId String @unique
+  user   User?   @relation(fields: [userId], references: [id])
+  userId String? @unique
 
   entityType String? // e.g., "Invoice", "Property"
   entityId   String? // ID of the entity affected
@@ -11,4 +12,10 @@ model Activity {
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+}
+
+enum Status {
+    UNAUTHORIZED
+    SUCCEEDED
+    FAILED
 }

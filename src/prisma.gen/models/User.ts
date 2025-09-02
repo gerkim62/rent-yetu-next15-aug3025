@@ -353,9 +353,9 @@ export type UserUncheckedUpdateManyInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string | runtime.Types.Skip
 }
 
-export type UserScalarRelationFilter = {
-  is?: Prisma.UserWhereInput | runtime.Types.Skip
-  isNot?: Prisma.UserWhereInput | runtime.Types.Skip
+export type UserNullableScalarRelationFilter = {
+  is?: Prisma.UserWhereInput | null | runtime.Types.Skip
+  isNot?: Prisma.UserWhereInput | null | runtime.Types.Skip
 }
 
 export type UserCountOrderByAggregateInput = {
@@ -388,16 +388,23 @@ export type UserMinOrderByAggregateInput = {
   updatedAt?: Prisma.SortOrder | runtime.Types.Skip
 }
 
+export type UserScalarRelationFilter = {
+  is?: Prisma.UserWhereInput | runtime.Types.Skip
+  isNot?: Prisma.UserWhereInput | runtime.Types.Skip
+}
+
 export type UserCreateNestedOneWithoutActivitiesInput = {
   create?: Prisma.XOR<Prisma.UserCreateWithoutActivitiesInput, Prisma.UserUncheckedCreateWithoutActivitiesInput> | runtime.Types.Skip
   connectOrCreate?: Prisma.UserCreateOrConnectWithoutActivitiesInput | runtime.Types.Skip
   connect?: Prisma.UserWhereUniqueInput | runtime.Types.Skip
 }
 
-export type UserUpdateOneRequiredWithoutActivitiesNestedInput = {
+export type UserUpdateOneWithoutActivitiesNestedInput = {
   create?: Prisma.XOR<Prisma.UserCreateWithoutActivitiesInput, Prisma.UserUncheckedCreateWithoutActivitiesInput> | runtime.Types.Skip
   connectOrCreate?: Prisma.UserCreateOrConnectWithoutActivitiesInput | runtime.Types.Skip
   upsert?: Prisma.UserUpsertWithoutActivitiesInput | runtime.Types.Skip
+  disconnect?: Prisma.UserWhereInput | boolean | runtime.Types.Skip
+  delete?: Prisma.UserWhereInput | boolean | runtime.Types.Skip
   connect?: Prisma.UserWhereUniqueInput | runtime.Types.Skip
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutActivitiesInput, Prisma.UserUpdateWithoutActivitiesInput>, Prisma.UserUncheckedUpdateWithoutActivitiesInput> | runtime.Types.Skip
 }

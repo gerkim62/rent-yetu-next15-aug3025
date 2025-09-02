@@ -5,6 +5,9 @@ model Property {
 
   units Unit[]
 
+  organization Organization @relation(fields: [organizationId], references: [id])
+  organizationId String
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }

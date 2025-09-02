@@ -2,8 +2,10 @@ import actionClient from "@/lib/safe-action";
 import { authorize } from "@/lib/safe-action/middlewares";
 import { addPropertySchema } from "../schemas/add-property";
 import { after } from "next/server";
+import { logActivity } from "@/features/shared/logging";
+import { prisma } from "@/lib/prisma";
 
-const addProperty = actionClient
+export const addProperty = actionClient
   .use(
     authorize({
       property: ["write"],
@@ -12,14 +14,57 @@ const addProperty = actionClient
   .inputSchema(addPropertySchema)
   .action(async ({ parsedInput, ctx }) => {
     if (!ctx.permitted) {
-
-        after(() => {
-            await logUnauthorizedAccess(ctx);
+      after(async () => {
+        await logActivity({
+          action: "Tried to add property without permission",
+          status: "UNAUTHORIZED",
+          entityType: "Property",
+          metadata: parsedInput,
         });
+      });
 
       return {
         success: false,
         message: "You are not authorized to perform this action",
       };
     }
+
+    if (!ctx.organization) {
+      after(async () => {
+        await logActivity({
+          action: "Tried to add property without organizationId",
+          status: "FAILED",
+          entityType: "Property",
+          metadata: parsedInput,
+        });
+      });
+
+      return {
+        success: false,
+        message: "Organization not found",
+      };
+    }
+
+    const property = await prisma.property.create({
+      data: {
+        ...parsedInput,
+        organizationId: ctx.organization.id,
+      },
+    });
+
+    after(async () => {
+      await logActivity({
+        action: "Added property",
+        status: "SUCCEEDED",
+        entityType: "Property",
+        metadata: property,
+        entityId: property.id.toString(),
+      });
+    });
+
+    return {
+      success: true,
+      payload: property,
+      message: "Property added successfully",
+    };
   });

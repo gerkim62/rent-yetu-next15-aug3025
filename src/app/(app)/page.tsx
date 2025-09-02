@@ -1,21 +1,6 @@
-import React from "react";
-import {
-  DollarSign,
-  Home,
-  Plus,
-  MessageSquare,
-  FileText,
-  Building2,
-  Users,
-  AlertTriangle,
-  CheckCircle,
-  Calendar,
-  Star,
-} from "lucide-react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
-import { Separator } from "@/components/ui/separator";
 import {
   Select,
   SelectContent,
@@ -23,6 +8,20 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { Separator } from "@/components/ui/separator";
+import {
+  AlertTriangle,
+  Building2,
+  Calendar,
+  CheckCircle,
+  FileText,
+  Home,
+  MessageSquare,
+  Minus,
+  Plus,
+  Star,
+  Users
+} from "lucide-react";
 
 const PropertyDashboard = () => {
   return (
@@ -90,7 +89,7 @@ const PropertyDashboard = () => {
               </Button>
               <Button className="flex-1 flex items-center gap-2">
                 <MessageSquare className="h-4 w-4" />
-                Send Reminder
+                Send Reminders
               </Button>
             </div>
           </CardContent>
@@ -163,8 +162,8 @@ const PropertyDashboard = () => {
             </div>
             <Separator className="mb-4" />
             <Button className="w-full flex items-center gap-2">
-              <DollarSign className="h-4 w-4" />
-              Record Payment
+              <Plus className="h-4 w-4" />
+              Record a Payment
             </Button>
           </CardContent>
         </Card>
@@ -203,14 +202,14 @@ const PropertyDashboard = () => {
             <div className="flex gap-3">
               <Button className="flex-1 flex items-center gap-2">
                 <Plus className="h-4 w-4" />
-                Add Tenant
+                Add Tenant(s)
               </Button>
               <Button
                 variant="outline"
                 className="flex-1 flex items-center gap-2"
               >
-                <Users className="h-4 w-4" />
-                Remove Tenant
+                <Minus className="h-4 w-4" />
+                Remove Tenant(s)
               </Button>
             </div>
           </CardContent>

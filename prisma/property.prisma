@@ -1,22 +1,22 @@
 model Property {
-    id       Int    @id @default(autoincrement())
-    name     String
-    location String
+  id       Int    @id @default(autoincrement())
+  name     String
+  location String
 
-    units Unit[]
+  units Unit[]
 
-    createdAt DateTime @default(now())
-    updatedAt DateTime @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
 
 model Unit {
-    id         Int    @id @default(autoincrement())
-    name       String
-    rentAmount Float
+  id         Int    @id @default(autoincrement())
+  name       String
+  rentAmount Float
 
-    property   Property @relation(fields: [propertyId], references: [id])
-    propertyId Int
+  property   Property @relation(fields: [propertyId], references: [id])
+  propertyId Int
 
-    createdAt DateTime @default(now())
-    updatedAt DateTime @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }

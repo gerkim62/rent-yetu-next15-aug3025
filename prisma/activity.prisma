@@ -1,14 +1,14 @@
 model Activity {
-    id     Int    @id @default(autoincrement())
-    action String
+  id     Int    @id @default(autoincrement())
+  action String
 
-    user   User   @relation(fields: [userId], references: [id])
-    userId String @unique
+  user   User   @relation(fields: [userId], references: [id])
+  userId String @unique
 
-    entityType String? // e.g., "Invoice", "Property"
-    entityId   String? // ID of the entity affected
-    metadata   Json? // extra details
+  entityType String? // e.g., "Invoice", "Property"
+  entityId   String? // ID of the entity affected
+  metadata   Json? // extra details
 
-    createdAt DateTime @default(now())
-    updatedAt DateTime @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }

@@ -21,7 +21,7 @@ model User {
   accounts      Account[]
   members       Member[]
   invitations   Invitation[]
-  activities       Activity[]
+  activities    Activity[]
 
   @@map("user")
 }

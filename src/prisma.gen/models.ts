@@ -7,6 +7,10 @@
  *
  * 🟢 You can import this file directly.
  */
+export type * from './models/Activity'
+export type * from './models/Profile'
+export type * from './models/Property'
+export type * from './models/Unit'
 export type * from './models/User'
 export type * from './models/Session'
 export type * from './models/Account'

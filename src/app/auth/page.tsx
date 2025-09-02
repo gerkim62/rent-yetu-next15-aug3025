@@ -42,6 +42,7 @@ export default function AuthenticatePage() {
         );
       }
     } catch (error) {
+      console.error("error during google sign in", error);
       toast.error("Sorry, something went wrong.");
     } finally {
       setIsLoading(false);

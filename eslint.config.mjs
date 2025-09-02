@@ -29,7 +29,14 @@ const eslintConfig = [
         {
           mode: "full",
           type: "shared",
-          pattern: ["src/components/**/*", "src/hooks/**/*", "src/lib/**/*"],
+          pattern: [
+            "src/components/**/*",
+            "src/hooks/**/*",
+            "src/lib/**/*",
+            "src/types/**/*",
+            "src/env.ts",
+            "src/prisma.gen/**/*",
+          ],
         },
         {
           mode: "full",
@@ -46,7 +53,7 @@ const eslintConfig = [
         {
           mode: "full",
           type: "neverImport",
-          pattern: ["src/*", "src/tasks/**/*"],
+          pattern: ["src/**/*"],
         },
       ],
     },
@@ -89,6 +96,13 @@ const eslintConfig = [
           ],
         },
       ],
+    },
+  },
+  // Separate configuration for UI components - allow type assertions
+  {
+    files: ["src/components/ui/**/*.tsx"],
+    rules: {
+      "@typescript-eslint/consistent-type-assertions": "off",
     },
   },
 ];

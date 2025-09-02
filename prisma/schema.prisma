@@ -84,6 +84,7 @@ model Organization {
 
   // my_fields_start
   properties Property[]
+  activities Activity[]
   // my_fields_end
 
   @@unique([slug])

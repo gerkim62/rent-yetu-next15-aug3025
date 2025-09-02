@@ -1287,6 +1287,7 @@ export const ActivityScalarFieldEnum = {
   action: 'action',
   status: 'status',
   userId: 'userId',
+  organizationId: 'organizationId',
   entityType: 'entityType',
   entityId: 'entityId',
   metadata: 'metadata',

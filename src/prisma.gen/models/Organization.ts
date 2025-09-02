@@ -192,6 +192,7 @@ export type OrganizationWhereInput = {
   members?: Prisma.MemberListRelationFilter | runtime.Types.Skip
   invitations?: Prisma.InvitationListRelationFilter | runtime.Types.Skip
   properties?: Prisma.PropertyListRelationFilter | runtime.Types.Skip
+  activities?: Prisma.ActivityListRelationFilter | runtime.Types.Skip
 }
 
 export type OrganizationOrderByWithRelationInput = {
@@ -204,6 +205,7 @@ export type OrganizationOrderByWithRelationInput = {
   members?: Prisma.MemberOrderByRelationAggregateInput | runtime.Types.Skip
   invitations?: Prisma.InvitationOrderByRelationAggregateInput | runtime.Types.Skip
   properties?: Prisma.PropertyOrderByRelationAggregateInput | runtime.Types.Skip
+  activities?: Prisma.ActivityOrderByRelationAggregateInput | runtime.Types.Skip
 }
 
 export type OrganizationWhereUniqueInput = Prisma.AtLeast<{
@@ -219,6 +221,7 @@ export type OrganizationWhereUniqueInput = Prisma.AtLeast<{
   members?: Prisma.MemberListRelationFilter | runtime.Types.Skip
   invitations?: Prisma.InvitationListRelationFilter | runtime.Types.Skip
   properties?: Prisma.PropertyListRelationFilter | runtime.Types.Skip
+  activities?: Prisma.ActivityListRelationFilter | runtime.Types.Skip
 }, "id" | "slug">
 
 export type OrganizationOrderByWithAggregationInput = {
@@ -255,6 +258,7 @@ export type OrganizationCreateInput = {
   members?: Prisma.MemberCreateNestedManyWithoutOrganizationInput | runtime.Types.Skip
   invitations?: Prisma.InvitationCreateNestedManyWithoutOrganizationInput | runtime.Types.Skip
   properties?: Prisma.PropertyCreateNestedManyWithoutOrganizationInput | runtime.Types.Skip
+  activities?: Prisma.ActivityCreateNestedManyWithoutOrganizationInput | runtime.Types.Skip
 }
 
 export type OrganizationUncheckedCreateInput = {
@@ -267,6 +271,7 @@ export type OrganizationUncheckedCreateInput = {
   members?: Prisma.MemberUncheckedCreateNestedManyWithoutOrganizationInput | runtime.Types.Skip
   invitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutOrganizationInput | runtime.Types.Skip
   properties?: Prisma.PropertyUncheckedCreateNestedManyWithoutOrganizationInput | runtime.Types.Skip
+  activities?: Prisma.ActivityUncheckedCreateNestedManyWithoutOrganizationInput | runtime.Types.Skip
 }
 
 export type OrganizationUpdateInput = {
@@ -279,6 +284,7 @@ export type OrganizationUpdateInput = {
   members?: Prisma.MemberUpdateManyWithoutOrganizationNestedInput | runtime.Types.Skip
   invitations?: Prisma.InvitationUpdateManyWithoutOrganizationNestedInput | runtime.Types.Skip
   properties?: Prisma.PropertyUpdateManyWithoutOrganizationNestedInput | runtime.Types.Skip
+  activities?: Prisma.ActivityUpdateManyWithoutOrganizationNestedInput | runtime.Types.Skip
 }
 
 export type OrganizationUncheckedUpdateInput = {
@@ -291,6 +297,7 @@ export type OrganizationUncheckedUpdateInput = {
   members?: Prisma.MemberUncheckedUpdateManyWithoutOrganizationNestedInput | runtime.Types.Skip
   invitations?: Prisma.InvitationUncheckedUpdateManyWithoutOrganizationNestedInput | runtime.Types.Skip
   properties?: Prisma.PropertyUncheckedUpdateManyWithoutOrganizationNestedInput | runtime.Types.Skip
+  activities?: Prisma.ActivityUncheckedUpdateManyWithoutOrganizationNestedInput | runtime.Types.Skip
 }
 
 export type OrganizationCreateManyInput = {
@@ -318,6 +325,11 @@ export type OrganizationUncheckedUpdateManyInput = {
   logo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null | runtime.Types.Skip
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string | runtime.Types.Skip
   metadata?: Prisma.NullableStringFieldUpdateOperationsInput | string | null | runtime.Types.Skip
+}
+
+export type OrganizationNullableScalarRelationFilter = {
+  is?: Prisma.OrganizationWhereInput | null | runtime.Types.Skip
+  isNot?: Prisma.OrganizationWhereInput | null | runtime.Types.Skip
 }
 
 export type OrganizationScalarRelationFilter = {
@@ -350,6 +362,22 @@ export type OrganizationMinOrderByAggregateInput = {
   logo?: Prisma.SortOrder | runtime.Types.Skip
   createdAt?: Prisma.SortOrder | runtime.Types.Skip
   metadata?: Prisma.SortOrder | runtime.Types.Skip
+}
+
+export type OrganizationCreateNestedOneWithoutActivitiesInput = {
+  create?: Prisma.XOR<Prisma.OrganizationCreateWithoutActivitiesInput, Prisma.OrganizationUncheckedCreateWithoutActivitiesInput> | runtime.Types.Skip
+  connectOrCreate?: Prisma.OrganizationCreateOrConnectWithoutActivitiesInput | runtime.Types.Skip
+  connect?: Prisma.OrganizationWhereUniqueInput | runtime.Types.Skip
+}
+
+export type OrganizationUpdateOneWithoutActivitiesNestedInput = {
+  create?: Prisma.XOR<Prisma.OrganizationCreateWithoutActivitiesInput, Prisma.OrganizationUncheckedCreateWithoutActivitiesInput> | runtime.Types.Skip
+  connectOrCreate?: Prisma.OrganizationCreateOrConnectWithoutActivitiesInput | runtime.Types.Skip
+  upsert?: Prisma.OrganizationUpsertWithoutActivitiesInput | runtime.Types.Skip
+  disconnect?: Prisma.OrganizationWhereInput | boolean | runtime.Types.Skip
+  delete?: Prisma.OrganizationWhereInput | boolean | runtime.Types.Skip
+  connect?: Prisma.OrganizationWhereUniqueInput | runtime.Types.Skip
+  update?: Prisma.XOR<Prisma.XOR<Prisma.OrganizationUpdateToOneWithWhereWithoutActivitiesInput, Prisma.OrganizationUpdateWithoutActivitiesInput>, Prisma.OrganizationUncheckedUpdateWithoutActivitiesInput> | runtime.Types.Skip
 }
 
 export type OrganizationCreateNestedOneWithoutPropertiesInput = {
@@ -394,6 +422,70 @@ export type OrganizationUpdateOneRequiredWithoutInvitationsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.OrganizationUpdateToOneWithWhereWithoutInvitationsInput, Prisma.OrganizationUpdateWithoutInvitationsInput>, Prisma.OrganizationUncheckedUpdateWithoutInvitationsInput> | runtime.Types.Skip
 }
 
+export type OrganizationCreateWithoutActivitiesInput = {
+  id: string
+  name: string
+  slug?: string | null | runtime.Types.Skip
+  logo?: string | null | runtime.Types.Skip
+  createdAt: Date | string
+  metadata?: string | null | runtime.Types.Skip
+  members?: Prisma.MemberCreateNestedManyWithoutOrganizationInput | runtime.Types.Skip
+  invitations?: Prisma.InvitationCreateNestedManyWithoutOrganizationInput | runtime.Types.Skip
+  properties?: Prisma.PropertyCreateNestedManyWithoutOrganizationInput | runtime.Types.Skip
+}
+
+export type OrganizationUncheckedCreateWithoutActivitiesInput = {
+  id: string
+  name: string
+  slug?: string | null | runtime.Types.Skip
+  logo?: string | null | runtime.Types.Skip
+  createdAt: Date | string
+  metadata?: string | null | runtime.Types.Skip
+  members?: Prisma.MemberUncheckedCreateNestedManyWithoutOrganizationInput | runtime.Types.Skip
+  invitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutOrganizationInput | runtime.Types.Skip
+  properties?: Prisma.PropertyUncheckedCreateNestedManyWithoutOrganizationInput | runtime.Types.Skip
+}
+
+export type OrganizationCreateOrConnectWithoutActivitiesInput = {
+  where: Prisma.OrganizationWhereUniqueInput
+  create: Prisma.XOR<Prisma.OrganizationCreateWithoutActivitiesInput, Prisma.OrganizationUncheckedCreateWithoutActivitiesInput>
+}
+
+export type OrganizationUpsertWithoutActivitiesInput = {
+  update: Prisma.XOR<Prisma.OrganizationUpdateWithoutActivitiesInput, Prisma.OrganizationUncheckedUpdateWithoutActivitiesInput>
+  create: Prisma.XOR<Prisma.OrganizationCreateWithoutActivitiesInput, Prisma.OrganizationUncheckedCreateWithoutActivitiesInput>
+  where?: Prisma.OrganizationWhereInput | runtime.Types.Skip
+}
+
+export type OrganizationUpdateToOneWithWhereWithoutActivitiesInput = {
+  where?: Prisma.OrganizationWhereInput | runtime.Types.Skip
+  data: Prisma.XOR<Prisma.OrganizationUpdateWithoutActivitiesInput, Prisma.OrganizationUncheckedUpdateWithoutActivitiesInput>
+}
+
+export type OrganizationUpdateWithoutActivitiesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string | runtime.Types.Skip
+  name?: Prisma.StringFieldUpdateOperationsInput | string | runtime.Types.Skip
+  slug?: Prisma.NullableStringFieldUpdateOperationsInput | string | null | runtime.Types.Skip
+  logo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null | runtime.Types.Skip
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string | runtime.Types.Skip
+  metadata?: Prisma.NullableStringFieldUpdateOperationsInput | string | null | runtime.Types.Skip
+  members?: Prisma.MemberUpdateManyWithoutOrganizationNestedInput | runtime.Types.Skip
+  invitations?: Prisma.InvitationUpdateManyWithoutOrganizationNestedInput | runtime.Types.Skip
+  properties?: Prisma.PropertyUpdateManyWithoutOrganizationNestedInput | runtime.Types.Skip
+}
+
+export type OrganizationUncheckedUpdateWithoutActivitiesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string | runtime.Types.Skip
+  name?: Prisma.StringFieldUpdateOperationsInput | string | runtime.Types.Skip
+  slug?: Prisma.NullableStringFieldUpdateOperationsInput | string | null | runtime.Types.Skip
+  logo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null | runtime.Types.Skip
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string | runtime.Types.Skip
+  metadata?: Prisma.NullableStringFieldUpdateOperationsInput | string | null | runtime.Types.Skip
+  members?: Prisma.MemberUncheckedUpdateManyWithoutOrganizationNestedInput | runtime.Types.Skip
+  invitations?: Prisma.InvitationUncheckedUpdateManyWithoutOrganizationNestedInput | runtime.Types.Skip
+  properties?: Prisma.PropertyUncheckedUpdateManyWithoutOrganizationNestedInput | runtime.Types.Skip
+}
+
 export type OrganizationCreateWithoutPropertiesInput = {
   id: string
   name: string
@@ -403,6 +495,7 @@ export type OrganizationCreateWithoutPropertiesInput = {
   metadata?: string | null | runtime.Types.Skip
   members?: Prisma.MemberCreateNestedManyWithoutOrganizationInput | runtime.Types.Skip
   invitations?: Prisma.InvitationCreateNestedManyWithoutOrganizationInput | runtime.Types.Skip
+  activities?: Prisma.ActivityCreateNestedManyWithoutOrganizationInput | runtime.Types.Skip
 }
 
 export type OrganizationUncheckedCreateWithoutPropertiesInput = {
@@ -414,6 +507,7 @@ export type OrganizationUncheckedCreateWithoutPropertiesInput = {
   metadata?: string | null | runtime.Types.Skip
   members?: Prisma.MemberUncheckedCreateNestedManyWithoutOrganizationInput | runtime.Types.Skip
   invitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutOrganizationInput | runtime.Types.Skip
+  activities?: Prisma.ActivityUncheckedCreateNestedManyWithoutOrganizationInput | runtime.Types.Skip
 }
 
 export type OrganizationCreateOrConnectWithoutPropertiesInput = {
@@ -441,6 +535,7 @@ export type OrganizationUpdateWithoutPropertiesInput = {
   metadata?: Prisma.NullableStringFieldUpdateOperationsInput | string | null | runtime.Types.Skip
   members?: Prisma.MemberUpdateManyWithoutOrganizationNestedInput | runtime.Types.Skip
   invitations?: Prisma.InvitationUpdateManyWithoutOrganizationNestedInput | runtime.Types.Skip
+  activities?: Prisma.ActivityUpdateManyWithoutOrganizationNestedInput | runtime.Types.Skip
 }
 
 export type OrganizationUncheckedUpdateWithoutPropertiesInput = {
@@ -452,6 +547,7 @@ export type OrganizationUncheckedUpdateWithoutPropertiesInput = {
   metadata?: Prisma.NullableStringFieldUpdateOperationsInput | string | null | runtime.Types.Skip
   members?: Prisma.MemberUncheckedUpdateManyWithoutOrganizationNestedInput | runtime.Types.Skip
   invitations?: Prisma.InvitationUncheckedUpdateManyWithoutOrganizationNestedInput | runtime.Types.Skip
+  activities?: Prisma.ActivityUncheckedUpdateManyWithoutOrganizationNestedInput | runtime.Types.Skip
 }
 
 export type OrganizationCreateWithoutMembersInput = {
@@ -463,6 +559,7 @@ export type OrganizationCreateWithoutMembersInput = {
   metadata?: string | null | runtime.Types.Skip
   invitations?: Prisma.InvitationCreateNestedManyWithoutOrganizationInput | runtime.Types.Skip
   properties?: Prisma.PropertyCreateNestedManyWithoutOrganizationInput | runtime.Types.Skip
+  activities?: Prisma.ActivityCreateNestedManyWithoutOrganizationInput | runtime.Types.Skip
 }
 
 export type OrganizationUncheckedCreateWithoutMembersInput = {
@@ -474,6 +571,7 @@ export type OrganizationUncheckedCreateWithoutMembersInput = {
   metadata?: string | null | runtime.Types.Skip
   invitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutOrganizationInput | runtime.Types.Skip
   properties?: Prisma.PropertyUncheckedCreateNestedManyWithoutOrganizationInput | runtime.Types.Skip
+  activities?: Prisma.ActivityUncheckedCreateNestedManyWithoutOrganizationInput | runtime.Types.Skip
 }
 
 export type OrganizationCreateOrConnectWithoutMembersInput = {
@@ -501,6 +599,7 @@ export type OrganizationUpdateWithoutMembersInput = {
   metadata?: Prisma.NullableStringFieldUpdateOperationsInput | string | null | runtime.Types.Skip
   invitations?: Prisma.InvitationUpdateManyWithoutOrganizationNestedInput | runtime.Types.Skip
   properties?: Prisma.PropertyUpdateManyWithoutOrganizationNestedInput | runtime.Types.Skip
+  activities?: Prisma.ActivityUpdateManyWithoutOrganizationNestedInput | runtime.Types.Skip
 }
 
 export type OrganizationUncheckedUpdateWithoutMembersInput = {
@@ -512,6 +611,7 @@ export type OrganizationUncheckedUpdateWithoutMembersInput = {
   metadata?: Prisma.NullableStringFieldUpdateOperationsInput | string | null | runtime.Types.Skip
   invitations?: Prisma.InvitationUncheckedUpdateManyWithoutOrganizationNestedInput | runtime.Types.Skip
   properties?: Prisma.PropertyUncheckedUpdateManyWithoutOrganizationNestedInput | runtime.Types.Skip
+  activities?: Prisma.ActivityUncheckedUpdateManyWithoutOrganizationNestedInput | runtime.Types.Skip
 }
 
 export type OrganizationCreateWithoutInvitationsInput = {
@@ -523,6 +623,7 @@ export type OrganizationCreateWithoutInvitationsInput = {
   metadata?: string | null | runtime.Types.Skip
   members?: Prisma.MemberCreateNestedManyWithoutOrganizationInput | runtime.Types.Skip
   properties?: Prisma.PropertyCreateNestedManyWithoutOrganizationInput | runtime.Types.Skip
+  activities?: Prisma.ActivityCreateNestedManyWithoutOrganizationInput | runtime.Types.Skip
 }
 
 export type OrganizationUncheckedCreateWithoutInvitationsInput = {
@@ -534,6 +635,7 @@ export type OrganizationUncheckedCreateWithoutInvitationsInput = {
   metadata?: string | null | runtime.Types.Skip
   members?: Prisma.MemberUncheckedCreateNestedManyWithoutOrganizationInput | runtime.Types.Skip
   properties?: Prisma.PropertyUncheckedCreateNestedManyWithoutOrganizationInput | runtime.Types.Skip
+  activities?: Prisma.ActivityUncheckedCreateNestedManyWithoutOrganizationInput | runtime.Types.Skip
 }
 
 export type OrganizationCreateOrConnectWithoutInvitationsInput = {
@@ -561,6 +663,7 @@ export type OrganizationUpdateWithoutInvitationsInput = {
   metadata?: Prisma.NullableStringFieldUpdateOperationsInput | string | null | runtime.Types.Skip
   members?: Prisma.MemberUpdateManyWithoutOrganizationNestedInput | runtime.Types.Skip
   properties?: Prisma.PropertyUpdateManyWithoutOrganizationNestedInput | runtime.Types.Skip
+  activities?: Prisma.ActivityUpdateManyWithoutOrganizationNestedInput | runtime.Types.Skip
 }
 
 export type OrganizationUncheckedUpdateWithoutInvitationsInput = {
@@ -572,6 +675,7 @@ export type OrganizationUncheckedUpdateWithoutInvitationsInput = {
   metadata?: Prisma.NullableStringFieldUpdateOperationsInput | string | null | runtime.Types.Skip
   members?: Prisma.MemberUncheckedUpdateManyWithoutOrganizationNestedInput | runtime.Types.Skip
   properties?: Prisma.PropertyUncheckedUpdateManyWithoutOrganizationNestedInput | runtime.Types.Skip
+  activities?: Prisma.ActivityUncheckedUpdateManyWithoutOrganizationNestedInput | runtime.Types.Skip
 }
 
 
@@ -583,12 +687,14 @@ export type OrganizationCountOutputType = {
   members: number
   invitations: number
   properties: number
+  activities: number
 }
 
 export type OrganizationCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   members?: boolean | OrganizationCountOutputTypeCountMembersArgs
   invitations?: boolean | OrganizationCountOutputTypeCountInvitationsArgs
   properties?: boolean | OrganizationCountOutputTypeCountPropertiesArgs
+  activities?: boolean | OrganizationCountOutputTypeCountActivitiesArgs
 }
 
 /**
@@ -622,6 +728,13 @@ export type OrganizationCountOutputTypeCountPropertiesArgs<ExtArgs extends runti
   where?: Prisma.PropertyWhereInput | runtime.Types.Skip
 }
 
+/**
+ * OrganizationCountOutputType without action
+ */
+export type OrganizationCountOutputTypeCountActivitiesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ActivityWhereInput | runtime.Types.Skip
+}
+
 
 export type OrganizationSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean | runtime.Types.Skip
@@ -633,6 +746,7 @@ export type OrganizationSelect<ExtArgs extends runtime.Types.Extensions.Internal
   members?: boolean | Prisma.Organization$membersArgs<ExtArgs> | runtime.Types.Skip
   invitations?: boolean | Prisma.Organization$invitationsArgs<ExtArgs> | runtime.Types.Skip
   properties?: boolean | Prisma.Organization$propertiesArgs<ExtArgs> | runtime.Types.Skip
+  activities?: boolean | Prisma.Organization$activitiesArgs<ExtArgs> | runtime.Types.Skip
   _count?: boolean | Prisma.OrganizationCountOutputTypeDefaultArgs<ExtArgs> | runtime.Types.Skip
 }, ExtArgs["result"]["organization"]>
 
@@ -668,6 +782,7 @@ export type OrganizationInclude<ExtArgs extends runtime.Types.Extensions.Interna
   members?: boolean | Prisma.Organization$membersArgs<ExtArgs> | runtime.Types.Skip
   invitations?: boolean | Prisma.Organization$invitationsArgs<ExtArgs> | runtime.Types.Skip
   properties?: boolean | Prisma.Organization$propertiesArgs<ExtArgs> | runtime.Types.Skip
+  activities?: boolean | Prisma.Organization$activitiesArgs<ExtArgs> | runtime.Types.Skip
   _count?: boolean | Prisma.OrganizationCountOutputTypeDefaultArgs<ExtArgs> | runtime.Types.Skip
 }
 export type OrganizationIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -679,6 +794,7 @@ export type $OrganizationPayload<ExtArgs extends runtime.Types.Extensions.Intern
     members: Prisma.$MemberPayload<ExtArgs>[]
     invitations: Prisma.$InvitationPayload<ExtArgs>[]
     properties: Prisma.$PropertyPayload<ExtArgs>[]
+    activities: Prisma.$ActivityPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1084,6 +1200,7 @@ export interface Prisma__OrganizationClient<T, Null = never, ExtArgs extends run
   members<T extends Prisma.Organization$membersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$membersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MemberPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   invitations<T extends Prisma.Organization$invitationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$invitationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InvitationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   properties<T extends Prisma.Organization$propertiesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$propertiesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PropertyPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  activities<T extends Prisma.Organization$activitiesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$activitiesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ActivityPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1585,6 +1702,30 @@ export type Organization$propertiesArgs<ExtArgs extends runtime.Types.Extensions
   take?: number | runtime.Types.Skip
   skip?: number | runtime.Types.Skip
   distinct?: Prisma.PropertyScalarFieldEnum | Prisma.PropertyScalarFieldEnum[] | runtime.Types.Skip
+}
+
+/**
+ * Organization.activities
+ */
+export type Organization$activitiesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Activity
+   */
+  select?: Prisma.ActivitySelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Activity
+   */
+  omit?: Prisma.ActivityOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ActivityInclude<ExtArgs> | null
+  where?: Prisma.ActivityWhereInput | runtime.Types.Skip
+  orderBy?: Prisma.ActivityOrderByWithRelationInput | Prisma.ActivityOrderByWithRelationInput[] | runtime.Types.Skip
+  cursor?: Prisma.ActivityWhereUniqueInput | runtime.Types.Skip
+  take?: number | runtime.Types.Skip
+  skip?: number | runtime.Types.Skip
+  distinct?: Prisma.ActivityScalarFieldEnum | Prisma.ActivityScalarFieldEnum[] | runtime.Types.Skip
 }
 
 /**

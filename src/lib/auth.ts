@@ -19,7 +19,7 @@ export const auth = betterAuth({
     organization({
       ac,
       roles,
+      autoCreateOrganizationOnSignUp: true,
     }),
   ],
 });
-

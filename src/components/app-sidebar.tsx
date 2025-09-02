@@ -26,6 +26,7 @@ import {
   AlertCircle,
   Smartphone,
   User,
+  HistoryIcon,
 } from "lucide-react";
 
 import {
@@ -141,6 +142,11 @@ const systemNavigation: NavigationItem[] = [
     title: "Access Control",
     url: "/access-control",
     icon: Shield,
+  },
+  {
+    title: "Activity Log",
+    url: "/activity-log",
+    icon: HistoryIcon,
   },
   {
     title: "Settings",

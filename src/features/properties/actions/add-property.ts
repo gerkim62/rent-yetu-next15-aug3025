@@ -1,3 +1,5 @@
+"use server"
+
 import actionClient from "@/lib/safe-action";
 import { authorize } from "@/lib/safe-action/middlewares";
 import { addPropertySchema } from "../schemas/add-property";

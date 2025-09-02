@@ -12,8 +12,9 @@ Rent Yetu - Property Management System
 ✔ Implement auth UI components @auth @high @done(25-09-01 19:49)
 ✔ Configure better-auth integration @auth @high @done(25-09-01 19:49)
 ✔ Setup Google OAuth authentication @auth @high @done(25-09-01 20:09)
-☐ Implement access control system @auth @medium
-☐ Add role-based permissions (landlord/tenant/admin) @auth @medium
+✔ Implement access control system @auth @medium @done(25-09-02 17:47)
+✔ Add role-based permissions (landlord/tenant/admin) @auth @medium @done(25-09-02 17:47)
+✔ Create activity log @done(25-09-02 17:50)
 
 ## Database Schema +database
 ✔ Design properties table schema @database @high @done(25-09-02 14:20)
@@ -27,13 +28,12 @@ Rent Yetu - Property Management System
 ☐ Setup database relationships and constraints @database @medium
 
 ## Property Management +properties
-☐ Create add/edit property form @properties @high
-☐ Create property listing page @properties @high
+✔ Create add/edit property form @properties @high @done(25-09-02 17:47)
+✔ Create property listing page @properties @high @done(25-09-02 17:48)
 ☐ Implement property switcher for dashboard @properties @high
 ☐ Add units management to properties @properties @high
 ☐ Create tenant assignment to units (1 per unit) @properties @high
 ☐ Implement tenant shifting functionality @properties @medium
-☐ Add property image upload @properties @low
 
 ## Communication System +communication
 ☐ Integrate SMS service provider @communication @high
@@ -74,7 +74,7 @@ Rent Yetu - Property Management System
 ☐ Create expense reporting @expenses @low
 
 ## Dashboard +dashboard
-☐ Create main dashboard layout @dashboard @high
+✔ Create main dashboard layout @dashboard @high @done(25-09-02 17:48)
 ☐ Add property switcher component @dashboard @high
 ☐ Display arrears summary (count, total amount) @dashboard @high
 ☐ Display advance payments summary @dashboard @high

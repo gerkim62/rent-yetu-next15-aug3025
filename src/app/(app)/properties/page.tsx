@@ -19,6 +19,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { MoreHorizontal, Plus, Building, Home, Users } from "lucide-react";
 import Link from "next/link";
+import { UpsertPropertyModal } from "@/features/properties/components/upsert";
 
 // Hardcoded properties data
 const properties = [
@@ -83,10 +84,12 @@ export default function PropertiesPage() {
             <Plus className="mr-2 h-4 w-4" />
             Add Unit
           </Button>
-          <Button className="w-full sm:w-auto">
-            <Plus className="mr-2 h-4 w-4" />
-            Add Property
-          </Button>
+          <UpsertPropertyModal>
+            <Button className="w-full sm:w-auto">
+              <Plus className="mr-2 h-4 w-4" />
+              Add Property
+            </Button>
+          </UpsertPropertyModal>
         </div>
       </div>
 

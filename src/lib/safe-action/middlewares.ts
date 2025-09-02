@@ -2,16 +2,15 @@ import "server-only";
 
 import { AccessControl } from "better-auth/plugins/access";
 import { createMiddleware } from "next-safe-action";
-import { headers } from "next/headers";
-import { auth } from "../auth";
+import {
+  getActiveMember,
+  getHasPermission,
+  getServerSession,
+} from "../cached-auth-fns";
 
 export const authenticate = createMiddleware().define(async ({ next }) => {
-  const requestHeaders = await headers();
-
   // Execute auth calls in parallel for better performance
-  const [session] = await Promise.all([
-    auth.api.getSession({ headers: requestHeaders }),
-  ]);
+  const session = await getServerSession();
 
   return next({
     ctx: {
@@ -24,16 +23,9 @@ export const authorize = function (statements: AccessControl["statements"]) {
   return createMiddleware().define(async ({ next }) => {
     try {
       console.log("Authorizing user...", statements);
-      const requestHeaders = await headers();
-      const hasPermissionPromise = auth.api.hasPermission({
-        headers: requestHeaders,
-        body: {
-          permissions: statements,
-        },
-      });
-      const organizationPromise = auth.api.getActiveMember({
-        headers: requestHeaders,
-      });
+
+      const hasPermissionPromise = getHasPermission(statements);
+      const organizationPromise = getActiveMember();
 
       console.log("promises loading");
 
@@ -41,8 +33,6 @@ export const authorize = function (statements: AccessControl["statements"]) {
         hasPermissionPromise,
         organizationPromise,
       ]);
-
-      console.log({ permitted, organization });
 
       return next({
         ctx: {

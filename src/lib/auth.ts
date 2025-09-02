@@ -3,6 +3,7 @@ import { prismaAdapter } from "better-auth/adapters/prisma";
 import { organization } from "better-auth/plugins";
 import env from "@/env";
 import { prisma } from "./prisma";
+import { roles, ac } from "./permissions";
 
 export const auth = betterAuth({
   database: prismaAdapter(prisma, {
@@ -14,5 +15,11 @@ export const auth = betterAuth({
       clientSecret: env.GOOGLE_CLIENT_SECRET,
     },
   },
-  plugins: [organization()],
+  plugins: [
+    organization({
+      ac,
+      roles,
+    }),
+  ],
 });
+

@@ -2,6 +2,10 @@
 
 2. adding property, adding units to property, adding tenants to units (1 tenant per unit)
    shifting one tenant.
+   property has
+      - name
+      - location name
+      - units cou
 
 3. sending sms to tenants
    custom, rent due

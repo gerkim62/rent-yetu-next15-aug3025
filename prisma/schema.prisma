@@ -1,4 +1,3 @@
-
 generator client {
   provider        = "prisma-client"
   output          = "../src/prisma.gen"
@@ -22,6 +21,7 @@ model User {
   accounts      Account[]
   members       Member[]
   invitations   Invitation[]
+  activities       Activity[]
 
   @@map("user")
 }

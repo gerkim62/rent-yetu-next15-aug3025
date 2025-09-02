@@ -1,0 +1,40 @@
+export default function SettingsPage() {
+  return (
+    <div className="space-y-6">
+      <div>
+        <h1 className="text-3xl font-bold tracking-tight">Settings</h1>
+        <p className="text-muted-foreground">
+          Configure your application preferences
+        </p>
+      </div>
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div className="p-6 border rounded-lg">
+          <h3 className="text-lg font-semibold mb-2">SMS Configuration</h3>
+          <p className="text-sm text-muted-foreground">
+            Configure SMS provider and settings
+          </p>
+        </div>
+        <div className="p-6 border rounded-lg">
+          <h3 className="text-lg font-semibold mb-2">Reminder Settings</h3>
+          <p className="text-sm text-muted-foreground">
+            Set up automatic rent reminders
+          </p>
+        </div>
+        <div className="p-6 border rounded-lg">
+          <h3 className="text-lg font-semibold mb-2">
+            Notification Preferences
+          </h3>
+          <p className="text-sm text-muted-foreground">
+            Manage notification settings
+          </p>
+        </div>
+        <div className="p-6 border rounded-lg">
+          <h3 className="text-lg font-semibold mb-2">General Settings</h3>
+          <p className="text-sm text-muted-foreground">
+            General application settings
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+}

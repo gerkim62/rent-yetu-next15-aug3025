@@ -302,7 +302,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   };
 
   const isParentActive = (items: any[]) => {
-    return items.some(item => isActive(item.url));
+    return items.some((item) => isActive(item.url));
   };
 
   return (
@@ -310,7 +310,11 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
       <SidebarHeader className="p-4">
         <SidebarMenu>
           <SidebarMenuItem>
-            <SidebarMenuButton size="lg" asChild className="hover:bg-sidebar-accent">
+            <SidebarMenuButton
+              size="lg"
+              asChild
+              className="hover:bg-sidebar-accent"
+            >
               <Link href="/">
                 <div className="flex aspect-square size-8 items-center justify-center rounded-lg bg-sidebar-primary text-sidebar-primary-foreground">
                   <Building2 className="size-4" />
@@ -337,11 +341,12 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
                   {item.items ? (
                     <Collapsible defaultOpen={isParentActive(item.items)}>
                       <CollapsibleTrigger asChild>
-                        <SidebarMenuButton 
+                        <SidebarMenuButton
                           tooltip={item.title}
                           className={cn(
                             "w-full justify-start px-3 py-2 text-left font-medium transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
-                            isParentActive(item.items) && "bg-sidebar-accent text-sidebar-accent-foreground"
+                            isParentActive(item.items) &&
+                              "bg-sidebar-accent text-sidebar-accent-foreground"
                           )}
                         >
                           {item.icon && <item.icon className="mr-3 h-4 w-4" />}
@@ -353,15 +358,18 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
                         <SidebarMenuSub className="ml-4 space-y-1 border-l border-sidebar-border pl-4">
                           {item.items.map((subItem) => (
                             <SidebarMenuSubItem key={subItem.title}>
-                              <SidebarMenuSubButton 
+                              <SidebarMenuSubButton
                                 asChild
                                 className={cn(
                                   "w-full justify-start px-3 py-2 text-sm transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
-                                  isActive(subItem.url) && "bg-sidebar-accent text-sidebar-accent-foreground font-medium"
+                                  isActive(subItem.url) &&
+                                    "bg-sidebar-accent text-sidebar-accent-foreground font-medium"
                                 )}
                               >
                                 <Link href={subItem.url as any}>
-                                  {subItem.icon && <subItem.icon className="mr-3 h-4 w-4" />}
+                                  {subItem.icon && (
+                                    <subItem.icon className="mr-3 h-4 w-4" />
+                                  )}
                                   <span>{subItem.title}</span>
                                 </Link>
                               </SidebarMenuSubButton>
@@ -371,12 +379,13 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
                       </CollapsibleContent>
                     </Collapsible>
                   ) : (
-                    <SidebarMenuButton 
-                      asChild 
+                    <SidebarMenuButton
+                      asChild
                       tooltip={item.title}
                       className={cn(
                         "w-full justify-start px-3 py-2 text-left font-medium transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
-                        isActive(item.url!) && "bg-sidebar-accent text-sidebar-accent-foreground"
+                        isActive(item.url!) &&
+                          "bg-sidebar-accent text-sidebar-accent-foreground"
                       )}
                     >
                       <Link href={item.url! as any}>

@@ -25,6 +25,7 @@ import {
   FileDown,
   AlertCircle,
   Smartphone,
+  User,
 } from "lucide-react";
 
 import {
@@ -42,6 +43,7 @@ import {
   SidebarMenuSubButton,
   SidebarMenuSubItem,
   SidebarRail,
+  SidebarSeparator,
 } from "@/components/ui/sidebar";
 import {
   Collapsible,
@@ -50,215 +52,91 @@ import {
 } from "@/components/ui/collapsible";
 import { cn } from "@/lib/utils";
 
-// Define types for navigation items
 interface NavigationItem {
   title: string;
   url?: string;
   icon: React.ComponentType<{ className?: string }>;
   items?: NavigationSubItem[];
+  badge?: string;
 }
 
 interface NavigationSubItem {
   title: string;
   url: string;
-  icon: React.ComponentType<{ className?: string }>;
+  icon?: React.ComponentType<{ className?: string }>;
+  badge?: string;
 }
 
-// Define navigation items with nesting support
-const navigationItems: NavigationItem[] = [
-  {
-    title: "Dashboard",
-    url: "/",
-    icon: Home,
-  },
+// Property management items
+const propertyNavigation: NavigationItem[] = [
   {
     title: "Properties",
     icon: Building2,
     items: [
-      {
-        title: "View Properties",
-        url: "/properties",
-        icon: Building2,
-      },
-      {
-        title: "Add Property",
-        url: "/properties/add",
-        icon: Plus,
-      },
-      {
-        title: "Manage Units",
-        url: "/properties/units",
-        icon: Home,
-      },
+      { title: "All Properties", url: "/properties", icon: Building2 },
+      { title: "Add Property", url: "/properties/add", icon: Plus },
+      { title: "Units", url: "/properties/units", icon: Home },
     ],
   },
   {
     title: "Tenants",
     icon: Users,
     items: [
-      {
-        title: "All Tenants",
-        url: "/tenants",
-        icon: Users,
-      },
-      {
-        title: "Add Tenant",
-        url: "/tenants/add",
-        icon: UserPlus,
-      },
-      {
-        title: "Shift Tenant",
-        url: "/tenants/shift",
-        icon: Users,
-      },
+      { title: "All Tenants", url: "/tenants" },
+      { title: "Add Tenant", url: "/tenants/add" },
+      { title: "Tenant Transfer", url: "/tenants/transfer" },
     ],
   },
+];
+
+// Financial management items - converted to flat structure
+const financialNavigation: NavigationItem[] = [
+  {
+    title: "Invoices",
+    url: "/invoices",
+    icon: FileText,
+  },
+  {
+    title: "Payments",
+    url: "/payments",
+    icon: CreditCard,
+  },
+  {
+    title: "Expenses",
+    url: "/expenses",
+    icon: Receipt,
+  },
+  {
+    title: "Reports",
+    url: "/reports",
+    icon: BarChart3,
+  },
+];
+
+// Operations items
+const operationsNavigation: NavigationItem[] = [
   {
     title: "Communications",
     icon: MessageSquare,
     items: [
-      {
-        title: "Send SMS",
-        url: "/communications/sms",
-        icon: Smartphone,
-      },
-      {
-        title: "Rent Reminders",
-        url: "/communications/rent-reminders",
-        icon: AlertCircle,
-      },
-      {
-        title: "Custom Messages",
-        url: "/communications/custom",
-        icon: Send,
-      },
-    ],
-  },
-  {
-    title: "Invoices",
-    icon: FileText,
-    items: [
-      {
-        title: "All Invoices",
-        url: "/invoices",
-        icon: FileText,
-      },
-      {
-        title: "Generate Invoice",
-        url: "/invoices/generate",
-        icon: Plus,
-      },
-      {
-        title: "Bulk Invoicing",
-        url: "/invoices/bulk",
-        icon: Receipt,
-      },
-      {
-        title: "Download Invoices",
-        url: "/invoices/download",
-        icon: FileDown,
-      },
+      { title: "Send Messages", url: "/communications/send" },
+      { title: "Rent Reminders", url: "/communications/reminders" },
+      { title: "Templates", url: "/communications/templates" },
     ],
   },
   {
     title: "Maintenance",
     icon: Wrench,
     items: [
-      {
-        title: "Requests",
-        url: "/maintenance/requests",
-        icon: Wrench,
-      },
-      {
-        title: "Create Request",
-        url: "/maintenance/create",
-        icon: Plus,
-      },
-      {
-        title: "Property Maintenance",
-        url: "/maintenance/property",
-        icon: Building2,
-      },
-      {
-        title: "Unit Maintenance",
-        url: "/maintenance/unit",
-        icon: Home,
-      },
+      { title: "Requests", url: "/maintenance/requests" },
+      { title: "Create Request", url: "/maintenance/create" },
+      { title: "Scheduled", url: "/maintenance/scheduled" },
     ],
   },
-  {
-    title: "Payments",
-    icon: CreditCard,
-    items: [
-      {
-        title: "All Payments",
-        url: "/payments",
-        icon: CreditCard,
-      },
-      {
-        title: "Record Payment",
-        url: "/payments/record",
-        icon: Plus,
-      },
-      {
-        title: "Bulk Payments",
-        url: "/payments/bulk",
-        icon: DollarSign,
-      },
-      {
-        title: "Arrears",
-        url: "/payments/arrears",
-        icon: AlertCircle,
-      },
-      {
-        title: "Advance Payments",
-        url: "/payments/advance",
-        icon: TrendingUp,
-      },
-    ],
-  },
-  {
-    title: "Expenses",
-    icon: Receipt,
-    items: [
-      {
-        title: "All Expenses",
-        url: "/expenses",
-        icon: Receipt,
-      },
-      {
-        title: "Add Expense",
-        url: "/expenses/add",
-        icon: Plus,
-      },
-      {
-        title: "Recurring Expenses",
-        url: "/expenses/recurring",
-        icon: Calendar,
-      },
-    ],
-  },
-  {
-    title: "Reports",
-    icon: BarChart3,
-    items: [
-      {
-        title: "Financial Reports",
-        url: "/reports/financial",
-        icon: DollarSign,
-      },
-      {
-        title: "Property Reports",
-        url: "/reports/property",
-        icon: Building2,
-      },
-      {
-        title: "Tenant Reports",
-        url: "/reports/tenant",
-        icon: Users,
-      },
-    ],
-  },
+];
+
+// System items
+const systemNavigation: NavigationItem[] = [
   {
     title: "Access Control",
     url: "/access-control",
@@ -266,31 +144,10 @@ const navigationItems: NavigationItem[] = [
   },
   {
     title: "Settings",
+    url: "/settings",
     icon: Settings,
-    items: [
-      {
-        title: "SMS Configuration",
-        url: "/settings/sms",
-        icon: Smartphone,
-      },
-      {
-        title: "Reminder Settings",
-        url: "/settings/reminders",
-        icon: AlertCircle,
-      },
-      {
-        title: "Notification Preferences",
-        url: "/settings/notifications",
-        icon: MessageSquare,
-      },
-      {
-        title: "General Settings",
-        url: "/settings/general",
-        icon: Settings,
-      },
-    ],
   },
-] as const;
+];
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   const pathname = usePathname();
@@ -306,23 +163,110 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
     return items.some((item) => isActive(item.url));
   };
 
+  const renderNavigationGroup = (items: NavigationItem[]) => (
+    <SidebarMenu className="gap-1">
+      {items.map((item) => (
+        <SidebarMenuItem key={item.title}>
+          {item.items ? (
+            <Collapsible
+              defaultOpen={isParentActive(item.items)}
+              className="group/collapsible"
+            >
+              <CollapsibleTrigger asChild>
+                <SidebarMenuButton
+                  tooltip={item.title}
+                  className={cn(
+                    "w-full justify-between font-medium",
+                    isParentActive(item.items) &&
+                      "bg-sidebar-accent text-sidebar-accent-foreground"
+                  )}
+                >
+                  <div className="flex items-center gap-3">
+                    <item.icon className="size-4" />
+                    <span>{item.title}</span>
+                  </div>
+                  <ChevronRight className="size-4 transition-transform duration-200 group-data-[state=open]/collapsible:rotate-90" />
+                </SidebarMenuButton>
+              </CollapsibleTrigger>
+              <CollapsibleContent>
+                <SidebarMenuSub className="ml-6 mt-1 space-y-0.5 border-l border-sidebar-border/50 pl-4">
+                  {item.items.map((subItem) => (
+                    <SidebarMenuSubItem key={subItem.title}>
+                      <SidebarMenuSubButton
+                        asChild
+                        className={cn(
+                          "h-8 text-sm font-normal",
+                          isActive(subItem.url) &&
+                            "bg-sidebar-accent text-sidebar-accent-foreground font-medium"
+                        )}
+                      >
+                        <Link
+                          href={subItem.url}
+                          className="flex items-center gap-3"
+                        >
+                          {subItem.icon && (
+                            <subItem.icon className="size-3.5" />
+                          )}
+                          <span>{subItem.title}</span>
+                          {subItem.badge && (
+                            <span className="ml-auto text-xs bg-sidebar-accent px-1.5 py-0.5 rounded-full">
+                              {subItem.badge}
+                            </span>
+                          )}
+                        </Link>
+                      </SidebarMenuSubButton>
+                    </SidebarMenuSubItem>
+                  ))}
+                </SidebarMenuSub>
+              </CollapsibleContent>
+            </Collapsible>
+          ) : (
+            <SidebarMenuButton
+              asChild
+              tooltip={item.title}
+              className={cn(
+                "w-full justify-start font-medium",
+                isActive(item.url) &&
+                  "bg-sidebar-accent text-sidebar-accent-foreground"
+              )}
+            >
+              <Link href={item.url || "#"} className="flex items-center gap-3">
+                <item.icon className="size-4" />
+                <span>{item.title}</span>
+                {item.badge && (
+                  <span className="ml-auto text-xs bg-sidebar-accent px-1.5 py-0.5 rounded-full">
+                    {item.badge}
+                  </span>
+                )}
+              </Link>
+            </SidebarMenuButton>
+          )}
+        </SidebarMenuItem>
+      ))}
+    </SidebarMenu>
+  );
+
   return (
-    <Sidebar variant="inset" className="border-r mr-2" {...props}>
-      <SidebarHeader className="p-4">
+    <Sidebar variant="inset" className="border-r" {...props}>
+      <SidebarHeader className="border-b border-sidebar-border">
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton
               size="lg"
               asChild
-              className="hover:bg-sidebar-accent"
+              className="data-[state=open]:bg-sidebar-accent"
             >
-              <Link href="/">
-                <div className="flex aspect-square size-8 items-center justify-center rounded-lg bg-sidebar-primary text-sidebar-primary-foreground">
+              <Link href="/" className="flex items-center gap-3 px-3 py-2">
+                <div className="flex aspect-square size-8 items-center justify-center rounded-md bg-primary text-primary-foreground">
                   <Building2 className="size-4" />
                 </div>
-                <div className="grid flex-1 text-left text-sm leading-tight">
-                  <span className="truncate font-semibold">RentYetu</span>
-                  <span className="truncate text-xs">Property Management</span>
+                <div className="flex flex-col items-start text-sm">
+                  <span className="font-semibold text-sidebar-foreground">
+                    RentYetu
+                  </span>
+                  <span className="text-xs text-sidebar-foreground/70">
+                    Property Management
+                  </span>
                 </div>
               </Link>
             </SidebarMenuButton>
@@ -330,88 +274,73 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         </SidebarMenu>
       </SidebarHeader>
 
-      <SidebarContent className="px-2">
-        <SidebarGroup>
-          <SidebarGroupLabel className="px-2 py-2 text-xs font-semibold text-sidebar-foreground/70">
-            Navigation
+      <SidebarContent className="gap-0">
+        {/* Property Management */}
+        <SidebarGroup className="py-4">
+          <SidebarGroupLabel className="px-2 text-xs font-medium text-sidebar-foreground/70 uppercase tracking-wider">
+            Property Management
           </SidebarGroupLabel>
           <SidebarGroupContent>
-            <SidebarMenu className="space-y-1">
-              {navigationItems.map((item) => (
-                <SidebarMenuItem key={item.title}>
-                  {item.items ? (
-                    <Collapsible defaultOpen={isParentActive(item.items)}>
-                      <CollapsibleTrigger asChild>
-                        <SidebarMenuButton
-                          tooltip={item.title}
-                          className={cn(
-                            "w-full justify-start px-3 py-2 text-left font-medium transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
-                            isParentActive(item.items) &&
-                              "bg-sidebar-accent text-sidebar-accent-foreground"
-                          )}
-                        >
-                          {item.icon && <item.icon className="mr-3 h-4 w-4" />}
-                          <span className="flex-1">{item.title}</span>
-                          <ChevronRight className="ml-auto h-4 w-4 transition-transform duration-200 group-data-[state=open]/collapsible:rotate-90" />
-                        </SidebarMenuButton>
-                      </CollapsibleTrigger>
-                      <CollapsibleContent>
-                        <SidebarMenuSub className="ml-4 space-y-1 border-l border-sidebar-border pl-4">
-                          {item.items.map((subItem) => (
-                            <SidebarMenuSubItem key={subItem.title}>
-                              <SidebarMenuSubButton
-                                asChild
-                                className={cn(
-                                  "w-full justify-start px-3 py-2 text-sm transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
-                                  isActive(subItem.url) &&
-                                    "bg-sidebar-accent text-sidebar-accent-foreground font-medium"
-                                )}
-                              >
-                                <Link href={subItem.url || "#"}>
-                                  {subItem.icon && (
-                                    <subItem.icon className="mr-3 h-4 w-4" />
-                                  )}
-                                  <span>{subItem.title}</span>
-                                </Link>
-                              </SidebarMenuSubButton>
-                            </SidebarMenuSubItem>
-                          ))}
-                        </SidebarMenuSub>
-                      </CollapsibleContent>
-                    </Collapsible>
-                  ) : (
-                    <SidebarMenuButton
-                      asChild
-                      tooltip={item.title}
-                      className={cn(
-                        "w-full justify-start px-3 py-2 text-left font-medium transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
-                        isActive(item.url) &&
-                          "bg-sidebar-accent text-sidebar-accent-foreground"
-                      )}
-                    >
-                      <Link href={item.url || "#"}>
-                        {item.icon && <item.icon className="mr-3 h-4 w-4" />}
-                        <span>{item.title}</span>
-                      </Link>
-                    </SidebarMenuButton>
-                  )}
-                </SidebarMenuItem>
-              ))}
-            </SidebarMenu>
+            {renderNavigationGroup(propertyNavigation)}
+          </SidebarGroupContent>
+        </SidebarGroup>
+
+        <SidebarSeparator className="mx-4" />
+
+        {/* Financial Management */}
+        <SidebarGroup className="py-4">
+          <SidebarGroupLabel className="px-2 text-xs font-medium text-sidebar-foreground/70 uppercase tracking-wider">
+            Financial
+          </SidebarGroupLabel>
+          <SidebarGroupContent>
+            {renderNavigationGroup(financialNavigation)}
+          </SidebarGroupContent>
+        </SidebarGroup>
+
+        <SidebarSeparator className="mx-4" />
+
+        {/* Operations */}
+        <SidebarGroup className="py-4">
+          <SidebarGroupLabel className="px-2 text-xs font-medium text-sidebar-foreground/70 uppercase tracking-wider">
+            Operations
+          </SidebarGroupLabel>
+          <SidebarGroupContent>
+            {renderNavigationGroup(operationsNavigation)}
+          </SidebarGroupContent>
+        </SidebarGroup>
+
+        <SidebarSeparator className="mx-4" />
+
+        {/* System */}
+        <SidebarGroup className="py-4">
+          <SidebarGroupLabel className="px-2 text-xs font-medium text-sidebar-foreground/70 uppercase tracking-wider">
+            System
+          </SidebarGroupLabel>
+          <SidebarGroupContent>
+            {renderNavigationGroup(systemNavigation)}
           </SidebarGroupContent>
         </SidebarGroup>
       </SidebarContent>
 
-      <SidebarFooter className="p-4">
+      <SidebarFooter className="border-t border-sidebar-border p-4">
         <SidebarMenu>
           <SidebarMenuItem>
-            <SidebarMenuButton size="lg" className="hover:bg-sidebar-accent">
-              <div className="flex aspect-square size-8 items-center justify-center rounded-lg bg-sidebar-accent text-sidebar-accent-foreground">
-                <Users className="size-4" />
-              </div>
-              <div className="grid flex-1 text-left text-sm leading-tight">
-                <span className="truncate font-semibold">User Name</span>
-                <span className="truncate text-xs">user@example.com</span>
+            <SidebarMenuButton
+              size="lg"
+              className="data-[state=open]:bg-sidebar-accent"
+            >
+              <div className="flex items-center gap-3">
+                <div className="flex aspect-square size-8 items-center justify-center rounded-md bg-sidebar-accent text-sidebar-accent-foreground">
+                  <User className="size-4" />
+                </div>
+                <div className="flex flex-col items-start text-sm">
+                  <span className="font-medium text-sidebar-foreground">
+                    gerkim62
+                  </span>
+                  <span className="text-xs text-sidebar-foreground/70">
+                    Administrator
+                  </span>
+                </div>
               </div>
             </SidebarMenuButton>
           </SidebarMenuItem>

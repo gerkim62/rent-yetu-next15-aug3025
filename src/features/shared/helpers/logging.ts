@@ -12,17 +12,18 @@ export async function logActivity(
 ) {
   console.log("saving activity log", payload);
 
-  const { organizationId, ...data } = payload;
+  const { userId, organizationId, ...rest } = payload;
 
-  // if (organizationId) {
-  //   data.organization = {
-  //     connect: { id: organizationId },
-  //   };
-  // }
+  // Build a properly typed ActivityCreateInput using conditional spreads
+  const data: ActivityCreateInput = {
+    ...rest,
+    ...(userId ? { user: { connect: { id: userId } } } : {}),
+    ...(organizationId
+      ? { organization: { connect: { id: organizationId } } }
+      : {}),
+  };
 
-  const activity = await prisma.activity.create({
-    data,
-  });
+  const activity = await prisma.activity.create({ data });
 
   console.log("activity log saved", activity);
 

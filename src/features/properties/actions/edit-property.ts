@@ -4,7 +4,7 @@ import actionClient from "@/lib/safe-action";
 import { authorize } from "@/lib/safe-action/middlewares";
 import { editPropertySchema } from "../schemas/edit-property";
 import { after } from "next/server";
-import { logActivity } from "@/features/shared/logging";
+import { logActivity } from "@/features/shared/helpers/logging";
 import { prisma } from "@/lib/prisma";
 
 export const editProperty = actionClient
@@ -27,6 +27,7 @@ export const editProperty = actionClient
 
       return {
         success: false,
+        logged: true,
         message: "You are not authorized to perform this action",
       };
     }
@@ -44,6 +45,7 @@ export const editProperty = actionClient
       return {
         success: false,
         message: "Organization not found",
+        logged: true,
       };
     }
 
@@ -71,6 +73,7 @@ export const editProperty = actionClient
       return {
         success: false,
         message: "Property not found or you don't have permission to edit it",
+        logged: true,
       };
     }
 
@@ -104,5 +107,7 @@ export const editProperty = actionClient
       success: true,
       payload: property,
       message: "Property updated successfully",
+      logged: true,
+      pagination: false,
     };
   });

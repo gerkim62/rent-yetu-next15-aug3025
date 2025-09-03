@@ -1,3 +1,4 @@
+import { PaginationMetaSchema } from "@/features/shared/schemas/pagination";
 import {
   createSafeActionClient,
   InferSafeActionFnResult,
@@ -8,10 +9,13 @@ export const ActionOutputSchema = z.union([
     success: z.literal(true),
     message: z.string(),
     payload: z.unknown(),
+    pagination: z.union([PaginationMetaSchema, z.literal(false)]),
+    logged: z.boolean(),
   }),
   z.object({
     success: z.literal(false),
     message: z.string(),
+    logged: z.boolean(),
   }),
 ]);
 
@@ -69,12 +73,10 @@ export function getReadableActionResult(result: Result | undefined) {
   };
 }
 
-function convertFormattedZodErrorToString(
-  formatted: {
-    formErrors: string[];
-    fieldErrors: Record<string, string[]>;
-  }
-): string {
+function convertFormattedZodErrorToString(formatted: {
+  formErrors: string[];
+  fieldErrors: Record<string, string[]>;
+}): string {
   const fieldErrorMessages = Object.entries(formatted.fieldErrors)
     .map(([field, errors]) => `- ${field}: ${errors.join(", ")}`)
     .join("\n");

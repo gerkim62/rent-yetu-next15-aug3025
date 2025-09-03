@@ -53,3 +53,4 @@ export const authorize = function (statements: AccessControl["statements"]) {
     }
   });
 };
+

@@ -1,7 +1,7 @@
 model Activity {
   id     Int    @id @default(autoincrement())
   action String
-  status Status
+  status ActivityStatus
 
   user   User?   @relation(fields: [userId], references: [id])
   userId String? @unique
@@ -17,7 +17,7 @@ model Activity {
   updatedAt DateTime @updatedAt
 }
 
-enum Status {
+enum ActivityStatus {
     UNAUTHORIZED
     SUCCEEDED
     FAILED

@@ -36,7 +36,7 @@ export type ActivitySumAggregateOutputType = {
 export type ActivityMinAggregateOutputType = {
   id: number | null
   action: string | null
-  status: $Enums.Status | null
+  status: $Enums.ActivityStatus | null
   userId: string | null
   organizationId: string | null
   entityType: string | null
@@ -48,7 +48,7 @@ export type ActivityMinAggregateOutputType = {
 export type ActivityMaxAggregateOutputType = {
   id: number | null
   action: string | null
-  status: $Enums.Status | null
+  status: $Enums.ActivityStatus | null
   userId: string | null
   organizationId: string | null
   entityType: string | null
@@ -207,7 +207,7 @@ export type ActivityGroupByArgs<ExtArgs extends runtime.Types.Extensions.Interna
 export type ActivityGroupByOutputType = {
   id: number
   action: string
-  status: $Enums.Status
+  status: $Enums.ActivityStatus
   userId: string | null
   organizationId: string | null
   entityType: string | null
@@ -243,7 +243,7 @@ export type ActivityWhereInput = {
   NOT?: Prisma.ActivityWhereInput | Prisma.ActivityWhereInput[] | runtime.Types.Skip
   id?: Prisma.IntFilter<"Activity"> | number | runtime.Types.Skip
   action?: Prisma.StringFilter<"Activity"> | string | runtime.Types.Skip
-  status?: Prisma.EnumStatusFilter<"Activity"> | $Enums.Status | runtime.Types.Skip
+  status?: Prisma.EnumActivityStatusFilter<"Activity"> | $Enums.ActivityStatus | runtime.Types.Skip
   userId?: Prisma.StringNullableFilter<"Activity"> | string | null | runtime.Types.Skip
   organizationId?: Prisma.StringNullableFilter<"Activity"> | string | null | runtime.Types.Skip
   entityType?: Prisma.StringNullableFilter<"Activity"> | string | null | runtime.Types.Skip
@@ -278,7 +278,7 @@ export type ActivityWhereUniqueInput = Prisma.AtLeast<{
   OR?: Prisma.ActivityWhereInput[] | runtime.Types.Skip
   NOT?: Prisma.ActivityWhereInput | Prisma.ActivityWhereInput[] | runtime.Types.Skip
   action?: Prisma.StringFilter<"Activity"> | string | runtime.Types.Skip
-  status?: Prisma.EnumStatusFilter<"Activity"> | $Enums.Status | runtime.Types.Skip
+  status?: Prisma.EnumActivityStatusFilter<"Activity"> | $Enums.ActivityStatus | runtime.Types.Skip
   entityType?: Prisma.StringNullableFilter<"Activity"> | string | null | runtime.Types.Skip
   entityId?: Prisma.StringNullableFilter<"Activity"> | string | null | runtime.Types.Skip
   metadata?: Prisma.JsonNullableFilter<"Activity"> | runtime.Types.Skip
@@ -312,7 +312,7 @@ export type ActivityScalarWhereWithAggregatesInput = {
   NOT?: Prisma.ActivityScalarWhereWithAggregatesInput | Prisma.ActivityScalarWhereWithAggregatesInput[] | runtime.Types.Skip
   id?: Prisma.IntWithAggregatesFilter<"Activity"> | number | runtime.Types.Skip
   action?: Prisma.StringWithAggregatesFilter<"Activity"> | string | runtime.Types.Skip
-  status?: Prisma.EnumStatusWithAggregatesFilter<"Activity"> | $Enums.Status | runtime.Types.Skip
+  status?: Prisma.EnumActivityStatusWithAggregatesFilter<"Activity"> | $Enums.ActivityStatus | runtime.Types.Skip
   userId?: Prisma.StringNullableWithAggregatesFilter<"Activity"> | string | null | runtime.Types.Skip
   organizationId?: Prisma.StringNullableWithAggregatesFilter<"Activity"> | string | null | runtime.Types.Skip
   entityType?: Prisma.StringNullableWithAggregatesFilter<"Activity"> | string | null | runtime.Types.Skip
@@ -324,7 +324,7 @@ export type ActivityScalarWhereWithAggregatesInput = {
 
 export type ActivityCreateInput = {
   action: string
-  status: $Enums.Status
+  status: $Enums.ActivityStatus
   entityType?: string | null | runtime.Types.Skip
   entityId?: string | null | runtime.Types.Skip
   metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue | runtime.Types.Skip
@@ -337,7 +337,7 @@ export type ActivityCreateInput = {
 export type ActivityUncheckedCreateInput = {
   id?: number | runtime.Types.Skip
   action: string
-  status: $Enums.Status
+  status: $Enums.ActivityStatus
   userId?: string | null | runtime.Types.Skip
   organizationId?: string | null | runtime.Types.Skip
   entityType?: string | null | runtime.Types.Skip
@@ -349,7 +349,7 @@ export type ActivityUncheckedCreateInput = {
 
 export type ActivityUpdateInput = {
   action?: Prisma.StringFieldUpdateOperationsInput | string | runtime.Types.Skip
-  status?: Prisma.EnumStatusFieldUpdateOperationsInput | $Enums.Status | runtime.Types.Skip
+  status?: Prisma.EnumActivityStatusFieldUpdateOperationsInput | $Enums.ActivityStatus | runtime.Types.Skip
   entityType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null | runtime.Types.Skip
   entityId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null | runtime.Types.Skip
   metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue | runtime.Types.Skip
@@ -362,7 +362,7 @@ export type ActivityUpdateInput = {
 export type ActivityUncheckedUpdateInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number | runtime.Types.Skip
   action?: Prisma.StringFieldUpdateOperationsInput | string | runtime.Types.Skip
-  status?: Prisma.EnumStatusFieldUpdateOperationsInput | $Enums.Status | runtime.Types.Skip
+  status?: Prisma.EnumActivityStatusFieldUpdateOperationsInput | $Enums.ActivityStatus | runtime.Types.Skip
   userId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null | runtime.Types.Skip
   organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null | runtime.Types.Skip
   entityType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null | runtime.Types.Skip
@@ -375,7 +375,7 @@ export type ActivityUncheckedUpdateInput = {
 export type ActivityCreateManyInput = {
   id?: number | runtime.Types.Skip
   action: string
-  status: $Enums.Status
+  status: $Enums.ActivityStatus
   userId?: string | null | runtime.Types.Skip
   organizationId?: string | null | runtime.Types.Skip
   entityType?: string | null | runtime.Types.Skip
@@ -387,7 +387,7 @@ export type ActivityCreateManyInput = {
 
 export type ActivityUpdateManyMutationInput = {
   action?: Prisma.StringFieldUpdateOperationsInput | string | runtime.Types.Skip
-  status?: Prisma.EnumStatusFieldUpdateOperationsInput | $Enums.Status | runtime.Types.Skip
+  status?: Prisma.EnumActivityStatusFieldUpdateOperationsInput | $Enums.ActivityStatus | runtime.Types.Skip
   entityType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null | runtime.Types.Skip
   entityId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null | runtime.Types.Skip
   metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue | runtime.Types.Skip
@@ -398,7 +398,7 @@ export type ActivityUpdateManyMutationInput = {
 export type ActivityUncheckedUpdateManyInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number | runtime.Types.Skip
   action?: Prisma.StringFieldUpdateOperationsInput | string | runtime.Types.Skip
-  status?: Prisma.EnumStatusFieldUpdateOperationsInput | $Enums.Status | runtime.Types.Skip
+  status?: Prisma.EnumActivityStatusFieldUpdateOperationsInput | $Enums.ActivityStatus | runtime.Types.Skip
   userId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null | runtime.Types.Skip
   organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null | runtime.Types.Skip
   entityType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null | runtime.Types.Skip
@@ -467,8 +467,8 @@ export type StringFieldUpdateOperationsInput = {
   set?: string | runtime.Types.Skip
 }
 
-export type EnumStatusFieldUpdateOperationsInput = {
-  set?: $Enums.Status | runtime.Types.Skip
+export type EnumActivityStatusFieldUpdateOperationsInput = {
+  set?: $Enums.ActivityStatus | runtime.Types.Skip
 }
 
 export type NullableStringFieldUpdateOperationsInput = {
@@ -573,7 +573,7 @@ export type ActivityUncheckedUpdateManyWithoutOrganizationNestedInput = {
 
 export type ActivityCreateWithoutUserInput = {
   action: string
-  status: $Enums.Status
+  status: $Enums.ActivityStatus
   entityType?: string | null | runtime.Types.Skip
   entityId?: string | null | runtime.Types.Skip
   metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue | runtime.Types.Skip
@@ -585,7 +585,7 @@ export type ActivityCreateWithoutUserInput = {
 export type ActivityUncheckedCreateWithoutUserInput = {
   id?: number | runtime.Types.Skip
   action: string
-  status: $Enums.Status
+  status: $Enums.ActivityStatus
   organizationId?: string | null | runtime.Types.Skip
   entityType?: string | null | runtime.Types.Skip
   entityId?: string | null | runtime.Types.Skip
@@ -626,7 +626,7 @@ export type ActivityScalarWhereInput = {
   NOT?: Prisma.ActivityScalarWhereInput | Prisma.ActivityScalarWhereInput[] | runtime.Types.Skip
   id?: Prisma.IntFilter<"Activity"> | number | runtime.Types.Skip
   action?: Prisma.StringFilter<"Activity"> | string | runtime.Types.Skip
-  status?: Prisma.EnumStatusFilter<"Activity"> | $Enums.Status | runtime.Types.Skip
+  status?: Prisma.EnumActivityStatusFilter<"Activity"> | $Enums.ActivityStatus | runtime.Types.Skip
   userId?: Prisma.StringNullableFilter<"Activity"> | string | null | runtime.Types.Skip
   organizationId?: Prisma.StringNullableFilter<"Activity"> | string | null | runtime.Types.Skip
   entityType?: Prisma.StringNullableFilter<"Activity"> | string | null | runtime.Types.Skip
@@ -638,7 +638,7 @@ export type ActivityScalarWhereInput = {
 
 export type ActivityCreateWithoutOrganizationInput = {
   action: string
-  status: $Enums.Status
+  status: $Enums.ActivityStatus
   entityType?: string | null | runtime.Types.Skip
   entityId?: string | null | runtime.Types.Skip
   metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue | runtime.Types.Skip
@@ -650,7 +650,7 @@ export type ActivityCreateWithoutOrganizationInput = {
 export type ActivityUncheckedCreateWithoutOrganizationInput = {
   id?: number | runtime.Types.Skip
   action: string
-  status: $Enums.Status
+  status: $Enums.ActivityStatus
   userId?: string | null | runtime.Types.Skip
   entityType?: string | null | runtime.Types.Skip
   entityId?: string | null | runtime.Types.Skip
@@ -688,7 +688,7 @@ export type ActivityUpdateManyWithWhereWithoutOrganizationInput = {
 export type ActivityCreateManyUserInput = {
   id?: number | runtime.Types.Skip
   action: string
-  status: $Enums.Status
+  status: $Enums.ActivityStatus
   organizationId?: string | null | runtime.Types.Skip
   entityType?: string | null | runtime.Types.Skip
   entityId?: string | null | runtime.Types.Skip
@@ -699,7 +699,7 @@ export type ActivityCreateManyUserInput = {
 
 export type ActivityUpdateWithoutUserInput = {
   action?: Prisma.StringFieldUpdateOperationsInput | string | runtime.Types.Skip
-  status?: Prisma.EnumStatusFieldUpdateOperationsInput | $Enums.Status | runtime.Types.Skip
+  status?: Prisma.EnumActivityStatusFieldUpdateOperationsInput | $Enums.ActivityStatus | runtime.Types.Skip
   entityType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null | runtime.Types.Skip
   entityId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null | runtime.Types.Skip
   metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue | runtime.Types.Skip
@@ -711,7 +711,7 @@ export type ActivityUpdateWithoutUserInput = {
 export type ActivityUncheckedUpdateWithoutUserInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number | runtime.Types.Skip
   action?: Prisma.StringFieldUpdateOperationsInput | string | runtime.Types.Skip
-  status?: Prisma.EnumStatusFieldUpdateOperationsInput | $Enums.Status | runtime.Types.Skip
+  status?: Prisma.EnumActivityStatusFieldUpdateOperationsInput | $Enums.ActivityStatus | runtime.Types.Skip
   organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null | runtime.Types.Skip
   entityType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null | runtime.Types.Skip
   entityId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null | runtime.Types.Skip
@@ -723,7 +723,7 @@ export type ActivityUncheckedUpdateWithoutUserInput = {
 export type ActivityUncheckedUpdateManyWithoutUserInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number | runtime.Types.Skip
   action?: Prisma.StringFieldUpdateOperationsInput | string | runtime.Types.Skip
-  status?: Prisma.EnumStatusFieldUpdateOperationsInput | $Enums.Status | runtime.Types.Skip
+  status?: Prisma.EnumActivityStatusFieldUpdateOperationsInput | $Enums.ActivityStatus | runtime.Types.Skip
   organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null | runtime.Types.Skip
   entityType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null | runtime.Types.Skip
   entityId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null | runtime.Types.Skip
@@ -735,7 +735,7 @@ export type ActivityUncheckedUpdateManyWithoutUserInput = {
 export type ActivityCreateManyOrganizationInput = {
   id?: number | runtime.Types.Skip
   action: string
-  status: $Enums.Status
+  status: $Enums.ActivityStatus
   userId?: string | null | runtime.Types.Skip
   entityType?: string | null | runtime.Types.Skip
   entityId?: string | null | runtime.Types.Skip
@@ -746,7 +746,7 @@ export type ActivityCreateManyOrganizationInput = {
 
 export type ActivityUpdateWithoutOrganizationInput = {
   action?: Prisma.StringFieldUpdateOperationsInput | string | runtime.Types.Skip
-  status?: Prisma.EnumStatusFieldUpdateOperationsInput | $Enums.Status | runtime.Types.Skip
+  status?: Prisma.EnumActivityStatusFieldUpdateOperationsInput | $Enums.ActivityStatus | runtime.Types.Skip
   entityType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null | runtime.Types.Skip
   entityId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null | runtime.Types.Skip
   metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue | runtime.Types.Skip
@@ -758,7 +758,7 @@ export type ActivityUpdateWithoutOrganizationInput = {
 export type ActivityUncheckedUpdateWithoutOrganizationInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number | runtime.Types.Skip
   action?: Prisma.StringFieldUpdateOperationsInput | string | runtime.Types.Skip
-  status?: Prisma.EnumStatusFieldUpdateOperationsInput | $Enums.Status | runtime.Types.Skip
+  status?: Prisma.EnumActivityStatusFieldUpdateOperationsInput | $Enums.ActivityStatus | runtime.Types.Skip
   userId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null | runtime.Types.Skip
   entityType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null | runtime.Types.Skip
   entityId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null | runtime.Types.Skip
@@ -770,7 +770,7 @@ export type ActivityUncheckedUpdateWithoutOrganizationInput = {
 export type ActivityUncheckedUpdateManyWithoutOrganizationInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number | runtime.Types.Skip
   action?: Prisma.StringFieldUpdateOperationsInput | string | runtime.Types.Skip
-  status?: Prisma.EnumStatusFieldUpdateOperationsInput | $Enums.Status | runtime.Types.Skip
+  status?: Prisma.EnumActivityStatusFieldUpdateOperationsInput | $Enums.ActivityStatus | runtime.Types.Skip
   userId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null | runtime.Types.Skip
   entityType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null | runtime.Types.Skip
   entityId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null | runtime.Types.Skip
@@ -862,7 +862,7 @@ export type $ActivityPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: number
     action: string
-    status: $Enums.Status
+    status: $Enums.ActivityStatus
     userId: string | null
     organizationId: string | null
     entityType: string | null
@@ -1297,7 +1297,7 @@ export interface Prisma__ActivityClient<T, Null = never, ExtArgs extends runtime
 export interface ActivityFieldRefs {
   readonly id: Prisma.FieldRef<"Activity", 'Int'>
   readonly action: Prisma.FieldRef<"Activity", 'String'>
-  readonly status: Prisma.FieldRef<"Activity", 'Status'>
+  readonly status: Prisma.FieldRef<"Activity", 'ActivityStatus'>
   readonly userId: Prisma.FieldRef<"Activity", 'String'>
   readonly organizationId: Prisma.FieldRef<"Activity", 'String'>
   readonly entityType: Prisma.FieldRef<"Activity", 'String'>

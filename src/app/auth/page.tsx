@@ -9,7 +9,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { BackOrHomeBtnSkeleton } from "@/features/shared/components/back-or-home-btn";
-import { app } from "@/features/shared/constants";
+import { app } from "@/features/shared/constants/app";
 import useRedirectUrl from "@/hooks/use-redirect-url";
 import { authClient } from "@/lib/auth-client";
 import dynamic from "next/dynamic";

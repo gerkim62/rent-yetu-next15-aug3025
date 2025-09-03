@@ -94,5 +94,5 @@ export type Member = Prisma.MemberModel
  */
 export type Invitation = Prisma.InvitationModel
 
-export type Status = $Enums.Status
-export const Status = $Enums.Status
+export type ActivityStatus = $Enums.ActivityStatus
+export const ActivityStatus = $Enums.ActivityStatus

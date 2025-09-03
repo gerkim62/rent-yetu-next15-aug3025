@@ -39,11 +39,11 @@ export type StringFilter<$PrismaModel = never> = {
   not?: Prisma.NestedStringFilter<$PrismaModel> | string | runtime.Types.Skip
 }
 
-export type EnumStatusFilter<$PrismaModel = never> = {
-  equals?: $Enums.Status | Prisma.EnumStatusFieldRefInput<$PrismaModel> | runtime.Types.Skip
-  in?: $Enums.Status[] | Prisma.ListEnumStatusFieldRefInput<$PrismaModel> | runtime.Types.Skip
-  notIn?: $Enums.Status[] | Prisma.ListEnumStatusFieldRefInput<$PrismaModel> | runtime.Types.Skip
-  not?: Prisma.NestedEnumStatusFilter<$PrismaModel> | $Enums.Status | runtime.Types.Skip
+export type EnumActivityStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.ActivityStatus | Prisma.EnumActivityStatusFieldRefInput<$PrismaModel> | runtime.Types.Skip
+  in?: $Enums.ActivityStatus[] | Prisma.ListEnumActivityStatusFieldRefInput<$PrismaModel> | runtime.Types.Skip
+  notIn?: $Enums.ActivityStatus[] | Prisma.ListEnumActivityStatusFieldRefInput<$PrismaModel> | runtime.Types.Skip
+  not?: Prisma.NestedEnumActivityStatusFilter<$PrismaModel> | $Enums.ActivityStatus | runtime.Types.Skip
 }
 
 export type StringNullableFilter<$PrismaModel = never> = {
@@ -135,14 +135,14 @@ export type StringWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedStringFilter<$PrismaModel> | runtime.Types.Skip
 }
 
-export type EnumStatusWithAggregatesFilter<$PrismaModel = never> = {
-  equals?: $Enums.Status | Prisma.EnumStatusFieldRefInput<$PrismaModel> | runtime.Types.Skip
-  in?: $Enums.Status[] | Prisma.ListEnumStatusFieldRefInput<$PrismaModel> | runtime.Types.Skip
-  notIn?: $Enums.Status[] | Prisma.ListEnumStatusFieldRefInput<$PrismaModel> | runtime.Types.Skip
-  not?: Prisma.NestedEnumStatusWithAggregatesFilter<$PrismaModel> | $Enums.Status | runtime.Types.Skip
+export type EnumActivityStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.ActivityStatus | Prisma.EnumActivityStatusFieldRefInput<$PrismaModel> | runtime.Types.Skip
+  in?: $Enums.ActivityStatus[] | Prisma.ListEnumActivityStatusFieldRefInput<$PrismaModel> | runtime.Types.Skip
+  notIn?: $Enums.ActivityStatus[] | Prisma.ListEnumActivityStatusFieldRefInput<$PrismaModel> | runtime.Types.Skip
+  not?: Prisma.NestedEnumActivityStatusWithAggregatesFilter<$PrismaModel> | $Enums.ActivityStatus | runtime.Types.Skip
   _count?: Prisma.NestedIntFilter<$PrismaModel> | runtime.Types.Skip
-  _min?: Prisma.NestedEnumStatusFilter<$PrismaModel> | runtime.Types.Skip
-  _max?: Prisma.NestedEnumStatusFilter<$PrismaModel> | runtime.Types.Skip
+  _min?: Prisma.NestedEnumActivityStatusFilter<$PrismaModel> | runtime.Types.Skip
+  _max?: Prisma.NestedEnumActivityStatusFilter<$PrismaModel> | runtime.Types.Skip
 }
 
 export type StringNullableWithAggregatesFilter<$PrismaModel = never> = {
@@ -294,11 +294,11 @@ export type NestedStringFilter<$PrismaModel = never> = {
   not?: Prisma.NestedStringFilter<$PrismaModel> | string | runtime.Types.Skip
 }
 
-export type NestedEnumStatusFilter<$PrismaModel = never> = {
-  equals?: $Enums.Status | Prisma.EnumStatusFieldRefInput<$PrismaModel> | runtime.Types.Skip
-  in?: $Enums.Status[] | Prisma.ListEnumStatusFieldRefInput<$PrismaModel> | runtime.Types.Skip
-  notIn?: $Enums.Status[] | Prisma.ListEnumStatusFieldRefInput<$PrismaModel> | runtime.Types.Skip
-  not?: Prisma.NestedEnumStatusFilter<$PrismaModel> | $Enums.Status | runtime.Types.Skip
+export type NestedEnumActivityStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.ActivityStatus | Prisma.EnumActivityStatusFieldRefInput<$PrismaModel> | runtime.Types.Skip
+  in?: $Enums.ActivityStatus[] | Prisma.ListEnumActivityStatusFieldRefInput<$PrismaModel> | runtime.Types.Skip
+  notIn?: $Enums.ActivityStatus[] | Prisma.ListEnumActivityStatusFieldRefInput<$PrismaModel> | runtime.Types.Skip
+  not?: Prisma.NestedEnumActivityStatusFilter<$PrismaModel> | $Enums.ActivityStatus | runtime.Types.Skip
 }
 
 export type NestedStringNullableFilter<$PrismaModel = never> = {
@@ -370,14 +370,14 @@ export type NestedStringWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedStringFilter<$PrismaModel> | runtime.Types.Skip
 }
 
-export type NestedEnumStatusWithAggregatesFilter<$PrismaModel = never> = {
-  equals?: $Enums.Status | Prisma.EnumStatusFieldRefInput<$PrismaModel> | runtime.Types.Skip
-  in?: $Enums.Status[] | Prisma.ListEnumStatusFieldRefInput<$PrismaModel> | runtime.Types.Skip
-  notIn?: $Enums.Status[] | Prisma.ListEnumStatusFieldRefInput<$PrismaModel> | runtime.Types.Skip
-  not?: Prisma.NestedEnumStatusWithAggregatesFilter<$PrismaModel> | $Enums.Status | runtime.Types.Skip
+export type NestedEnumActivityStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.ActivityStatus | Prisma.EnumActivityStatusFieldRefInput<$PrismaModel> | runtime.Types.Skip
+  in?: $Enums.ActivityStatus[] | Prisma.ListEnumActivityStatusFieldRefInput<$PrismaModel> | runtime.Types.Skip
+  notIn?: $Enums.ActivityStatus[] | Prisma.ListEnumActivityStatusFieldRefInput<$PrismaModel> | runtime.Types.Skip
+  not?: Prisma.NestedEnumActivityStatusWithAggregatesFilter<$PrismaModel> | $Enums.ActivityStatus | runtime.Types.Skip
   _count?: Prisma.NestedIntFilter<$PrismaModel> | runtime.Types.Skip
-  _min?: Prisma.NestedEnumStatusFilter<$PrismaModel> | runtime.Types.Skip
-  _max?: Prisma.NestedEnumStatusFilter<$PrismaModel> | runtime.Types.Skip
+  _min?: Prisma.NestedEnumActivityStatusFilter<$PrismaModel> | runtime.Types.Skip
+  _max?: Prisma.NestedEnumActivityStatusFilter<$PrismaModel> | runtime.Types.Skip
 }
 
 export type NestedStringNullableWithAggregatesFilter<$PrismaModel = never> = {

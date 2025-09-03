@@ -1,16 +1,12 @@
-"use server";
+import "server-only";
 
+import { prisma } from "@/lib/prisma";
 import actionClient from "@/lib/safe-action";
 import { authorize } from "@/lib/safe-action/middlewares";
-import { prisma } from "@/lib/prisma";
-import { z } from "zod";
-
-const getActivitiesSchema = z.object({
-  page: z.number().min(1).default(1),
-  limit: z.number().min(1).max(100).default(20),
-  status: z.enum(["UNAUTHORIZED", "SUCCEEDED", "FAILED"]).optional(),
-  entityType: z.string().optional(),
-});
+import { getActivitiesSchema } from "../schemas/get-activities";
+import { createPaginationMeta } from "@/features/shared/utils/pagination";
+import { after } from "next/server";
+import { logActivity } from "@/features/shared/helpers/logging";
 
 export const getActivities = actionClient
   .use(
@@ -19,29 +15,48 @@ export const getActivities = actionClient
     })
   )
   .inputSchema(getActivitiesSchema)
-  .action(async ({ parsedInput, ctx }) => {
+  .action(async ({ parsedInput, clientInput, ctx }) => {
     if (!ctx.permitted) {
+      after(() => {
+        logActivity({
+          action: "Tried to access activity logs without permission",
+          status: "UNAUTHORIZED",
+          entityType: "Activity",
+          metadata: clientInput,
+        });
+      });
       return {
         success: false,
         message: "You are not authorized to view activity logs",
+        logged: true,
       };
     }
 
     if (!ctx.organization) {
+      after(() => {
+        logActivity({
+          action: "Tried to access activity logs without activeOrganization",
+          status: "UNAUTHORIZED",
+          entityType: "Activity",
+          metadata: clientInput,
+        });
+      });
       return {
         success: false,
         message: "Organization not found",
+        logged: true,
       };
     }
 
-    const { page, limit, status, entityType } = parsedInput;
+    const { page, limit, status, entity, userId } = parsedInput;
     const skip = (page - 1) * limit;
 
     try {
       const whereClause = {
         organizationId: ctx.organization.id,
         ...(status && { status }),
-        ...(entityType && { entityType }),
+        ...(entity && { entity }),
+        ...(userId && { userId }),
       };
 
       const [activities, totalCount] = await Promise.all([
@@ -68,27 +83,44 @@ export const getActivities = actionClient
         }),
       ]);
 
-      const totalPages = Math.ceil(totalCount / limit);
+      const pagination = createPaginationMeta({
+        page,
+        limit,
+        total: totalCount,
+      });
+
+      after(() => {
+        logActivity({
+          action: "Fetched activity logs",
+          status: "SUCCEEDED",
+          entityType: "Activity",
+          metadata: clientInput,
+        });
+      });
 
       return {
         success: true,
         message: "Activities fetched successfully",
+        logged: true,
         payload: {
           activities,
-          pagination: {
-            currentPage: page,
-            totalPages,
-            totalCount,
-            hasNextPage: page < totalPages,
-            hasPreviousPage: page > 1,
-          },
         },
+        pagination,
       };
     } catch (error) {
       console.error("Error fetching activities:", error);
+      after(() => {
+        logActivity({
+          action: "Failed to fetch activity logs",
+          status: "FAILED",
+          entityType: "Activity",
+          metadata: clientInput,
+        });
+      });
       return {
         success: false,
         message: "Failed to fetch activity logs",
+        logged: true,
       };
     }
   });

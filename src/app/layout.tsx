@@ -1,6 +1,7 @@
 import { Toaster } from "@/components/ui/sonner";
 import type { Metadata } from "next";
 import NextTopLoader from "nextjs-toploader";
+import { NuqsAdapter } from "nuqs/adapters/next/app";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -16,10 +17,11 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className={`antialiased`}>
-        <NextTopLoader />
-
-        <Toaster richColors />
-        {children}
+        <NuqsAdapter>
+          <NextTopLoader />
+          <Toaster richColors />
+          {children}
+        </NuqsAdapter>
       </body>
     </html>
   );

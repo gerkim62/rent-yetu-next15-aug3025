@@ -2,9 +2,17 @@ import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { UserX, Clock, CheckCircle, XCircle, AlertTriangle } from "lucide-react";
+import {
+  UserX,
+  Clock,
+  CheckCircle,
+  XCircle,
+  AlertTriangle,
+} from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import { ActivityModel } from "@/prisma.gen/models";
+import { useState } from "react";
+import { RevokeAccessDialog } from "./revoke-access-dialog";
 
 type ActivityWithUser = ActivityModel & {
   user: {
@@ -18,10 +26,11 @@ type ActivityWithUser = ActivityModel & {
 interface ActivityItemProps {
   activity: ActivityWithUser;
   currentUserId?: string;
-  onRevokeAccess?: (userId: string) => void;
+  onRevokeAccess?: () => void;
 }
 
-export function ActivityItem({ activity, currentUserId, onRevokeAccess }: ActivityItemProps) {
+export function ActivityItem({}: ActivityItemProps) {
+  const [showRevokeDialog, setShowRevokeDialog] = useState(false);
   const getStatusIcon = (status: string) => {
     switch (status) {
       case "SUCCEEDED":
@@ -50,27 +59,25 @@ export function ActivityItem({ activity, currentUserId, onRevokeAccess }: Activi
 
   const formatMetadata = (metadata: any) => {
     if (!metadata) return null;
-    
+
     try {
-      const parsed = typeof metadata === 'string' ? JSON.parse(metadata) : metadata;
-      
+      const parsed =
+        typeof metadata === "string" ? JSON.parse(metadata) : metadata;
+
       // Show relevant fields based on entity type
       if (activity.entityType === "Property" && parsed.name) {
         return `Property: ${parsed.name}`;
       }
-      
+
       // For other cases, show a shortened version
       const keys = Object.keys(parsed).slice(0, 2);
-      return keys.map(key => `${key}: ${parsed[key]}`).join(", ");
+      return keys.map((key) => `${key}: ${parsed[key]}`).join(", ");
     } catch {
       return String(metadata).slice(0, 50) + "...";
     }
   };
 
-  const canRevokeAccess = activity.user && 
-    activity.user.id !== currentUserId && 
-    onRevokeAccess && 
-    (activity.status === "UNAUTHORIZED" || activity.action.includes("permission"));
+=;
 
   return (
     <Card className="mb-4">
@@ -88,7 +95,10 @@ export function ActivityItem({ activity, currentUserId, onRevokeAccess }: Activi
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2 mb-2">
               {getStatusIcon(activity.status)}
-              <Badge variant={getStatusVariant(activity.status)} className="text-xs">
+              <Badge
+                variant={getStatusVariant(activity.status)}
+                className="text-xs"
+              >
                 {activity.status}
               </Badge>
               {activity.entityType && (
@@ -123,7 +133,9 @@ export function ActivityItem({ activity, currentUserId, onRevokeAccess }: Activi
             {/* Timestamp and Actions */}
             <div className="flex items-center justify-between mt-3">
               <span className="text-xs text-gray-500">
-                {formatDistanceToNow(new Date(activity.createdAt), { addSuffix: true })}
+                {formatDistanceToNow(new Date(activity.createdAt), {
+                  addSuffix: true,
+                })}
               </span>
 
               {/* Revoke Access Button (placeholder) */}
@@ -132,8 +144,7 @@ export function ActivityItem({ activity, currentUserId, onRevokeAccess }: Activi
                   variant="outline"
                   size="sm"
                   className="text-xs h-7"
-                  onClick={() => onRevokeAccess(activity.user!.id)}
-                  disabled // Disabled for now as functionality is not implemented
+                  onClick={() => setShowRevokeDialog(true)}
                 >
                   <UserX className="h-3 w-3 mr-1" />
                   Revoke Access
@@ -142,6 +153,20 @@ export function ActivityItem({ activity, currentUserId, onRevokeAccess }: Activi
             </div>
           </div>
         </div>
+
+        {/* Revoke Access Dialog */}
+        {activity.user && (
+          <RevokeAccessDialog
+            open={showRevokeDialog}
+            onOpenChange={setShowRevokeDialog}
+            onConfirm={() => {
+              onRevokeAccess?.();
+              setShowRevokeDialog(false);
+            }}
+            userName={activity.user.name}
+            userEmail={activity.user.email}
+          />
+        )}
       </CardContent>
     </Card>
   );

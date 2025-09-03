@@ -1,10 +1,10 @@
-"use server"
+"use server";
 
 import actionClient from "@/lib/safe-action";
 import { authorize } from "@/lib/safe-action/middlewares";
 import { addPropertySchema } from "../schemas/add-property";
 import { after } from "next/server";
-import { logActivity } from "@/features/shared/logging";
+import { logActivity } from "@/features/shared/helpers/logging";
 import { prisma } from "@/lib/prisma";
 
 export const addProperty = actionClient
@@ -28,6 +28,7 @@ export const addProperty = actionClient
       return {
         success: false,
         message: "You are not authorized to perform this action",
+        logged: true,
       };
     }
 
@@ -44,6 +45,7 @@ export const addProperty = actionClient
       return {
         success: false,
         message: "Organization not found",
+        logged: true,
       };
     }
 
@@ -68,5 +70,7 @@ export const addProperty = actionClient
       success: true,
       payload: property,
       message: "Property added successfully",
+      logged: true,
+      pagination: false,
     };
   });

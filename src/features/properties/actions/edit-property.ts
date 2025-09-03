@@ -22,6 +22,8 @@ export const editProperty = actionClient
           status: "UNAUTHORIZED",
           entityType: "Property",
           metadata: parsedInput,
+          organizationId: ctx.organization?.id || null,
+          userId: ctx.organization?.userId || null,
         });
       });
 
@@ -39,6 +41,8 @@ export const editProperty = actionClient
           status: "FAILED",
           entityType: "Property",
           metadata: parsedInput,
+          organizationId: ctx.organization?.id || null,
+          userId: ctx.organization?.userId || null,
         });
       });
 
@@ -67,6 +71,8 @@ export const editProperty = actionClient
           entityType: "Property",
           metadata: parsedInput,
           entityId: id.toString(),
+          organizationId: ctx.organization?.id || null,
+          userId: ctx.organization?.userId || null,
         });
       });
 
@@ -100,6 +106,8 @@ export const editProperty = actionClient
           changes: filteredUpdateData,
         },
         entityId: property.id.toString(),
+          organizationId: ctx.organization?.id || null,
+          userId: ctx.organization?.userId || null,
       });
     });
 

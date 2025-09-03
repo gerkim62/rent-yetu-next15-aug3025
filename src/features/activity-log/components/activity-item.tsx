@@ -1,18 +1,16 @@
-import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Card, CardContent } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import {
-  UserX,
-  Clock,
-  CheckCircle,
-  XCircle,
-  AlertTriangle,
-} from "lucide-react";
-import { formatDistanceToNow } from "date-fns";
+import { Card, CardContent } from "@/components/ui/card";
 import { ActivityModel } from "@/prisma.gen/models";
-import { useState } from "react";
-import { RevokeAccessDialog } from "./revoke-access-dialog";
+import { formatDistanceToNow } from "date-fns";
+import {
+    AlertTriangle,
+    CheckCircle,
+    Clock,
+    UserX,
+    XCircle,
+} from "lucide-react";
 
 type ActivityWithUser = ActivityModel & {
   user: {
@@ -29,8 +27,7 @@ interface ActivityItemProps {
   onRevokeAccess?: () => void;
 }
 
-export function ActivityItem({}: ActivityItemProps) {
-  const [showRevokeDialog, setShowRevokeDialog] = useState(false);
+export function ActivityItem({ activity }: ActivityItemProps) {
   const getStatusIcon = (status: string) => {
     switch (status) {
       case "SUCCEEDED":
@@ -64,11 +61,6 @@ export function ActivityItem({}: ActivityItemProps) {
       const parsed =
         typeof metadata === "string" ? JSON.parse(metadata) : metadata;
 
-      // Show relevant fields based on entity type
-      if (activity.entityType === "Property" && parsed.name) {
-        return `Property: ${parsed.name}`;
-      }
-
       // For other cases, show a shortened version
       const keys = Object.keys(parsed).slice(0, 2);
       return keys.map((key) => `${key}: ${parsed[key]}`).join(", ");
@@ -76,8 +68,6 @@ export function ActivityItem({}: ActivityItemProps) {
       return String(metadata).slice(0, 50) + "...";
     }
   };
-
-=;
 
   return (
     <Card className="mb-4">
@@ -139,34 +129,18 @@ export function ActivityItem({}: ActivityItemProps) {
               </span>
 
               {/* Revoke Access Button (placeholder) */}
-              {canRevokeAccess && (
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="text-xs h-7"
-                  onClick={() => setShowRevokeDialog(true)}
-                >
-                  <UserX className="h-3 w-3 mr-1" />
-                  Revoke Access
-                </Button>
-              )}
+
+              <Button
+                variant="outline"
+                size="sm"
+                className="text-xs h-7"
+              >
+                <UserX className="h-3 w-3 mr-1" />
+                Revoke Access
+              </Button>
             </div>
           </div>
         </div>
-
-        {/* Revoke Access Dialog */}
-        {activity.user && (
-          <RevokeAccessDialog
-            open={showRevokeDialog}
-            onOpenChange={setShowRevokeDialog}
-            onConfirm={() => {
-              onRevokeAccess?.();
-              setShowRevokeDialog(false);
-            }}
-            userName={activity.user.name}
-            userEmail={activity.user.email}
-          />
-        )}
       </CardContent>
     </Card>
   );

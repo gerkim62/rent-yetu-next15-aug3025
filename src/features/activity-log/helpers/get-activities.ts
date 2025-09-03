@@ -11,7 +11,7 @@ import { logActivity } from "@/features/shared/helpers/logging";
 export const getActivities = actionClient
   .use(
     authorize({
-      property: ["read"], // Basic read permission for activity log
+      property: ["read"], // TODO: DO ACTUAL AUTHORIZATION
     })
   )
   .inputSchema(getActivitiesSchema)
@@ -23,6 +23,8 @@ export const getActivities = actionClient
           status: "UNAUTHORIZED",
           entityType: "Activity",
           metadata: clientInput,
+          organizationId: ctx.organization?.id || null,
+          userId: ctx.organization?.userId || null,
         });
       });
       return {
@@ -39,6 +41,8 @@ export const getActivities = actionClient
           status: "UNAUTHORIZED",
           entityType: "Activity",
           metadata: clientInput,
+          organizationId: ctx.organization?.id || null,
+          userId: ctx.organization?.userId || null,
         });
       });
       return {
@@ -95,6 +99,8 @@ export const getActivities = actionClient
           status: "SUCCEEDED",
           entityType: "Activity",
           metadata: clientInput,
+          organizationId: ctx.organization?.id || null,
+          userId: ctx.organization?.userId || null,
         });
       });
 
@@ -115,6 +121,8 @@ export const getActivities = actionClient
           status: "FAILED",
           entityType: "Activity",
           metadata: clientInput,
+          organizationId: ctx.organization?.id || null,
+          userId: ctx.organization?.userId || null,
         });
       });
       return {

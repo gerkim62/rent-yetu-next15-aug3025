@@ -1,7 +1,6 @@
 "use client";
 
 import { ActivityItem } from "@/features/activity-log/components/activity-item";
-import { useRevokeAccess } from "@/features/activity-log/components/revoke-access-provider";
 import { ActivityModel } from "@/prisma.gen/models";
 
 type ActivityWithUser = ActivityModel & {
@@ -18,9 +17,5 @@ interface ActivityItemWrapperProps {
 }
 
 export function ActivityItemWrapper({ activity }: ActivityItemWrapperProps) {
-  const { handleRevokeAccess } = useRevokeAccess();
-
-  return (
-    <ActivityItem activity={activity} onRevokeAccess={handleRevokeAccess} />
-  );
+  return <ActivityItem activity={activity} />;
 }

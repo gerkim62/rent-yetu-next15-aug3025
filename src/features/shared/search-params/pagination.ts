@@ -1,5 +1,5 @@
 import type { ParserBuilder, SearchParams } from "nuqs/server";
-import { createLoader, parseAsInteger } from "nuqs/server";
+import { createLoader, createSerializer, parseAsInteger } from "nuqs/server";
 import { PaginationInput, PaginationInputSchema } from "../schemas/pagination";
 
 type PaginationSearchParams = {
@@ -8,11 +8,15 @@ type PaginationSearchParams = {
 
 export const paginationSearchParams: PaginationSearchParams = {
   page: parseAsInteger.withDefault(1),
-  limit: parseAsInteger,
+  limit: parseAsInteger.withDefault(10),
 };
 
+const load = createLoader(paginationSearchParams);
 export const loadPaginationSearchParams = (searchParams: SearchParams) => {
-  const loader = createLoader(paginationSearchParams);
-  const loaded = loader(searchParams);
+  const loaded = load(searchParams);
+
   return PaginationInputSchema.parse(loaded);
 };
+export const serializePaginationSearchParams = createSerializer(
+  paginationSearchParams
+);

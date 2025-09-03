@@ -11,7 +11,7 @@ import { logActivity } from "@/features/shared/helpers/logging";
 export const getActivities = actionClient
   .use(
     authorize({
-      property: ["read"], // TODO: DO ACTUAL AUTHORIZATION
+      activity: ["read"],
     })
   )
   .inputSchema(getActivitiesSchema)

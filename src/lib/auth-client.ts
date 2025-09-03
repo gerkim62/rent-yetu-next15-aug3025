@@ -1,6 +1,9 @@
-import { organizationClient } from "better-auth/client/plugins";
+import {
+  inferAdditionalFields,
+  organizationClient
+} from "better-auth/client/plugins";
 import { createAuthClient } from "better-auth/react";
-import { roles, ac } from "./permissions";
+import { ac, roles } from "./permissions";
 
 export const authClient = createAuthClient({
   plugins: [
@@ -8,5 +11,6 @@ export const authClient = createAuthClient({
       ac,
       roles,
     }),
+    inferAdditionalFields(),
   ],
 });

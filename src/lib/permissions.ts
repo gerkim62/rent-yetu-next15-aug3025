@@ -5,7 +5,17 @@ import { createAccessControl } from "better-auth/plugins/access";
  */
 const statement = {
   property: ["write", "read"],
+  activity: ["read"],
 } as const;
+
+// how to accept sth like { activity: ["view"] }
+// Define an input type that:
+// - allows a subset of resources (Partial)
+// - constrains each resource's actions to the allowed literals inferred from `statement`
+type Statements = typeof statement;
+export type StatementsInput = Partial<{
+  [K in keyof Statements]: readonly Statements[K][number][];
+}>;
 
 const ac = createAccessControl(statement);
 

@@ -272,13 +272,13 @@ export type ActivityOrderByWithRelationInput = {
 
 export type ActivityWhereUniqueInput = Prisma.AtLeast<{
   id?: number | runtime.Types.Skip
-  userId?: string | runtime.Types.Skip
-  organizationId?: string | runtime.Types.Skip
   AND?: Prisma.ActivityWhereInput | Prisma.ActivityWhereInput[] | runtime.Types.Skip
   OR?: Prisma.ActivityWhereInput[] | runtime.Types.Skip
   NOT?: Prisma.ActivityWhereInput | Prisma.ActivityWhereInput[] | runtime.Types.Skip
   action?: Prisma.StringFilter<"Activity"> | string | runtime.Types.Skip
   status?: Prisma.EnumActivityStatusFilter<"Activity"> | $Enums.ActivityStatus | runtime.Types.Skip
+  userId?: Prisma.StringNullableFilter<"Activity"> | string | null | runtime.Types.Skip
+  organizationId?: Prisma.StringNullableFilter<"Activity"> | string | null | runtime.Types.Skip
   entityType?: Prisma.StringNullableFilter<"Activity"> | string | null | runtime.Types.Skip
   entityId?: Prisma.StringNullableFilter<"Activity"> | string | null | runtime.Types.Skip
   metadata?: Prisma.JsonNullableFilter<"Activity"> | runtime.Types.Skip
@@ -286,7 +286,7 @@ export type ActivityWhereUniqueInput = Prisma.AtLeast<{
   updatedAt?: Prisma.DateTimeFilter<"Activity"> | Date | string | runtime.Types.Skip
   user?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null | runtime.Types.Skip
   organization?: Prisma.XOR<Prisma.OrganizationNullableScalarRelationFilter, Prisma.OrganizationWhereInput> | null | runtime.Types.Skip
-}, "id" | "userId" | "organizationId">
+}, "id">
 
 export type ActivityOrderByWithAggregationInput = {
   id?: Prisma.SortOrder | runtime.Types.Skip

@@ -18,7 +18,7 @@ export async function logActivity(
   const data: ActivityCreateInput = {
     ...rest,
     ...(userId ? { user: { connect: { id: userId } } } : {}),
-    ...(organizationId
+    ...(organizationId && organizationId.trim()
       ? { organization: { connect: { id: organizationId } } }
       : {}),
   };

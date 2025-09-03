@@ -1,14 +1,15 @@
+import env from "@/env";
 import { betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import { organization } from "better-auth/plugins";
-import env from "@/env";
+import { ac, roles } from "./permissions";
 import { prisma } from "./prisma";
-import { roles, ac } from "./permissions";
 
 export const auth = betterAuth({
   database: prismaAdapter(prisma, {
     provider: "postgresql",
   }),
+
   socialProviders: {
     google: {
       clientId: env.GOOGLE_CLIENT_ID,
@@ -19,7 +20,8 @@ export const auth = betterAuth({
     organization({
       ac,
       roles,
-      autoCreateOrganizationOnSignUp: true,
+      allowUserToCreateOrganization: true,
+      maxOrganizationsPerUser: 1,
     }),
   ],
 });

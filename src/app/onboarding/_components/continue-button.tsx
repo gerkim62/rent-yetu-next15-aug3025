@@ -17,7 +17,15 @@ export default function ContinueButton() {
 
   return (
     <Button asChild size="lg" disabled={!role} className="min-w-[120px]">
-      <Link href={!role ? "#" : role === "manager" ? "/" : "/tenant-dashboard"}>
+      <Link
+        href={
+          !role
+            ? "#"
+            : role === "manager"
+            ? "/onboarding/initial-workspace"
+            : "/tenant-dashboard"
+        }
+      >
         Continue <ArrowRight />
       </Link>
     </Button>

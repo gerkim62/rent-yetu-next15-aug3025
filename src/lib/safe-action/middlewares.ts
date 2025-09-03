@@ -1,12 +1,12 @@
 import "server-only";
 
-import { AccessControl } from "better-auth/plugins/access";
 import { createMiddleware } from "next-safe-action";
 import {
   getActiveMember,
   getHasPermission,
   getServerSession,
 } from "../cached-auth-fns";
+import { StatementsInput } from "../permissions";
 
 export const authenticate = createMiddleware().define(async ({ next }) => {
   // Execute auth calls in parallel for better performance
@@ -19,12 +19,12 @@ export const authenticate = createMiddleware().define(async ({ next }) => {
   });
 });
 
-export const authorize = function (statements: AccessControl["statements"]) {
+export const authorize = function (inputStatements: StatementsInput) {
   return createMiddleware().define(async ({ next }) => {
     try {
-      console.log("Authorizing user...", statements);
+      console.log("Authorizing user...", inputStatements);
 
-      const hasPermissionPromise = getHasPermission(statements);
+      const hasPermissionPromise = getHasPermission(inputStatements);
       const organizationPromise = getActiveMember();
 
       console.log("promises loading");

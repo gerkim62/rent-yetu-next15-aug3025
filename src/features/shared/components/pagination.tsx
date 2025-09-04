@@ -75,6 +75,8 @@ const Pagination = ({
     return pages;
   };
 
+  const pageNumbers = getPageNumbers();
+
   return (
     <ShadcnPagination className={className}>
       <PaginationContent>
@@ -94,7 +96,7 @@ const Pagination = ({
         </PaginationItem>
 
         {/* Page numbers */}
-        {getPageNumbers().map((pageNum, index) => (
+        {pageNumbers.map((pageNum, index) => (
           <PaginationItem key={index}>
             {pageNum === "ellipsis" ? (
               <PaginationEllipsis />

@@ -88,7 +88,7 @@ export default async function ActivityLogPage({
             </CardContent>
           </Card>
         ) : (
-          <div className="space-y-4">
+          <div className="space-y-4 grid md:grid-cols-2 lg:grid-cols-3 gap-4">
             {activities.map((activity) => (
               <ActivityItemWrapper key={activity.id} activity={activity} />
             ))}

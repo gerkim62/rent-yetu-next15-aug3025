@@ -76,7 +76,7 @@ const propertyNavigation: NavigationItem[] = [
     items: [
       { title: "All Properties", url: "/properties", icon: Building2 },
       { title: "Add Property", url: "/properties/add", icon: Plus },
-      { title: "Units", url: "/properties/units", icon: Home },
+      { title: "Units", url: "/units", icon: Home },
     ],
   },
   {

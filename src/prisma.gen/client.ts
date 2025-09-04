@@ -44,20 +44,20 @@ export { Prisma }
  */
 export type Activity = Prisma.ActivityModel
 /**
- * Model Profile
+ * Model AttributeDefinition
  * 
  */
-export type Profile = Prisma.ProfileModel
+export type AttributeDefinition = Prisma.AttributeDefinitionModel
+/**
+ * Model AttributeValue
+ * 
+ */
+export type AttributeValue = Prisma.AttributeValueModel
 /**
  * Model Property
  * 
  */
 export type Property = Prisma.PropertyModel
-/**
- * Model Unit
- * 
- */
-export type Unit = Prisma.UnitModel
 /**
  * Model User
  * 
@@ -93,6 +93,16 @@ export type Member = Prisma.MemberModel
  * 
  */
 export type Invitation = Prisma.InvitationModel
+/**
+ * Model Tenant
+ * 
+ */
+export type Tenant = Prisma.TenantModel
+/**
+ * Model Unit
+ * 
+ */
+export type Unit = Prisma.UnitModel
 
 export type ActivityStatus = $Enums.ActivityStatus
 export const ActivityStatus = $Enums.ActivityStatus

@@ -231,6 +231,7 @@ export type UnitWhereInput = {
   propertyId?: Prisma.IntFilter<"Unit"> | number | runtime.Types.Skip
   createdAt?: Prisma.DateTimeFilter<"Unit"> | Date | string | runtime.Types.Skip
   updatedAt?: Prisma.DateTimeFilter<"Unit"> | Date | string | runtime.Types.Skip
+  tenants?: Prisma.TenantListRelationFilter | runtime.Types.Skip
   property?: Prisma.XOR<Prisma.PropertyScalarRelationFilter, Prisma.PropertyWhereInput> | runtime.Types.Skip
 }
 
@@ -241,6 +242,7 @@ export type UnitOrderByWithRelationInput = {
   propertyId?: Prisma.SortOrder | runtime.Types.Skip
   createdAt?: Prisma.SortOrder | runtime.Types.Skip
   updatedAt?: Prisma.SortOrder | runtime.Types.Skip
+  tenants?: Prisma.TenantOrderByRelationAggregateInput | runtime.Types.Skip
   property?: Prisma.PropertyOrderByWithRelationInput | runtime.Types.Skip
 }
 
@@ -255,6 +257,7 @@ export type UnitWhereUniqueInput = Prisma.AtLeast<{
   propertyId?: Prisma.IntFilter<"Unit"> | number | runtime.Types.Skip
   createdAt?: Prisma.DateTimeFilter<"Unit"> | Date | string | runtime.Types.Skip
   updatedAt?: Prisma.DateTimeFilter<"Unit"> | Date | string | runtime.Types.Skip
+  tenants?: Prisma.TenantListRelationFilter | runtime.Types.Skip
   property?: Prisma.XOR<Prisma.PropertyScalarRelationFilter, Prisma.PropertyWhereInput> | runtime.Types.Skip
 }, "id" | "name_propertyId">
 
@@ -289,6 +292,7 @@ export type UnitCreateInput = {
   rentAmount: number
   createdAt?: Date | string | runtime.Types.Skip
   updatedAt?: Date | string | runtime.Types.Skip
+  tenants?: Prisma.TenantCreateNestedManyWithoutUnitInput | runtime.Types.Skip
   property: Prisma.PropertyCreateNestedOneWithoutUnitsInput
 }
 
@@ -299,6 +303,7 @@ export type UnitUncheckedCreateInput = {
   propertyId: number
   createdAt?: Date | string | runtime.Types.Skip
   updatedAt?: Date | string | runtime.Types.Skip
+  tenants?: Prisma.TenantUncheckedCreateNestedManyWithoutUnitInput | runtime.Types.Skip
 }
 
 export type UnitUpdateInput = {
@@ -306,6 +311,7 @@ export type UnitUpdateInput = {
   rentAmount?: Prisma.FloatFieldUpdateOperationsInput | number | runtime.Types.Skip
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string | runtime.Types.Skip
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string | runtime.Types.Skip
+  tenants?: Prisma.TenantUpdateManyWithoutUnitNestedInput | runtime.Types.Skip
   property?: Prisma.PropertyUpdateOneRequiredWithoutUnitsNestedInput | runtime.Types.Skip
 }
 
@@ -316,6 +322,7 @@ export type UnitUncheckedUpdateInput = {
   propertyId?: Prisma.IntFieldUpdateOperationsInput | number | runtime.Types.Skip
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string | runtime.Types.Skip
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string | runtime.Types.Skip
+  tenants?: Prisma.TenantUncheckedUpdateManyWithoutUnitNestedInput | runtime.Types.Skip
 }
 
 export type UnitCreateManyInput = {
@@ -351,6 +358,11 @@ export type UnitListRelationFilter = {
 
 export type UnitOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder | runtime.Types.Skip
+}
+
+export type UnitScalarRelationFilter = {
+  is?: Prisma.UnitWhereInput | runtime.Types.Skip
+  isNot?: Prisma.UnitWhereInput | runtime.Types.Skip
 }
 
 export type UnitNamePropertyIdCompoundUniqueInput = {
@@ -439,6 +451,20 @@ export type UnitUncheckedUpdateManyWithoutPropertyNestedInput = {
   deleteMany?: Prisma.UnitScalarWhereInput | Prisma.UnitScalarWhereInput[] | runtime.Types.Skip
 }
 
+export type UnitCreateNestedOneWithoutTenantsInput = {
+  create?: Prisma.XOR<Prisma.UnitCreateWithoutTenantsInput, Prisma.UnitUncheckedCreateWithoutTenantsInput> | runtime.Types.Skip
+  connectOrCreate?: Prisma.UnitCreateOrConnectWithoutTenantsInput | runtime.Types.Skip
+  connect?: Prisma.UnitWhereUniqueInput | runtime.Types.Skip
+}
+
+export type UnitUpdateOneRequiredWithoutTenantsNestedInput = {
+  create?: Prisma.XOR<Prisma.UnitCreateWithoutTenantsInput, Prisma.UnitUncheckedCreateWithoutTenantsInput> | runtime.Types.Skip
+  connectOrCreate?: Prisma.UnitCreateOrConnectWithoutTenantsInput | runtime.Types.Skip
+  upsert?: Prisma.UnitUpsertWithoutTenantsInput | runtime.Types.Skip
+  connect?: Prisma.UnitWhereUniqueInput | runtime.Types.Skip
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UnitUpdateToOneWithWhereWithoutTenantsInput, Prisma.UnitUpdateWithoutTenantsInput>, Prisma.UnitUncheckedUpdateWithoutTenantsInput> | runtime.Types.Skip
+}
+
 export type FloatFieldUpdateOperationsInput = {
   set?: number | runtime.Types.Skip
   increment?: number | runtime.Types.Skip
@@ -452,6 +478,7 @@ export type UnitCreateWithoutPropertyInput = {
   rentAmount: number
   createdAt?: Date | string | runtime.Types.Skip
   updatedAt?: Date | string | runtime.Types.Skip
+  tenants?: Prisma.TenantCreateNestedManyWithoutUnitInput | runtime.Types.Skip
 }
 
 export type UnitUncheckedCreateWithoutPropertyInput = {
@@ -460,6 +487,7 @@ export type UnitUncheckedCreateWithoutPropertyInput = {
   rentAmount: number
   createdAt?: Date | string | runtime.Types.Skip
   updatedAt?: Date | string | runtime.Types.Skip
+  tenants?: Prisma.TenantUncheckedCreateNestedManyWithoutUnitInput | runtime.Types.Skip
 }
 
 export type UnitCreateOrConnectWithoutPropertyInput = {
@@ -500,6 +528,56 @@ export type UnitScalarWhereInput = {
   updatedAt?: Prisma.DateTimeFilter<"Unit"> | Date | string | runtime.Types.Skip
 }
 
+export type UnitCreateWithoutTenantsInput = {
+  name: string
+  rentAmount: number
+  createdAt?: Date | string | runtime.Types.Skip
+  updatedAt?: Date | string | runtime.Types.Skip
+  property: Prisma.PropertyCreateNestedOneWithoutUnitsInput
+}
+
+export type UnitUncheckedCreateWithoutTenantsInput = {
+  id?: number | runtime.Types.Skip
+  name: string
+  rentAmount: number
+  propertyId: number
+  createdAt?: Date | string | runtime.Types.Skip
+  updatedAt?: Date | string | runtime.Types.Skip
+}
+
+export type UnitCreateOrConnectWithoutTenantsInput = {
+  where: Prisma.UnitWhereUniqueInput
+  create: Prisma.XOR<Prisma.UnitCreateWithoutTenantsInput, Prisma.UnitUncheckedCreateWithoutTenantsInput>
+}
+
+export type UnitUpsertWithoutTenantsInput = {
+  update: Prisma.XOR<Prisma.UnitUpdateWithoutTenantsInput, Prisma.UnitUncheckedUpdateWithoutTenantsInput>
+  create: Prisma.XOR<Prisma.UnitCreateWithoutTenantsInput, Prisma.UnitUncheckedCreateWithoutTenantsInput>
+  where?: Prisma.UnitWhereInput | runtime.Types.Skip
+}
+
+export type UnitUpdateToOneWithWhereWithoutTenantsInput = {
+  where?: Prisma.UnitWhereInput | runtime.Types.Skip
+  data: Prisma.XOR<Prisma.UnitUpdateWithoutTenantsInput, Prisma.UnitUncheckedUpdateWithoutTenantsInput>
+}
+
+export type UnitUpdateWithoutTenantsInput = {
+  name?: Prisma.StringFieldUpdateOperationsInput | string | runtime.Types.Skip
+  rentAmount?: Prisma.FloatFieldUpdateOperationsInput | number | runtime.Types.Skip
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string | runtime.Types.Skip
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string | runtime.Types.Skip
+  property?: Prisma.PropertyUpdateOneRequiredWithoutUnitsNestedInput | runtime.Types.Skip
+}
+
+export type UnitUncheckedUpdateWithoutTenantsInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number | runtime.Types.Skip
+  name?: Prisma.StringFieldUpdateOperationsInput | string | runtime.Types.Skip
+  rentAmount?: Prisma.FloatFieldUpdateOperationsInput | number | runtime.Types.Skip
+  propertyId?: Prisma.IntFieldUpdateOperationsInput | number | runtime.Types.Skip
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string | runtime.Types.Skip
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string | runtime.Types.Skip
+}
+
 export type UnitCreateManyPropertyInput = {
   id?: number | runtime.Types.Skip
   name: string
@@ -513,6 +591,7 @@ export type UnitUpdateWithoutPropertyInput = {
   rentAmount?: Prisma.FloatFieldUpdateOperationsInput | number | runtime.Types.Skip
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string | runtime.Types.Skip
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string | runtime.Types.Skip
+  tenants?: Prisma.TenantUpdateManyWithoutUnitNestedInput | runtime.Types.Skip
 }
 
 export type UnitUncheckedUpdateWithoutPropertyInput = {
@@ -521,6 +600,7 @@ export type UnitUncheckedUpdateWithoutPropertyInput = {
   rentAmount?: Prisma.FloatFieldUpdateOperationsInput | number | runtime.Types.Skip
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string | runtime.Types.Skip
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string | runtime.Types.Skip
+  tenants?: Prisma.TenantUncheckedUpdateManyWithoutUnitNestedInput | runtime.Types.Skip
 }
 
 export type UnitUncheckedUpdateManyWithoutPropertyInput = {
@@ -532,6 +612,35 @@ export type UnitUncheckedUpdateManyWithoutPropertyInput = {
 }
 
 
+/**
+ * Count Type UnitCountOutputType
+ */
+
+export type UnitCountOutputType = {
+  tenants: number
+}
+
+export type UnitCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  tenants?: boolean | UnitCountOutputTypeCountTenantsArgs
+}
+
+/**
+ * UnitCountOutputType without action
+ */
+export type UnitCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the UnitCountOutputType
+   */
+  select?: Prisma.UnitCountOutputTypeSelect<ExtArgs> | null
+}
+
+/**
+ * UnitCountOutputType without action
+ */
+export type UnitCountOutputTypeCountTenantsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.TenantWhereInput | runtime.Types.Skip
+}
+
 
 export type UnitSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean | runtime.Types.Skip
@@ -540,7 +649,9 @@ export type UnitSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   propertyId?: boolean | runtime.Types.Skip
   createdAt?: boolean | runtime.Types.Skip
   updatedAt?: boolean | runtime.Types.Skip
+  tenants?: boolean | Prisma.Unit$tenantsArgs<ExtArgs> | runtime.Types.Skip
   property?: boolean | Prisma.PropertyDefaultArgs<ExtArgs> | runtime.Types.Skip
+  _count?: boolean | Prisma.UnitCountOutputTypeDefaultArgs<ExtArgs> | runtime.Types.Skip
 }, ExtArgs["result"]["unit"]>
 
 export type UnitSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -574,7 +685,9 @@ export type UnitSelectScalar = {
 
 export type UnitOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "rentAmount" | "propertyId" | "createdAt" | "updatedAt", ExtArgs["result"]["unit"], runtime.Types.Skip>
 export type UnitInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  tenants?: boolean | Prisma.Unit$tenantsArgs<ExtArgs> | runtime.Types.Skip
   property?: boolean | Prisma.PropertyDefaultArgs<ExtArgs> | runtime.Types.Skip
+  _count?: boolean | Prisma.UnitCountOutputTypeDefaultArgs<ExtArgs> | runtime.Types.Skip
 }
 export type UnitIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   property?: boolean | Prisma.PropertyDefaultArgs<ExtArgs> | runtime.Types.Skip
@@ -586,6 +699,7 @@ export type UnitIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensi
 export type $UnitPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "Unit"
   objects: {
+    tenants: Prisma.$TenantPayload<ExtArgs>[]
     property: Prisma.$PropertyPayload<ExtArgs>
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
@@ -989,6 +1103,7 @@ readonly fields: UnitFieldRefs;
  */
 export interface Prisma__UnitClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
+  tenants<T extends Prisma.Unit$tenantsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Unit$tenantsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TenantPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   property<T extends Prisma.PropertyDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PropertyDefaultArgs<ExtArgs>>): Prisma.Prisma__PropertyClient<runtime.Types.Result.GetResult<Prisma.$PropertyPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -1427,6 +1542,30 @@ export type UnitDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.Internal
    * Limit how many Units to delete.
    */
   limit?: number | runtime.Types.Skip
+}
+
+/**
+ * Unit.tenants
+ */
+export type Unit$tenantsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Tenant
+   */
+  select?: Prisma.TenantSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Tenant
+   */
+  omit?: Prisma.TenantOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.TenantInclude<ExtArgs> | null
+  where?: Prisma.TenantWhereInput | runtime.Types.Skip
+  orderBy?: Prisma.TenantOrderByWithRelationInput | Prisma.TenantOrderByWithRelationInput[] | runtime.Types.Skip
+  cursor?: Prisma.TenantWhereUniqueInput | runtime.Types.Skip
+  take?: number | runtime.Types.Skip
+  skip?: number | runtime.Types.Skip
+  distinct?: Prisma.TenantScalarFieldEnum | Prisma.TenantScalarFieldEnum[] | runtime.Types.Skip
 }
 
 /**

@@ -1,0 +1,28 @@
+
+
+model AttributeDefinition {
+  id             String   @id @default(cuid())
+
+  name           String   // e.g. "Phone Number", "Department"
+  required       Boolean  // whether tenant must enter it
+  description    String?  // optional description / hint
+
+  active        Boolean  @default(true) // whether this attribute is currently active
+
+  organization   Organization @relation(fields: [organizationId], references: [id])
+  organizationId String
+
+  values         AttributeValue[]
+}
+
+
+
+model AttributeValue {
+  id                    String   @id @default(cuid())
+  value                 String   // the actual value entered
+
+  tenant                  Tenant @relation(fields: [tenantId], references: [id])
+  tenantId                Int
+  attribute             AttributeDefinition @relation(fields: [attributeId], references: [id])
+  attributeId            String
+}

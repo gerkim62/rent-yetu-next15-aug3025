@@ -383,11 +383,6 @@ export type PropertySumOrderByAggregateInput = {
   id?: Prisma.SortOrder | runtime.Types.Skip
 }
 
-export type PropertyScalarRelationFilter = {
-  is?: Prisma.PropertyWhereInput | runtime.Types.Skip
-  isNot?: Prisma.PropertyWhereInput | runtime.Types.Skip
-}
-
 export type PropertyListRelationFilter = {
   every?: Prisma.PropertyWhereInput | runtime.Types.Skip
   some?: Prisma.PropertyWhereInput | runtime.Types.Skip
@@ -398,18 +393,9 @@ export type PropertyOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder | runtime.Types.Skip
 }
 
-export type PropertyCreateNestedOneWithoutUnitsInput = {
-  create?: Prisma.XOR<Prisma.PropertyCreateWithoutUnitsInput, Prisma.PropertyUncheckedCreateWithoutUnitsInput> | runtime.Types.Skip
-  connectOrCreate?: Prisma.PropertyCreateOrConnectWithoutUnitsInput | runtime.Types.Skip
-  connect?: Prisma.PropertyWhereUniqueInput | runtime.Types.Skip
-}
-
-export type PropertyUpdateOneRequiredWithoutUnitsNestedInput = {
-  create?: Prisma.XOR<Prisma.PropertyCreateWithoutUnitsInput, Prisma.PropertyUncheckedCreateWithoutUnitsInput> | runtime.Types.Skip
-  connectOrCreate?: Prisma.PropertyCreateOrConnectWithoutUnitsInput | runtime.Types.Skip
-  upsert?: Prisma.PropertyUpsertWithoutUnitsInput | runtime.Types.Skip
-  connect?: Prisma.PropertyWhereUniqueInput | runtime.Types.Skip
-  update?: Prisma.XOR<Prisma.XOR<Prisma.PropertyUpdateToOneWithWhereWithoutUnitsInput, Prisma.PropertyUpdateWithoutUnitsInput>, Prisma.PropertyUncheckedUpdateWithoutUnitsInput> | runtime.Types.Skip
+export type PropertyScalarRelationFilter = {
+  is?: Prisma.PropertyWhereInput | runtime.Types.Skip
+  isNot?: Prisma.PropertyWhereInput | runtime.Types.Skip
 }
 
 export type PropertyCreateNestedManyWithoutOrganizationInput = {
@@ -454,54 +440,18 @@ export type PropertyUncheckedUpdateManyWithoutOrganizationNestedInput = {
   deleteMany?: Prisma.PropertyScalarWhereInput | Prisma.PropertyScalarWhereInput[] | runtime.Types.Skip
 }
 
-export type PropertyCreateWithoutUnitsInput = {
-  name: string
-  location: string
-  createdAt?: Date | string | runtime.Types.Skip
-  updatedAt?: Date | string | runtime.Types.Skip
-  organization: Prisma.OrganizationCreateNestedOneWithoutPropertiesInput
+export type PropertyCreateNestedOneWithoutUnitsInput = {
+  create?: Prisma.XOR<Prisma.PropertyCreateWithoutUnitsInput, Prisma.PropertyUncheckedCreateWithoutUnitsInput> | runtime.Types.Skip
+  connectOrCreate?: Prisma.PropertyCreateOrConnectWithoutUnitsInput | runtime.Types.Skip
+  connect?: Prisma.PropertyWhereUniqueInput | runtime.Types.Skip
 }
 
-export type PropertyUncheckedCreateWithoutUnitsInput = {
-  id?: number | runtime.Types.Skip
-  name: string
-  location: string
-  organizationId: string
-  createdAt?: Date | string | runtime.Types.Skip
-  updatedAt?: Date | string | runtime.Types.Skip
-}
-
-export type PropertyCreateOrConnectWithoutUnitsInput = {
-  where: Prisma.PropertyWhereUniqueInput
-  create: Prisma.XOR<Prisma.PropertyCreateWithoutUnitsInput, Prisma.PropertyUncheckedCreateWithoutUnitsInput>
-}
-
-export type PropertyUpsertWithoutUnitsInput = {
-  update: Prisma.XOR<Prisma.PropertyUpdateWithoutUnitsInput, Prisma.PropertyUncheckedUpdateWithoutUnitsInput>
-  create: Prisma.XOR<Prisma.PropertyCreateWithoutUnitsInput, Prisma.PropertyUncheckedCreateWithoutUnitsInput>
-  where?: Prisma.PropertyWhereInput | runtime.Types.Skip
-}
-
-export type PropertyUpdateToOneWithWhereWithoutUnitsInput = {
-  where?: Prisma.PropertyWhereInput | runtime.Types.Skip
-  data: Prisma.XOR<Prisma.PropertyUpdateWithoutUnitsInput, Prisma.PropertyUncheckedUpdateWithoutUnitsInput>
-}
-
-export type PropertyUpdateWithoutUnitsInput = {
-  name?: Prisma.StringFieldUpdateOperationsInput | string | runtime.Types.Skip
-  location?: Prisma.StringFieldUpdateOperationsInput | string | runtime.Types.Skip
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string | runtime.Types.Skip
-  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string | runtime.Types.Skip
-  organization?: Prisma.OrganizationUpdateOneRequiredWithoutPropertiesNestedInput | runtime.Types.Skip
-}
-
-export type PropertyUncheckedUpdateWithoutUnitsInput = {
-  id?: Prisma.IntFieldUpdateOperationsInput | number | runtime.Types.Skip
-  name?: Prisma.StringFieldUpdateOperationsInput | string | runtime.Types.Skip
-  location?: Prisma.StringFieldUpdateOperationsInput | string | runtime.Types.Skip
-  organizationId?: Prisma.StringFieldUpdateOperationsInput | string | runtime.Types.Skip
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string | runtime.Types.Skip
-  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string | runtime.Types.Skip
+export type PropertyUpdateOneRequiredWithoutUnitsNestedInput = {
+  create?: Prisma.XOR<Prisma.PropertyCreateWithoutUnitsInput, Prisma.PropertyUncheckedCreateWithoutUnitsInput> | runtime.Types.Skip
+  connectOrCreate?: Prisma.PropertyCreateOrConnectWithoutUnitsInput | runtime.Types.Skip
+  upsert?: Prisma.PropertyUpsertWithoutUnitsInput | runtime.Types.Skip
+  connect?: Prisma.PropertyWhereUniqueInput | runtime.Types.Skip
+  update?: Prisma.XOR<Prisma.XOR<Prisma.PropertyUpdateToOneWithWhereWithoutUnitsInput, Prisma.PropertyUpdateWithoutUnitsInput>, Prisma.PropertyUncheckedUpdateWithoutUnitsInput> | runtime.Types.Skip
 }
 
 export type PropertyCreateWithoutOrganizationInput = {
@@ -557,6 +507,56 @@ export type PropertyScalarWhereInput = {
   organizationId?: Prisma.StringFilter<"Property"> | string | runtime.Types.Skip
   createdAt?: Prisma.DateTimeFilter<"Property"> | Date | string | runtime.Types.Skip
   updatedAt?: Prisma.DateTimeFilter<"Property"> | Date | string | runtime.Types.Skip
+}
+
+export type PropertyCreateWithoutUnitsInput = {
+  name: string
+  location: string
+  createdAt?: Date | string | runtime.Types.Skip
+  updatedAt?: Date | string | runtime.Types.Skip
+  organization: Prisma.OrganizationCreateNestedOneWithoutPropertiesInput
+}
+
+export type PropertyUncheckedCreateWithoutUnitsInput = {
+  id?: number | runtime.Types.Skip
+  name: string
+  location: string
+  organizationId: string
+  createdAt?: Date | string | runtime.Types.Skip
+  updatedAt?: Date | string | runtime.Types.Skip
+}
+
+export type PropertyCreateOrConnectWithoutUnitsInput = {
+  where: Prisma.PropertyWhereUniqueInput
+  create: Prisma.XOR<Prisma.PropertyCreateWithoutUnitsInput, Prisma.PropertyUncheckedCreateWithoutUnitsInput>
+}
+
+export type PropertyUpsertWithoutUnitsInput = {
+  update: Prisma.XOR<Prisma.PropertyUpdateWithoutUnitsInput, Prisma.PropertyUncheckedUpdateWithoutUnitsInput>
+  create: Prisma.XOR<Prisma.PropertyCreateWithoutUnitsInput, Prisma.PropertyUncheckedCreateWithoutUnitsInput>
+  where?: Prisma.PropertyWhereInput | runtime.Types.Skip
+}
+
+export type PropertyUpdateToOneWithWhereWithoutUnitsInput = {
+  where?: Prisma.PropertyWhereInput | runtime.Types.Skip
+  data: Prisma.XOR<Prisma.PropertyUpdateWithoutUnitsInput, Prisma.PropertyUncheckedUpdateWithoutUnitsInput>
+}
+
+export type PropertyUpdateWithoutUnitsInput = {
+  name?: Prisma.StringFieldUpdateOperationsInput | string | runtime.Types.Skip
+  location?: Prisma.StringFieldUpdateOperationsInput | string | runtime.Types.Skip
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string | runtime.Types.Skip
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string | runtime.Types.Skip
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutPropertiesNestedInput | runtime.Types.Skip
+}
+
+export type PropertyUncheckedUpdateWithoutUnitsInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number | runtime.Types.Skip
+  name?: Prisma.StringFieldUpdateOperationsInput | string | runtime.Types.Skip
+  location?: Prisma.StringFieldUpdateOperationsInput | string | runtime.Types.Skip
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string | runtime.Types.Skip
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string | runtime.Types.Skip
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string | runtime.Types.Skip
 }
 
 export type PropertyCreateManyOrganizationInput = {

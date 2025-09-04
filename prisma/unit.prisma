@@ -1,0 +1,16 @@
+
+model Unit {
+  id         Int    @id @default(autoincrement())
+  name       String
+  rentAmount Float
+
+  tenants Tenant[]
+
+  property   Property @relation(fields: [propertyId], references: [id])
+  propertyId Int
+
+  @@unique([name, propertyId])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}

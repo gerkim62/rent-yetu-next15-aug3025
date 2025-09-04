@@ -22,7 +22,7 @@ export const addProperty = actionClient
           status: "UNAUTHORIZED",
           entityType: "Property",
           metadata: parsedInput,
-          organizationId: ctx.organization?.id || null,
+          organizationId: ctx.organization?.organizationId || null,
           userId: ctx.organization?.userId || null,
         });
       });
@@ -41,7 +41,7 @@ export const addProperty = actionClient
           status: "FAILED",
           entityType: "Property",
           metadata: parsedInput,
-          organizationId: ctx.organization?.id || null,
+          organizationId: ctx.organization?.organizationId || null,
           userId: ctx.organization?.userId || null,
         });
       });
@@ -56,7 +56,7 @@ export const addProperty = actionClient
     const property = await prisma.property.create({
       data: {
         ...parsedInput,
-        organizationId: ctx.organization.id,
+        organizationId: ctx.organization.organizationId,
       },
     });
 
@@ -67,7 +67,7 @@ export const addProperty = actionClient
         entityType: "Property",
         metadata: property,
         entityId: property.id.toString(),
-        organizationId: ctx.organization?.id || null,
+        organizationId: ctx.organization?.organizationId || null,
         userId: ctx.organization?.userId || null,
       });
     });

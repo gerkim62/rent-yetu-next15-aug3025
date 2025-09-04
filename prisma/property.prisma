@@ -8,6 +8,8 @@ model Property {
   organization Organization @relation(fields: [organizationId], references: [id])
   organizationId String
 
+  @@unique([name, location,organizationId])
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }
@@ -19,6 +21,8 @@ model Unit {
 
   property   Property @relation(fields: [propertyId], references: [id])
   propertyId Int
+
+  @@unique([name, propertyId])
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt

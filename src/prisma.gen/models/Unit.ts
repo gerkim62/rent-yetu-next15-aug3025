@@ -246,6 +246,7 @@ export type UnitOrderByWithRelationInput = {
 
 export type UnitWhereUniqueInput = Prisma.AtLeast<{
   id?: number | runtime.Types.Skip
+  name_propertyId?: Prisma.UnitNamePropertyIdCompoundUniqueInput | runtime.Types.Skip
   AND?: Prisma.UnitWhereInput | Prisma.UnitWhereInput[] | runtime.Types.Skip
   OR?: Prisma.UnitWhereInput[] | runtime.Types.Skip
   NOT?: Prisma.UnitWhereInput | Prisma.UnitWhereInput[] | runtime.Types.Skip
@@ -255,7 +256,7 @@ export type UnitWhereUniqueInput = Prisma.AtLeast<{
   createdAt?: Prisma.DateTimeFilter<"Unit"> | Date | string | runtime.Types.Skip
   updatedAt?: Prisma.DateTimeFilter<"Unit"> | Date | string | runtime.Types.Skip
   property?: Prisma.XOR<Prisma.PropertyScalarRelationFilter, Prisma.PropertyWhereInput> | runtime.Types.Skip
-}, "id">
+}, "id" | "name_propertyId">
 
 export type UnitOrderByWithAggregationInput = {
   id?: Prisma.SortOrder | runtime.Types.Skip
@@ -350,6 +351,11 @@ export type UnitListRelationFilter = {
 
 export type UnitOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder | runtime.Types.Skip
+}
+
+export type UnitNamePropertyIdCompoundUniqueInput = {
+  name: string
+  propertyId: number
 }
 
 export type UnitCountOrderByAggregateInput = {

@@ -2,7 +2,9 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { ActivityItemWrapper } from "@/features/activity-log/components/activity-item-wrapper";
 import { getActivities } from "@/features/activity-log/helpers/get-activities";
+import Pagination from "@/features/shared/components/pagination";
 import { loadPaginationSearchParams } from "@/features/shared/search-params/pagination";
+import { getReadableActionResult } from "@/lib/safe-action";
 import { ActivityStatus } from "@/prisma.gen/enums";
 import { History } from "lucide-react";
 
@@ -20,15 +22,18 @@ export default async function ActivityLogPage({
     // userId
   });
 
+  const { message, success } = getReadableActionResult(result);
+
+  console.log(result);
+
   const activities = result.data?.success ? result.data.payload.activities : [];
   const totalActivities = result.data?.success
     ? result.data.pagination.total
     : 0;
 
-  const message = result.data?.success
-    ? result.data.message
-    : "Failed to load activities";
-  const error = result.data?.success ? null : message;
+  const pagination = result.data?.pagination;
+
+  const error = success ? null : message;
   const search = "";
   const entity = "";
   const status: ActivityStatus = "FAILED";
@@ -89,6 +94,8 @@ export default async function ActivityLogPage({
             ))}
           </div>
         )}
+
+        {pagination && <Pagination {...pagination} />}
       </div>
     </div>
   );

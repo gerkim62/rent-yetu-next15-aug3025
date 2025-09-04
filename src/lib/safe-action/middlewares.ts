@@ -27,12 +27,17 @@ export const authorize = function (inputStatements: StatementsInput) {
       const hasPermissionPromise = getHasPermission(inputStatements);
       const organizationPromise = getActiveMember();
 
-      console.log("promises loading");
+      console.log("authorization promises loading");
 
       const [permitted, organization] = await Promise.all([
         hasPermissionPromise,
         organizationPromise,
       ]);
+
+      console.log("Authorization results:", {
+        permitted,
+        organization,
+      });
 
       return next({
         ctx: {
@@ -44,12 +49,7 @@ export const authorize = function (inputStatements: StatementsInput) {
       console.error("Authorization error:", error);
       // For authorization errors, return a safe default state
       // rather than throwing to prevent breaking the middleware chain
-      return next({
-        ctx: {
-          permitted: false,
-          organization: null,
-        },
-      });
+      throw error;
     }
   });
 };

@@ -23,7 +23,7 @@ export const getActivities = actionClient
           status: "UNAUTHORIZED",
           entityType: "Activity",
           metadata: clientInput,
-          organizationId: ctx.organization?.id || null,
+          organizationId: ctx.organization?.organizationId || null,
           userId: ctx.organization?.userId || null,
         });
       });
@@ -41,7 +41,7 @@ export const getActivities = actionClient
           status: "UNAUTHORIZED",
           entityType: "Activity",
           metadata: clientInput,
-          organizationId: ctx.organization?.id || null,
+          organizationId: ctx.organization?.organizationId || null,
           userId: ctx.organization?.userId || null,
         });
       });
@@ -57,11 +57,13 @@ export const getActivities = actionClient
 
     try {
       const whereClause = {
-        organizationId: ctx.organization.id,
+        organizationId: ctx.organization.organizationId,
         ...(status && { status }),
         ...(entity && { entity }),
         ...(userId && { userId }),
       };
+
+      console.log(whereClause, "during where clause get activities");
 
       const [activities, totalCount] = await Promise.all([
         prisma.activity.findMany({
@@ -99,7 +101,7 @@ export const getActivities = actionClient
           status: "SUCCEEDED",
           entityType: "Activity",
           metadata: clientInput,
-          organizationId: ctx.organization?.id || null,
+          organizationId: ctx.organization?.organizationId || null,
           userId: ctx.organization?.userId || null,
         });
       });
@@ -121,7 +123,7 @@ export const getActivities = actionClient
           status: "FAILED",
           entityType: "Activity",
           metadata: clientInput,
-          organizationId: ctx.organization?.id || null,
+          organizationId: ctx.organization?.organizationId || null,
           userId: ctx.organization?.userId || null,
         });
       });

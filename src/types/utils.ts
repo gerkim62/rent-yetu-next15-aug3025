@@ -1,0 +1,29 @@
+/**
+ * Expands a type recursively to make the mapped output clean and readable
+ */
+export type ExpandRecursively<T> = T extends object
+  ? T extends (...args: unknown[]) => unknown
+    ? T
+    : { [K in keyof T]: ExpandRecursively<T[K]> }
+  : T;
+
+/**
+ * Makes a type deeply mutable (removes readonly from all levels)
+ */
+export type Mutable<T> =ExpandRecursively<
+  T extends ReadonlyArray<infer U> // handles arrays & tuples
+    ? Mutable<U>[]
+    : T extends object
+      ? { -readonly [K in keyof T]: Mutable<T[K]> }
+      : T
+>;
+
+type MutableArrays<T> = {
+  [K in keyof T]: T[K] extends readonly (infer U)[] ? U[] : T[K];
+};
+
+export function toMutable<T extends Record<string, readonly any[]>>(obj: T): MutableArrays<T> {
+  return Object.fromEntries(
+    Object.entries(obj).map(([k, v]) => [k, Array.from(v as readonly unknown[])])
+  ) as MutableArrays<T>;
+}

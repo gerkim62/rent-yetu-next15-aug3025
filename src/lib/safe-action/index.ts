@@ -39,14 +39,18 @@ const SERVER_ERROR = {
 } as const;
 
 export function getReadableActionResult(result: Result | undefined) {
+  console.log("getting action result for:", result);
   // Handle missing result
-  if (!result?.data) {
+  if (!result) {
     return NO_RESULT_ERROR;
   }
 
   // Handle server errors
   if (result.serverError) {
-    return SERVER_ERROR;
+    return {
+      success: false as const,
+      message: SERVER_ERROR.message,
+    };
   }
 
   // Handle validation errors
@@ -58,7 +62,7 @@ export function getReadableActionResult(result: Result | undefined) {
   }
 
   // Handle action-level success/failure
-  if (result.data.success) {
+  if (result.data?.success) {
     return {
       success: true as const,
       message: result.data.message,
@@ -69,7 +73,7 @@ export function getReadableActionResult(result: Result | undefined) {
   // Handle action-level failure
   return {
     success: false as const,
-    message: result.data.message,
+    message: result.data?.message || "Unknown error",
   };
 }
 

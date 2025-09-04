@@ -240,6 +240,7 @@ export type PropertyOrderByWithRelationInput = {
 
 export type PropertyWhereUniqueInput = Prisma.AtLeast<{
   id?: number | runtime.Types.Skip
+  name_location_organizationId?: Prisma.PropertyNameLocationOrganizationIdCompoundUniqueInput | runtime.Types.Skip
   AND?: Prisma.PropertyWhereInput | Prisma.PropertyWhereInput[] | runtime.Types.Skip
   OR?: Prisma.PropertyWhereInput[] | runtime.Types.Skip
   NOT?: Prisma.PropertyWhereInput | Prisma.PropertyWhereInput[] | runtime.Types.Skip
@@ -250,7 +251,7 @@ export type PropertyWhereUniqueInput = Prisma.AtLeast<{
   updatedAt?: Prisma.DateTimeFilter<"Property"> | Date | string | runtime.Types.Skip
   units?: Prisma.UnitListRelationFilter | runtime.Types.Skip
   organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput> | runtime.Types.Skip
-}, "id">
+}, "id" | "name_location_organizationId">
 
 export type PropertyOrderByWithAggregationInput = {
   id?: Prisma.SortOrder | runtime.Types.Skip
@@ -339,6 +340,12 @@ export type PropertyUncheckedUpdateManyInput = {
   organizationId?: Prisma.StringFieldUpdateOperationsInput | string | runtime.Types.Skip
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string | runtime.Types.Skip
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string | runtime.Types.Skip
+}
+
+export type PropertyNameLocationOrganizationIdCompoundUniqueInput = {
+  name: string
+  location: string
+  organizationId: string
 }
 
 export type PropertyCountOrderByAggregateInput = {

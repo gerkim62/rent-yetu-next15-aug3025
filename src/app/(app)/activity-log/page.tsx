@@ -2,7 +2,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { ActivityItemWrapper } from "@/features/activity-log/components/activity-item-wrapper";
 import { ActivityLogFilters } from "@/features/activity-log/components/activity-log-filters";
-import { getActivities } from "@/features/activity-log/helpers/get-activities";
+import { getActivities } from "@/features/activity-log/server/get-activities";
 import Pagination from "@/features/shared/components/pagination";
 import { loadPaginationSearchParams } from "@/features/shared/search-params/pagination";
 import { getReadableActionResult } from "@/lib/safe-action";

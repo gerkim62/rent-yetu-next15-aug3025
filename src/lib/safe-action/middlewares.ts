@@ -53,4 +53,3 @@ export const authorize = function (inputStatements: StatementsInput) {
     }
   });
 };
-

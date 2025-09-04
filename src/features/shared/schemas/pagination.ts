@@ -3,13 +3,13 @@ import { z } from "zod";
 // Pagination input schema with sensible defaults
 export const PaginationInputSchema = z
   .object({
-    page: z.number().int().min(1, "Page must be at least 1").default(1),
+    page: z.number().int().min(1, "Page must be at least 1").catch(1),
     limit: z
       .number()
       .int()
       .min(1, "Limit must be at least 1")
       .max(100, "Limit cannot exceed 100")
-      .default(10),
+      .catch(10),
   })
   .transform((data) => ({
     ...data,

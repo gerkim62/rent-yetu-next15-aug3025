@@ -1,6 +1,7 @@
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { ActivityItemWrapper } from "@/features/activity-log/components/activity-item-wrapper";
+import { ActivityLogFilters } from "@/features/activity-log/components/activity-log-filters";
 import { getActivities } from "@/features/activity-log/helpers/get-activities";
 import Pagination from "@/features/shared/components/pagination";
 import { loadPaginationSearchParams } from "@/features/shared/search-params/pagination";
@@ -34,6 +35,16 @@ export default async function ActivityLogPage({
   const pagination = result.data?.pagination;
 
   const error = success ? null : message;
+  console.log(message);
+
+  // Get unique entity types for filters
+  const uniqueEntityTypes = activities.reduce((acc: string[], activity) => {
+    if (activity.entityType && !acc.includes(activity.entityType)) {
+      acc.push(activity.entityType);
+    }
+    return acc;
+  }, []);
+
   const search = "";
   const entity = "";
   const status: ActivityStatus = "FAILED";
@@ -60,12 +71,13 @@ export default async function ActivityLogPage({
       </div>
 
       {/* Filters */}
-      {/* <ActivityLogFilters uniqueEntityTypes={uniqueEntityTypes} /> */}
+      <ActivityLogFilters uniqueEntityTypes={uniqueEntityTypes} />
 
       {/* Error Message */}
       {error && (
         <Card>
           <CardContent className="py-4">
+            Error
             <div className="text-red-600">{error}</div>
           </CardContent>
         </Card>

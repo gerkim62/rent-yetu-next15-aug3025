@@ -20,7 +20,7 @@ export const ActionOutputSchema = z.union([
 ]);
 
 export const actionClient = createSafeActionClient({
-  defaultValidationErrorsShape: "formatted",
+  defaultValidationErrorsShape: "flattened",
 }).outputSchema(ActionOutputSchema);
 
 // More efficient type definitions
@@ -39,7 +39,7 @@ const SERVER_ERROR = {
 } as const;
 
 export function getReadableActionResult(result: Result | undefined) {
-  console.log("getting action result for:", result);
+  console.log("getting action result for:", JSON.stringify(result));
   // Handle missing result
   if (!result) {
     return NO_RESULT_ERROR;
@@ -57,7 +57,7 @@ export function getReadableActionResult(result: Result | undefined) {
   if (result.validationErrors) {
     return {
       success: false as const,
-      message: convertFormattedZodErrorToString(result.validationErrors),
+      message: convertFlattenedZodErrorToString(result.validationErrors),
     };
   }
 
@@ -77,7 +77,8 @@ export function getReadableActionResult(result: Result | undefined) {
   };
 }
 
-function convertFormattedZodErrorToString(formatted: {
+// example input:  {"validationErrors":{"formErrors":[],"fieldErrors":{"page":["Page must be at least 1"]}}}
+function convertFlattenedZodErrorToString(formatted: {
   formErrors: string[];
   fieldErrors: Record<string, string[]>;
 }): string {
@@ -85,7 +86,11 @@ function convertFormattedZodErrorToString(formatted: {
     .map(([field, errors]) => `- ${field}: ${errors.join(", ")}`)
     .join("\n");
 
-  return [...fieldErrorMessages, ...formatted.formErrors].join("\n");
+  const allErrors = [];
+  if (fieldErrorMessages) allErrors.push(fieldErrorMessages);
+  if (formatted.formErrors.length > 0) allErrors.push(...formatted.formErrors);
+
+  return allErrors.join("\n");
 }
 
 export default actionClient;

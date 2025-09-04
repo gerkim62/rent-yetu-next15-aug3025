@@ -71,9 +71,9 @@ export function UpsertPropertyModal({
         if (data?.success && data.payload) {
           setOpen(false);
           form.reset();
-          toast.success("Property created successfully");
+          toast.success("Property added successfully");
         } else {
-          toast.error(data?.message || "Failed to create property");
+          toast.error(data?.message || "Failed to add property");
         }
       },
       onError: ({ error }) => {
@@ -197,7 +197,7 @@ export function UpsertPropertyModal({
                 className="min-w-[100px]"
               >
                 {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                {isEditing ? "Update" : "Create"} Property
+                {isEditing ? "Update" : "Add"} Property
               </Button>
             </CredenzaFooter>
           </form>

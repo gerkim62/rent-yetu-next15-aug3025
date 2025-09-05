@@ -27,13 +27,10 @@ import {
   CredenzaFooter,
   CredenzaClose,
 } from "@/components/credenza";
-import {
-  upsertPropertySchema,
-  type UpsertPropertyInput,
-} from "../schemas/upsert-property";
 import { addProperty } from "../actions/add-property";
 import { editProperty } from "../actions/edit-property";
 import { toast } from "sonner";
+import { z } from "zod";
 
 interface Property {
   id: number;
@@ -45,6 +42,20 @@ interface UpsertPropertyModalProps {
   children: React.ReactNode;
   property?: Property | null;
 }
+
+const upsertPropertySchema = z.object({
+  id: z.number().int().positive().optional(),
+  name: z
+    .string()
+    .min(1, "Property name is required")
+    .max(100, "Property name must be less than 100 characters"),
+  location: z
+    .string()
+    .min(1, "Location is required")
+    .max(200, "Location must be less than 200 characters"),
+});
+
+export type UpsertPropertyInput = z.infer<typeof upsertPropertySchema>;
 
 export function UpsertPropertyModal({
   children,
@@ -176,9 +187,7 @@ export function UpsertPropertyModal({
                       <FormControl>
                         <Input placeholder="" disabled={isLoading} {...field} />
                       </FormControl>
-                      <FormMessage
-                      
-                      />
+                      <FormMessage />
                     </FormItem>
                   )}
                 />

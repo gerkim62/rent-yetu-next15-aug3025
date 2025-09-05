@@ -1,4 +1,6 @@
 import { Button } from "@/components/ui/button";
+import { ActionButton } from "@/components/ui/action-button";
+
 import {
   Card,
   CardContent,
@@ -6,14 +8,6 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import {
   Table,
   TableBody,
@@ -23,23 +17,21 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { UpsertPropertyModal } from "@/features/properties/components/upsert";
+import { getProperties } from "@/features/properties/server/get-properties";
 import {
   Building,
   Building2,
   DollarSign,
-  Edit,
-  Eye,
   Home,
   MapPin,
-  MoreHorizontal,
+  Pencil,
   Plus,
   PlusCircle,
-  Settings,
   Trash2,
   Users,
 } from "lucide-react";
 import Link from "next/link";
-import { getProperties } from "@/features/properties/server/get-properties";
+import { deleteProperty } from "@/features/properties/server/delete-property";
 
 export default async function PropertiesPage() {
   // Fetch real properties data from database
@@ -85,10 +77,30 @@ export default async function PropertiesPage() {
 
   const properties = result.data.payload;
 
-  // Calculate basic stats from the real data
+  // Calculate stats from the real data with included units and tenancies
   const totalProperties = properties.length;
-  // Note: These calculations are simplified since the Property model only has basic fields
-  // You may need to add relations to Unit model and calculate actual occupancy/revenue
+
+  // Calculate total units across all properties
+  const totalUnits = properties.reduce(
+    (sum, property) => sum + property.units.length,
+    0
+  );
+
+  // Calculate occupied units (units with active tenancies)
+  const occupiedUnits = properties.reduce((sum, property) => {
+    return (
+      sum +
+      property.units.filter((unit) =>
+        unit.tenancies.some((tenancy) => tenancy.tenant !== null)
+      ).length
+    );
+  }, 0);
+
+  // Calculate vacancy rate
+  const vacancyRate =
+    totalUnits > 0
+      ? Math.round(((totalUnits - occupiedUnits) / totalUnits) * 100)
+      : 0;
 
   return (
     <div className="flex-1 space-y-4 p-4 pt-6 md:p-8">
@@ -130,9 +142,9 @@ export default async function PropertiesPage() {
             <Home className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">-</div>
+            <div className="text-2xl font-bold">{totalUnits}</div>
             <p className="text-xs text-muted-foreground">
-              Units data not available
+              {occupiedUnits} occupied, {totalUnits - occupiedUnits} vacant
             </p>
           </CardContent>
         </Card>
@@ -142,9 +154,9 @@ export default async function PropertiesPage() {
             <Users className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">-</div>
+            <div className="text-2xl font-bold">{vacancyRate}%</div>
             <p className="text-xs text-muted-foreground">
-              Vacancy data not available
+              {totalUnits - occupiedUnits} vacant units
             </p>
           </CardContent>
         </Card>
@@ -178,77 +190,106 @@ export default async function PropertiesPage() {
               <TableRow>
                 <TableHead>Property</TableHead>
                 <TableHead>Location</TableHead>
-                <TableHead>Created</TableHead>
-                <TableHead>Updated</TableHead>
+                <TableHead>Units</TableHead>
+                <TableHead>Occupancy</TableHead>
+                <TableHead>Added</TableHead>
                 <TableHead className="text-right">Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
-              {properties.map((property) => (
-                <TableRow key={property.id}>
-                  <TableCell className="font-medium">
-                    <div className="space-y-1">
-                      <div className="flex items-center">
-                        <Building2 className="mr-2 h-4 w-4" />
-                        <Link
-                          href={`/properties/${property.id}` as any}
-                          className="font-semibold text-blue-600 hover:text-blue-800 hover:underline"
-                        >
-                          {property.name}
-                        </Link>
+              {properties.map((property) => {
+                const propertyUnits = property.units.length;
+                const occupiedPropertyUnits = property.units.filter((unit) =>
+                  unit.tenancies.some((tenancy) => tenancy.tenant !== null)
+                ).length;
+                const occupancyRate =
+                  propertyUnits > 0
+                    ? Math.round((occupiedPropertyUnits / propertyUnits) * 100)
+                    : 0;
+
+                return (
+                  <TableRow key={property.id}>
+                    <TableCell className="font-medium">
+                      <div className="space-y-1">
+                        <div className="flex items-center">
+                          <Building2 className="mr-2 h-4 w-4" />
+                          <Button className="px-0" variant={"link"}>
+                            <Link href={`/properties/${property.id}` as any}>
+                              {property.name}
+                            </Link>
+                          </Button>
+                        </div>
                       </div>
-                    </div>
-                  </TableCell>
-                  <TableCell>
-                    <div className="flex items-center text-sm">
-                      <MapPin className="mr-1 h-3 w-3" />
-                      {property.location}
-                    </div>
-                  </TableCell>
-                  <TableCell>
-                    <div className="text-sm">
-                      {new Date(property.createdAt).toLocaleDateString()}
-                    </div>
-                  </TableCell>
-                  <TableCell>
-                    <div className="text-sm">
-                      {new Date(property.updatedAt).toLocaleDateString()}
-                    </div>
-                  </TableCell>
-                  <TableCell className="text-right">
-                    <DropdownMenu>
-                      <DropdownMenuTrigger asChild>
-                        <Button variant="ghost" className="h-8 w-8 p-0">
-                          <span className="sr-only">Open menu</span>
-                          <MoreHorizontal className="h-4 w-4" />
-                        </Button>
-                      </DropdownMenuTrigger>
-                      <DropdownMenuContent align="end">
-                        <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                        <DropdownMenuItem asChild>
-                          <Link href={`/properties/${property.id}` as any}>
-                            <Eye className="mr-2 h-4 w-4" />
-                            View Details
-                          </Link>
-                        </DropdownMenuItem>
-                        <DropdownMenuItem>
-                          <Edit className="mr-2 h-4 w-4" />
-                          Edit Property
-                        </DropdownMenuItem>
-                        <DropdownMenuItem>
-                          <Settings className="mr-2 h-4 w-4" />
-                          Manage Units
-                        </DropdownMenuItem>
-                        <DropdownMenuSeparator />
-                        <DropdownMenuItem className="text-red-600">
-                          <Trash2 className="mr-2 h-4 w-4" />
-                          Delete Property
-                        </DropdownMenuItem>
-                      </DropdownMenuContent>
-                    </DropdownMenu>
-                  </TableCell>
-                </TableRow>
-              ))}
+                    </TableCell>
+                    <TableCell>
+                      <div className="flex items-center text-sm">
+                        <MapPin className="mr-1 h-3 w-3" />
+                        {property.location}
+                      </div>
+                    </TableCell>
+                    <TableCell>
+                      <Button className="px-0" asChild variant={"link"}>
+                        <Link href={`/properties/${property.id}/units` as any}>
+                          <div className="text-sm font-medium">
+                            {propertyUnits}
+                          </div>
+                          <div className="text-xs">
+                            {propertyUnits === 1 ? "unit" : "units"}
+                          </div>
+                        </Link>
+                      </Button>
+                    </TableCell>
+                    <TableCell>
+                      <Button className="px-0" asChild variant={"link"}>
+                        <Link
+                          href={`/properties/${property.id}/tenants` as any}
+                          className="block underline decoration-dotted underline-offset-4 text-foreground hover:text-primary transition-colors"
+                        >
+                          <div className="text-sm font-medium">
+                            {occupancyRate}%
+                          </div>
+                          <div className="text-xs">
+                            ({occupiedPropertyUnits} tenants)
+                          </div>
+                        </Link>
+                      </Button>
+                    </TableCell>
+                    <TableCell>
+                      <div className="text-sm">
+                        {new Date(property.createdAt).toLocaleDateString()}
+                      </div>
+                    </TableCell>
+                    <TableCell className="text-right">
+                      <div className="flex items-center justify-end gap-2">
+                        <UpsertPropertyModal property={property}>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            className="h-8 w-8 p-0"
+                          >
+                            <Pencil className="h-4 w-4" />
+                            <span className="sr-only">Edit property</span>
+                          </Button>
+                        </UpsertPropertyModal>
+                        <ActionButton
+                          action={deleteProperty.bind(null, {
+                            id: property.id,
+                          })}
+                          requireAreYouSure
+                          areYouSureDescription="This will delete the property if it has no units."
+                          yesText="Yes, delete"
+                          variant="ghost"
+                          size="sm"
+                          className="h-8 w-8 p-0 text-destructive hover:text-destructive"
+                        >
+                          <Trash2 className="h-4 w-4" />
+                          <span className="sr-only">Delete property</span>
+                        </ActionButton>
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                );
+              })}
             </TableBody>
           </Table>
           {properties.length === 0 && (

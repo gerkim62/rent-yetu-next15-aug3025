@@ -25,7 +25,7 @@ export const actionClient = createSafeActionClient({
 
 // More efficient type definitions
 type ActionReturn = ReturnType<typeof actionClient.action>;
-type Result = InferSafeActionFnResult<ActionReturn>;
+export type ActionResult = InferSafeActionFnResult<ActionReturn>;
 
 // Constant error responses to avoid repeated object creation
 const NO_RESULT_ERROR = {
@@ -38,7 +38,7 @@ const SERVER_ERROR = {
   message: "Server error. Please try again later.",
 } as const;
 
-export function getReadableActionResult(result: Result | undefined) {
+export function getReadableActionResult(result: ActionResult | undefined) {
   console.log("getting action result for:", JSON.stringify(result));
   // Handle missing result
   if (!result) {

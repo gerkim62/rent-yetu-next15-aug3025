@@ -51,7 +51,6 @@ export function OrgSwitcherModal() {
     if (selectedStore || savingStoreId) return;
     const storeId = organizations[0]?.id;
     if (storeId) onSelectOrganization(storeId);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [organizations, selectedStore, savingStoreId]);
 
   if (!isClient || selectedStore) return null;

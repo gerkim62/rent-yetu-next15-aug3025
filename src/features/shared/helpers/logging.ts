@@ -1,7 +1,8 @@
-import "server-only"
+import "server-only";
 
 import { prisma } from "@/lib/prisma";
 import { ActivityCreateInput } from "@/prisma.gen/models";
+import { Prisma } from "@/prisma.gen/client";
 
 export async function logActivity(
   payload: Omit<
@@ -14,11 +15,19 @@ export async function logActivity(
 ) {
   console.log("saving activity log", payload);
 
-  const { userId, organizationId, ...rest } = payload;
+  if (!payload.metadata) {
+    console.warn(
+      "No metadata provided for activity log. all activities logged must specify metadata that is non-null",
+      payload
+    );
+  }
+
+  const { userId, organizationId, metadata, ...rest } = payload;
 
   // Build a properly typed ActivityCreateInput using conditional spreads
   const data: ActivityCreateInput = {
     ...rest,
+    metadata: metadata ? metadata : Prisma.skip,
     ...(userId ? { user: { connect: { id: userId } } } : {}),
     ...(organizationId && organizationId.trim()
       ? { organization: { connect: { id: organizationId } } }

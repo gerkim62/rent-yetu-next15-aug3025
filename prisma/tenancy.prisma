@@ -1,0 +1,14 @@
+model Tenancy {
+  id Int @id @default(autoincrement())
+
+  tenant Tenant @relation(fields: [tenantId], references: [id])
+  tenantId Int
+  unit   Unit   @relation(fields: [unitId], references: [id])
+  unitId   Int
+
+  payments Payment[]
+
+  assignedAt DateTime @default(now())
+  removedAt  DateTime?
+
+}

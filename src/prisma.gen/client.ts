@@ -37,6 +37,9 @@ export type PrismaClient<LogOpts extends Prisma.LogLevel = never, OmitOpts exten
 export { Prisma }
 
 
+// file annotations for bundling tools to include these files
+path.join(__dirname, "query_engine-windows.dll.node")
+path.join(process.cwd(), "src/prisma.gen/query_engine-windows.dll.node")
 
 /**
  * Model Activity
@@ -53,6 +56,11 @@ export type AttributeDefinition = Prisma.AttributeDefinitionModel
  * 
  */
 export type AttributeValue = Prisma.AttributeValueModel
+/**
+ * Model Payment
+ * 
+ */
+export type Payment = Prisma.PaymentModel
 /**
  * Model Property
  * 
@@ -94,6 +102,11 @@ export type Member = Prisma.MemberModel
  */
 export type Invitation = Prisma.InvitationModel
 /**
+ * Model Tenancy
+ * 
+ */
+export type Tenancy = Prisma.TenancyModel
+/**
  * Model Tenant
  * 
  */
@@ -106,3 +119,6 @@ export type Unit = Prisma.UnitModel
 
 export type ActivityStatus = $Enums.ActivityStatus
 export const ActivityStatus = $Enums.ActivityStatus
+
+export type PaymentMethod = $Enums.PaymentMethod
+export const PaymentMethod = $Enums.PaymentMethod

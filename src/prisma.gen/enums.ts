@@ -15,3 +15,14 @@ export const ActivityStatus = {
 } as const
 
 export type ActivityStatus = (typeof ActivityStatus)[keyof typeof ActivityStatus]
+
+
+export const PaymentMethod = {
+  CASH: 'CASH',
+  ONLINE: 'ONLINE',
+  MOBILE_MONEY: 'MOBILE_MONEY',
+  CHEQUE: 'CHEQUE',
+  BANK_TRANSFER: 'BANK_TRANSFER'
+} as const
+
+export type PaymentMethod = (typeof PaymentMethod)[keyof typeof PaymentMethod]

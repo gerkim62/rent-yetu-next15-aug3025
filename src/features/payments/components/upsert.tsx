@@ -244,6 +244,11 @@ export function UpsertPaymentModal({
                             <SelectValue placeholder="Select a tenant" />
                           </SelectTrigger>
                           <SelectContent>
+                            {tenancies.length === 0 && (
+                              <SelectItem disabled value="unavailable">
+                                No tenants, add tenants first.
+                              </SelectItem>
+                            )}
                             {tenancies.map((t) => (
                               <SelectItem key={t.id} value={String(t.id)}>
                                 {t.label}

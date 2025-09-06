@@ -119,6 +119,11 @@ export function UpsertTenantModal({
                           </SelectContent>
                         </Select>
                       </FormControl>
+                      {units.length === 0 && (
+                        <p className="text-xs text-muted-foreground">
+                          No vacant units available.
+                        </p>
+                      )}
                       <FormMessage />
                     </FormItem>
                   )}
@@ -184,7 +189,9 @@ export function UpsertTenantModal({
               </CredenzaClose>
               <Button
                 type="submit"
-                disabled={isExecuting}
+                disabled={
+                  isExecuting || units.length === 0 || !form.watch("unitId")
+                }
                 className="min-w-[120px]"
               >
                 {isExecuting && (

@@ -26,6 +26,7 @@ import {
   Calendar,
   Pencil,
   Trash,
+  Plus,
 } from "lucide-react";
 import TenantsFilters from "@/features/tenants/components/filters";
 import { getTenants } from "@/features/tenants/server/get-tenants";
@@ -84,13 +85,16 @@ export default async function TenantsPage() {
           id: true,
           name: true,
           property: { select: { name: true } },
+          tenancies: { select: { id: true, removedAt: true } },
         },
       })
       .then((units) =>
-        units.map((u) => ({
-          id: u.id,
-          label: `${u.name} - ${u.property.name}`,
-        }))
+        units
+          .filter((u) => !u.tenancies.some((t) => t.removedAt === null))
+          .map((u) => ({
+            id: u.id,
+            label: `${u.name} - ${u.property.name}`,
+          }))
       ),
   ]);
 
@@ -205,7 +209,7 @@ export default async function TenantsPage() {
           </p>
         </div>
         <UpsertTenantModal units={unitOptions}>
-          <Button>
+          <Button disabled={unitOptions.length === 0}>
             <PlusCircle className="mr-2 h-4 w-4" />
             Add Tenant
           </Button>
@@ -442,8 +446,8 @@ export default async function TenantsPage() {
                               {tenancy && (
                                 <UpsertPaymentModal tenancies={tenancyOption}>
                                   <Button size="sm">
-                                    <PlusCircle className="mr-2 h-4 w-4" />
-                                    Record Payment
+                                    <Plus className="mr-2 h-4 w-4" />
+                                    Payment
                                   </Button>
                                 </UpsertPaymentModal>
                               )}

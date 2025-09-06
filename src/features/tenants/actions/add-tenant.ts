@@ -57,6 +57,22 @@ export const addTenant = actionClient
       } as const;
     }
 
+    // Prevent assigning tenant to an occupied unit (active tenancy exists)
+    const activeTenancy = await prisma.tenancy.findFirst({
+      where: { unitId: parsedInput.unitId, removedAt: null },
+      select: { id: true },
+    });
+
+    if (activeTenancy) {
+      return {
+        success: false,
+        message:
+          "This unit is already occupied. End the current tenancy first.",
+        logged: true,
+      } as const;
+    }
+
+    // Create tenant and tenancy
     const tenant = await prisma.tenant.create({
       data: {
         name: parsedInput.name,

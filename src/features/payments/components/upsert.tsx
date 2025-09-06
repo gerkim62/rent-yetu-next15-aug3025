@@ -1,13 +1,25 @@
 "use client";
 
-import * as React from "react";
-import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Loader2 } from "lucide-react";
 import { useAction } from "next-safe-action/hooks";
+import * as React from "react";
+import { useForm } from "react-hook-form";
 import { z } from "zod";
 
+import {
+  Credenza,
+  CredenzaBody,
+  CredenzaClose,
+  CredenzaContent,
+  CredenzaDescription,
+  CredenzaFooter,
+  CredenzaHeader,
+  CredenzaTitle,
+  CredenzaTrigger,
+} from "@/components/credenza";
 import { Button } from "@/components/ui/button";
+import { Calendar } from "@/components/ui/calendar";
 import {
   Form,
   FormControl,
@@ -19,20 +31,10 @@ import {
 import { Input } from "@/components/ui/input";
 import { NumberInput } from "@/components/ui/number-input";
 import {
-  Credenza,
-  CredenzaTrigger,
-  CredenzaContent,
-  CredenzaHeader,
-  CredenzaTitle,
-  CredenzaDescription,
-  CredenzaBody,
-  CredenzaFooter,
-  CredenzaClose,
-} from "@/components/credenza";
-import { toast } from "sonner";
-import { addPayment } from "../actions/add-payment";
-import { editPayment } from "../actions/edit-payment";
-import { PaymentMethod } from "@/prisma.gen/enums";
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
 import {
   Select,
   SelectContent,
@@ -40,6 +42,13 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { formatDate } from "@/lib/format";
+import { cn } from "@/lib/utils";
+import { PaymentMethod } from "@/prisma.gen/enums";
+import { CalendarIcon } from "lucide-react";
+import { toast } from "sonner";
+import { addPayment } from "../actions/add-payment";
+import { editPayment } from "../actions/edit-payment";
 
 interface TenancyOption {
   id: number;
@@ -63,17 +72,37 @@ interface UpsertPaymentModalProps {
 }
 
 const upsertPaymentSchema = z.object({
-  id: z.number().int().positive().optional(),
-  amount: z.number().positive("Amount must be greater than 0"),
+  id: z
+    .number({
+      error: "Invalid payment ID",
+    })
+    .int()
+    .positive("Invalid payment ID")
+    .optional(),
+  amount: z
+    .number({
+      error: "Amount is required",
+    })
+    .positive("Amount must be greater than 0"),
   // Keep paidAt as a strict Date to align RHF resolver types
-  paidAt: z.date(),
-  method: z.nativeEnum(PaymentMethod),
+  paidAt: z.date({
+    error: "Payment date is required",
+  }),
+  method: z.enum(PaymentMethod),
   description: z.string().optional(),
   reference: z.string().optional(),
-  tenancyId: z.number().int().positive(),
+  tenancyId: z
+    .number({
+      error: "Select a tenant",
+    })
+    .int()
+    .positive("Select a valid tenant"),
 });
 
-export type UpsertPaymentInput = z.infer<typeof upsertPaymentSchema>;
+export type UpsertPaymentInput = z.input<typeof upsertPaymentSchema>;
+
+type UpsertPaymentOutput = z.output<typeof addPayment> &
+  z.output<typeof editPayment>;
 
 export function UpsertPaymentModal({
   children,
@@ -87,24 +116,37 @@ export function UpsertPaymentModal({
     return Object.prototype.hasOwnProperty.call(PaymentMethod, v);
   };
 
-  // Helper: format Date to yyyy-MM-ddTHH:mm for input[type="datetime-local"]
-  const toDatetimeLocal = (d: Date) => {
-    try {
-      return new Date(d).toISOString().slice(0, 16);
-    } catch {
-      return "";
-    }
+  // Helpers to preserve time when changing date
+  const setDateKeepTime = (base: Date, picked: Date) => {
+    const withDate = new Date(base);
+    withDate.setFullYear(
+      picked.getFullYear(),
+      picked.getMonth(),
+      picked.getDate()
+    );
+    return withDate;
   };
 
-  const form = useForm<UpsertPaymentInput>({
+  const setTimeHHMM = (base: Date, hhmm: string) => {
+    const [hh, mm] = hhmm.split(":").map((n) => parseInt(n || "0", 10));
+
+    if (!hh || !mm) return base;
+
+    const next = new Date(base);
+    if (!Number.isNaN(hh)) next.setHours(hh);
+    if (!Number.isNaN(mm)) next.setMinutes(mm);
+    next.setSeconds(0, 0);
+    return next;
+  };
+
+  const form = useForm<UpsertPaymentInput, UpsertPaymentOutput>({
     resolver: zodResolver(upsertPaymentSchema),
     defaultValues: {
       id: payment?.id,
-      amount: typeof payment?.amount === "number" ? payment.amount : undefined,
       paidAt: payment?.paidAt ? new Date(payment.paidAt) : new Date(),
       method: payment?.method ?? PaymentMethod.CASH,
-      description: payment?.description ?? undefined,
-      reference: payment?.reference ?? undefined,
+      description: payment?.description ?? "",
+      reference: payment?.reference || "",
       tenancyId: payment?.tenancyId ?? tenancies?.[0]?.id,
     },
   });
@@ -148,8 +190,8 @@ export function UpsertPaymentModal({
         amount: payment?.amount,
         paidAt: payment?.paidAt ? new Date(payment.paidAt) : new Date(),
         method: payment?.method ?? PaymentMethod.CASH,
-        description: payment?.description ?? undefined,
-        reference: payment?.reference ?? undefined,
+        description: payment?.description ?? "",
+        reference: payment?.reference ?? "",
         tenancyId: payment?.tenancyId ?? tenancies?.[0]?.id,
       });
     }
@@ -241,16 +283,77 @@ export function UpsertPaymentModal({
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>Paid At</FormLabel>
-                      <FormControl>
-                        <Input
-                          type="datetime-local"
-                          disabled={isLoading}
-                          value={toDatetimeLocal(field.value)}
-                          onChange={(e) =>
-                            field.onChange(new Date(e.target.value))
-                          }
-                        />
-                      </FormControl>
+                      <div className="flex gap-2">
+                        <FormControl>
+                          <Popover>
+                            <PopoverTrigger asChild>
+                              <Button
+                                variant={"outline"}
+                                className={cn(
+                                  "min-w-[220px] grow justify-start text-left font-normal",
+                                  !field.value && "text-muted-foreground"
+                                )}
+                                disabled={isLoading}
+                                type="button"
+                              >
+                                <CalendarIcon className="mr-2 h-4 w-4" />
+                                {field.value
+                                  ? formatDate(field.value)
+                                  : "Pick a date"}
+                              </Button>
+                            </PopoverTrigger>
+                            <PopoverContent
+                              className="w-auto p-0"
+                              align="start"
+                            >
+                              <Calendar
+                                mode="single"
+                                selected={field.value}
+                                onSelect={(d) => {
+                                  if (!d) return;
+                                  field.onChange(
+                                    setDateKeepTime(
+                                      field.value ?? new Date(),
+                                      d
+                                    )
+                                  );
+                                }}
+                                initialFocus
+                              />
+                            </PopoverContent>
+                          </Popover>
+                        </FormControl>
+                        <FormControl>
+                          <div className="flex items-center gap-2">
+                            <div className="relative">
+                              {/* <Clock3 className="absolute left-2 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" /> */}
+                              <Input
+                                className="pl-8 w-[120px]"
+                                type="time"
+                                step={60}
+                                disabled={isLoading}
+                                value={
+                                  field.value
+                                    ? `${String(
+                                        field.value.getHours()
+                                      ).padStart(2, "0")}:${String(
+                                        field.value.getMinutes()
+                                      ).padStart(2, "0")}`
+                                    : ""
+                                }
+                                onChange={(e) =>
+                                  field.onChange(
+                                    setTimeHHMM(
+                                      field.value ?? new Date(),
+                                      e.target.value
+                                    )
+                                  )
+                                }
+                              />
+                            </div>
+                          </div>
+                        </FormControl>
+                      </div>
                       <FormMessage />
                     </FormItem>
                   )}
@@ -295,7 +398,7 @@ export function UpsertPaymentModal({
                       <FormLabel>Reference</FormLabel>
                       <FormControl>
                         <Input
-                          placeholder="Optional reference"
+                          placeholder="Optional"
                           disabled={isLoading}
                           {...field}
                         />
@@ -310,10 +413,10 @@ export function UpsertPaymentModal({
                   name="description"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Description</FormLabel>
+                      <FormLabel>Notes</FormLabel>
                       <FormControl>
                         <Input
-                          placeholder="Optional description"
+                          placeholder="Optional"
                           disabled={isLoading}
                           {...field}
                         />

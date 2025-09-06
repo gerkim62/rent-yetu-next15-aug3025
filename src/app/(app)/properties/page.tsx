@@ -32,8 +32,13 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { deleteProperty } from "@/features/properties/server/delete-property";
+import { format } from "date-fns";
+import { formatCurrency } from "@/lib/format";
 
 export default async function PropertiesPage() {
+  const now = new Date();
+  const currentMonthName = format(now, "LLLL"); // Full month name, e.g., "September"
+
   // Fetch real properties data from database
   const result = await getProperties();
 
@@ -82,18 +87,13 @@ export default async function PropertiesPage() {
 
   // Calculate total units across all properties
   const totalUnits = properties.reduce(
-    (sum, property) => sum + property.units.length,
+    (sum, property) => sum + property.totalUnits,
     0
   );
 
   // Calculate occupied units (units with active tenancies)
   const occupiedUnits = properties.reduce((sum, property) => {
-    return (
-      sum +
-      property.units.filter((unit) =>
-        unit.tenancies.some((tenancy) => tenancy.tenant !== null)
-      ).length
-    );
+    return sum + property.activeTenancies;
   }, 0);
 
   // Calculate vacancy rate
@@ -101,6 +101,10 @@ export default async function PropertiesPage() {
     totalUnits > 0
       ? Math.round(((totalUnits - occupiedUnits) / totalUnits) * 100)
       : 0;
+
+  const monthlyRevenue = properties.reduce((sum, property) => {
+    return sum + property.monthlyRevenue;
+  }, 0);
 
   return (
     <div className="flex-1 space-y-4 p-4 pt-6 md:p-8">
@@ -163,14 +167,14 @@ export default async function PropertiesPage() {
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">
-              Monthly Revenue
+              {currentMonthName} Revenue
             </CardTitle>
             <DollarSign className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">-</div>
+            <div className="text-2xl font-bold">{monthlyRevenue}</div>
             <p className="text-xs text-muted-foreground">
-              Revenue data not available
+              Rent collected this month
             </p>
           </CardContent>
         </Card>
@@ -192,16 +196,14 @@ export default async function PropertiesPage() {
                 <TableHead>Location</TableHead>
                 <TableHead>Units</TableHead>
                 <TableHead>Occupancy</TableHead>
-                <TableHead>Added</TableHead>
+                <TableHead>{format(now, "LLL")}. Revenue</TableHead>
                 <TableHead className="text-right">Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {properties.map((property) => {
-                const propertyUnits = property.units.length;
-                const occupiedPropertyUnits = property.units.filter((unit) =>
-                  unit.tenancies.some((tenancy) => tenancy.tenant !== null)
-                ).length;
+                const propertyUnits = property.totalUnits;
+                const occupiedPropertyUnits = property.activeTenancies;
                 const occupancyRate =
                   propertyUnits > 0
                     ? Math.round((occupiedPropertyUnits / propertyUnits) * 100)
@@ -229,7 +231,7 @@ export default async function PropertiesPage() {
                     </TableCell>
                     <TableCell>
                       <Button className="px-0" asChild variant={"link"}>
-                        <Link href={`/properties/${property.id}/units` as any}>
+                        <Link href={`/units?property=${property.id}`}>
                           <div className="text-sm font-medium">
                             {propertyUnits}
                           </div>
@@ -256,7 +258,7 @@ export default async function PropertiesPage() {
                     </TableCell>
                     <TableCell>
                       <div className="text-sm">
-                        {new Date(property.createdAt).toLocaleDateString()}
+                        {formatCurrency(property.monthlyRevenue, "Ksh")}
                       </div>
                     </TableCell>
                     <TableCell className="text-right">

@@ -50,22 +50,39 @@ export const getProperties = actionClient
     }
 
     try {
+      const now = new Date();
       const properties = await prisma.property.findMany({
         where: {
           organizationId: ctx.organization.organizationId,
         },
-        include: {
+        select: {
+          id: true,
+          name: true,
+          location: true,
+          createdAt: true,
+          _count: {
+            select: {
+              units: true,
+            },
+          },
           units: {
-            include: {
+            select: {
+              id: true,
               tenancies: {
-                include: {
-                  tenant: true,
+                where: {
+                  removedAt: null,
+                },
+                select: {
+                  id: true,
                   payments: {
                     where: {
                       paidAt: {
-                        gte: startOfMonth(new Date()),
-                        lte: endOfMonth(new Date()),
+                        gte: startOfMonth(now),
+                        lte: endOfMonth(now),
                       },
+                    },
+                    select: {
+                      amount: true,
                     },
                   },
                 },
@@ -73,6 +90,35 @@ export const getProperties = actionClient
             },
           },
         },
+      });
+
+      // Transform into UI-ready format
+      const formatted = properties.map((p) => {
+        const totalUnits = p._count.units;
+        const activeTenancies = p.units.reduce(
+          (sum, u) => sum + u.tenancies.length,
+          0
+        );
+        const monthlyRevenue = p.units.reduce(
+          (sum, u) =>
+            sum +
+            u.tenancies.reduce(
+              (tSum, t) =>
+                tSum + t.payments.reduce((pSum, pay) => pSum + pay.amount, 0),
+              0
+            ),
+          0
+        );
+
+        return {
+          id: p.id,
+          name: p.name,
+          location: p.location,
+          createdAt: p.createdAt,
+          totalUnits,
+          activeTenancies,
+          monthlyRevenue,
+        };
       });
 
       after(() => {
@@ -91,7 +137,7 @@ export const getProperties = actionClient
       return {
         success: true,
         message: "Properties fetched successfully.",
-        payload: properties,
+        payload: formatted,
         pagination: false,
         logged: true,
       };

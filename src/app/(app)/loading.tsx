@@ -2,7 +2,7 @@ import { Building2 } from "lucide-react";
 
 export default function Loading() {
   return (
-    <div className="min-h-dvh w-full bg-background">
+    <div className="min-h-full w-full bg-background">
       <div
         role="status"
         aria-live="polite"

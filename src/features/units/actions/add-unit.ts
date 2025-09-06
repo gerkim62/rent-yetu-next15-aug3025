@@ -1,0 +1,138 @@
+"use server";
+
+import actionClient from "@/lib/safe-action";
+import { authorize } from "@/lib/safe-action/middlewares";
+import { after } from "next/server";
+import { logActivity } from "@/features/shared/helpers/logging";
+import { prisma } from "@/lib/prisma";
+import { Prisma, Unit } from "@/prisma.gen/client";
+import { z } from "zod";
+
+const addUnitSchema = z.object({
+  name: z.string().min(1, "Unit name is required").max(100),
+  rentAmount: z.number().positive("Rent must be greater than 0"),
+  propertyId: z.number().int().positive(),
+});
+
+export type AddUnitInput = z.infer<typeof addUnitSchema>;
+
+export const addUnit = actionClient
+  .use(
+    authorize({
+      property: ["write"],
+    })
+  )
+  .inputSchema(addUnitSchema)
+  .action(async ({ parsedInput, ctx }) => {
+    if (!ctx.permitted) {
+      after(async () => {
+        await logActivity({
+          action: "Tried to add unit without permission",
+          status: "UNAUTHORIZED",
+          entityType: "Unit",
+          metadata: parsedInput,
+          organizationId: ctx.organization?.organizationId || null,
+          userId: ctx.organization?.userId || null,
+        });
+      });
+
+      return {
+        success: false,
+        message: "You are not authorized to perform this action",
+        logged: true,
+      } as const;
+    }
+
+    if (!ctx.organization) {
+      after(async () => {
+        await logActivity({
+          action: "Tried to add unit without organizationId",
+          status: "FAILED",
+          entityType: "Unit",
+          metadata: parsedInput,
+          organizationId: ctx.organization?.organizationId || null,
+          userId: ctx.organization?.userId || null,
+        });
+      });
+
+      return {
+        success: false,
+        message: "Organization not found",
+        logged: true,
+      } as const;
+    }
+
+    // Ensure property belongs to the organization
+    const property = await prisma.property.findFirst({
+      where: {
+        id: parsedInput.propertyId,
+        organizationId: ctx.organization.organizationId,
+      },
+      select: { id: true },
+    });
+
+    if (!property) {
+      return {
+        success: false,
+        message: "Selected property not found in your organization",
+        logged: true,
+      } as const;
+    }
+
+    let unit: Unit;
+    try {
+      unit = await prisma.unit.create({
+        data: {
+          name: parsedInput.name,
+          rentAmount: parsedInput.rentAmount,
+          propertyId: parsedInput.propertyId,
+        },
+      });
+    } catch (error) {
+      const isUniqueConstraintsError =
+        error instanceof Prisma.PrismaClientKnownRequestError &&
+        error.code === "P2002";
+
+      if (!isUniqueConstraintsError) throw error;
+
+      after(async () => {
+        await logActivity({
+          action: "Tried to add unit with existing name",
+          status: "FAILED",
+          entityType: "Unit",
+          metadata: parsedInput,
+          organizationId: ctx.organization?.organizationId || null,
+          userId: ctx.organization?.userId || null,
+        });
+      });
+
+      return {
+        success: false,
+        message:
+          "A unit with this name already exists in the selected property",
+        logged: true,
+      } as const;
+    }
+
+    after(async () => {
+      await logActivity({
+        action: "Added unit",
+        status: "SUCCEEDED",
+        entityType: "Unit",
+        metadata: unit,
+        entityId: unit.id.toString(),
+        organizationId: ctx.organization?.organizationId || null,
+        userId: ctx.organization?.userId || null,
+      });
+    });
+
+    return {
+      success: true,
+      payload: unit,
+      message: "Unit added successfully",
+      logged: true,
+      pagination: false,
+    } as const;
+  });
+
+export default addUnit;

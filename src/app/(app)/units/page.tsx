@@ -1,7 +1,5 @@
-"use client";
-
-import Link from "next/link";
-import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import {
   Table,
   TableBody,
@@ -10,8 +8,9 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import Link from "next/link";
+// import { Input } from "@/components/ui/input";
+import { ActionButton } from "@/components/ui/action-button";
 import {
   Card,
   CardContent,
@@ -19,7 +18,6 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { ActionButton } from "@/components/ui/action-button";
 import {
   Select,
   SelectContent,
@@ -27,197 +25,94 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import {
-  PlusCircle,
-  Upload,
-  Search,
-  Filter,
-  Building2,
-  DollarSign,
-  Users,
-  CheckCircle,
-  MapPin,
-  Edit,
-  Trash2,
-  Home,
-} from "lucide-react";
+// import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { UpsertUnitModal } from "@/features/units/components/upsert";
+import { loadUnitsSearchParams } from "@/features/units/search-params";
 import { deleteUnit } from "@/features/units/server/delete-unit";
+import { getUnits } from "@/features/units/server/get-units";
+import { formatCurrency } from "@/lib/format";
+import { prisma } from "@/lib/prisma";
+import {
+  Building2,
+  CheckCircle,
+  DollarSign,
+  Home,
+  MapPin,
+  Pencil,
+  PlusCircle,
+  Search,
+  Trash2,
+  Upload,
+  Users
+} from "lucide-react";
 
-// Enhanced dummy data for units - replace with your actual data fetching logic
-const units = [
-  {
-    id: "unit_1",
-    name: "APT 101",
-    property: "Greenwood Heights",
-    propertyLocation: "123 Oak Street, Springfield",
-    rentAmount: 1200,
-    bedrooms: 2,
-    bathrooms: 1,
-    sqft: 850,
-    status: "occupied",
-    tenant: {
-      name: "Alice Johnson",
-      email: "alice.johnson@email.com",
-      phone: "+1 (555) 123-4567",
-      leaseEnd: "2024-12-31",
-    },
-    lastInspection: "2024-08-15",
-    nextMaintenance: "2024-10-15",
-  },
-  {
-    id: "unit_2",
-    name: "UNIT 2B",
-    property: "Lakeside Manor",
-    propertyLocation: "456 Lakeside Drive, Springfield",
-    rentAmount: 1500,
-    bedrooms: 3,
-    bathrooms: 2,
-    sqft: 1200,
-    status: "occupied",
-    tenant: {
-      name: "Bob Williams",
-      email: "bob.williams@email.com",
-      phone: "+1 (555) 987-6543",
-      leaseEnd: "2025-06-30",
-    },
-    lastInspection: "2024-07-20",
-    nextMaintenance: "2024-11-20",
-  },
-  {
-    id: "unit_3",
-    name: "APT 205",
-    property: "Greenwood Heights",
-    propertyLocation: "123 Oak Street, Springfield",
-    rentAmount: 1100,
-    bedrooms: 1,
-    bathrooms: 1,
-    sqft: 650,
-    status: "occupied",
-    tenant: {
-      name: "Charlie Brown",
-      email: "charlie.brown@email.com",
-      phone: "+1 (555) 234-5678",
-      leaseEnd: "2025-03-15",
-    },
-    lastInspection: "2024-08-01",
-    nextMaintenance: "2024-12-01",
-  },
-  {
-    id: "unit_4",
-    name: "LOFT 3C",
-    property: "Downtown Lofts",
-    propertyLocation: "789 Main Street, Downtown",
-    rentAmount: 1800,
-    bedrooms: 2,
-    bathrooms: 2,
-    sqft: 1100,
-    status: "vacant",
-    tenant: null,
-    lastInspection: "2024-08-28",
-    nextMaintenance: "2024-09-15",
-  },
-  {
-    id: "unit_5",
-    name: "APT 401",
-    property: "Sunset Plaza",
-    propertyLocation: "321 Sunset Boulevard, West Side",
-    rentAmount: 1350,
-    bedrooms: 2,
-    bathrooms: 1.5,
-    sqft: 950,
-    status: "occupied",
-    tenant: {
-      name: "Eva Rodriguez",
-      email: "eva.rodriguez@email.com",
-      phone: "+1 (555) 345-6789",
-      leaseEnd: "2025-08-31",
-    },
-    lastInspection: "2024-06-15",
-    nextMaintenance: "2024-10-30",
-  },
-  {
-    id: "unit_6",
-    name: "HOUSE 12",
-    property: "Riverdale Commons",
-    propertyLocation: "654 River Road, Riverdale",
-    rentAmount: 2200,
-    bedrooms: 4,
-    bathrooms: 3,
-    sqft: 1800,
-    status: "maintenance",
-    tenant: null,
-    lastInspection: "2024-08-30",
-    nextMaintenance: "2024-09-05",
-  },
-  {
-    id: "unit_7",
-    name: "UNIT 8B",
-    property: "Metropolitan Heights",
-    propertyLocation: "987 Metro Avenue, Uptown",
-    rentAmount: 1600,
-    bedrooms: 3,
-    bathrooms: 2,
-    sqft: 1250,
-    status: "occupied",
-    tenant: {
-      name: "Grace Chen",
-      email: "grace.chen@email.com",
-      phone: "+1 (555) 567-8901",
-      leaseEnd: "2025-09-30",
-    },
-    lastInspection: "2024-09-01",
-    nextMaintenance: "2025-01-01",
-  },
-  {
-    id: "unit_8",
-    name: "APT 301",
-    property: "Garden View",
-    propertyLocation: "147 Garden Lane, Midtown",
-    rentAmount: 1250,
-    bedrooms: 2,
-    bathrooms: 1,
-    sqft: 800,
-    status: "vacant",
-    tenant: null,
-    lastInspection: "2024-08-25",
-    nextMaintenance: "2024-09-10",
-  },
-];
+export default async function UnitsPage({
+  searchParams,
+}: {
+  searchParams: Record<string, string | string[] | undefined>;
+}) {
+  // Parse search params like properties page does
+  const filters = loadUnitsSearchParams(searchParams);
 
-// Note: Status/maintenance and extra details removed to align with available data
+  // Fetch units and property options
+  const [unitsResult, propertyOptions] = await Promise.all([
+    getUnits({ ...filters, page: 1, limit: 100 }),
+    prisma.property.findMany({
+      select: { id: true, name: true, location: true },
+    }),
+  ]);
 
-export default function UnitsPage() {
-  const [searchQuery, setSearchQuery] = useState("");
-  const [statusFilter, setStatusFilter] = useState("all");
-  const [propertyFilter, setPropertyFilter] = useState("all");
+  if (!unitsResult?.data?.success || !unitsResult?.data?.payload) {
+    return (
+      <div className="flex-1 space-y-4 p-4 pt-6 md:p-8">
+        <div className="flex items-center justify-between space-y-2">
+          <h2 className="text-3xl font-bold tracking-tight">Units</h2>
+          <div className="flex items-center space-x-2">
+            <UpsertUnitModal properties={propertyOptions}>
+              <Button>
+                <PlusCircle className="mr-2 h-4 w-4" />
+                Add Unit
+              </Button>
+            </UpsertUnitModal>
+          </div>
+        </div>
+        <Card>
+          <CardContent className="flex flex-col items-center justify-center py-8">
+            <Building2 className="mb-4 h-12 w-12 text-muted-foreground" />
+            <h3 className="mb-2 text-lg font-semibold">
+              {unitsResult?.data?.success
+                ? "No units found"
+                : "Error loading units"}
+            </h3>
+            <p className="text-muted-foreground">
+              {unitsResult?.data?.success
+                ? "Get started by adding your first unit."
+                : unitsResult?.data?.message || "Failed to load units"}
+            </p>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
 
-  // Get unique properties for filter
-  const properties = Array.from(new Set(units.map((unit) => unit.property)));
+  const units = unitsResult.data.payload.map((u) => ({
+    id: u.id,
+    name: u.name,
+    rentAmount: u.rentAmount,
+    property: u.property.name,
+    propertyId: u.property.id,
+    propertyLocation: u.property.location,
+    tenantName: u.tenancies[0]?.tenant.name ?? null,
+    tenantId: u.tenancies[0]?.tenant.id ?? null,
+  }));
 
-  // Filter units based on search, status, and property
-  const filteredUnits = units.filter((unit) => {
-    const matchesSearch =
-      unit.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      unit.property.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      unit.propertyLocation.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      (unit.tenant?.name.toLowerCase().includes(searchQuery.toLowerCase()) ??
-        false);
-
-    const matchesStatus =
-      statusFilter === "all" || unit.status === statusFilter;
-    const matchesProperty =
-      propertyFilter === "all" || unit.property === propertyFilter;
-
-    return matchesSearch && matchesStatus && matchesProperty;
-  });
-
-  // Calculate statistics
+  // Calculate statistics from real data
   const totalUnits = units.length;
-  const occupiedUnits = units.filter((u) => u.status === "occupied").length;
-  const vacantUnits = units.filter((u) => u.status === "vacant").length;
+  const occupiedUnits = units.filter((u) => u.tenantId).length;
+  const vacantUnits = totalUnits - occupiedUnits;
   const totalRent = units
-    .filter((u) => u.status === "occupied")
-    .reduce((sum, u) => sum + u.rentAmount, 0);
+    .filter((u) => u.tenantId)
+    .reduce((sum, u) => sum + (u.rentAmount || 0), 0);
 
   return (
     <div className="container mx-auto py-8 space-y-8">
@@ -234,10 +129,12 @@ export default function UnitsPage() {
             <Upload className="h-4 w-4" />
             Export
           </Button>
-          <Button className="gap-2">
-            <PlusCircle className="h-4 w-4" />
-            Add Unit
-          </Button>
+          <UpsertUnitModal properties={propertyOptions}>
+            <Button className="gap-2">
+              <PlusCircle className="h-4 w-4" />
+              Add Unit
+            </Button>
+          </UpsertUnitModal>
         </div>
       </div>
 
@@ -251,7 +148,7 @@ export default function UnitsPage() {
           <CardContent>
             <div className="text-2xl font-bold">{totalUnits}</div>
             <p className="text-xs text-muted-foreground">
-              Across {properties.length} properties
+              Across {propertyOptions.length} properties
             </p>
           </CardContent>
         </Card>
@@ -288,64 +185,61 @@ export default function UnitsPage() {
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">
-              {totalRent.toLocaleString("en-US", {
-                style: "currency",
-                currency: "USD",
-              })}
+              {formatCurrency(totalRent, "Ksh")}
             </div>
             <p className="text-xs text-muted-foreground">From occupied units</p>
           </CardContent>
         </Card>
       </div>
 
-      {/* Search and Filter Section */}
+      {/* Units Directory */}
       <Card>
         <CardHeader>
           <CardTitle>Units Directory</CardTitle>
-          <CardDescription>Search and filter your rental units</CardDescription>
+          <CardDescription>Manage your rental units</CardDescription>
         </CardHeader>
         <CardContent>
-          <div className="flex flex-col sm:flex-row gap-4 mb-6">
-            <div className="flex-1 relative">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground h-4 w-4" />
+          {/* Search & Filters (presentational only) */}
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between mb-4">
+            <div className="relative w-full sm:max-w-xs">
+              <Search className="absolute left-2 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input
-                placeholder="Search units, properties, or tenants..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="pl-10"
+                className="pl-8"
+                placeholder="Search units, tenants, properties..."
+                aria-label="Search units"
               />
             </div>
-            <Select value={statusFilter} onValueChange={setStatusFilter}>
-              <SelectTrigger className="w-full sm:w-40">
-                <Filter className="h-4 w-4 mr-2" />
-                <SelectValue placeholder="Status" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">All Status</SelectItem>
-                <SelectItem value="occupied">Occupied</SelectItem>
-                <SelectItem value="vacant">Vacant</SelectItem>
-              </SelectContent>
-            </Select>
-            <Select value={propertyFilter} onValueChange={setPropertyFilter}>
-              <SelectTrigger className="w-full sm:w-48">
-                <Building2 className="h-4 w-4 mr-2" />
-                <SelectValue placeholder="Property" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">All Properties</SelectItem>
-                {properties.map((property) => (
-                  <SelectItem key={property} value={property}>
-                    {property}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+            <div className="flex items-center gap-2">
+              <Select>
+                <SelectTrigger className="w-[180px]">
+                  <SelectValue placeholder="All properties" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All properties</SelectItem>
+                  {propertyOptions.map((p) => (
+                    <SelectItem key={p.id} value={String(p.id)}>
+                      {p.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <Select>
+                <SelectTrigger className="w-[140px]">
+                  <SelectValue placeholder="Any status" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="any">Any status</SelectItem>
+                  <SelectItem value="occupied">Occupied</SelectItem>
+                  <SelectItem value="vacant">Vacant</SelectItem>
+                </SelectContent>
+              </Select>
+              <Button variant="ghost">Reset</Button>
+            </div>
           </div>
-
           {/* Results Count */}
           <div className="flex items-center justify-between mb-4">
             <p className="text-sm text-muted-foreground">
-              Showing {filteredUnits.length} of {totalUnits} units
+              Showing {units.length} units
             </p>
           </div>
 
@@ -363,7 +257,7 @@ export default function UnitsPage() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {filteredUnits.length === 0 ? (
+                  {units.length === 0 ? (
                     <TableRow>
                       <TableCell colSpan={5} className="text-center py-8">
                         <div className="flex flex-col items-center gap-2">
@@ -375,7 +269,7 @@ export default function UnitsPage() {
                       </TableCell>
                     </TableRow>
                   ) : (
-                    filteredUnits.map((unit) => (
+                    units.map((unit) => (
                       <TableRow key={unit.id} className="group">
                         <TableCell>
                           <div className="space-y-1">
@@ -391,9 +285,7 @@ export default function UnitsPage() {
                           <div className="space-y-1">
                             <Button className="px-0" asChild variant={"link"}>
                               <Link
-                                href={`/properties?search=${encodeURIComponent(
-                                  unit.property
-                                )}`}
+                                href={`/properties/${unit.propertyId}` as any}
                               >
                                 {unit.property}
                               </Link>
@@ -405,24 +297,18 @@ export default function UnitsPage() {
                           </div>
                         </TableCell>
                         <TableCell>
-                          {unit.tenant ? (
+                          {unit.tenantName ? (
                             <div className="space-y-1">
                               <Button className="px-0" asChild variant={"link"}>
                                 <Link
                                   href={`/tenants?search=${encodeURIComponent(
-                                    unit.tenant.name
+                                    unit.tenantName
                                   )}`}
                                   className="block underline decoration-dotted underline-offset-4 text-foreground hover:text-primary transition-colors"
                                 >
-                                  {unit.tenant.name}
+                                  {unit.tenantName}
                                 </Link>
                               </Button>
-                              <p className="text-xs text-muted-foreground">
-                                Lease ends:{" "}
-                                {new Date(
-                                  unit.tenant.leaseEnd
-                                ).toLocaleDateString()}
-                              </p>
                             </div>
                           ) : (
                             <div className="text-muted-foreground flex items-center gap-1">
@@ -433,10 +319,7 @@ export default function UnitsPage() {
                         </TableCell>
                         <TableCell className="text-right">
                           <p className="font-medium">
-                            {unit.rentAmount.toLocaleString("en-US", {
-                              style: "currency",
-                              currency: "USD",
-                            })}
+                            {formatCurrency(unit.rentAmount, "Ksh")}
                           </p>
                           <p className="text-xs text-muted-foreground">
                             monthly
@@ -444,20 +327,27 @@ export default function UnitsPage() {
                         </TableCell>
                         <TableCell className="text-right">
                           <div className="flex items-center justify-end gap-2">
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              className="h-8 w-8 p-0"
-                              asChild
+                            <UpsertUnitModal
+                              properties={propertyOptions}
+                              unit={{
+                                id: unit.id,
+                                name: unit.name,
+                                rentAmount: unit.rentAmount,
+                                propertyId: unit.propertyId,
+                              }}
                             >
-                              <Link href={`/units/${unit.id}` as any}>
-                                <Edit className="h-4 w-4" />
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                className="h-8 w-8 p-0"
+                              >
+                                <Pencil className="h-4 w-4" />
                                 <span className="sr-only">Edit unit</span>
-                              </Link>
-                            </Button>
+                              </Button>
+                            </UpsertUnitModal>
                             <ActionButton
                               action={deleteUnit.bind(null, {
-                                id: Number(String(unit.id).replace(/\D/g, "")),
+                                id: Number(unit.id),
                               })}
                               requireAreYouSure
                               areYouSureDescription="This will delete the unit if it has no related active records."

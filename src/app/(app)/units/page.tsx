@@ -12,7 +12,6 @@ import {
 } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Badge } from "@/components/ui/badge";
 import {
   Card,
   CardContent,
@@ -20,6 +19,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { ActionButton } from "@/components/ui/action-button";
 import {
   Select,
   SelectContent,
@@ -28,15 +28,6 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import {
-  MoreHorizontal,
   PlusCircle,
   Upload,
   Search,
@@ -45,17 +36,12 @@ import {
   DollarSign,
   Users,
   CheckCircle,
-  AlertCircle,
   MapPin,
-  Eye,
   Edit,
   Trash2,
-  UserPlus,
   Home,
-  Bed,
-  Bath,
-  Square,
 } from "lucide-react";
+import { deleteUnit } from "@/features/units/server/delete-unit";
 
 // Enhanced dummy data for units - replace with your actual data fetching logic
 const units = [
@@ -198,43 +184,7 @@ const units = [
   },
 ];
 
-// Helper functions
-const getStatusBadge = (status: string) => {
-  switch (status) {
-    case "occupied":
-      return (
-        <Badge
-          variant="secondary"
-          className="bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
-        >
-          <CheckCircle className="w-3 h-3 mr-1" />
-          Occupied
-        </Badge>
-      );
-    case "vacant":
-      return (
-        <Badge
-          variant="outline"
-          className="border-blue-500 text-blue-600 dark:text-blue-400"
-        >
-          <Home className="w-3 h-3 mr-1" />
-          Vacant
-        </Badge>
-      );
-    case "maintenance":
-      return (
-        <Badge
-          variant="outline"
-          className="border-yellow-500 text-yellow-600 dark:text-yellow-400"
-        >
-          <AlertCircle className="w-3 h-3 mr-1" />
-          Maintenance
-        </Badge>
-      );
-    default:
-      return <Badge variant="outline">{status}</Badge>;
-  }
-};
+// Note: Status/maintenance and extra details removed to align with available data
 
 export default function UnitsPage() {
   const [searchQuery, setSearchQuery] = useState("");
@@ -265,9 +215,6 @@ export default function UnitsPage() {
   const totalUnits = units.length;
   const occupiedUnits = units.filter((u) => u.status === "occupied").length;
   const vacantUnits = units.filter((u) => u.status === "vacant").length;
-  const maintenanceUnits = units.filter(
-    (u) => u.status === "maintenance"
-  ).length;
   const totalRent = units
     .filter((u) => u.status === "occupied")
     .reduce((sum, u) => sum + u.rentAmount, 0);
@@ -377,7 +324,6 @@ export default function UnitsPage() {
                 <SelectItem value="all">All Status</SelectItem>
                 <SelectItem value="occupied">Occupied</SelectItem>
                 <SelectItem value="vacant">Vacant</SelectItem>
-                <SelectItem value="maintenance">Maintenance</SelectItem>
               </SelectContent>
             </Select>
             <Select value={propertyFilter} onValueChange={setPropertyFilter}>
@@ -401,14 +347,6 @@ export default function UnitsPage() {
             <p className="text-sm text-muted-foreground">
               Showing {filteredUnits.length} of {totalUnits} units
             </p>
-            {maintenanceUnits > 0 && (
-              <Badge
-                variant="outline"
-                className="border-yellow-500 text-yellow-600"
-              >
-                {maintenanceUnits} units need maintenance
-              </Badge>
-            )}
           </div>
 
           {/* Units Table */}
@@ -420,16 +358,14 @@ export default function UnitsPage() {
                     <TableHead>Unit</TableHead>
                     <TableHead>Property</TableHead>
                     <TableHead>Tenant</TableHead>
-                    <TableHead>Status</TableHead>
-                    <TableHead>Details</TableHead>
                     <TableHead className="text-right">Rent</TableHead>
-                    <TableHead className="text-center">Actions</TableHead>
+                    <TableHead className="text-right">Actions</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {filteredUnits.length === 0 ? (
                     <TableRow>
-                      <TableCell colSpan={7} className="text-center py-8">
+                      <TableCell colSpan={5} className="text-center py-8">
                         <div className="flex flex-col items-center gap-2">
                           <Building2 className="h-8 w-8 text-muted-foreground" />
                           <p className="text-muted-foreground">
@@ -449,14 +385,19 @@ export default function UnitsPage() {
                             >
                               {unit.name}
                             </Link>
-                            <p className="text-sm text-muted-foreground">
-                              ID: {unit.id}
-                            </p>
                           </div>
                         </TableCell>
                         <TableCell>
                           <div className="space-y-1">
-                            <p className="font-medium">{unit.property}</p>
+                            <Button className="px-0" asChild variant={"link"}>
+                              <Link
+                                href={`/properties?search=${encodeURIComponent(
+                                  unit.property
+                                )}`}
+                              >
+                                {unit.property}
+                              </Link>
+                            </Button>
                             <p className="text-sm text-muted-foreground flex items-center gap-1">
                               <MapPin className="h-3 w-3" />
                               {unit.propertyLocation}
@@ -466,16 +407,16 @@ export default function UnitsPage() {
                         <TableCell>
                           {unit.tenant ? (
                             <div className="space-y-1">
-                              <Link
-                                href={
-                                  `/tenants/${unit.tenant.name
-                                    .toLowerCase()
-                                    .replace(" ", "-")}` as any
-                                }
-                                className="font-medium hover:underline block"
-                              >
-                                {unit.tenant.name}
-                              </Link>
+                              <Button className="px-0" asChild variant={"link"}>
+                                <Link
+                                  href={`/tenants?search=${encodeURIComponent(
+                                    unit.tenant.name
+                                  )}`}
+                                  className="block underline decoration-dotted underline-offset-4 text-foreground hover:text-primary transition-colors"
+                                >
+                                  {unit.tenant.name}
+                                </Link>
+                              </Button>
                               <p className="text-xs text-muted-foreground">
                                 Lease ends:{" "}
                                 {new Date(
@@ -490,43 +431,6 @@ export default function UnitsPage() {
                             </div>
                           )}
                         </TableCell>
-                        <TableCell>
-                          <div className="space-y-1">
-                            {getStatusBadge(unit.status)}
-                            {unit.status === "maintenance" && (
-                              <p className="text-xs text-yellow-600">
-                                Next:{" "}
-                                {new Date(
-                                  unit.nextMaintenance
-                                ).toLocaleDateString()}
-                              </p>
-                            )}
-                          </div>
-                        </TableCell>
-                        <TableCell>
-                          <div className="space-y-1">
-                            <div className="flex items-center gap-3 text-sm">
-                              <span className="flex items-center gap-1">
-                                <Bed className="h-3 w-3" />
-                                {unit.bedrooms}
-                              </span>
-                              <span className="flex items-center gap-1">
-                                <Bath className="h-3 w-3" />
-                                {unit.bathrooms}
-                              </span>
-                              <span className="flex items-center gap-1">
-                                <Square className="h-3 w-3" />
-                                {unit.sqft} sqft
-                              </span>
-                            </div>
-                            <p className="text-xs text-muted-foreground">
-                              Inspected:{" "}
-                              {new Date(
-                                unit.lastInspection
-                              ).toLocaleDateString()}
-                            </p>
-                          </div>
-                        </TableCell>
                         <TableCell className="text-right">
                           <p className="font-medium">
                             {unit.rentAmount.toLocaleString("en-US", {
@@ -538,44 +442,34 @@ export default function UnitsPage() {
                             monthly
                           </p>
                         </TableCell>
-                        <TableCell className="text-center">
-                          <DropdownMenu>
-                            <DropdownMenuTrigger asChild>
-                              <Button variant="ghost" className="h-8 w-8 p-0">
-                                <span className="sr-only">Open menu</span>
-                                <MoreHorizontal className="h-4 w-4" />
-                              </Button>
-                            </DropdownMenuTrigger>
-                            <DropdownMenuContent align="end" className="w-48">
-                              <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                              <DropdownMenuSeparator />
-                              <DropdownMenuItem className="gap-2">
-                                <Eye className="h-4 w-4" />
-                                View Details
-                              </DropdownMenuItem>
-                              <DropdownMenuItem className="gap-2">
+                        <TableCell className="text-right">
+                          <div className="flex items-center justify-end gap-2">
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              className="h-8 w-8 p-0"
+                              asChild
+                            >
+                              <Link href={`/units/${unit.id}` as any}>
                                 <Edit className="h-4 w-4" />
-                                Edit Unit
-                              </DropdownMenuItem>
-                              {!unit.tenant && unit.status === "vacant" && (
-                                <DropdownMenuItem className="gap-2">
-                                  <UserPlus className="h-4 w-4" />
-                                  Assign Tenant
-                                </DropdownMenuItem>
-                              )}
-                              {unit.status !== "maintenance" && (
-                                <DropdownMenuItem className="gap-2">
-                                  <AlertCircle className="h-4 w-4" />
-                                  Schedule Maintenance
-                                </DropdownMenuItem>
-                              )}
-                              <DropdownMenuSeparator />
-                              <DropdownMenuItem className="gap-2 text-red-600 focus:text-red-600">
-                                <Trash2 className="h-4 w-4" />
-                                Remove Unit
-                              </DropdownMenuItem>
-                            </DropdownMenuContent>
-                          </DropdownMenu>
+                                <span className="sr-only">Edit unit</span>
+                              </Link>
+                            </Button>
+                            <ActionButton
+                              action={deleteUnit.bind(null, {
+                                id: Number(String(unit.id).replace(/\D/g, "")),
+                              })}
+                              requireAreYouSure
+                              areYouSureDescription="This will delete the unit if it has no related active records."
+                              yesText="Yes, delete"
+                              variant="ghost"
+                              size="sm"
+                              className="h-8 w-8 p-0 text-destructive hover:text-destructive"
+                            >
+                              <Trash2 className="h-4 w-4" />
+                              <span className="sr-only">Delete unit</span>
+                            </ActionButton>
+                          </div>
                         </TableCell>
                       </TableRow>
                     ))

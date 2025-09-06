@@ -24,11 +24,14 @@ import {
   Phone,
   PlusCircle,
   Calendar,
+  Pencil,
+  Trash,
 } from "lucide-react";
 import TenantsFilters from "@/features/tenants/components/filters";
 import { getTenants } from "@/features/tenants/server/get-tenants";
 import { formatCurrency, formatDate } from "@/lib/format";
 import { UpsertPaymentModal } from "@/features/payments/components/upsert";
+import { UpsertTenantModal } from "@/features/tenants/components/upsert";
 import { ActionButton } from "@/components/ui/action-button";
 import { deletePayment } from "@/features/payments/server/delete-payment";
 import { PaymentMethod } from "@/prisma.gen/enums";
@@ -72,7 +75,24 @@ export default async function TenantsPage() {
   const toPaymentMethod = (v: string): keyof typeof PaymentMethod =>
     isPaymentMethodKey(v) ? v : "CASH";
 
-  const tenantsRes = await getTenants({ page: 1, limit: 100 });
+  const [tenantsRes, unitOptions] = await Promise.all([
+    getTenants({ page: 1, limit: 100 }),
+    prisma.unit
+      .findMany({
+        orderBy: { name: "asc" },
+        select: {
+          id: true,
+          name: true,
+          property: { select: { name: true } },
+        },
+      })
+      .then((units) =>
+        units.map((u) => ({
+          id: u.id,
+          label: `${u.name} - ${u.property.name}`,
+        }))
+      ),
+  ]);
 
   if (!tenantsRes?.data?.success || !tenantsRes?.data?.payload) {
     return (
@@ -184,10 +204,12 @@ export default async function TenantsPage() {
             Manage your tenants and rental information
           </p>
         </div>
-        <Button>
-          <PlusCircle className="mr-2 h-4 w-4" />
-          Add Tenant
-        </Button>
+        <UpsertTenantModal units={unitOptions}>
+          <Button>
+            <PlusCircle className="mr-2 h-4 w-4" />
+            Add Tenant
+          </Button>
+        </UpsertTenantModal>
       </div>
 
       {/* Summary Cards */}
@@ -252,10 +274,6 @@ export default async function TenantsPage() {
               <CardTitle>Tenant Directory</CardTitle>
               <CardDescription>Search and filter your tenants</CardDescription>
             </div>
-            <Button>
-              <PlusCircle className="mr-2 h-4 w-4" />
-              Add Tenant
-            </Button>
           </div>
         </CardHeader>
         <CardContent>
@@ -443,20 +461,21 @@ export default async function TenantsPage() {
                                       tenancyId: tenancy.id,
                                     }}
                                   >
-                                    <Button size="sm" variant="secondary">
-                                      Edit
+                                    <Button size="sm" variant="ghost">
+                                      <Pencil className="h-4 w-4" />
                                     </Button>
                                   </UpsertPaymentModal>
                                   <ActionButton
-                                    variant="destructive"
+                                    variant="ghost"
+                                    className="text-destructive hover:text-destructive/80"
                                     size="sm"
                                     requireAreYouSure
                                     areYouSureDescription="This will permanently delete this payment."
-                                    action={() =>
-                                      deletePayment({ id: last.id })
-                                    }
+                                    action={deletePayment.bind(null, {
+                                      id: last.id,
+                                    })}
                                   >
-                                    Delete
+                                    <Trash className="h-4 w-4" />
                                   </ActionButton>
                                 </>
                               )}

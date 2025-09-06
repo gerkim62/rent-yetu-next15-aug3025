@@ -1,0 +1,96 @@
+"use server";
+
+import actionClient from "@/lib/safe-action";
+import { authorize } from "@/lib/safe-action/middlewares";
+import { z } from "zod";
+import { prisma } from "@/lib/prisma";
+import { after } from "next/server";
+import { logActivity } from "@/features/shared/helpers/logging";
+
+const AddTenantSchema = z.object({
+  name: z.string().min(1, "Name is required"),
+  phone: z.string().min(3, "Phone is required"),
+  email: z.string().email().optional().or(z.literal("")),
+  unitId: z.number().int().positive(),
+});
+
+export const addTenant = actionClient
+  .use(
+    authorize({
+      property: ["write"],
+    })
+  )
+  .inputSchema(AddTenantSchema)
+  .action(async ({ parsedInput, ctx }) => {
+    if (!ctx.permitted || !ctx.organization?.organizationId) {
+      after(async () => {
+        await logActivity({
+          action: "Tried to add tenant without permission",
+          status: "UNAUTHORIZED",
+          entityType: "Tenant",
+          metadata: ctx,
+          organizationId: ctx.organization?.organizationId || null,
+          userId: ctx.organization?.userId || null,
+        });
+      });
+      return {
+        success: false,
+        message: "You are not authorized to perform this action",
+        logged: true,
+      } as const;
+    }
+
+    // Ensure the unit belongs to the same organization
+    const unit = await prisma.unit.findFirst({
+      where: {
+        id: parsedInput.unitId,
+        property: { organizationId: ctx.organization.organizationId },
+      },
+      select: { id: true },
+    });
+
+    if (!unit) {
+      return {
+        success: false,
+        message: "Unit not found or not accessible",
+        logged: true,
+      } as const;
+    }
+
+    const tenant = await prisma.tenant.create({
+      data: {
+        name: parsedInput.name,
+        phone: parsedInput.phone,
+        email: parsedInput.email || "",
+      },
+    });
+
+    const tenancy = await prisma.tenancy.create({
+      data: {
+        tenantId: tenant.id,
+        unitId: parsedInput.unitId,
+      },
+    });
+
+    after(async () => {
+      await logActivity({
+        action: "Added tenant",
+        status: "SUCCEEDED",
+        entityType: "Tenant",
+        entityId: String(tenant.id),
+        metadata: parsedInput,
+        organizationId: ctx.organization?.organizationId || null,
+        userId: ctx.organization?.userId || null,
+      });
+    });
+
+    return {
+      success: true,
+      message: "Tenant and tenancy created",
+      logged: true,
+      pagination: false,
+      payload: { tenant, tenancy },
+    } as const;
+  });
+
+export default addTenant;

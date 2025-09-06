@@ -1,3 +1,5 @@
+"use server";
+
 import { logActivity } from "@/features/shared/helpers/logging";
 import actionClient from "@/lib/safe-action";
 import { authorize } from "@/lib/safe-action/middlewares";

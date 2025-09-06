@@ -209,7 +209,7 @@ export default async function TenantsPage() {
           </p>
         </div>
         <UpsertTenantModal units={unitOptions}>
-          <Button disabled={unitOptions.length === 0}>
+          <Button>
             <PlusCircle className="mr-2 h-4 w-4" />
             Add Tenant
           </Button>

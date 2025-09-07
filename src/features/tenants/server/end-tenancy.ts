@@ -1,0 +1,82 @@
+"use server";
+
+import actionClient from "@/lib/safe-action";
+import { authorize } from "@/lib/safe-action/middlewares";
+import { after } from "next/server";
+import { prisma } from "@/lib/prisma";
+import { z } from "zod";
+import { logActivity } from "@/features/shared/helpers/logging";
+
+export const endTenancy = actionClient
+  .use(
+    authorize({
+      property: ["write"],
+    })
+  )
+  .inputSchema(z.object({ tenancyId: z.number().int().positive() }))
+  .action(async ({ parsedInput: { tenancyId }, ctx }) => {
+    if (!ctx.permitted || !ctx.organization?.organizationId) {
+      after(async () => {
+        await logActivity({
+          action: "Tried to end tenancy without permission",
+          status: "UNAUTHORIZED",
+          entityType: "Tenancy",
+          metadata: ctx,
+          organizationId: ctx.organization?.organizationId || null,
+          userId: ctx.organization?.userId || null,
+        });
+      });
+      return {
+        success: false,
+        message: "You are not authorized to perform this action",
+        logged: true,
+      } as const;
+    }
+
+    // Ensure tenancy belongs to the org and is active
+    const tenancy = await prisma.tenancy.findFirst({
+      where: {
+        id: tenancyId,
+        removedAt: null,
+        unit: {
+          property: { organizationId: ctx.organization.organizationId },
+        },
+      },
+      select: { id: true },
+    });
+
+    if (!tenancy) {
+      return {
+        success: false,
+        message: "Active tenancy not found",
+        logged: true,
+      } as const;
+    }
+
+    const updated = await prisma.tenancy.update({
+      where: { id: tenancyId },
+      data: { removedAt: new Date() },
+    });
+
+    after(async () => {
+      await logActivity({
+        action: "Ended tenancy",
+        status: "SUCCEEDED",
+        entityType: "Tenancy",
+        entityId: String(tenancyId),
+        metadata: { tenancyId },
+        organizationId: ctx.organization?.organizationId || null,
+        userId: ctx.organization?.userId || null,
+      });
+    });
+
+    return {
+      success: true,
+      message: "Tenant removed from unit",
+      logged: true,
+      pagination: false,
+      payload: updated,
+    } as const;
+  });
+
+export default endTenancy;

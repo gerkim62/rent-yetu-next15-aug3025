@@ -27,6 +27,9 @@ import {
   Pencil,
   Trash,
   Plus,
+  Banknote,
+  CreditCard,
+  UserMinus,
 } from "lucide-react";
 import TenantsFilters from "@/features/tenants/components/filters";
 import { getTenants } from "@/features/tenants/server/get-tenants";
@@ -34,7 +37,7 @@ import { formatCurrency, formatDate } from "@/lib/format";
 import { UpsertPaymentModal } from "@/features/payments/components/upsert";
 import { UpsertTenantModal } from "@/features/tenants/components/upsert";
 import { ActionButton } from "@/components/ui/action-button";
-import { deletePayment } from "@/features/payments/server/delete-payment";
+import { endTenancy } from "@/features/tenants/server/end-tenancy";
 import { PaymentMethod } from "@/prisma.gen/enums";
 import { prisma } from "@/lib/prisma";
 import {
@@ -439,48 +442,126 @@ export default async function TenantsPage() {
                                     </Button>
                                   </TooltipTrigger>
                                   <TooltipContent>
-                                    Transfer tenant (coming soon)
+                                    Transfer tenant
                                   </TooltipContent>
                                 </Tooltip>
                               </TooltipProvider>
                               {tenancy && (
-                                <UpsertPaymentModal tenancies={tenancyOption}>
-                                  <Button size="sm">
-                                    <Plus className="mr-2 h-4 w-4" />
-                                    Payment
-                                  </Button>
-                                </UpsertPaymentModal>
-                              )}
-                              {tenancy && last && (
                                 <>
-                                  <UpsertPaymentModal
-                                    tenancies={tenancyOption}
-                                    payment={{
-                                      id: last.id,
-                                      amount: last.amount,
-                                      paidAt: last.paidAt,
-                                      method: last.method,
-                                      reference: last.reference,
-                                      description: undefined,
-                                      tenancyId: tenancy.id,
-                                    }}
-                                  >
-                                    <Button size="sm" variant="ghost">
-                                      <Pencil className="h-4 w-4" />
-                                    </Button>
-                                  </UpsertPaymentModal>
-                                  <ActionButton
-                                    variant="ghost"
-                                    className="text-destructive hover:text-destructive/80"
-                                    size="sm"
-                                    requireAreYouSure
-                                    areYouSureDescription="This will permanently delete this payment."
-                                    action={deletePayment.bind(null, {
-                                      id: last.id,
-                                    })}
-                                  >
-                                    <Trash className="h-4 w-4" />
-                                  </ActionButton>
+                                  {/* Add Payment */}
+                                  <TooltipProvider>
+                                    <Tooltip>
+                                      <TooltipTrigger asChild>
+                                        <UpsertPaymentModal
+                                          tenancies={tenancyOption}
+                                        >
+                                          <Button size="sm" variant="ghost">
+                                            <svg
+                                            className="size-6 text-green-600"
+                                              viewBox="0 0 24 24"
+                                              fill="none"
+                                              xmlns="http://www.w3.org/2000/svg"
+                                            >
+                                              <g
+                                                id="SVGRepo_bgCarrier"
+                                                stroke-width="0"
+                                              ></g>
+                                              <g
+                                                id="SVGRepo_tracerCarrier"
+                                                stroke-linecap="round"
+                                                stroke-linejoin="round"
+                                              ></g>
+                                              <g id="SVGRepo_iconCarrier">
+                                                {" "}
+                                                <path
+                                                  d="M21 12.5V8C21 6.89543 20.1046 6 19 6H5C3.89543 6 3 6.89543 3 8V17C3 18.1046 3.89543 19 5 19H13"
+                                                  stroke="#000000"
+                                                  stroke-width="2"
+                                                  stroke-linecap="round"
+                                                  stroke-linejoin="round"
+                                                ></path>{" "}
+                                                <path
+                                                  d="M18.5 15V17.5M18.5 20V17.5M18.5 17.5H16M18.5 17.5H21"
+                                                  stroke="#000000"
+                                                  stroke-width="2"
+                                                  stroke-linecap="round"
+                                                  stroke-linejoin="round"
+                                                ></path>{" "}
+                                                <path
+                                                  d="M3 10H20.5"
+                                                  stroke="#000000"
+                                                  stroke-width="2"
+                                                  stroke-linecap="round"
+                                                  stroke-linejoin="round"
+                                                ></path>{" "}
+                                                <path
+                                                  d="M7 15H9"
+                                                  stroke="#000000"
+                                                  stroke-width="2"
+                                                  stroke-linecap="round"
+                                                  stroke-linejoin="round"
+                                                ></path>{" "}
+                                              </g>
+                                            </svg>
+                                          </Button>
+                                        </UpsertPaymentModal>
+                                      </TooltipTrigger>
+                                      <TooltipContent>
+                                        Add payment
+                                      </TooltipContent>
+                                    </Tooltip>
+                                  </TooltipProvider>
+
+                                  {/* Edit Last Payment (if exists) */}
+                                  {last && (
+                                    <TooltipProvider>
+                                      <Tooltip>
+                                        <TooltipTrigger asChild>
+                                          <UpsertPaymentModal
+                                            tenancies={tenancyOption}
+                                            payment={{
+                                              id: last.id,
+                                              amount: last.amount,
+                                              paidAt: last.paidAt,
+                                              method: last.method,
+                                              reference: last.reference,
+                                              description: undefined,
+                                              tenancyId: tenancy.id,
+                                            }}
+                                          >
+                                            <Button size="sm" variant="ghost">
+                                              <Pencil className="h-4 w-4" />
+                                            </Button>
+                                          </UpsertPaymentModal>
+                                        </TooltipTrigger>
+                                        <TooltipContent>
+                                          Edit last payment
+                                        </TooltipContent>
+                                      </Tooltip>
+                                    </TooltipProvider>
+                                  )}
+
+                                  {/* End Tenancy */}
+                                  <TooltipProvider>
+                                    <Tooltip>
+                                      <TooltipTrigger asChild>
+                                        <ActionButton
+                                          variant="ghost"
+                                          size="sm"
+                                          requireAreYouSure
+                                          areYouSureDescription="The tenant will be removed from this unit. You can reassign later."
+                                          action={endTenancy.bind(null, {
+                                            tenancyId: tenancy.id,
+                                          })}
+                                        >
+                                          <UserMinus className="h-4 w-4 text-destructive" />
+                                        </ActionButton>
+                                      </TooltipTrigger>
+                                      <TooltipContent>
+                                        Remove from unit
+                                      </TooltipContent>
+                                    </Tooltip>
+                                  </TooltipProvider>
                                 </>
                               )}
                             </div>

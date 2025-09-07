@@ -2,6 +2,12 @@
 
 import { type ComponentProps, type ReactNode, useTransition } from "react";
 import { Button } from "@/components/ui/button";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { toast } from "sonner";
 import { LoadingSwap } from "@/components/ui/loading-swap";
 import {
@@ -23,6 +29,7 @@ export function ActionButton({
   areYouSureDescription = "This action cannot be undone.",
   yesText = "Yes",
   cancelText = "Cancel",
+  tooltip,
   ...props
 }: ComponentProps<typeof Button> & {
   action: () => Promise<ActionResult>;
@@ -30,6 +37,7 @@ export function ActionButton({
   areYouSureDescription?: ReactNode;
   yesText?: string;
   cancelText?: string;
+  tooltip?: ReactNode;
 }) {
   const [isLoading, startTransition] = useTransition();
 
@@ -47,11 +55,23 @@ export function ActionButton({
     });
   }
 
+  const maybeWrapWithTooltip = (node: ReactNode) => {
+    if (!tooltip) return node;
+    return (
+      <TooltipProvider>
+        <Tooltip>
+          <TooltipTrigger asChild>{node}</TooltipTrigger>
+          <TooltipContent>{tooltip}</TooltipContent>
+        </Tooltip>
+      </TooltipProvider>
+    );
+  };
+
   if (requireAreYouSure) {
     return (
       <AlertDialog open={isLoading ? true : undefined}>
         <AlertDialogTrigger asChild>
-          <Button {...props} />
+          {maybeWrapWithTooltip(<Button {...props} />)}
         </AlertDialogTrigger>
         <AlertDialogContent>
           <AlertDialogHeader>
@@ -73,7 +93,7 @@ export function ActionButton({
     );
   }
 
-  return (
+  return maybeWrapWithTooltip(
     <Button
       {...props}
       disabled={props.disabled ?? isLoading}

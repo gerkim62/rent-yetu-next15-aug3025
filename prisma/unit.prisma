@@ -2,7 +2,7 @@
 model Unit {
   id         Int    @id @default(autoincrement())
   name       String
-  rentAmount Float
+  defaultRentAmount Float
 
   tenancies Tenancy[]
 
@@ -15,3 +15,18 @@ model Unit {
   updatedAt DateTime @updatedAt
 }
 
+
+enum Month {
+  JAN
+  FEB
+  MAR
+  APR
+  MAY
+  JUN
+  JUL
+  AUG
+  SEP
+  OCT
+  NOV
+  DEC
+}

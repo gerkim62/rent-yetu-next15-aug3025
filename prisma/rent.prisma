@@ -1,0 +1,10 @@
+model Rent {
+    id Int @id @default(autoincrement())
+
+    amount Float
+    validFrom DateTime
+    validUntil DateTime?
+
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+}

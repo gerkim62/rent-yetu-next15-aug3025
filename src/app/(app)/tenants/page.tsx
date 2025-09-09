@@ -553,6 +553,7 @@ export default async function TenantsPage() {
                                           action={endTenancy.bind(null, {
                                             tenancyId: tenancy.id,
                                           })}
+                                          yesText="Yes, remove"
                                         >
                                           <UserMinus className="h-4 w-4 text-destructive" />
                                         </ActionButton>

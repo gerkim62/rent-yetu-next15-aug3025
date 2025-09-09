@@ -1,9 +1,11 @@
-model Payment {
+model Transaction {
     id Int @id @default(autoincrement())
 
     amount Float
+    isPayable Boolean
+    
     paidAt DateTime @default(now())
-    method PaymentMethod
+    method TransactionMethod
 
     description String?
     reference String?
@@ -15,7 +17,7 @@ model Payment {
     updatedAt DateTime @updatedAt
 }
 
-enum PaymentMethod {
+enum TransactionMethod {
     CASH
     ONLINE
     MOBILE_MONEY

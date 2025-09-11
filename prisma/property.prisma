@@ -3,8 +3,8 @@ model Property {
   name     String
   location String
 
-  defaultRent Rent @relation(fields: [rentId], references: [id])
-  rentId      Int
+  defaultRent Rent? @relation(fields: [defaultId], references: [id])
+  defaultId      Int?
 
   units Unit[]
 

@@ -6,16 +6,18 @@ import { after } from "next/server";
 import { logActivity } from "@/features/shared/helpers/logging";
 import { prisma } from "@/lib/prisma";
 import { z } from "zod";
-import { PaymentMethod } from "@/prisma.gen/enums";
+import { TransactionMethod, TransactionType } from "@/prisma.gen/enums";
+import { Prisma } from "@/prisma.gen/client";
 
 const editPaymentSchema = z.object({
   id: z.number().int().positive(),
   amount: z.number().positive("Amount must be greater than 0").optional(),
   paidAt: z.coerce.date().optional(),
-  method: z.nativeEnum(PaymentMethod).optional(),
+  method: z.enum(TransactionMethod).optional(),
   description: z.string().nullable().optional(),
   reference: z.string().nullable().optional(),
   tenancyId: z.number().int().positive().optional(),
+  type: z.enum(TransactionType).optional(),
 });
 
 export type EditPaymentInput = z.infer<typeof editPaymentSchema>;
@@ -47,7 +49,7 @@ export const editPayment = actionClient
     }
 
     // Fetch and ensure payment belongs to org
-    const existing = await prisma.payment.findFirst({
+    const existing = await prisma.transaction.findFirst({
       where: {
         id: parsedInput.id,
         tenancy: {
@@ -87,15 +89,16 @@ export const editPayment = actionClient
       }
     }
 
-    const updated = await prisma.payment.update({
+    const updated = await prisma.transaction.update({
       where: { id: parsedInput.id },
       data: {
-        amount: parsedInput.amount ?? undefined,
-        paidAt: parsedInput.paidAt ?? undefined,
-        method: parsedInput.method ?? undefined,
-        description: parsedInput.description ?? undefined,
-        reference: parsedInput.reference ?? undefined,
-        tenancyId: parsedInput.tenancyId ?? undefined,
+        amount: parsedInput.amount ?? Prisma.skip,
+        paidAt: parsedInput.paidAt ?? Prisma.skip,
+        method: parsedInput.method ?? Prisma.skip,
+        description: parsedInput.description ?? Prisma.skip,
+        reference: parsedInput.reference ?? Prisma.skip,
+        tenancyId: parsedInput.tenancyId ?? Prisma.skip,
+        type: parsedInput.type ?? Prisma.skip,
       },
     });
 

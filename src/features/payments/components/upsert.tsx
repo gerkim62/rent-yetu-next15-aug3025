@@ -44,7 +44,7 @@ import {
 } from "@/components/ui/select";
 import { formatDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import { PaymentMethod } from "@/prisma.gen/enums";
+import { TransactionMethod } from "@/prisma.gen/enums";
 import { CalendarIcon } from "lucide-react";
 import { toast } from "sonner";
 import { addPayment } from "../actions/add-payment";
@@ -59,7 +59,7 @@ interface PaymentShape {
   id: number;
   amount: number;
   paidAt: Date | string;
-  method: keyof typeof PaymentMethod;
+  method: keyof typeof TransactionMethod;
   description?: string | null;
   reference?: string | null;
   tenancyId: number;
@@ -88,7 +88,7 @@ const upsertPaymentSchema = z.object({
   paidAt: z.date({
     error: "Payment date is required",
   }),
-  method: z.enum(PaymentMethod),
+  method: z.enum(TransactionMethod),
   description: z.string().optional(),
   reference: z.string().optional(),
   tenancyId: z
@@ -111,9 +111,11 @@ export function UpsertPaymentModal({
 }: UpsertPaymentModalProps) {
   const [open, setOpen] = React.useState(false);
 
-  // Helper: guard to narrow string to PaymentMethod
-  const isPaymentMethod = (v: string): v is keyof typeof PaymentMethod => {
-    return Object.prototype.hasOwnProperty.call(PaymentMethod, v);
+  // Helper: guard to narrow string to TransactionMethod
+  const isTransactionMethod = (
+    v: string
+  ): v is keyof typeof TransactionMethod => {
+    return Object.prototype.hasOwnProperty.call(TransactionMethod, v);
   };
 
   // Helpers to preserve time when changing date
@@ -144,7 +146,7 @@ export function UpsertPaymentModal({
     defaultValues: {
       id: payment?.id,
       paidAt: payment?.paidAt ? new Date(payment.paidAt) : new Date(),
-      method: payment?.method ?? PaymentMethod.CASH,
+      method: payment?.method ?? TransactionMethod.CASH,
       description: payment?.description ?? "",
       reference: payment?.reference || "",
       tenancyId: payment?.tenancyId ?? tenancies?.[0]?.id,
@@ -189,7 +191,7 @@ export function UpsertPaymentModal({
         id: payment?.id,
         amount: payment?.amount,
         paidAt: payment?.paidAt ? new Date(payment.paidAt) : new Date(),
-        method: payment?.method ?? PaymentMethod.CASH,
+        method: payment?.method ?? TransactionMethod.CASH,
         description: payment?.description ?? "",
         reference: payment?.reference ?? "",
         tenancyId: payment?.tenancyId ?? tenancies?.[0]?.id,
@@ -201,7 +203,7 @@ export function UpsertPaymentModal({
     if (isEditing && payment?.id) {
       execEdit({ id: payment.id, ...data });
     } else {
-      execAdd(data);
+      execAdd({ ...data, type: "REAL" });
     }
   };
 
@@ -375,14 +377,14 @@ export function UpsertPaymentModal({
                           disabled={isLoading}
                           value={String(field.value)}
                           onValueChange={(v) => {
-                            if (isPaymentMethod(v)) field.onChange(v);
+                            if (isTransactionMethod(v)) field.onChange(v);
                           }}
                         >
                           <SelectTrigger className="w-full">
                             <SelectValue placeholder="Select a method" />
                           </SelectTrigger>
                           <SelectContent>
-                            {Object.keys(PaymentMethod).map((m) => (
+                            {Object.keys(TransactionMethod).map((m) => (
                               <SelectItem key={m} value={m}>
                                 {m.replaceAll("_", " ")}
                               </SelectItem>

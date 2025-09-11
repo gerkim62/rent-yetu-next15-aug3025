@@ -61,6 +61,7 @@ export const addProperty = actionClient
         data: {
           ...parsedInput,
           organizationId: ctx.organization.organizationId,
+          
         },
       });
     } catch (error) {

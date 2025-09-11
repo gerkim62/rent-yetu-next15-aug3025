@@ -1,0 +1,38 @@
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { BackOrHomeBtnSkeleton } from '@/features/shared/components/back-or-home-btn';
+import { FileQuestion } from 'lucide-react';
+import dynamic from 'next/dynamic';
+
+const BackOrHomeBtn = dynamic(
+  () => import('@/features/shared/components/back-or-home-btn'),
+  {
+    ssr: true,
+    loading: () => <BackOrHomeBtnSkeleton />
+  }
+);
+
+export default function NotFoundPage() {
+  return (
+    <div className="min-h-screen flex items-center justify-center bg-background">
+      <Card className="w-full max-w-md mx-4">
+        <CardHeader className="text-center">
+          <div className="mx-auto mb-4 p-3 bg-muted rounded-full w-fit">
+            <FileQuestion className="h-8 w-8 text-muted-foreground" />
+          </div>
+          <CardTitle className="text-2xl font-bold">Page Not Found</CardTitle>
+          <CardDescription>
+            The page you're looking for doesn't exist. It might have been moved, deleted, or you entered the wrong URL.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="text-center text-6xl font-bold text-muted-foreground">
+            404
+          </div>
+          <div className="flex justify-center">
+            <BackOrHomeBtn />
+          </div>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}

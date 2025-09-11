@@ -2,11 +2,15 @@
   "name": "rent-yetu-next15-aug3025",
   "version": "0.1.0",
   "private": true,
+  "type": "module",
   "scripts": {
     "dev": "next dev --turbopack",
     "build": "next build --turbopack",
     "start": "next start",
     "lint": "eslint"
+  },
+  "prisma": {
+    "schema": "./prisma"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.2.1",

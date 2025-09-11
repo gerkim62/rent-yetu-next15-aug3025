@@ -3,13 +3,16 @@ model Property {
   name     String
   location String
 
+  defaultRent Rent @relation(fields: [rentId], references: [id])
+  rentId      Int
+
   units Unit[]
 
-  organization Organization @relation(fields: [organizationId], references: [id])
+  organization   Organization @relation(fields: [organizationId], references: [id])
   organizationId String
-
-  @@unique([name, location,organizationId])
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+
+  @@unique([name, location, organizationId])
 }

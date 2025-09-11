@@ -5,6 +5,9 @@ model Rent {
     validFrom DateTime
     validUntil DateTime?
 
+    isDefaultForProperties Property[]
+    units Unit[]
+
     createdAt DateTime @default(now())
     updatedAt DateTime @updatedAt
 }

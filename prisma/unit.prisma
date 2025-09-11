@@ -2,9 +2,10 @@
 model Unit {
   id         Int    @id @default(autoincrement())
   name       String
-  defaultRentAmount Float
 
   tenancies Tenancy[]
+
+  rentHistory Rent[]
 
   property   Property @relation(fields: [propertyId], references: [id])
   propertyId Int

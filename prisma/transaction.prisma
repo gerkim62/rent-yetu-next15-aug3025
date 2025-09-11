@@ -1,20 +1,20 @@
 model Transaction {
     id Int @id @default(autoincrement())
 
-    amount Float
-    isPayable Boolean
-    
-    paidAt DateTime @default(now())
+    amount Float 
+
+    paidAt DateTime          @default(now())
     method TransactionMethod
+    type   TransactionType // some transactions are virtual (e.g. adjustments or waivers)
 
     description String?
-    reference String?
+    reference   String?
 
     tenancy   Tenancy @relation(fields: [tenancyId], references: [id])
     tenancyId Int
 
     createdAt DateTime @default(now())
-    updatedAt DateTime @updatedAt
+    updatedAt      DateTime         @updatedAt
 }
 
 enum TransactionMethod {
@@ -23,4 +23,9 @@ enum TransactionMethod {
     MOBILE_MONEY
     CHEQUE
     BANK_TRANSFER
+}
+
+enum TransactionType {
+  VIRTUAL
+  REAL
 }

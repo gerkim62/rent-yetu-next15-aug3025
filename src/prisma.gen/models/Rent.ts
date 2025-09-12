@@ -227,7 +227,6 @@ export type RentWhereInput = {
   validUntil?: Prisma.DateTimeNullableFilter<"Rent"> | Date | string | null | runtime.Types.Skip
   createdAt?: Prisma.DateTimeFilter<"Rent"> | Date | string | runtime.Types.Skip
   updatedAt?: Prisma.DateTimeFilter<"Rent"> | Date | string | runtime.Types.Skip
-  isDefaultForProperties?: Prisma.PropertyListRelationFilter | runtime.Types.Skip
   units?: Prisma.UnitListRelationFilter | runtime.Types.Skip
 }
 
@@ -238,7 +237,6 @@ export type RentOrderByWithRelationInput = {
   validUntil?: Prisma.SortOrderInput | Prisma.SortOrder | runtime.Types.Skip
   createdAt?: Prisma.SortOrder | runtime.Types.Skip
   updatedAt?: Prisma.SortOrder | runtime.Types.Skip
-  isDefaultForProperties?: Prisma.PropertyOrderByRelationAggregateInput | runtime.Types.Skip
   units?: Prisma.UnitOrderByRelationAggregateInput | runtime.Types.Skip
 }
 
@@ -252,7 +250,6 @@ export type RentWhereUniqueInput = Prisma.AtLeast<{
   validUntil?: Prisma.DateTimeNullableFilter<"Rent"> | Date | string | null | runtime.Types.Skip
   createdAt?: Prisma.DateTimeFilter<"Rent"> | Date | string | runtime.Types.Skip
   updatedAt?: Prisma.DateTimeFilter<"Rent"> | Date | string | runtime.Types.Skip
-  isDefaultForProperties?: Prisma.PropertyListRelationFilter | runtime.Types.Skip
   units?: Prisma.UnitListRelationFilter | runtime.Types.Skip
 }, "id">
 
@@ -288,7 +285,6 @@ export type RentCreateInput = {
   validUntil?: Date | string | null | runtime.Types.Skip
   createdAt?: Date | string | runtime.Types.Skip
   updatedAt?: Date | string | runtime.Types.Skip
-  isDefaultForProperties?: Prisma.PropertyCreateNestedManyWithoutDefaultRentInput | runtime.Types.Skip
   units?: Prisma.UnitCreateNestedManyWithoutRentHistoryInput | runtime.Types.Skip
 }
 
@@ -299,7 +295,6 @@ export type RentUncheckedCreateInput = {
   validUntil?: Date | string | null | runtime.Types.Skip
   createdAt?: Date | string | runtime.Types.Skip
   updatedAt?: Date | string | runtime.Types.Skip
-  isDefaultForProperties?: Prisma.PropertyUncheckedCreateNestedManyWithoutDefaultRentInput | runtime.Types.Skip
   units?: Prisma.UnitUncheckedCreateNestedManyWithoutRentHistoryInput | runtime.Types.Skip
 }
 
@@ -309,7 +304,6 @@ export type RentUpdateInput = {
   validUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null | runtime.Types.Skip
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string | runtime.Types.Skip
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string | runtime.Types.Skip
-  isDefaultForProperties?: Prisma.PropertyUpdateManyWithoutDefaultRentNestedInput | runtime.Types.Skip
   units?: Prisma.UnitUpdateManyWithoutRentHistoryNestedInput | runtime.Types.Skip
 }
 
@@ -320,7 +314,6 @@ export type RentUncheckedUpdateInput = {
   validUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null | runtime.Types.Skip
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string | runtime.Types.Skip
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string | runtime.Types.Skip
-  isDefaultForProperties?: Prisma.PropertyUncheckedUpdateManyWithoutDefaultRentNestedInput | runtime.Types.Skip
   units?: Prisma.UnitUncheckedUpdateManyWithoutRentHistoryNestedInput | runtime.Types.Skip
 }
 
@@ -348,11 +341,6 @@ export type RentUncheckedUpdateManyInput = {
   validUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null | runtime.Types.Skip
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string | runtime.Types.Skip
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string | runtime.Types.Skip
-}
-
-export type RentNullableScalarRelationFilter = {
-  is?: Prisma.RentWhereInput | null | runtime.Types.Skip
-  isNot?: Prisma.RentWhereInput | null | runtime.Types.Skip
 }
 
 export type RentCountOrderByAggregateInput = {
@@ -400,22 +388,6 @@ export type RentListRelationFilter = {
 
 export type RentOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder | runtime.Types.Skip
-}
-
-export type RentCreateNestedOneWithoutIsDefaultForPropertiesInput = {
-  create?: Prisma.XOR<Prisma.RentCreateWithoutIsDefaultForPropertiesInput, Prisma.RentUncheckedCreateWithoutIsDefaultForPropertiesInput> | runtime.Types.Skip
-  connectOrCreate?: Prisma.RentCreateOrConnectWithoutIsDefaultForPropertiesInput | runtime.Types.Skip
-  connect?: Prisma.RentWhereUniqueInput | runtime.Types.Skip
-}
-
-export type RentUpdateOneWithoutIsDefaultForPropertiesNestedInput = {
-  create?: Prisma.XOR<Prisma.RentCreateWithoutIsDefaultForPropertiesInput, Prisma.RentUncheckedCreateWithoutIsDefaultForPropertiesInput> | runtime.Types.Skip
-  connectOrCreate?: Prisma.RentCreateOrConnectWithoutIsDefaultForPropertiesInput | runtime.Types.Skip
-  upsert?: Prisma.RentUpsertWithoutIsDefaultForPropertiesInput | runtime.Types.Skip
-  disconnect?: Prisma.RentWhereInput | boolean | runtime.Types.Skip
-  delete?: Prisma.RentWhereInput | boolean | runtime.Types.Skip
-  connect?: Prisma.RentWhereUniqueInput | runtime.Types.Skip
-  update?: Prisma.XOR<Prisma.XOR<Prisma.RentUpdateToOneWithWhereWithoutIsDefaultForPropertiesInput, Prisma.RentUpdateWithoutIsDefaultForPropertiesInput>, Prisma.RentUncheckedUpdateWithoutIsDefaultForPropertiesInput> | runtime.Types.Skip
 }
 
 export type FloatFieldUpdateOperationsInput = {
@@ -468,67 +440,12 @@ export type RentUncheckedUpdateManyWithoutUnitsNestedInput = {
   deleteMany?: Prisma.RentScalarWhereInput | Prisma.RentScalarWhereInput[] | runtime.Types.Skip
 }
 
-export type RentCreateWithoutIsDefaultForPropertiesInput = {
-  amount: number
-  validFrom: Date | string
-  validUntil?: Date | string | null | runtime.Types.Skip
-  createdAt?: Date | string | runtime.Types.Skip
-  updatedAt?: Date | string | runtime.Types.Skip
-  units?: Prisma.UnitCreateNestedManyWithoutRentHistoryInput | runtime.Types.Skip
-}
-
-export type RentUncheckedCreateWithoutIsDefaultForPropertiesInput = {
-  id?: number | runtime.Types.Skip
-  amount: number
-  validFrom: Date | string
-  validUntil?: Date | string | null | runtime.Types.Skip
-  createdAt?: Date | string | runtime.Types.Skip
-  updatedAt?: Date | string | runtime.Types.Skip
-  units?: Prisma.UnitUncheckedCreateNestedManyWithoutRentHistoryInput | runtime.Types.Skip
-}
-
-export type RentCreateOrConnectWithoutIsDefaultForPropertiesInput = {
-  where: Prisma.RentWhereUniqueInput
-  create: Prisma.XOR<Prisma.RentCreateWithoutIsDefaultForPropertiesInput, Prisma.RentUncheckedCreateWithoutIsDefaultForPropertiesInput>
-}
-
-export type RentUpsertWithoutIsDefaultForPropertiesInput = {
-  update: Prisma.XOR<Prisma.RentUpdateWithoutIsDefaultForPropertiesInput, Prisma.RentUncheckedUpdateWithoutIsDefaultForPropertiesInput>
-  create: Prisma.XOR<Prisma.RentCreateWithoutIsDefaultForPropertiesInput, Prisma.RentUncheckedCreateWithoutIsDefaultForPropertiesInput>
-  where?: Prisma.RentWhereInput | runtime.Types.Skip
-}
-
-export type RentUpdateToOneWithWhereWithoutIsDefaultForPropertiesInput = {
-  where?: Prisma.RentWhereInput | runtime.Types.Skip
-  data: Prisma.XOR<Prisma.RentUpdateWithoutIsDefaultForPropertiesInput, Prisma.RentUncheckedUpdateWithoutIsDefaultForPropertiesInput>
-}
-
-export type RentUpdateWithoutIsDefaultForPropertiesInput = {
-  amount?: Prisma.FloatFieldUpdateOperationsInput | number | runtime.Types.Skip
-  validFrom?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string | runtime.Types.Skip
-  validUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null | runtime.Types.Skip
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string | runtime.Types.Skip
-  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string | runtime.Types.Skip
-  units?: Prisma.UnitUpdateManyWithoutRentHistoryNestedInput | runtime.Types.Skip
-}
-
-export type RentUncheckedUpdateWithoutIsDefaultForPropertiesInput = {
-  id?: Prisma.IntFieldUpdateOperationsInput | number | runtime.Types.Skip
-  amount?: Prisma.FloatFieldUpdateOperationsInput | number | runtime.Types.Skip
-  validFrom?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string | runtime.Types.Skip
-  validUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null | runtime.Types.Skip
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string | runtime.Types.Skip
-  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string | runtime.Types.Skip
-  units?: Prisma.UnitUncheckedUpdateManyWithoutRentHistoryNestedInput | runtime.Types.Skip
-}
-
 export type RentCreateWithoutUnitsInput = {
   amount: number
   validFrom: Date | string
   validUntil?: Date | string | null | runtime.Types.Skip
   createdAt?: Date | string | runtime.Types.Skip
   updatedAt?: Date | string | runtime.Types.Skip
-  isDefaultForProperties?: Prisma.PropertyCreateNestedManyWithoutDefaultRentInput | runtime.Types.Skip
 }
 
 export type RentUncheckedCreateWithoutUnitsInput = {
@@ -538,7 +455,6 @@ export type RentUncheckedCreateWithoutUnitsInput = {
   validUntil?: Date | string | null | runtime.Types.Skip
   createdAt?: Date | string | runtime.Types.Skip
   updatedAt?: Date | string | runtime.Types.Skip
-  isDefaultForProperties?: Prisma.PropertyUncheckedCreateNestedManyWithoutDefaultRentInput | runtime.Types.Skip
 }
 
 export type RentCreateOrConnectWithoutUnitsInput = {
@@ -580,7 +496,6 @@ export type RentUpdateWithoutUnitsInput = {
   validUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null | runtime.Types.Skip
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string | runtime.Types.Skip
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string | runtime.Types.Skip
-  isDefaultForProperties?: Prisma.PropertyUpdateManyWithoutDefaultRentNestedInput | runtime.Types.Skip
 }
 
 export type RentUncheckedUpdateWithoutUnitsInput = {
@@ -590,7 +505,6 @@ export type RentUncheckedUpdateWithoutUnitsInput = {
   validUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null | runtime.Types.Skip
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string | runtime.Types.Skip
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string | runtime.Types.Skip
-  isDefaultForProperties?: Prisma.PropertyUncheckedUpdateManyWithoutDefaultRentNestedInput | runtime.Types.Skip
 }
 
 export type RentUncheckedUpdateManyWithoutUnitsInput = {
@@ -608,12 +522,10 @@ export type RentUncheckedUpdateManyWithoutUnitsInput = {
  */
 
 export type RentCountOutputType = {
-  isDefaultForProperties: number
   units: number
 }
 
 export type RentCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  isDefaultForProperties?: boolean | RentCountOutputTypeCountIsDefaultForPropertiesArgs
   units?: boolean | RentCountOutputTypeCountUnitsArgs
 }
 
@@ -625,13 +537,6 @@ export type RentCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Extensi
    * Select specific fields to fetch from the RentCountOutputType
    */
   select?: Prisma.RentCountOutputTypeSelect<ExtArgs> | null
-}
-
-/**
- * RentCountOutputType without action
- */
-export type RentCountOutputTypeCountIsDefaultForPropertiesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  where?: Prisma.PropertyWhereInput | runtime.Types.Skip
 }
 
 /**
@@ -649,7 +554,6 @@ export type RentSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   validUntil?: boolean | runtime.Types.Skip
   createdAt?: boolean | runtime.Types.Skip
   updatedAt?: boolean | runtime.Types.Skip
-  isDefaultForProperties?: boolean | Prisma.Rent$isDefaultForPropertiesArgs<ExtArgs> | runtime.Types.Skip
   units?: boolean | Prisma.Rent$unitsArgs<ExtArgs> | runtime.Types.Skip
   _count?: boolean | Prisma.RentCountOutputTypeDefaultArgs<ExtArgs> | runtime.Types.Skip
 }, ExtArgs["result"]["rent"]>
@@ -683,7 +587,6 @@ export type RentSelectScalar = {
 
 export type RentOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "amount" | "validFrom" | "validUntil" | "createdAt" | "updatedAt", ExtArgs["result"]["rent"], runtime.Types.Skip>
 export type RentInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  isDefaultForProperties?: boolean | Prisma.Rent$isDefaultForPropertiesArgs<ExtArgs> | runtime.Types.Skip
   units?: boolean | Prisma.Rent$unitsArgs<ExtArgs> | runtime.Types.Skip
   _count?: boolean | Prisma.RentCountOutputTypeDefaultArgs<ExtArgs> | runtime.Types.Skip
 }
@@ -693,7 +596,6 @@ export type RentIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensi
 export type $RentPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "Rent"
   objects: {
-    isDefaultForProperties: Prisma.$PropertyPayload<ExtArgs>[]
     units: Prisma.$UnitPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
@@ -1097,7 +999,6 @@ readonly fields: RentFieldRefs;
  */
 export interface Prisma__RentClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
-  isDefaultForProperties<T extends Prisma.Rent$isDefaultForPropertiesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Rent$isDefaultForPropertiesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PropertyPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   units<T extends Prisma.Rent$unitsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Rent$unitsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$UnitPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -1528,30 +1429,6 @@ export type RentDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.Internal
    * Limit how many Rents to delete.
    */
   limit?: number | runtime.Types.Skip
-}
-
-/**
- * Rent.isDefaultForProperties
- */
-export type Rent$isDefaultForPropertiesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  /**
-   * Select specific fields to fetch from the Property
-   */
-  select?: Prisma.PropertySelect<ExtArgs> | null
-  /**
-   * Omit specific fields from the Property
-   */
-  omit?: Prisma.PropertyOmit<ExtArgs> | null
-  /**
-   * Choose, which related nodes to fetch as well
-   */
-  include?: Prisma.PropertyInclude<ExtArgs> | null
-  where?: Prisma.PropertyWhereInput | runtime.Types.Skip
-  orderBy?: Prisma.PropertyOrderByWithRelationInput | Prisma.PropertyOrderByWithRelationInput[] | runtime.Types.Skip
-  cursor?: Prisma.PropertyWhereUniqueInput | runtime.Types.Skip
-  take?: number | runtime.Types.Skip
-  skip?: number | runtime.Types.Skip
-  distinct?: Prisma.PropertyScalarFieldEnum | Prisma.PropertyScalarFieldEnum[] | runtime.Types.Skip
 }
 
 /**

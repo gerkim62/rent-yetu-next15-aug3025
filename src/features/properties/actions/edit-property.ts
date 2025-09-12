@@ -113,7 +113,6 @@ export const editProperty = actionClient
   const property = await prisma.property.update({
     where: { id },
     data: filteredUpdateData,
-    include: { defaultRent: true },
   });
 
     after(async () => {

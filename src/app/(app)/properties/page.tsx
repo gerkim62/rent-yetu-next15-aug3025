@@ -215,11 +215,7 @@ export default async function PropertiesPage() {
                       <div className="space-y-1">
                         <div className="flex items-center">
                           <Building2 className="mr-2 h-4 w-4" />
-                          <Button className="px-0" variant={"link"}>
-                            <Link href={`/properties/${property.id}` as any}>
-                              {property.name}
-                            </Link>
-                          </Button>
+                          <p>{property.name}</p>
                         </div>
                       </div>
                     </TableCell>

@@ -87,7 +87,7 @@ export function UpsertTenantModal({
           <CredenzaTitle>Add Tenant</CredenzaTitle>
           <CredenzaDescription>
             {noVacantUnits
-              ? "No vacant units are available. End an active tenancy or add a new unit to proceed."
+              ? "No vacant units are available. Remove a tenant or add a new unit to proceed."
               : "Enter basic details for the tenant."}
           </CredenzaDescription>
         </CredenzaHeader>

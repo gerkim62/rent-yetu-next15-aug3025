@@ -25,7 +25,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-// import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { UpsertUnitModal } from "@/features/units/components/upsert";
 import { loadUnitsSearchParams } from "@/features/units/search-params";
 import { deleteUnit } from "@/features/units/server/delete-unit";
@@ -36,7 +35,6 @@ import {
   CheckCircle,
   DollarSign,
   Home,
-  MapPin,
   Pencil,
   PlusCircle,
   Search,
@@ -45,6 +43,7 @@ import {
   Users,
 } from "lucide-react";
 
+// TODO: implement pagination, anr rent editing, and proper filtering
 export default async function UnitsPage({
   searchParams,
 }: {
@@ -278,16 +277,30 @@ export default async function UnitsPage({
                       <TableRow key={unit.id} className="group">
                         <TableCell>
                           <div className="space-y-1">
-                            <Link
-                              href={`/units/${unit.id}` as any}
-                              className="font-medium hover:underline block"
+                            {unit.name}
+
+                            <UpsertUnitModal
+                              properties={propertyOptions}
+                              unit={{
+                                id: unit.id,
+                                name: unit.name,
+                                rentAmount: unit.rentAmount,
+                                propertyId: unit.propertyId,
+                              }}
                             >
-                              {unit.name}
-                            </Link>
+                              <Button
+                                variant="ghost"
+                                size="icon"
+                                className="p-0!"
+                              >
+                                <Pencil className="size-3" />
+                                <span className="sr-only">Edit unit</span>
+                              </Button>
+                            </UpsertUnitModal>
                           </div>
                         </TableCell>
                         <TableCell>
-                          <div className="space-y-1">
+                          <div className="">
                             <Button className="px-0" asChild variant={"link"}>
                               <Link
                                 href={`/properties/${unit.propertyId}` as any}
@@ -295,8 +308,7 @@ export default async function UnitsPage({
                                 {unit.property}
                               </Link>
                             </Button>
-                            <p className="text-sm text-muted-foreground flex items-center gap-1">
-                              <MapPin className="h-3 w-3" />
+                            <p className=" flex items-center gap-1 text-xs text-muted-foreground">
                               {unit.propertyLocation}
                             </p>
                           </div>
@@ -332,24 +344,6 @@ export default async function UnitsPage({
                         </TableCell>
                         <TableCell className="text-right">
                           <div className="flex items-center justify-end gap-2">
-                            <UpsertUnitModal
-                              properties={propertyOptions}
-                              unit={{
-                                id: unit.id,
-                                name: unit.name,
-                                rentAmount: unit.rentAmount,
-                                propertyId: unit.propertyId,
-                              }}
-                            >
-                              <Button
-                                variant="ghost"
-                                size="sm"
-                                className="h-8 w-8 p-0"
-                              >
-                                <Pencil className="h-4 w-4" />
-                                <span className="sr-only">Edit unit</span>
-                              </Button>
-                            </UpsertUnitModal>
                             <ActionButton
                               action={deleteUnit.bind(null, {
                                 id: Number(unit.id),

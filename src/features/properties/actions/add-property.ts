@@ -1,12 +1,12 @@
 "use server";
 
-import actionClient from "@/lib/safe-action";
-import { authorize } from "@/lib/safe-action/middlewares";
-import { addPropertySchema } from "../schemas/add-property";
-import { after } from "next/server";
 import { logActivity } from "@/features/shared/helpers/logging";
 import { prisma } from "@/lib/prisma";
+import actionClient from "@/lib/safe-action";
+import { authorize } from "@/lib/safe-action/middlewares";
 import { Prisma, Property } from "@/prisma.gen/client";
+import { after } from "next/server";
+import { addPropertySchema } from "../schemas/add-property";
 
 export const addProperty = actionClient
   .use(
@@ -57,50 +57,15 @@ export const addProperty = actionClient
   let property: Property;
 
   try {
-    // Extract defaultRent data (if any) separate from other property fields
-    const { defaultRent, ...propertyData } =
-      parsedInput as typeof parsedInput & {
-        defaultRent?: { id?: number; amount?: number };
-      };
-
-    let defaultRentId: number | undefined;
-
-    if (defaultRent) {
-      if ("id" in defaultRent && defaultRent.id) {
-        // verify rent exists
-        const existing = await prisma.rent.findUnique({
-          where: { id: defaultRent.id },
-        });
-        if (existing) {
-          defaultRentId = existing.id;
-        }
-      } else if ("amount" in defaultRent && defaultRent.amount) {
-        // create new rent record (validFrom = now, no validUntil yet)
-        const newRent = await prisma.rent.create({
-          data: {
-            amount: defaultRent.amount,
-            validFrom: new Date(),
-          },
-        });
-        defaultRentId = newRent.id;
-      }
-    }
-
-    // Property.defaultRent is required in generated types, ensure we always provide it.
-    if (!defaultRentId) {
-      const placeholder = await prisma.rent.create({
-        data: { amount: 0, validFrom: new Date() },
-      });
-      defaultRentId = placeholder.id;
-    }
+   
+    const {  ...propertyData } =
+      parsedInput
 
     property = await prisma.property.create({
       data: {
         ...propertyData,
         organizationId: ctx.organization.organizationId,
-        rentId: defaultRentId,
       },
-      include: { defaultRent: true },
     });
   } catch (error) {
     // if unique constraint fails,

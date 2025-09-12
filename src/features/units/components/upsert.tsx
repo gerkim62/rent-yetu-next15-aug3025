@@ -187,10 +187,13 @@ export function UpsertUnitModal({
                 />
 
                 <FormField
+                
                   control={form.control}
                   name="rentAmount"
                   render={({ field }) => (
-                    <FormItem>
+                    <FormItem
+                    hidden={isEditing}
+                    >
                       <FormLabel>Monthly Rent</FormLabel>
                       <FormControl>
                         <NumberInput

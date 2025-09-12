@@ -16,18 +16,13 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
+// Removed tooltip usage for the remove action
 import { UpsertPaymentModal } from "@/features/payments/components/upsert";
 import { endTenancy } from "@/features/tenants/actions/end-tenancy";
 import TenantsFilters from "@/features/tenants/components/filters";
 import { UpsertTenantModal } from "@/features/tenants/components/upsert";
 import { getTenants } from "@/features/tenants/server/get-tenants";
-import { formatCurrency, formatDate } from "@/lib/format";
+import { formatCurrency } from "@/lib/format";
 import { prisma } from "@/lib/prisma";
 import { TransactionMethod } from "@/prisma.gen/enums";
 import {
@@ -42,7 +37,6 @@ import {
   UserMinus,
   Users
 } from "lucide-react";
-import Link from "next/link";
 
 export default async function TenantsPage() {
   type Row = {
@@ -315,13 +309,12 @@ export default async function TenantsPage() {
                     <TableHead>Rent</TableHead>
                     <TableHead>Balance</TableHead>
                     <TableHead>Last Payment</TableHead>
-                    <TableHead className="text-right">Actions</TableHead>
-                  </TableRow>
+                        </TableRow>
                 </TableHeader>
                 <TableBody>
                   {rows.length === 0 ? (
                     <TableRow>
-                      <TableCell colSpan={7} className="text-center py-8">
+                      <TableCell colSpan={8} className="text-center py-8">
                         <div className="flex flex-col items-center gap-2">
                           <Users className="h-8 w-8 text-muted-foreground" />
                           <p className="text-muted-foreground">
@@ -347,16 +340,27 @@ export default async function TenantsPage() {
                         <TableRow key={t.id} className="group">
                           <TableCell>
                             <div className="space-y-1">
-                              <Link
-                                href={{ pathname: `/tenants/${String(t.id)}` }}
-                                className="font-medium hover:underline block"
-                              >
+                           <div>
+
                                 {t.name}
-                              </Link>
-                              <p className="text-sm text-muted-foreground flex items-center gap-1">
-                                <Mail className="h-3 w-3" />
-                                {t.email}
-                              </p>
+                           </div>
+                              {/* Remove button moved here (replacing email) */}
+                              {tenancy && (
+                                <ActionButton
+                                                                  variant="destructive"
+                                  size="sm"
+                                  requireAreYouSure
+                                  areYouSureDescription="The tenant will be removed from this unit. You can reassign later."
+                                  action={endTenancy.bind(null, {
+                                    tenancyId: tenancy.id,
+                                  })}
+                                  yesText="Yes, remove"
+                                  className="py-0! h-6 px-2 text-xs font-normal opacity-80 hover:opacity-100 gap-1 rounded-sm"
+                                >
+                                  <UserMinus/>
+                                 Remove tenant
+                                </ActionButton>
+                              )}
                             </div>
                           </TableCell>
                           <TableCell>
@@ -381,9 +385,9 @@ export default async function TenantsPage() {
                                 {t.phone}
                               </p>
                               {tenancy && (
-                                <p className="text-xs text-muted-foreground">
-                                  Since{" "}
-                                  {formatDate(new Date(tenancy.assignedAt))}
+                                <p className="text-xs text-muted-foreground flex items-center gap-1">
+                                  <Mail className="h-3 w-3" />
+                                  {t.email}
                                 </p>
                               )}
                             </div>
@@ -392,7 +396,11 @@ export default async function TenantsPage() {
                             {tenancy ? (
                               <div className="font-medium">
                                 {formatCurrency(tenancy.unit.rentAmount, "Ksh")}
-                                /mo
+                                <p
+                                className="text-xs text-muted-foreground italic"
+                                >
+                                  Monthy
+                                </p>
                               </div>
                             ) : (
                               <span className="text-muted-foreground">-</span>
@@ -478,36 +486,7 @@ export default async function TenantsPage() {
                               <span className="text-muted-foreground">-</span>
                             )}
                           </TableCell>
-                          <TableCell className="text-right">
-                            <div className="flex items-center justify-end gap-2">
-                              {tenancy && (
-                                <>
-                                  {/* End Tenancy */}
-                                  <TooltipProvider>
-                                    <Tooltip>
-                                      <TooltipTrigger asChild>
-                                        <ActionButton
-                                          variant="ghost"
-                                          size="sm"
-                                          requireAreYouSure
-                                          areYouSureDescription="The tenant will be removed from this unit. You can reassign later."
-                                          action={endTenancy.bind(null, {
-                                            tenancyId: tenancy.id,
-                                          })}
-                                          yesText="Yes, remove"
-                                        >
-                                          <UserMinus className="h-4 w-4 text-destructive" />
-                                        </ActionButton>
-                                      </TooltipTrigger>
-                                      <TooltipContent>
-                                        Remove from unit
-                                      </TooltipContent>
-                                    </Tooltip>
-                                  </TooltipProvider>
-                                </>
-                              )}
-                            </div>
-                          </TableCell>
+                         
                         </TableRow>
                       );
                     })

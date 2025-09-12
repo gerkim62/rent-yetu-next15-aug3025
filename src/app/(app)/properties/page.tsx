@@ -34,6 +34,7 @@ import Link from "next/link";
 import { deleteProperty } from "@/features/properties/actions/delete-property";
 import { format } from "date-fns";
 import { formatCurrency } from "@/lib/format";
+import { UpsertUnitModal } from "@/features/units/components/upsert";
 
 export default async function PropertiesPage() {
   const now = new Date();
@@ -48,6 +49,7 @@ export default async function PropertiesPage() {
         <div className="flex items-center justify-between space-y-2">
           <h2 className="text-3xl font-bold tracking-tight">Properties</h2>
           <div className="flex items-center space-x-2">
+          
             <Button variant="outline">
               <Plus className="mr-2 h-4 w-4" />
               Add Unit
@@ -111,10 +113,14 @@ export default async function PropertiesPage() {
       <div className="flex items-center justify-between space-y-2">
         <h2 className="text-3xl font-bold tracking-tight">Properties</h2>
         <div className="flex items-center space-x-2">
-          <Button variant="outline">
-            <Plus className="mr-2 h-4 w-4" />
-            Add Unit
-          </Button>
+          <UpsertUnitModal
+              properties={properties.map((p) => ({ id: p.id, name: p.name }))}
+            >
+              <Button variant="outline">
+                <Plus className="mr-2 h-4 w-4" />
+                Add Unit
+              </Button>
+            </UpsertUnitModal>
           <UpsertPropertyModal>
             <Button>
               <PlusCircle className="mr-2 h-4 w-4" />
@@ -172,7 +178,9 @@ export default async function PropertiesPage() {
             <DollarSign className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{monthlyRevenue}</div>
+            <div className="text-2xl font-bold">
+              {formatCurrency(monthlyRevenue, "Ksh")}
+            </div>
             <p className="text-xs text-muted-foreground">
               Rent collected this month
             </p>

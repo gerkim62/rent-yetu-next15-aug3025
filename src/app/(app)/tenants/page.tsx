@@ -342,15 +342,15 @@ export default async function TenantsPage() {
                             <div className="space-y-1">
                            <div>
 
+                      
                                 {t.name}
                            </div>
-                              {/* Remove button moved here (replacing email) */}
                               {tenancy && (
                                 <ActionButton
                                                                   variant="destructive"
                                   size="sm"
                                   requireAreYouSure
-                                  areYouSureDescription="The tenant will be removed from this unit. You can reassign later."
+                                  areYouSureDescription="The tenant will be removed from this unit."
                                   action={endTenancy.bind(null, {
                                     tenancyId: tenancy.id,
                                   })}
@@ -412,6 +412,7 @@ export default async function TenantsPage() {
                                 const bal = balances.get(t.id) ?? 0;
                                 const cls =
                                   bal > 0 ? "text-destructive" : "text-primary";
+                                  console.log("bal", bal, t.name, tenancy, cls, balances,);
                                 return (
                                   <div className="flex flex-col items-center gap-2">
                                     <div className={`font-semibold ${cls}`}>
@@ -432,7 +433,7 @@ export default async function TenantsPage() {
                                         }
                                         className="h-6 px-2 text-xs"
                                       >
-                                        <Plus /> payment
+                                        <Plus /> Payment
                                       </Button>
                                     </UpsertPaymentModal>
                                   </div>

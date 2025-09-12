@@ -172,6 +172,36 @@ export function UpsertUnitModal({
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
             <CredenzaBody>
               <div className="space-y-4">
+                {" "}
+                <FormField
+                  control={form.control}
+                  name="propertyId"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Property</FormLabel>
+                      <FormControl>
+                        <Select
+                          disabled={isLoading || isEditing}
+                          value={String(field.value)}
+                          onValueChange={(v) => field.onChange(Number(v))}
+                        >
+                          <SelectTrigger className="w-full">
+                            <SelectValue placeholder="Select a property" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {properties.map((p) => (
+                              <SelectItem key={p.id} value={String(p.id)}>
+                                {p.name}
+                                {p.location ? ` — ${p.location}` : ""}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
                 <FormField
                   control={form.control}
                   name="name"
@@ -185,15 +215,11 @@ export function UpsertUnitModal({
                     </FormItem>
                   )}
                 />
-
                 <FormField
-                
                   control={form.control}
                   name="rentAmount"
                   render={({ field }) => (
-                    <FormItem
-                    hidden={isEditing}
-                    >
+                    <FormItem hidden={isEditing}>
                       <FormLabel>Monthly Rent</FormLabel>
                       <FormControl>
                         <NumberInput
@@ -203,36 +229,6 @@ export function UpsertUnitModal({
                           value={field.value || undefined}
                           onChange={(value) => field.onChange(Number(value))}
                         />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-                <FormField
-                  control={form.control}
-                  name="propertyId"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Property</FormLabel>
-                      <FormControl>
-                        <Select
-                          disabled={isLoading || isEditing}
-                          value={String(field.value)}
-                          onValueChange={(v) => field.onChange(Number(v))}
-                        >
-                          <SelectTrigger>
-                            <SelectValue placeholder="Select a property" />
-                          </SelectTrigger>
-                          <SelectContent>
-                            {properties.map((p) => (
-                              <SelectItem key={p.id} value={String(p.id)}>
-                                {p.name}
-                                {p.location ? ` — ${p.location}` : ""}
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
                       </FormControl>
                       <FormMessage />
                     </FormItem>

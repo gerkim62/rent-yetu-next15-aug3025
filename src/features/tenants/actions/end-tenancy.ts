@@ -48,7 +48,7 @@ export const endTenancy = actionClient
     if (!tenancy) {
       return {
         success: false,
-        message: "Active tenancy not found",
+        message: "This tenancy does not exist or has already been ended",
         logged: true,
       } as const;
     }

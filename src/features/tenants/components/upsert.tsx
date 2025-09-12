@@ -35,6 +35,7 @@ import {
 } from "@/components/credenza";
 import { toast } from "sonner";
 import { addTenant } from "../actions/add-tenant";
+import Link from "next/link";
 import { Loader2 } from "lucide-react";
 
 const schema = z.object({
@@ -93,14 +94,17 @@ export function UpsertTenantModal({
         {noVacantUnits ? (
           <>
             <CredenzaBody>
-              <div className="text-sm text-muted-foreground space-y-2">
-                <p>
-                  You can’t add a tenant without assigning them to a unit. Make
-                  sure there’s at least one vacant unit.
-                </p>
-              </div>
+              <span className="sr-only">No vacant units available</span>
             </CredenzaBody>
             <CredenzaFooter>
+              <Button asChild disabled={isExecuting}>
+                <Link
+                  href="/units"
+                  aria-label="Go to units to manage or free a unit"
+                >
+                  Go to Units
+                </Link>
+              </Button>
               <CredenzaClose asChild>
                 <Button type="button" variant="outline" disabled={isExecuting}>
                   Close

@@ -33,7 +33,7 @@ export const getPayments = actionClient
     }
 
     const [payments, total] = await Promise.all([
-      prisma.payment.findMany({
+      prisma.transaction.findMany({
         take: limit,
         skip: (page - 1) * limit,
         orderBy: { paidAt: "desc" },
@@ -43,6 +43,7 @@ export const getPayments = actionClient
               property: { organizationId: ctx.organization.organizationId },
             },
           },
+          type: "REAL",
         },
         include: {
           tenancy: {
@@ -55,7 +56,13 @@ export const getPayments = actionClient
                 select: {
                   id: true,
                   name: true,
-                  rentAmount: true,
+                  rentHistory: {
+                    take: 1,
+                    orderBy: { createdAt: "desc" },
+                    where: {
+                      validUntil: null,
+                    },
+                  },
                   property: {
                     select: { id: true, name: true, location: true },
                   },
@@ -65,7 +72,7 @@ export const getPayments = actionClient
           },
         },
       }),
-      prisma.payment.count({
+      prisma.transaction.count({
         where: {
           tenancy: {
             unit: {

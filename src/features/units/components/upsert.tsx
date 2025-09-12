@@ -138,14 +138,13 @@ export function UpsertUnitModal({
       executeEdit({
         id: unit.id,
         name: data.name,
-        rentAmount: data.rentAmount,
         propertyId: data.propertyId,
       });
     } else {
       executeAdd({
         name: data.name,
-        rentAmount: data.rentAmount,
         propertyId: data.propertyId,
+        rent: { amount: data.rentAmount },
       });
     }
   };

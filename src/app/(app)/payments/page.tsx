@@ -29,7 +29,7 @@ import { getPayments } from "@/features/payments/server/get-payments";
 import { deletePayment } from "@/features/payments/server/delete-payment";
 import { prisma } from "@/lib/prisma";
 import { formatCurrency } from "@/lib/format";
-import { PaymentMethod } from "@/prisma.gen/enums";
+import { TransactionMethod } from "@/prisma.gen/enums";
 import {
   PlusCircle,
   Upload,
@@ -60,11 +60,11 @@ export default async function PaymentsPage() {
     propertyId: number;
   };
 
-  const isPaymentMethodKey = (v: string): v is keyof typeof PaymentMethod =>
-    Object.prototype.hasOwnProperty.call(PaymentMethod, v);
+  const isTransactionMethodKey = (v: string): v is keyof typeof TransactionMethod =>
+    Object.prototype.hasOwnProperty.call(TransactionMethod, v);
 
-  const toPaymentMethod = (v: string): keyof typeof PaymentMethod =>
-    isPaymentMethodKey(v) ? v : "CASH";
+  const toTransactionMethod = (v: string): keyof typeof TransactionMethod =>
+    isTransactionMethodKey(v) ? v : "CASH";
 
   const formatDateTime = (d: Date | string): string => {
     const date = typeof d === "string" ? new Date(d) : d;
@@ -360,7 +360,7 @@ export default async function PaymentsPage() {
                             id: p.id,
                             amount: p.amount,
                             paidAt: p.paidAt,
-                            method: toPaymentMethod(String(p.method)),
+                            method: toTransactionMethod(String(p.method)),
                             description: p.description ?? undefined,
                             reference: p.reference ?? undefined,
                             tenancyId: p.tenancyId,

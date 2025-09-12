@@ -31,7 +31,7 @@ import {
   Users,
 } from "lucide-react";
 import Link from "next/link";
-import { deleteProperty } from "@/features/properties/server/delete-property";
+import { deleteProperty } from "@/features/properties/actions/delete-property";
 import { format } from "date-fns";
 import { formatCurrency } from "@/lib/format";
 

@@ -1,14 +1,6 @@
-import Link from "next/link";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
-import { Button } from "@/components/ui/button";
+import { ActionButton } from "@/components/ui/action-button";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
@@ -17,36 +9,46 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import {
-  Users,
-  CheckCircle,
-  Mail,
-  MapPin,
-  Phone,
-  PlusCircle,
-  Calendar,
-  Pencil,
-  Trash,
-  Plus,
-  Banknote,
-  CreditCard,
-  UserMinus,
-} from "lucide-react";
-import TenantsFilters from "@/features/tenants/components/filters";
-import { getTenants } from "@/features/tenants/server/get-tenants";
-import { formatCurrency, formatDate } from "@/lib/format";
-import { UpsertPaymentModal } from "@/features/payments/components/upsert";
-import { UpsertTenantModal } from "@/features/tenants/components/upsert";
-import { ActionButton } from "@/components/ui/action-button";
-import { endTenancy } from "@/features/tenants/server/end-tenancy";
-import { PaymentMethod } from "@/prisma.gen/enums";
-import { prisma } from "@/lib/prisma";
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import {
   Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { ArrowLeftRight } from "lucide-react";
+import { UpsertPaymentModal } from "@/features/payments/components/upsert";
+import TenantsFilters from "@/features/tenants/components/filters";
+import { UpsertTenantModal } from "@/features/tenants/components/upsert";
+import { endTenancy } from "@/features/tenants/actions/end-tenancy";
+import { getTenants } from "@/features/tenants/server/get-tenants";
+import { formatCurrency, formatDate } from "@/lib/format";
+import { prisma } from "@/lib/prisma";
+import { TransactionMethod } from "@/prisma.gen/enums";
+import type {
+  TenantModel,
+  TenancyModel,
+  TransactionModel,
+  UnitModel,
+} from "@/prisma.gen/models";
+import {
+  ArrowLeftRight,
+  Calendar,
+  CheckCircle,
+  Mail,
+  MapPin,
+  Pencil,
+  Phone,
+  PlusCircle,
+  UserMinus,
+  Users,
+} from "lucide-react";
+import Link from "next/link";
 
 export default async function TenantsPage() {
   type Row = {
@@ -68,16 +70,20 @@ export default async function TenantsPage() {
         id: number;
         amount: number;
         paidAt: Date | string;
-        method: keyof typeof PaymentMethod;
+        method: keyof typeof TransactionMethod;
         reference: string | null;
-      };
+      } | null;
     } | null;
   };
+  type RowActiveTenancy = NonNullable<Row["activeTenancy"]>;
+  type RowLastPayment = RowActiveTenancy["lastPayment"];
 
-  const isPaymentMethodKey = (v: string): v is keyof typeof PaymentMethod =>
-    Object.prototype.hasOwnProperty.call(PaymentMethod, v);
-  const toPaymentMethod = (v: string): keyof typeof PaymentMethod =>
-    isPaymentMethodKey(v) ? v : "CASH";
+  const isTransactionMethodKey = (
+    v: string
+  ): v is keyof typeof TransactionMethod =>
+    Object.prototype.hasOwnProperty.call(TransactionMethod, v);
+  const toTransactionMethod = (v: string): keyof typeof TransactionMethod =>
+    isTransactionMethodKey(v) ? v : "CASH";
 
   const [tenantsRes, unitOptions] = await Promise.all([
     getTenants({ page: 1, limit: 100 }),
@@ -116,34 +122,58 @@ export default async function TenantsPage() {
     );
   }
 
-  const rows: Row[] = tenantsRes.data.payload.map((t) => {
-    const active = t.tenancies?.[0] ?? null;
-    const lastPayment = active?.payments?.[0] ?? null;
+  // Data shape from getTenants include: tenant.tenancies[0] (active) with unit.rentHistory[0] and transactions[0]
+  type TenantWithActiveTenancy = TenantModel & {
+    tenancies: Array<
+      TenancyModel & {
+        unit: UnitModel & {
+          rentHistory: Array<{ id: number; amount: number; createdAt: Date }>;
+          property: { id: number; name: string; location: string };
+        };
+        transactions: Array<TransactionModel>;
+      }
+    >;
+  };
+
+  const tenantArray: TenantWithActiveTenancy[] = tenantsRes.data
+    .payload as TenantWithActiveTenancy[]; // upstream action guarantees shape
+
+  const rows: Row[] = tenantArray.map((tenant): Row => {
+    const activeTenancy = tenant.tenancies[0] || null; // query restricts to one active tenancy
+    let lastPayment: RowLastPayment | null = null;
+    const transaction = activeTenancy?.transactions[0];
+    if (transaction) {
+      lastPayment = {
+        id: transaction.id,
+        amount: transaction.amount,
+        paidAt: transaction.paidAt,
+        method: toTransactionMethod(String(transaction.method)),
+        reference: transaction.reference ?? null,
+      };
+    }
+    // Determine current rent: fall back to unit.rentHistory[0].amount or 0
+    const rentAmount = activeTenancy?.unit.rentHistory[0]?.amount ?? 0;
     return {
-      id: t.id,
-      name: t.name,
-      email: t.email,
-      phone: t.phone,
-      createdAt: (t as any).createdAt,
-      activeTenancy: active
+      id: tenant.id,
+      name: tenant.name,
+      email: tenant.email,
+      phone: tenant.phone,
+      createdAt: tenant.createdAt,
+      activeTenancy: activeTenancy
         ? {
-            id: active.id,
-            assignedAt: active.assignedAt,
+            id: activeTenancy.id,
+            assignedAt: activeTenancy.assignedAt,
             unit: {
-              id: active.unit.id,
-              name: active.unit.name,
-              rentAmount: active.unit.rentAmount ?? 0,
-              property: active.unit.property,
+              id: activeTenancy.unit.id,
+              name: activeTenancy.unit.name,
+              rentAmount,
+              property: {
+                id: activeTenancy.unit.property.id,
+                name: activeTenancy.unit.property.name,
+                location: activeTenancy.unit.property.location,
+              },
             },
-            lastPayment: lastPayment
-              ? {
-                  id: lastPayment.id,
-                  amount: lastPayment.amount,
-                  paidAt: lastPayment.paidAt,
-                  method: toPaymentMethod(String(lastPayment.method)),
-                  reference: lastPayment.reference ?? null,
-                }
-              : undefined,
+            lastPayment,
           }
         : null,
     };
@@ -159,7 +189,7 @@ export default async function TenantsPage() {
 
   let paidByTenancy = new Map<number, number>();
   if (activeTenancyIds.length > 0) {
-    const groups = await prisma.payment.groupBy({
+    const groups = await prisma.transaction.groupBy({
       by: ["tenancyId"],
       where: { tenancyId: { in: activeTenancyIds } },
       _sum: { amount: true },
@@ -457,50 +487,49 @@ export default async function TenantsPage() {
                                         >
                                           <Button size="sm" variant="ghost">
                                             <svg
-                                            className="size-6 text-green-600"
+                                              className="size-6 text-green-600"
                                               viewBox="0 0 24 24"
                                               fill="none"
                                               xmlns="http://www.w3.org/2000/svg"
                                             >
                                               <g
                                                 id="SVGRepo_bgCarrier"
-                                                stroke-width="0"
+                                                strokeWidth="0"
                                               ></g>
                                               <g
                                                 id="SVGRepo_tracerCarrier"
-                                                stroke-linecap="round"
-                                                stroke-linejoin="round"
+                                                strokeLinecap="round"
+                                                strokeLinejoin="round"
                                               ></g>
                                               <g id="SVGRepo_iconCarrier">
-                                                {" "}
                                                 <path
                                                   d="M21 12.5V8C21 6.89543 20.1046 6 19 6H5C3.89543 6 3 6.89543 3 8V17C3 18.1046 3.89543 19 5 19H13"
                                                   stroke="#000000"
-                                                  stroke-width="2"
-                                                  stroke-linecap="round"
-                                                  stroke-linejoin="round"
-                                                ></path>{" "}
+                                                  strokeWidth={2}
+                                                  strokeLinecap="round"
+                                                  strokeLinejoin="round"
+                                                />
                                                 <path
                                                   d="M18.5 15V17.5M18.5 20V17.5M18.5 17.5H16M18.5 17.5H21"
                                                   stroke="#000000"
-                                                  stroke-width="2"
-                                                  stroke-linecap="round"
-                                                  stroke-linejoin="round"
-                                                ></path>{" "}
+                                                  strokeWidth={2}
+                                                  strokeLinecap="round"
+                                                  strokeLinejoin="round"
+                                                />
                                                 <path
                                                   d="M3 10H20.5"
                                                   stroke="#000000"
-                                                  stroke-width="2"
-                                                  stroke-linecap="round"
-                                                  stroke-linejoin="round"
-                                                ></path>{" "}
+                                                  strokeWidth={2}
+                                                  strokeLinecap="round"
+                                                  strokeLinejoin="round"
+                                                />
                                                 <path
                                                   d="M7 15H9"
                                                   stroke="#000000"
-                                                  stroke-width="2"
-                                                  stroke-linecap="round"
-                                                  stroke-linejoin="round"
-                                                ></path>{" "}
+                                                  strokeWidth={2}
+                                                  strokeLinecap="round"
+                                                  strokeLinejoin="round"
+                                                />
                                               </g>
                                             </svg>
                                           </Button>

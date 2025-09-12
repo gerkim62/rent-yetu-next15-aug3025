@@ -10,8 +10,10 @@ import { z } from "zod";
 
 const addUnitSchema = z.object({
   name: z.string().min(1, "Unit name is required").max(100),
-  rentAmount: z.number().positive("Rent must be greater than 0"),
   propertyId: z.number().int().positive(),
+  rent: z.object({
+    amount: z.number().positive("Rent must be greater than 0"),
+  }),
 });
 
 export type AddUnitInput = z.infer<typeof addUnitSchema>;
@@ -84,7 +86,13 @@ export const addUnit = actionClient
       unit = await prisma.unit.create({
         data: {
           name: parsedInput.name,
-          rentAmount: parsedInput.rentAmount,
+          rentHistory: {
+            create: {
+              amount: parsedInput.rent.amount,
+              validUntil: null,
+              validFrom: new Date(),
+            },
+          },
           propertyId: parsedInput.propertyId,
         },
       });

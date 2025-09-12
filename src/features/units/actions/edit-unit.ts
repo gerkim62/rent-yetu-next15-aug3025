@@ -11,7 +11,6 @@ import { z } from "zod";
 const editUnitSchema = z.object({
   id: z.number().int(),
   name: z.string().min(1).max(100).optional(),
-  rentAmount: z.number().positive().optional(),
   propertyId: z.number().int().positive().optional(),
 });
 

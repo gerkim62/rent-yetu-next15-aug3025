@@ -54,43 +54,81 @@ export const addProperty = actionClient
       };
     }
 
-    let property: Property;
+  let property: Property;
 
-    try {
-      property = await prisma.property.create({
-        data: {
-          ...parsedInput,
-          organizationId: ctx.organization.organizationId,
-          
-        },
-      });
-    } catch (error) {
-      // if unique constraint fails,
-      const isUniqueConstraintsError =
-        error instanceof Prisma.PrismaClientKnownRequestError &&
-        error.code === "P2002";
-
-      if (!isUniqueConstraintsError) {
-        throw error;
-      }
-
-      after(async () => {
-        await logActivity({
-          action: "Tried to add property with existing name",
-          status: "FAILED",
-          entityType: "Property",
-          metadata: parsedInput,
-          organizationId: ctx.organization?.organizationId || null,
-          userId: ctx.organization?.userId || null,
-        });
-      });
-
-      return {
-        success: false,
-        message: "Failed. Property with this name and location already exists",
-        logged: true,
+  try {
+    // Extract defaultRent data (if any) separate from other property fields
+    const { defaultRent, ...propertyData } =
+      parsedInput as typeof parsedInput & {
+        defaultRent?: { id?: number; amount?: number };
       };
+
+    let defaultRentId: number | undefined;
+
+    if (defaultRent) {
+      if ("id" in defaultRent && defaultRent.id) {
+        // verify rent exists
+        const existing = await prisma.rent.findUnique({
+          where: { id: defaultRent.id },
+        });
+        if (existing) {
+          defaultRentId = existing.id;
+        }
+      } else if ("amount" in defaultRent && defaultRent.amount) {
+        // create new rent record (validFrom = now, no validUntil yet)
+        const newRent = await prisma.rent.create({
+          data: {
+            amount: defaultRent.amount,
+            validFrom: new Date(),
+          },
+        });
+        defaultRentId = newRent.id;
+      }
     }
+
+    // Property.defaultRent is required in generated types, ensure we always provide it.
+    if (!defaultRentId) {
+      const placeholder = await prisma.rent.create({
+        data: { amount: 0, validFrom: new Date() },
+      });
+      defaultRentId = placeholder.id;
+    }
+
+    property = await prisma.property.create({
+      data: {
+        ...propertyData,
+        organizationId: ctx.organization.organizationId,
+        rentId: defaultRentId,
+      },
+      include: { defaultRent: true },
+    });
+  } catch (error) {
+    // if unique constraint fails,
+    const isUniqueConstraintsError =
+      error instanceof Prisma.PrismaClientKnownRequestError &&
+      error.code === "P2002";
+
+    if (!isUniqueConstraintsError) {
+      throw error;
+    }
+
+    after(async () => {
+      await logActivity({
+        action: "Tried to add property with existing name",
+        status: "FAILED",
+        entityType: "Property",
+        metadata: parsedInput,
+        organizationId: ctx.organization?.organizationId || null,
+        userId: ctx.organization?.userId || null,
+      });
+    });
+
+    return {
+      success: false,
+      message: "Failed. Property with this name and location already exists",
+      logged: true,
+    };
+  }
 
     after(async () => {
       await logActivity({

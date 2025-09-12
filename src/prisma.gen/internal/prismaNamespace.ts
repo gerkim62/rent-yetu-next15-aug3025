@@ -1707,7 +1707,7 @@ export const PropertyScalarFieldEnum = {
   id: 'id',
   name: 'name',
   location: 'location',
-  rentId: 'rentId',
+  defaultId: 'defaultId',
   organizationId: 'organizationId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'

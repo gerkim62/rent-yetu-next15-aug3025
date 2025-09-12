@@ -53,47 +53,68 @@ export const editProperty = actionClient
       };
     }
 
-    const { id, ...updateData } = parsedInput;
+  const { id, defaultRent, ...restData } = parsedInput as typeof parsedInput & {
+    defaultRent?: { id?: number; amount?: number };
+  };
 
-    // Check if property exists and belongs to the organization
-    const existingProperty = await prisma.property.findFirst({
-      where: {
-        id,
-        organizationId: ctx.organization.organizationId,
-      },
-    });
+  // Check if property exists and belongs to the organization
+  const existingProperty = await prisma.property.findFirst({
+    where: {
+      id,
+      organizationId: ctx.organization.organizationId,
+    },
+  });
 
-    if (!existingProperty) {
-      after(async () => {
-        await logActivity({
-          action: "Tried to edit non-existent or unauthorized property",
-          status: "FAILED",
-          entityType: "Property",
-          metadata: parsedInput,
-          entityId: id.toString(),
-          organizationId: ctx.organization?.organizationId || null,
-          userId: ctx.organization?.userId || null,
-        });
+  if (!existingProperty) {
+    after(async () => {
+      await logActivity({
+        action: "Tried to edit non-existent or unauthorized property",
+        status: "FAILED",
+        entityType: "Property",
+        metadata: parsedInput,
+        entityId: id.toString(),
+        organizationId: ctx.organization?.organizationId || null,
+        userId: ctx.organization?.userId || null,
       });
-
-      return {
-        success: false,
-        message: "Property not found or you don't have permission to edit it",
-        logged: true,
-      };
-    }
-
-    // Only update fields that are provided (not undefined)
-    const filteredUpdateData = Object.fromEntries(
-      Object.entries(updateData).filter(([_, value]) => value !== undefined)
-    );
-
-    const property = await prisma.property.update({
-      where: {
-        id,
-      },
-      data: filteredUpdateData,
     });
+
+    return {
+      success: false,
+      message: "Property not found or you don't have permission to edit it",
+      logged: true,
+    };
+  }
+
+  // Only update fields that are provided (not undefined)
+  const filteredUpdateData: Record<string, any> = Object.fromEntries(
+    Object.entries(restData).filter(([_, value]) => value !== undefined)
+  );
+
+  // Process defaultRent if provided
+  if (defaultRent) {
+    if ("id" in defaultRent && defaultRent.id) {
+      const existing = await prisma.rent.findUnique({
+        where: { id: defaultRent.id },
+      });
+      if (existing) {
+        filteredUpdateData["rentId"] = existing.id;
+      }
+    } else if ("amount" in defaultRent && defaultRent.amount) {
+      const newRent = await prisma.rent.create({
+        data: {
+          amount: defaultRent.amount,
+          validFrom: new Date(),
+        },
+      });
+      filteredUpdateData["rentId"] = newRent.id;
+    }
+  }
+
+  const property = await prisma.property.update({
+    where: { id },
+    data: filteredUpdateData,
+    include: { defaultRent: true },
+  });
 
     after(async () => {
       await logActivity({

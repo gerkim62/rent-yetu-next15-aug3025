@@ -74,7 +74,7 @@ export const getProperties = actionClient
                 },
                 select: {
                   id: true,
-                  payments: {
+                  transactions: {
                     where: {
                       paidAt: {
                         gte: startOfMonth(now),
@@ -104,7 +104,7 @@ export const getProperties = actionClient
             sum +
             u.tenancies.reduce(
               (tSum, t) =>
-                tSum + t.payments.reduce((pSum, pay) => pSum + pay.amount, 0),
+                tSum + t.transactions.reduce((pSum, pay) => pSum + pay.amount, 0),
               0
             ),
           0

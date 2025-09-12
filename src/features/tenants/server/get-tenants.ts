@@ -6,6 +6,7 @@ import { after } from "next/server";
 import { logActivity } from "@/features/shared/helpers/logging";
 import { prisma } from "@/lib/prisma";
 import { createPaginationMeta } from "@/features/shared/utils/pagination";
+import { Prisma } from "@/prisma.gen/client";
 
 export const getTenants = actionClient
   .inputSchema(PaginationInputSchema)
@@ -35,11 +36,12 @@ export const getTenants = actionClient
 
     // Scope to organization by requiring tenants with an active tenancy in any property of the org
     // Also include tenants without an active tenancy, but still only those who ever had a tenancy under the org
-    const whereClause = {
+    const whereClause: Prisma.TenantWhereInput = {
       OR: [
         {
           tenancies: {
             some: {
+              removedAt: null,
               unit: {
                 property: { organizationId: ctx.organization.organizationId },
               },
@@ -65,13 +67,22 @@ export const getTenants = actionClient
                 select: {
                   id: true,
                   name: true,
-                  rentAmount: true,
+                  rentHistory: {
+                    take: 1,
+                    orderBy: { createdAt: "desc" },
+                    where: { validUntil: null },
+                    select: {
+                      id: true,
+                      amount: true,
+                      createdAt: true,
+                    },
+                  },
                   property: {
                     select: { id: true, name: true, location: true },
                   },
                 },
               },
-              payments: { orderBy: { paidAt: "desc" }, take: 1 },
+              transactions: { orderBy: { paidAt: "desc" }, take: 1 },
             },
           },
         },

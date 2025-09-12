@@ -350,9 +350,9 @@ export type RentUncheckedUpdateManyInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string | runtime.Types.Skip
 }
 
-export type RentScalarRelationFilter = {
-  is?: Prisma.RentWhereInput | runtime.Types.Skip
-  isNot?: Prisma.RentWhereInput | runtime.Types.Skip
+export type RentNullableScalarRelationFilter = {
+  is?: Prisma.RentWhereInput | null | runtime.Types.Skip
+  isNot?: Prisma.RentWhereInput | null | runtime.Types.Skip
 }
 
 export type RentCountOrderByAggregateInput = {
@@ -408,10 +408,12 @@ export type RentCreateNestedOneWithoutIsDefaultForPropertiesInput = {
   connect?: Prisma.RentWhereUniqueInput | runtime.Types.Skip
 }
 
-export type RentUpdateOneRequiredWithoutIsDefaultForPropertiesNestedInput = {
+export type RentUpdateOneWithoutIsDefaultForPropertiesNestedInput = {
   create?: Prisma.XOR<Prisma.RentCreateWithoutIsDefaultForPropertiesInput, Prisma.RentUncheckedCreateWithoutIsDefaultForPropertiesInput> | runtime.Types.Skip
   connectOrCreate?: Prisma.RentCreateOrConnectWithoutIsDefaultForPropertiesInput | runtime.Types.Skip
   upsert?: Prisma.RentUpsertWithoutIsDefaultForPropertiesInput | runtime.Types.Skip
+  disconnect?: Prisma.RentWhereInput | boolean | runtime.Types.Skip
+  delete?: Prisma.RentWhereInput | boolean | runtime.Types.Skip
   connect?: Prisma.RentWhereUniqueInput | runtime.Types.Skip
   update?: Prisma.XOR<Prisma.XOR<Prisma.RentUpdateToOneWithWhereWithoutIsDefaultForPropertiesInput, Prisma.RentUpdateWithoutIsDefaultForPropertiesInput>, Prisma.RentUncheckedUpdateWithoutIsDefaultForPropertiesInput> | runtime.Types.Skip
 }

@@ -31,7 +31,6 @@ import { loadUnitsSearchParams } from "@/features/units/search-params";
 import { deleteUnit } from "@/features/units/server/delete-unit";
 import { getUnits } from "@/features/units/server/get-units";
 import { formatCurrency } from "@/lib/format";
-import { prisma } from "@/lib/prisma";
 import {
   Building2,
   CheckCircle,
@@ -43,7 +42,7 @@ import {
   Search,
   Trash2,
   Upload,
-  Users
+  Users,
 } from "lucide-react";
 
 export default async function UnitsPage({
@@ -55,12 +54,15 @@ export default async function UnitsPage({
   const filters = loadUnitsSearchParams(searchParams);
 
   // Fetch units and property options
-  const [unitsResult, propertyOptions] = await Promise.all([
-    getUnits({ ...filters, page: 1, limit: 100 }),
-    prisma.property.findMany({
-      select: { id: true, name: true, location: true },
-    }),
-  ]);
+  // TODO: implement pagination
+  const unitsResult = await getUnits({ ...filters, page: 1, limit: 100 });
+  const propertyOptions = unitsResult?.data?.success
+    ? unitsResult.data.properties.map((p) => ({
+        id: p.id,
+        name: p.name,
+        location: p.location ?? undefined,
+      }))
+    : [];
 
   if (!unitsResult?.data?.success || !unitsResult?.data?.payload) {
     return (
@@ -95,16 +97,19 @@ export default async function UnitsPage({
     );
   }
 
-  const units = unitsResult.data.payload.map((u) => ({
-    id: u.id,
-    name: u.name,
-    rentAmount: u.rentAmount,
-    property: u.property.name,
-    propertyId: u.property.id,
-    propertyLocation: u.property.location,
-    tenantName: u.tenancies[0]?.tenant.name ?? null,
-    tenantId: u.tenancies[0]?.tenant.id ?? null,
-  }));
+  const units = unitsResult.data.payload.map((u: any) => {
+    const rentAmount = u.rentHistory?.[0]?.amount ?? 0;
+    return {
+      id: u.id,
+      name: u.name,
+      rentAmount,
+      property: u.property.name,
+      propertyId: u.property.id,
+      propertyLocation: u.property.location,
+      tenantName: u.tenancies[0]?.tenant.name ?? null,
+      tenantId: u.tenancies[0]?.tenant.id ?? null,
+    };
+  });
 
   // Calculate statistics from real data
   const totalUnits = units.length;

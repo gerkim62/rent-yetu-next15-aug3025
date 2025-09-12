@@ -23,30 +23,24 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { UpsertPaymentModal } from "@/features/payments/components/upsert";
+import { endTenancy } from "@/features/tenants/actions/end-tenancy";
 import TenantsFilters from "@/features/tenants/components/filters";
 import { UpsertTenantModal } from "@/features/tenants/components/upsert";
-import { endTenancy } from "@/features/tenants/actions/end-tenancy";
 import { getTenants } from "@/features/tenants/server/get-tenants";
 import { formatCurrency, formatDate } from "@/lib/format";
 import { prisma } from "@/lib/prisma";
 import { TransactionMethod } from "@/prisma.gen/enums";
-import type {
-  TenantModel,
-  TenancyModel,
-  TransactionModel,
-  UnitModel,
-} from "@/prisma.gen/models";
 import {
-  ArrowLeftRight,
   Calendar,
   CheckCircle,
   Mail,
   MapPin,
   Pencil,
   Phone,
+  Plus,
   PlusCircle,
   UserMinus,
-  Users,
+  Users
 } from "lucide-react";
 import Link from "next/link";
 
@@ -122,21 +116,7 @@ export default async function TenantsPage() {
     );
   }
 
-  // Data shape from getTenants include: tenant.tenancies[0] (active) with unit.rentHistory[0] and transactions[0]
-  type TenantWithActiveTenancy = TenantModel & {
-    tenancies: Array<
-      TenancyModel & {
-        unit: UnitModel & {
-          rentHistory: Array<{ id: number; amount: number; createdAt: Date }>;
-          property: { id: number; name: string; location: string };
-        };
-        transactions: Array<TransactionModel>;
-      }
-    >;
-  };
-
-  const tenantArray: TenantWithActiveTenancy[] = tenantsRes.data
-    .payload as TenantWithActiveTenancy[]; // upstream action guarantees shape
+  const tenantArray = tenantsRes.data.payload;
 
   const rows: Row[] = tenantArray.map((tenant): Row => {
     const activeTenancy = tenant.tenancies[0] || null; // query restricts to one active tenancy
@@ -425,8 +405,28 @@ export default async function TenantsPage() {
                                 const cls =
                                   bal > 0 ? "text-destructive" : "text-primary";
                                 return (
-                                  <div className={`font-semibold ${cls}`}>
-                                    {formatCurrency(bal, "Ksh")}
+                                  <div className="flex flex-col items-center gap-2">
+                                    <div className={`font-semibold ${cls}`}>
+                                      {formatCurrency(bal, "Ksh")}
+                                    </div>
+                                    <UpsertPaymentModal
+                                      tenancies={[
+                                        {
+                                          id: tenancy.id,
+                                          label: `${t.name} — ${tenancy.unit.property.name} / ${tenancy.unit.name}`,
+                                        },
+                                      ]}
+                                    >
+                                      <Button
+                                        size="sm"
+                                        variant={
+                                          bal > 0 ? "destructive" : "secondary"
+                                        }
+                                        className="h-6 px-2 text-xs"
+                                      >
+                                        <Plus /> payment
+                                      </Button>
+                                    </UpsertPaymentModal>
                                   </div>
                                 );
                               })()
@@ -437,8 +437,29 @@ export default async function TenantsPage() {
                           <TableCell>
                             {last ? (
                               <div className="space-y-0.5">
-                                <div className="font-mono font-semibold">
-                                  {formatCurrency(last.amount, "Ksh")}
+                                <div className="flex items-center gap-2">
+                                  <div className="font-mono font-semibold">
+                                    {formatCurrency(last.amount, "Ksh")}
+                                  </div>
+                                  <UpsertPaymentModal
+                                    tenancies={tenancyOption}
+                                    payment={{
+                                      id: last.id,
+                                      amount: last.amount,
+                                      paidAt: last.paidAt,
+                                      method: last.method,
+                                      reference: last.reference,
+                                      description: undefined,
+                                      tenancyId: tenancy!.id,
+                                    }}
+                                  >
+                                    <Button
+                                      className="p-0! mb-1 -ml-0"
+                                      variant={"ghost"}
+                                    >
+                                      <Pencil size={10} className="" />
+                                    </Button>
+                                  </UpsertPaymentModal>
                                 </div>
                                 <div className="text-xs text-muted-foreground flex items-center gap-1">
                                   <Calendar className="h-3 w-3" />
@@ -459,117 +480,8 @@ export default async function TenantsPage() {
                           </TableCell>
                           <TableCell className="text-right">
                             <div className="flex items-center justify-end gap-2">
-                              {/* Tenant transfer icon with tooltip (no-op) */}
-                              <TooltipProvider>
-                                <Tooltip>
-                                  <TooltipTrigger asChild>
-                                    <Button
-                                      variant="ghost"
-                                      size="sm"
-                                      type="button"
-                                    >
-                                      <ArrowLeftRight className="h-4 w-4" />
-                                    </Button>
-                                  </TooltipTrigger>
-                                  <TooltipContent>
-                                    Transfer tenant
-                                  </TooltipContent>
-                                </Tooltip>
-                              </TooltipProvider>
                               {tenancy && (
                                 <>
-                                  {/* Add Payment */}
-                                  <TooltipProvider>
-                                    <Tooltip>
-                                      <TooltipTrigger asChild>
-                                        <UpsertPaymentModal
-                                          tenancies={tenancyOption}
-                                        >
-                                          <Button size="sm" variant="ghost">
-                                            <svg
-                                              className="size-6 text-green-600"
-                                              viewBox="0 0 24 24"
-                                              fill="none"
-                                              xmlns="http://www.w3.org/2000/svg"
-                                            >
-                                              <g
-                                                id="SVGRepo_bgCarrier"
-                                                strokeWidth="0"
-                                              ></g>
-                                              <g
-                                                id="SVGRepo_tracerCarrier"
-                                                strokeLinecap="round"
-                                                strokeLinejoin="round"
-                                              ></g>
-                                              <g id="SVGRepo_iconCarrier">
-                                                <path
-                                                  d="M21 12.5V8C21 6.89543 20.1046 6 19 6H5C3.89543 6 3 6.89543 3 8V17C3 18.1046 3.89543 19 5 19H13"
-                                                  stroke="#000000"
-                                                  strokeWidth={2}
-                                                  strokeLinecap="round"
-                                                  strokeLinejoin="round"
-                                                />
-                                                <path
-                                                  d="M18.5 15V17.5M18.5 20V17.5M18.5 17.5H16M18.5 17.5H21"
-                                                  stroke="#000000"
-                                                  strokeWidth={2}
-                                                  strokeLinecap="round"
-                                                  strokeLinejoin="round"
-                                                />
-                                                <path
-                                                  d="M3 10H20.5"
-                                                  stroke="#000000"
-                                                  strokeWidth={2}
-                                                  strokeLinecap="round"
-                                                  strokeLinejoin="round"
-                                                />
-                                                <path
-                                                  d="M7 15H9"
-                                                  stroke="#000000"
-                                                  strokeWidth={2}
-                                                  strokeLinecap="round"
-                                                  strokeLinejoin="round"
-                                                />
-                                              </g>
-                                            </svg>
-                                          </Button>
-                                        </UpsertPaymentModal>
-                                      </TooltipTrigger>
-                                      <TooltipContent>
-                                        Add payment
-                                      </TooltipContent>
-                                    </Tooltip>
-                                  </TooltipProvider>
-
-                                  {/* Edit Last Payment (if exists) */}
-                                  {last && (
-                                    <TooltipProvider>
-                                      <Tooltip>
-                                        <TooltipTrigger asChild>
-                                          <UpsertPaymentModal
-                                            tenancies={tenancyOption}
-                                            payment={{
-                                              id: last.id,
-                                              amount: last.amount,
-                                              paidAt: last.paidAt,
-                                              method: last.method,
-                                              reference: last.reference,
-                                              description: undefined,
-                                              tenancyId: tenancy.id,
-                                            }}
-                                          >
-                                            <Button size="sm" variant="ghost">
-                                              <Pencil className="h-4 w-4" />
-                                            </Button>
-                                          </UpsertPaymentModal>
-                                        </TooltipTrigger>
-                                        <TooltipContent>
-                                          Edit last payment
-                                        </TooltipContent>
-                                      </Tooltip>
-                                    </TooltipProvider>
-                                  )}
-
                                   {/* End Tenancy */}
                                   <TooltipProvider>
                                     <Tooltip>

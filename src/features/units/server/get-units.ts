@@ -89,7 +89,8 @@ export const getUnits = actionClient
         ? { AND: andFilters }
         : {};
 
-      const [units, unitsCount] = await Promise.all([
+      // Fetch units and related count plus property options for filters/UI
+      const [units, unitsCount, properties] = await Promise.all([
         prisma.unit.findMany({
           take: limit,
           skip: (page - 1) * limit,
@@ -104,9 +105,20 @@ export const getUnits = actionClient
                 tenant: { select: { id: true, name: true } },
               },
             },
+            rentHistory: {
+              where: { validUntil: null },
+              take: 1,
+              orderBy: { validFrom: "desc" },
+              select: { id: true, amount: true, validFrom: true },
+            },
           },
         }),
         prisma.unit.count({ where }),
+        prisma.property.findMany({
+          where: { organizationId: ctx.organization.organizationId },
+          select: { id: true, name: true, location: true },
+          orderBy: { name: "asc" },
+        }),
       ]);
 
       after(() => {
@@ -125,6 +137,7 @@ export const getUnits = actionClient
         message: "Units fetched successfully",
         logged: true,
         payload: units,
+        properties,
         pagination: createPaginationMeta({
           limit,
           page,

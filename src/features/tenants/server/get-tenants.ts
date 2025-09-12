@@ -28,14 +28,14 @@ export const getTenants = actionClient
         });
       });
       return {
-        success: false,
+        success: false as const,
         message: "You do not have permission to view tenants.",
-        logged: true,
-      } as const;
+        logged: true as const,
+      };
     }
 
-    // Scope to organization by requiring tenants with an active tenancy in any property of the org
-    // Also include tenants without an active tenancy, but still only those who ever had a tenancy under the org
+    const orgId = ctx.organization.organizationId;
+
     const whereClause: Prisma.TenantWhereInput = {
       OR: [
         {
@@ -43,7 +43,7 @@ export const getTenants = actionClient
             some: {
               removedAt: null,
               unit: {
-                property: { organizationId: ctx.organization.organizationId },
+                property: { organizationId: orgId },
               },
             },
           },
@@ -90,24 +90,82 @@ export const getTenants = actionClient
       prisma.tenant.count({ where: whereClause }),
     ]);
 
+    // Collect active tenancy ids for balance calculation
+    const activeTenancyIds = tenants
+      .map((t) => t.tenancies[0]?.id)
+      .filter((id): id is number => typeof id === "number");
+
+    let paidByTenancy = new Map<number, number>();
+    if (activeTenancyIds.length) {
+      const groups = await prisma.transaction.groupBy({
+        by: ["tenancyId"],
+        where: { tenancyId: { in: activeTenancyIds } },
+        _sum: { amount: true },
+      });
+      paidByTenancy = new Map(
+        groups.map((g) => [g.tenancyId, Number(g._sum.amount ?? 0)])
+      );
+    }
+
+    const monthsElapsed = (start: Date) => {
+      const s = new Date(start);
+      const n = new Date();
+      return (
+        (n.getFullYear() - s.getFullYear()) * 12 +
+        (n.getMonth() - s.getMonth()) +
+        1
+      );
+    };
+
+    // Attach computed balance info to the tenancy (mutate copy)
+    const enrichedTenants = tenants.map((tenant) => {
+      const tenancy = tenant.tenancies[0];
+      if (tenancy) {
+        const rentAmount = tenancy.unit.rentHistory[0]?.amount ?? 0;
+        const months = monthsElapsed(new Date(tenancy.assignedAt));
+        const due = rentAmount * Math.max(0, months);
+        const paid = paidByTenancy.get(tenancy.id) ?? 0;
+        const balance = +(due - paid).toFixed(2);
+        // @ts-expect-error augmenting runtime object
+        tenancy.computed = { rentAmount, months, due, paid, balance };
+      }
+      return tenant;
+    });
+
+    // Fetch unit options (units without an active tenancy) scoped to org
+    const availableUnits = await prisma.unit.findMany({
+      orderBy: { name: "asc" },
+      where: {
+        property: { organizationId: orgId },
+        tenancies: { none: { removedAt: null } },
+      },
+      select: { id: true, name: true, property: { select: { name: true } } },
+    });
+
+    const unitOptions = availableUnits.map((u) => ({
+      id: u.id,
+      label: `${u.name} - ${u.property.name}`,
+    }));
+
     after(() => {
       logActivity({
         action: "Accessed tenants",
         status: "SUCCEEDED",
         entityType: "Tenant",
         metadata: ctx,
-        organizationId: ctx.organization?.organizationId || null,
+        organizationId: orgId || null,
         userId: ctx.organization?.userId || null,
       });
     });
 
     return {
-      success: true,
+      success: true as const,
       message: "Tenants fetched successfully",
-      logged: true,
-      payload: tenants,
+      logged: true as const,
+      payload: enrichedTenants,
+      unitOptions,
       pagination: createPaginationMeta({ page, limit, total }),
-    } as const;
+    };
   });
 
 export default getTenants;

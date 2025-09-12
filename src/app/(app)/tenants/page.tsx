@@ -16,14 +16,12 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-// Removed tooltip usage for the remove action
 import { UpsertPaymentModal } from "@/features/payments/components/upsert";
 import { endTenancy } from "@/features/tenants/actions/end-tenancy";
 import TenantsFilters from "@/features/tenants/components/filters";
 import { UpsertTenantModal } from "@/features/tenants/components/upsert";
 import { getTenants } from "@/features/tenants/server/get-tenants";
 import { formatCurrency } from "@/lib/format";
-import { prisma } from "@/lib/prisma";
 import { TransactionMethod } from "@/prisma.gen/enums";
 import {
   Calendar,
@@ -35,7 +33,7 @@ import {
   Plus,
   PlusCircle,
   UserMinus,
-  Users
+  Users,
 } from "lucide-react";
 
 export default async function TenantsPage() {
@@ -61,6 +59,7 @@ export default async function TenantsPage() {
         method: keyof typeof TransactionMethod;
         reference: string | null;
       } | null;
+      balance?: number;
     } | null;
   };
   type RowActiveTenancy = NonNullable<Row["activeTenancy"]>;
@@ -73,27 +72,7 @@ export default async function TenantsPage() {
   const toTransactionMethod = (v: string): keyof typeof TransactionMethod =>
     isTransactionMethodKey(v) ? v : "CASH";
 
-  const [tenantsRes, unitOptions] = await Promise.all([
-    getTenants({ page: 1, limit: 100 }),
-    prisma.unit
-      .findMany({
-        orderBy: { name: "asc" },
-        select: {
-          id: true,
-          name: true,
-          property: { select: { name: true } },
-          tenancies: { select: { id: true, removedAt: true } },
-        },
-      })
-      .then((units) =>
-        units
-          .filter((u) => !u.tenancies.some((t) => t.removedAt === null))
-          .map((u) => ({
-            id: u.id,
-            label: `${u.name} - ${u.property.name}`,
-          }))
-      ),
-  ]);
+  const tenantsRes = await getTenants({ page: 1, limit: 100 });
 
   if (!tenantsRes?.data?.success || !tenantsRes?.data?.payload) {
     return (
@@ -110,10 +89,11 @@ export default async function TenantsPage() {
     );
   }
 
-  const tenantArray = tenantsRes.data.payload;
+  const tenantArray = tenantsRes.data.payload as any[]; // enriched shape
+  const unitOptions = tenantsRes.data.unitOptions || [];
 
   const rows: Row[] = tenantArray.map((tenant): Row => {
-    const activeTenancy = tenant.tenancies[0] || null; // query restricts to one active tenancy
+    const activeTenancy = tenant.tenancies[0] || null; // already filtered & ordered
     let lastPayment: RowLastPayment | null = null;
     const transaction = activeTenancy?.transactions[0];
     if (transaction) {
@@ -125,8 +105,8 @@ export default async function TenantsPage() {
         reference: transaction.reference ?? null,
       };
     }
-    // Determine current rent: fall back to unit.rentHistory[0].amount or 0
     const rentAmount = activeTenancy?.unit.rentHistory[0]?.amount ?? 0;
+    const balance = activeTenancy?.computed?.balance ?? 0; // from server enrichment
     return {
       id: tenant.id,
       name: tenant.name,
@@ -148,6 +128,7 @@ export default async function TenantsPage() {
               },
             },
             lastPayment,
+            balance,
           }
         : null,
     };
@@ -155,50 +136,14 @@ export default async function TenantsPage() {
 
   const total = rows.length;
   const activeCount = rows.filter((r) => !!r.activeTenancy).length;
-
-  // Compute balances (arrears) per active tenancy
-  const activeTenancyIds = rows
-    .map((r) => r.activeTenancy?.id)
-    .filter((id): id is number => typeof id === "number");
-
-  let paidByTenancy = new Map<number, number>();
-  if (activeTenancyIds.length > 0) {
-    const groups = await prisma.transaction.groupBy({
-      by: ["tenancyId"],
-      where: { tenancyId: { in: activeTenancyIds } },
-      _sum: { amount: true },
-    });
-    paidByTenancy = new Map(
-      groups.map((g) => [g.tenancyId, Number(g._sum.amount ?? 0)])
-    );
-  }
-
-  const monthsElapsed = (start: Date) => {
-    const s = new Date(start);
-    const n = new Date();
-    return (
-      (n.getFullYear() - s.getFullYear()) * 12 +
-      (n.getMonth() - s.getMonth()) +
-      1
-    );
-  };
-
-  const balances = new Map<number, number>();
-  rows.forEach((r) => {
-    const t = r.activeTenancy;
-    if (!t) return;
-    const months = monthsElapsed(new Date(t.assignedAt));
-    const due = (t.unit.rentAmount || 0) * Math.max(0, months);
-    const paid = paidByTenancy.get(t.id) ?? 0;
-    const balance = +(due - paid).toFixed(2);
-    balances.set(r.id, balance);
-  });
-
-  const totalArrears = Array.from(balances.values()).reduce(
-    (sum, b) => sum + (b > 0 ? b : 0),
+  const totalArrears = rows.reduce(
+    (sum, r) =>
+      sum +
+      (r.activeTenancy?.balance && r.activeTenancy.balance > 0
+        ? r.activeTenancy.balance
+        : 0),
     0
   );
-
   const thirtyDaysAgo = new Date();
   thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
   const newTenants = rows.filter(
@@ -309,7 +254,7 @@ export default async function TenantsPage() {
                     <TableHead>Rent</TableHead>
                     <TableHead>Balance</TableHead>
                     <TableHead>Last Payment</TableHead>
-                        </TableRow>
+                  </TableRow>
                 </TableHeader>
                 <TableBody>
                   {rows.length === 0 ? (
@@ -340,14 +285,21 @@ export default async function TenantsPage() {
                         <TableRow key={t.id} className="group">
                           <TableCell>
                             <div className="space-y-1">
-                           <div>
+                              <div>
 
-                      
-                                {t.name}
-                           </div>
+                                {/* 
+                                removing this causes the ppayment btn to not populate correctly intermittently
+                                */}
+                                <p hidden>
+                                  {
+                                    JSON.stringify(t)
+                                  }
+                                </p>
+                                
+                                {t.name}</div>
                               {tenancy && (
                                 <ActionButton
-                                                                  variant="destructive"
+                                  variant="destructive"
                                   size="sm"
                                   requireAreYouSure
                                   areYouSureDescription="The tenant will be removed from this unit."
@@ -357,8 +309,8 @@ export default async function TenantsPage() {
                                   yesText="Yes, remove"
                                   className="py-0! h-6 px-2 text-xs font-normal opacity-80 hover:opacity-100 gap-1 rounded-sm"
                                 >
-                                  <UserMinus/>
-                                 Remove tenant
+                                  <UserMinus />
+                                  Remove tenant
                                 </ActionButton>
                               )}
                             </div>
@@ -396,10 +348,8 @@ export default async function TenantsPage() {
                             {tenancy ? (
                               <div className="font-medium">
                                 {formatCurrency(tenancy.unit.rentAmount, "Ksh")}
-                                <p
-                                className="text-xs text-muted-foreground italic"
-                                >
-                                  Monthy
+                                <p className="text-xs text-muted-foreground italic">
+                                  Monthly
                                 </p>
                               </div>
                             ) : (
@@ -409,12 +359,11 @@ export default async function TenantsPage() {
                           <TableCell>
                             {tenancy ? (
                               (() => {
-                                const bal = balances.get(t.id) ?? 0;
+                                const bal = tenancy.balance ?? 0;
                                 const cls =
                                   bal > 0 ? "text-destructive" : "text-primary";
-                                  console.log("bal", bal, t.name, tenancy, cls, balances,);
                                 return (
-                                  <div className="flex flex-col items-center gap-2">
+                                  <div className="flex flex-col gap-2">
                                     <div className={`font-semibold ${cls}`}>
                                       {formatCurrency(bal, "Ksh")}
                                     </div>
@@ -431,7 +380,7 @@ export default async function TenantsPage() {
                                         variant={
                                           bal > 0 ? "destructive" : "secondary"
                                         }
-                                        className="h-6 px-2 text-xs"
+                                        className="h-6 px-2 text-xs w-min"
                                       >
                                         <Plus /> Payment
                                       </Button>
@@ -487,7 +436,6 @@ export default async function TenantsPage() {
                               <span className="text-muted-foreground">-</span>
                             )}
                           </TableCell>
-                         
                         </TableRow>
                       );
                     })

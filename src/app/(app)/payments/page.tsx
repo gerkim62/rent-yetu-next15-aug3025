@@ -58,7 +58,9 @@ export default async function PaymentsPage() {
     propertyId: number;
   };
 
-  const isTransactionMethodKey = (v: string): v is keyof typeof TransactionMethod =>
+  const isTransactionMethodKey = (
+    v: string
+  ): v is keyof typeof TransactionMethod =>
     Object.prototype.hasOwnProperty.call(TransactionMethod, v);
 
   const toTransactionMethod = (v: string): keyof typeof TransactionMethod =>
@@ -68,25 +70,8 @@ export default async function PaymentsPage() {
     const date = typeof d === "string" ? new Date(d) : d;
     return isNaN(date.getTime()) ? "-" : date.toLocaleString();
   };
-  // Fetch payments and active tenancies for the modal
-  // TODO: IMPLEMENT PAGINATION
-  const [paymentsResult, activeTenancies] = await Promise.all([
-    getPayments({ page: 1, limit: 100 }),
-    prisma.tenancy.findMany({
-      where: { removedAt: null },
-      select: {
-        id: true,
-        tenant: { select: { name: true } },
-        unit: {
-          select: {
-            name: true,
-            property: { select: { name: true } },
-          },
-        },
-      },
-      orderBy: { id: "desc" },
-    }),
-  ]);
+  // Fetch payments (includes tenancies + stats now) TODO: hook up pagination UI
+  const paymentsResult = await getPayments({ page: 1, limit: 100 });
 
   if (!paymentsResult?.data?.success || !paymentsResult?.data?.payload) {
     return (
@@ -120,7 +105,7 @@ export default async function PaymentsPage() {
     );
   }
 
-  const payments: PaymentRow[] = paymentsResult.data.payload.map((p: any) => ({
+  const payments: PaymentRow[] = paymentsResult.data.payload.map((p) => ({
     id: p.id,
     amount: p.amount,
     paidAt: p.paidAt,
@@ -135,24 +120,27 @@ export default async function PaymentsPage() {
     propertyId: p.tenancy.unit.property.id,
   }));
 
-  const tenancyOptions = activeTenancies.map((t) => ({
-    id: t.id,
-    label: `${t.tenant.name} — ${t.unit.property.name} / ${t.unit.name}`,
-  }));
-
-  // Simple summary stats from real data
-  const totalPayments = payments.length;
-  const totalReceived = payments.reduce((sum, p) => sum + (p.amount || 0), 0);
-  const now = new Date();
-  const thisMonthTotal = payments
-    .filter((p) => {
-      const d = new Date(p.paidAt as any);
-      return (
-        d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear()
-      );
+  const tenancyOptions = (paymentsResult.data.tenancies || []).map(
+    (t) => ({
+      id: t.id,
+      label: `${t.tenant.name} — ${t.unit.property.name} / ${t.unit.name}`,
     })
-    .reduce((sum, p) => sum + (p.amount || 0), 0);
-  const avgAmount = totalPayments ? totalReceived / totalPayments : 0;
+  );
+
+  // Stats provided by server (all-time totals and current month)
+  const stats = paymentsResult.data.stats || {
+    thisMonthAmount: 0,
+    thisMonthCount: 0,
+    totalPaymentsAllTime: payments.length,
+    totalAmountReceivedOnPage: payments.reduce(
+      (sum, p) => sum + (p.amount || 0),
+      0
+    ),
+  };
+  const totalPaymentsAllTime = stats.totalPaymentsAllTime;
+  const totalReceivedAllTime = stats.totalAmountAllTime; // all-time amount now
+  const thisMonthAmount = stats.thisMonthAmount;
+  const thisMonthCount = stats.thisMonthCount;
 
   return (
     <div className="flex-1 space-y-4 p-4 pt-6 md:p-8">
@@ -170,34 +158,50 @@ export default async function PaymentsPage() {
 
       {/* Summary Cards (based on available DB fields) */}
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+        {/* 1. This Month Amount */}
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">
-              Total Received
+              This Month Received
             </CardTitle>
-            <CheckCircle className="h-4 w-4 text-green-600" />
+            <Calendar className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold text-green-600">
-              {formatCurrency(totalReceived, "Ksh")}
+              {formatCurrency(thisMonthAmount, "Ksh")}
             </div>
-            <p className="text-xs text-muted-foreground">Across all time</p>
+            <p className="text-xs text-muted-foreground">Amount collected</p>
           </CardContent>
         </Card>
+        {/* 2. This Month Count */}
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">
               Payments This Month
             </CardTitle>
-            <Calendar className="h-4 w-4 text-muted-foreground" />
+            <CheckCircle className="h-4 w-4 text-green-600" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{thisMonthCount}</div>
+            <p className="text-xs text-muted-foreground">Number of payments</p>
+          </CardContent>
+        </Card>
+        {/* 3. Total Received (all time) */}
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">
+              Total Received
+            </CardTitle>
+            <DollarSign className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">
-              {formatCurrency(thisMonthTotal, "Ksh")}
+              {formatCurrency(totalReceivedAllTime, "Ksh")}
             </div>
-            <p className="text-xs text-muted-foreground">Current month only</p>
+            <p className="text-xs text-muted-foreground">Across all time</p>
           </CardContent>
         </Card>
+        {/* 4. Total Payments All Time */}
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">
@@ -206,22 +210,8 @@ export default async function PaymentsPage() {
             <Building2 className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{totalPayments}</div>
-            <p className="text-xs text-muted-foreground">Records</p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">
-              Average Amount
-            </CardTitle>
-            <DollarSign className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">
-              {formatCurrency(avgAmount, "Ksh")}
-            </div>
-            <p className="text-xs text-muted-foreground">Per payment</p>
+            <div className="text-2xl font-bold">{totalPaymentsAllTime}</div>
+            <p className="text-xs text-muted-foreground">All-time records</p>
           </CardContent>
         </Card>
       </div>

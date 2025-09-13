@@ -1,19 +1,34 @@
 import { Badge } from "@/components/ui/badge";
-import { Card, CardContent } from "@/components/ui/card";
-import { ActivityItemWrapper } from "@/features/activity-log/components/activity-item-wrapper";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { ActivityLogFilters } from "@/features/activity-log/components/activity-log-filters";
 import { getActivities } from "@/features/activity-log/server/get-activities";
 import Pagination from "@/features/shared/components/pagination";
 import { loadPaginationSearchParams } from "@/features/shared/search-params/pagination";
 import { getReadableActionResult } from "@/lib/safe-action";
 import { ActivityStatus } from "@/prisma.gen/enums";
-import { History } from "lucide-react";
+import { formatDistanceToNow } from "date-fns";
+import { Database, History, User } from "lucide-react";
 
 export default async function ActivityLogPage({
   searchParams,
 }: PageProps<"/activity-log">) {
   const { page, limit } = loadPaginationSearchParams(await searchParams);
 
+  
   const result = await getActivities({
     limit,
     page,
@@ -50,65 +65,161 @@ export default async function ActivityLogPage({
   const status: ActivityStatus = "FAILED";
 
   return (
-    <div className="container mx-auto p-4 space-y-6">
+    <div className="container mx-auto py-8 space-y-8">
       {/* Header */}
-      <div className="flex items-center justify-between flex-wrap gap-4">
-        <div className="flex items-center gap-3">
-          <History className="h-6 w-6" />
-          <div>
-            <h1 className="text-2xl font-bold">Activity Log</h1>
-            <p className="text-gray-600">
-              Track all workspace activities and user actions
-            </p>
-          </div>
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-3xl font-bold tracking-tight">Activity Log</h1>
+          <p className="text-muted-foreground mt-1">
+            Track all workspace activities and user actions
+          </p>
         </div>
-
-        <div className="flex items-center gap-2">
-          <Badge variant="outline" className="hidden sm:flex">
-            {totalActivities} total activities
-          </Badge>
-        </div>
+        <Badge variant="outline" className="hidden sm:inline-flex">
+          {totalActivities} total
+        </Badge>
       </div>
 
-      {/* Filters */}
-      <ActivityLogFilters uniqueEntityTypes={uniqueEntityTypes} />
-
-      {/* Error Message */}
-      {error && (
-        <Card>
-          <CardContent className="py-4">
-            Error
-            <div className="text-red-600">{error}</div>
-          </CardContent>
-        </Card>
-      )}
-
-      {/* Activities List */}
-      <div className="space-y-4">
-        {activities.length === 0 ? (
-          <Card>
-            <CardContent className="py-8 text-center">
-              <History className="h-12 w-12 mx-auto text-gray-400 mb-4" />
-              <h3 className="text-lg font-medium text-gray-900 mb-2">
-                No activities found
-              </h3>
-              <p className="text-gray-600">
-                {search || status || entity
-                  ? "Try adjusting your filters to see more activities."
-                  : "Activities will appear here as users perform actions in the workspace."}
-              </p>
-            </CardContent>
-          </Card>
-        ) : (
-          <div className="space-y-4 grid md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {activities.map((activity) => (
-              <ActivityItemWrapper key={activity.id} activity={activity} />
-            ))}
+      {/* Filters + Table */}
+      <Card>
+        <CardHeader>
+          <div className="flex items-center justify-between gap-4 flex-wrap">
+            <div>
+              <CardTitle>Recent Activities</CardTitle>
+              <CardDescription>Latest user and system actions</CardDescription>
+            </div>
           </div>
-        )}
+        </CardHeader>
+        <CardContent>
+          <div className="mb-4">
+            <ActivityLogFilters uniqueEntityTypes={uniqueEntityTypes} />
+          </div>
 
-        {pagination && <Pagination {...pagination} />}
-      </div>
+          {error && (
+            <div className="text-sm text-red-600 mb-4">{error}</div>
+          )}
+
+            <div className="rounded-md border">
+              <div className="w-full overflow-auto">
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead className="w-[110px]">Status</TableHead>
+                      <TableHead className="min-w-[140px]">Entity</TableHead>
+                      <TableHead className="min-w-[160px]">User</TableHead>
+                      <TableHead className="min-w-[220px]">Action</TableHead>
+                      <TableHead className="min-w-[200px]">Metadata</TableHead>
+                      <TableHead className="min-w-[160px]">When</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {activities.length === 0 ? (
+                      <TableRow>
+                        <TableCell colSpan={6} className="h-32 text-center">
+                          <div className="flex flex-col items-center gap-2 text-muted-foreground">
+                            <History className="h-8 w-8" />
+                            <p className="text-sm">
+                              {search || status || entity
+                                ? "No matching activities"
+                                : "No activities yet"}
+                            </p>
+                          </div>
+                        </TableCell>
+                      </TableRow>
+                    ) : (
+                      activities.map((activity) => {
+                        const formatMetadata = (metadata: any) => {
+                          if (!metadata) return null;
+                          try {
+                            const parsed =
+                              typeof metadata === "string"
+                                ? JSON.parse(metadata)
+                                : metadata;
+                            const entries = Object.entries(parsed).slice(0, 3);
+                            return entries
+                              .map(([k, v]) => `${k}: ${String(v).slice(0, 20)}`)
+                              .join(", ");
+                          } catch {
+                            return String(metadata).slice(0, 50) + "...";
+                          }
+                        };
+                        const statusVariant = (s: string) => {
+                          switch (s) {
+                            case "SUCCEEDED":
+                              return "default" as const;
+                            case "FAILED":
+                              return "destructive" as const;
+                            case "UNAUTHORIZED":
+                              return "secondary" as const;
+                            default:
+                              return "outline" as const;
+                          }
+                        };
+                        return (
+                          <TableRow key={activity.id} className="group">
+                            <TableCell>
+                              <div className="flex flex-col gap-1">
+                                <Badge variant={statusVariant(activity.status)} className="w-min">
+                                  {activity.status}
+                                </Badge>
+                              </div>
+                            </TableCell>
+                            <TableCell>
+                              <div className="flex items-center gap-2">
+                                <Database className="h-3 w-3 text-muted-foreground" />
+                                <span className="font-medium text-sm">
+                                  {activity.entityType || "—"}
+                                </span>
+                              </div>
+                            </TableCell>
+                            <TableCell>
+                              <div className="flex items-center gap-2 text-sm">
+                                <User className="h-3 w-3 text-muted-foreground" />
+                                <div className="flex flex-col">
+                                  <span>{activity.user?.name || "Unknown"}</span>
+                                  <span className="text-xs text-muted-foreground">
+                                    {activity.user?.email || "—"}
+                                  </span>
+                                </div>
+                              </div>
+                            </TableCell>
+                            <TableCell>
+                              <p className="text-sm leading-snug line-clamp-3 max-w-[260px]">
+                                {activity.action}
+                              </p>
+                            </TableCell>
+                            <TableCell>
+                              <p className="text-xs text-muted-foreground leading-snug line-clamp-3 max-w-[240px] break-all">
+                                {formatMetadata(activity.metadata) || "—"}
+                              </p>
+                            </TableCell>
+                            <TableCell>
+                              <div className="flex flex-col text-xs text-muted-foreground gap-1">
+                                <span>
+                                  {formatDistanceToNow(new Date(activity.createdAt), {
+                                    addSuffix: true,
+                                  })}
+                                </span>
+                                <span className="font-mono opacity-70">
+                                  {new Date(activity.createdAt).toLocaleString()}
+                                </span>
+                              </div>
+                            </TableCell>
+                          </TableRow>
+                        );
+                      })
+                    )}
+                  </TableBody>
+                </Table>
+              </div>
+            </div>
+
+          {pagination && (
+            <div className="mt-4">
+              <Pagination {...pagination} />
+            </div>
+          )}
+        </CardContent>
+      </Card>
     </div>
   );
 }

@@ -5,6 +5,7 @@ import { authorize } from "@/lib/safe-action/middlewares";
 import { after } from "next/server";
 import { logActivity } from "@/features/shared/helpers/logging";
 import { prisma } from "@/lib/prisma";
+import { startOfMonth, endOfMonth } from "date-fns";
 
 export const getPayments = actionClient
   .inputSchema(PaginationInputSchema)
@@ -32,7 +33,19 @@ export const getPayments = actionClient
       } as const;
     }
 
-    const [payments, total] = await Promise.all([
+    // Determine date range for current month for aggregate stats
+    const now = new Date();
+    const monthStart = startOfMonth(now);
+    // endOfMonth gives last moment; use lt end + 1ms by adding 1 day boundary pattern with <=, simpler: use gte monthStart and lte endOfMonth
+    const monthEnd = endOfMonth(now);
+
+    const [
+      payments,
+      totalPaymentsAllTime,
+      monthAggregate,
+      activeTenancies,
+      totalAmountAllTimeAgg,
+    ] = await Promise.all([
       prisma.transaction.findMany({
         take: limit,
         skip: (page - 1) * limit,
@@ -59,9 +72,7 @@ export const getPayments = actionClient
                   rentHistory: {
                     take: 1,
                     orderBy: { createdAt: "desc" },
-                    where: {
-                      validUntil: null,
-                    },
+                    where: { validUntil: null },
                   },
                   property: {
                     select: { id: true, name: true, location: true },
@@ -79,9 +90,67 @@ export const getPayments = actionClient
               property: { organizationId: ctx.organization.organizationId },
             },
           },
+          type: "REAL",
+        },
+      }),
+      prisma.transaction.aggregate({
+        _sum: { amount: true },
+        _count: { _all: true },
+        where: {
+          tenancy: {
+            unit: {
+              property: { organizationId: ctx.organization.organizationId },
+            },
+          },
+          type: "REAL",
+          paidAt: { gte: monthStart, lte: monthEnd },
+        },
+      }),
+      prisma.tenancy.findMany({
+        where: {
+          removedAt: null,
+          unit: {
+            property: { organizationId: ctx.organization.organizationId },
+          },
+        },
+        select: {
+          id: true,
+          tenant: { select: { name: true } },
+          unit: {
+            select: {
+              name: true,
+              property: { select: { name: true } },
+            },
+          },
+        },
+        orderBy: { id: "desc" },
+      }),
+      prisma.transaction.aggregate({
+        _sum: { amount: true },
+        where: {
+          tenancy: {
+            unit: {
+              property: { organizationId: ctx.organization.organizationId },
+            },
+          },
+          type: "REAL",
         },
       }),
     ]);
+
+    // Compute totals for the current page (not all time)
+    const totalAmountReceivedOnPage = payments.reduce(
+      (sum, p) => sum + (p.amount || 0),
+      0
+    );
+
+    const stats = {
+      thisMonthAmount: monthAggregate._sum.amount || 0,
+      thisMonthCount: monthAggregate._count._all || 0,
+      totalPaymentsAllTime,
+      totalAmountAllTime: totalAmountAllTimeAgg._sum.amount || 0,
+      pageAmount: totalAmountReceivedOnPage,
+    } as const;
 
     after(() => {
       logActivity({
@@ -99,12 +168,14 @@ export const getPayments = actionClient
       message: "Payments fetched successfully",
       logged: true,
       payload: payments,
+      tenancies: activeTenancies,
+      stats,
       pagination: {
         page,
         limit,
-        total,
-        totalPages: Math.ceil(total / limit),
-        hasNext: page * limit < total,
+        total: totalPaymentsAllTime,
+        totalPages: Math.ceil(totalPaymentsAllTime / limit),
+        hasNext: page * limit < totalPaymentsAllTime,
         hasPrev: page > 1,
       },
     } as const;

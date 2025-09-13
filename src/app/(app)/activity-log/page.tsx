@@ -75,34 +75,26 @@ export default async function ActivityLogPage({
   const status: ActivityStatus = "FAILED";
 
   return (
-    <div className="container mx-auto py-8 space-y-8">
-      {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight">Activity Log</h1>
-          <p className="text-muted-foreground mt-1">
-            Track all workspace activities and user actions
-          </p>
+    <div className="container mx-auto py-6 space-y-6">
+      {/* Page Header */}
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+        <h1 className="text-2xl font-semibold tracking-tight">Activity Log</h1>
+        <div className="flex items-center gap-2">
+          <Badge variant="outline" className="sm:inline-flex">
+            {totalActivities} total
+          </Badge>
         </div>
-        <Badge variant="outline" className="hidden sm:inline-flex">
-          {totalActivities} total
-        </Badge>
       </div>
 
       {/* Filters + Table */}
-      <Card>
-        <CardHeader>
-          <div className="flex items-center justify-between gap-4 flex-wrap">
-            <div>
-              <CardTitle>Recent Activities</CardTitle>
-              <CardDescription>Latest user and system actions</CardDescription>
-            </div>
-          </div>
-        </CardHeader>
-        <CardContent>
-          <div className="mb-4">
+      <Card className="border-muted/40">
+        <CardHeader className="pb-4">
+          <div className="flex flex-col gap-4 w-full lg:flex-row lg:items-end lg:justify-between">
             <ActivityLogFilters uniqueEntityTypes={uniqueEntityTypes} />
           </div>
+        </CardHeader>
+        <CardContent className="pt-0">
+          {/* Removed redundant inner title/subtitle; table remains */}
 
           {error && <div className="text-sm text-red-600 mb-4">{error}</div>}
 
@@ -178,7 +170,7 @@ export default async function ActivityLogPage({
                             </div>
                           </TableCell>
                           <TableCell>
-                            <div className="flex items-start gap-2 max-w-[320px]">
+                            <div className="flex items-start gap-2 text-ellipsis max-w-[320px]">
                               <p
                                 className="text-sm leading-snug line-clamp-2 flex-1"
                                 title={activity.action}
@@ -187,8 +179,7 @@ export default async function ActivityLogPage({
                                   ? activity.action.slice(0, 120) + "..."
                                   : activity.action}
                               </p>
-                              {activity.action &&
-                                activity.action.length > 120 && (
+                              {activity.action && (
                                   <AlertDialog>
                                     <AlertDialogTrigger asChild>
                                       <Button
@@ -245,7 +236,7 @@ export default async function ActivityLogPage({
           </div>
 
           {pagination && (
-            <div className="mt-4">
+            <div className="mt-6 border-t pt-4">
               <Pagination {...pagination} />
             </div>
           )}

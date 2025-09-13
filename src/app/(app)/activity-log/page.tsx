@@ -28,7 +28,6 @@ export default async function ActivityLogPage({
 }: PageProps<"/activity-log">) {
   const { page, limit } = loadPaginationSearchParams(await searchParams);
 
-  
   const result = await getActivities({
     limit,
     page,
@@ -94,124 +93,107 @@ export default async function ActivityLogPage({
             <ActivityLogFilters uniqueEntityTypes={uniqueEntityTypes} />
           </div>
 
-          {error && (
-            <div className="text-sm text-red-600 mb-4">{error}</div>
-          )}
+          {error && <div className="text-sm text-red-600 mb-4">{error}</div>}
 
-            <div className="rounded-md border">
-              <div className="w-full overflow-auto">
-                <Table>
-                  <TableHeader>
+          <div className="rounded-md border">
+            <div className="w-full overflow-auto">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead className="w-[110px]">Status</TableHead>
+                    <TableHead className="min-w-[140px]">Entity</TableHead>
+                    <TableHead className="min-w-[160px]">User</TableHead>
+                    <TableHead className="min-w-[220px]">Action</TableHead>
+                    <TableHead className="min-w-[160px]">When</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {activities.length === 0 ? (
                     <TableRow>
-                      <TableHead className="w-[110px]">Status</TableHead>
-                      <TableHead className="min-w-[140px]">Entity</TableHead>
-                      <TableHead className="min-w-[160px]">User</TableHead>
-                      <TableHead className="min-w-[220px]">Action</TableHead>
-                      <TableHead className="min-w-[200px]">Metadata</TableHead>
-                      <TableHead className="min-w-[160px]">When</TableHead>
+                      <TableCell colSpan={5} className="h-32 text-center">
+                        <div className="flex flex-col items-center gap-2 text-muted-foreground">
+                          <History className="h-8 w-8" />
+                          <p className="text-sm">
+                            {search || status || entity
+                              ? "No matching activities"
+                              : "No activities yet"}
+                          </p>
+                        </div>
+                      </TableCell>
                     </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {activities.length === 0 ? (
-                      <TableRow>
-                        <TableCell colSpan={6} className="h-32 text-center">
-                          <div className="flex flex-col items-center gap-2 text-muted-foreground">
-                            <History className="h-8 w-8" />
-                            <p className="text-sm">
-                              {search || status || entity
-                                ? "No matching activities"
-                                : "No activities yet"}
+                  ) : (
+                    activities.map((activity) => {
+                      const statusVariant = (s: string) => {
+                        switch (s) {
+                          case "SUCCEEDED":
+                            return "default" as const;
+                          case "FAILED":
+                            return "destructive" as const;
+                          case "UNAUTHORIZED":
+                            return "secondary" as const;
+                          default:
+                            return "outline" as const;
+                        }
+                      };
+                      return (
+                        <TableRow key={activity.id} className="group">
+                          <TableCell>
+                            <div className="flex flex-col gap-1">
+                              <Badge
+                                variant={statusVariant(activity.status)}
+                                className="w-min"
+                              >
+                                {activity.status}
+                              </Badge>
+                            </div>
+                          </TableCell>
+                          <TableCell>
+                            <div className="flex items-center gap-2">
+                              <Database className="h-3 w-3 text-muted-foreground" />
+                              <span className="font-medium text-sm">
+                                {activity.entityType || "—"}
+                              </span>
+                            </div>
+                          </TableCell>
+                          <TableCell>
+                            <div className="flex items-center gap-2 text-sm">
+                              <User className="h-3 w-3 text-muted-foreground" />
+                              <div className="flex flex-col">
+                                <span>{activity.user?.name || "Unknown"}</span>
+                                <span className="text-xs text-muted-foreground">
+                                  {activity.user?.email || "—"}
+                                </span>
+                              </div>
+                            </div>
+                          </TableCell>
+                          <TableCell>
+                            <p className="text-sm leading-snug line-clamp-3 max-w-[260px]">
+                              {activity.action}
                             </p>
-                          </div>
-                        </TableCell>
-                      </TableRow>
-                    ) : (
-                      activities.map((activity) => {
-                        const formatMetadata = (metadata: any) => {
-                          if (!metadata) return null;
-                          try {
-                            const parsed =
-                              typeof metadata === "string"
-                                ? JSON.parse(metadata)
-                                : metadata;
-                            const entries = Object.entries(parsed).slice(0, 3);
-                            return entries
-                              .map(([k, v]) => `${k}: ${String(v).slice(0, 20)}`)
-                              .join(", ");
-                          } catch {
-                            return String(metadata).slice(0, 50) + "...";
-                          }
-                        };
-                        const statusVariant = (s: string) => {
-                          switch (s) {
-                            case "SUCCEEDED":
-                              return "default" as const;
-                            case "FAILED":
-                              return "destructive" as const;
-                            case "UNAUTHORIZED":
-                              return "secondary" as const;
-                            default:
-                              return "outline" as const;
-                          }
-                        };
-                        return (
-                          <TableRow key={activity.id} className="group">
-                            <TableCell>
-                              <div className="flex flex-col gap-1">
-                                <Badge variant={statusVariant(activity.status)} className="w-min">
-                                  {activity.status}
-                                </Badge>
-                              </div>
-                            </TableCell>
-                            <TableCell>
-                              <div className="flex items-center gap-2">
-                                <Database className="h-3 w-3 text-muted-foreground" />
-                                <span className="font-medium text-sm">
-                                  {activity.entityType || "—"}
-                                </span>
-                              </div>
-                            </TableCell>
-                            <TableCell>
-                              <div className="flex items-center gap-2 text-sm">
-                                <User className="h-3 w-3 text-muted-foreground" />
-                                <div className="flex flex-col">
-                                  <span>{activity.user?.name || "Unknown"}</span>
-                                  <span className="text-xs text-muted-foreground">
-                                    {activity.user?.email || "—"}
-                                  </span>
-                                </div>
-                              </div>
-                            </TableCell>
-                            <TableCell>
-                              <p className="text-sm leading-snug line-clamp-3 max-w-[260px]">
-                                {activity.action}
-                              </p>
-                            </TableCell>
-                            <TableCell>
-                              <p className="text-xs text-muted-foreground leading-snug line-clamp-3 max-w-[240px] break-all">
-                                {formatMetadata(activity.metadata) || "—"}
-                              </p>
-                            </TableCell>
-                            <TableCell>
-                              <div className="flex flex-col text-xs text-muted-foreground gap-1">
-                                <span>
-                                  {formatDistanceToNow(new Date(activity.createdAt), {
+                          </TableCell>
+                          <TableCell>
+                            <div className="flex flex-col text-xs text-muted-foreground gap-1">
+                              <span>
+                                {formatDistanceToNow(
+                                  new Date(activity.createdAt),
+                                  {
                                     addSuffix: true,
-                                  })}
-                                </span>
-                                <span className="font-mono opacity-70">
-                                  {new Date(activity.createdAt).toLocaleString()}
-                                </span>
-                              </div>
-                            </TableCell>
-                          </TableRow>
-                        );
-                      })
-                    )}
-                  </TableBody>
-                </Table>
-              </div>
+                                  }
+                                )}
+                              </span>
+                              <span className="font-mono opacity-70">
+                                {new Date(activity.createdAt).toLocaleString()}
+                              </span>
+                            </div>
+                          </TableCell>
+                        </TableRow>
+                      );
+                    })
+                  )}
+                </TableBody>
+              </Table>
             </div>
+          </div>
 
           {pagination && (
             <div className="mt-4">

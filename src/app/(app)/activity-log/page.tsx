@@ -22,6 +22,17 @@ import { getReadableActionResult } from "@/lib/safe-action";
 import { ActivityStatus } from "@/prisma.gen/enums";
 import { formatDistanceToNow } from "date-fns";
 import { Database, History, User } from "lucide-react";
+import {
+  AlertDialog,
+  AlertDialogContent,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogDescription,
+  AlertDialogTrigger,
+  AlertDialogFooter,
+  AlertDialogCancel,
+} from "@/components/ui/alert-dialog";
+import { Button } from "@/components/ui/button";
 
 export default async function ActivityLogPage({
   searchParams,
@@ -167,9 +178,47 @@ export default async function ActivityLogPage({
                             </div>
                           </TableCell>
                           <TableCell>
-                            <p className="text-sm leading-snug line-clamp-3 max-w-[260px]">
-                              {activity.action}
-                            </p>
+                            <div className="flex items-start gap-2 max-w-[320px]">
+                              <p
+                                className="text-sm leading-snug line-clamp-2 flex-1"
+                                title={activity.action}
+                              >
+                                {activity.action?.length > 120
+                                  ? activity.action.slice(0, 120) + "..."
+                                  : activity.action}
+                              </p>
+                              {activity.action &&
+                                activity.action.length > 120 && (
+                                  <AlertDialog>
+                                    <AlertDialogTrigger asChild>
+                                      <Button
+                                        variant="outline"
+                                        size="sm"
+                                        className="h-6 px-2 text-xs"
+                                      >
+                                        View
+                                      </Button>
+                                    </AlertDialogTrigger>
+                                    <AlertDialogContent className="max-w-lg">
+                                      <AlertDialogHeader>
+                                        <AlertDialogTitle>
+                                          Full Action Message
+                                        </AlertDialogTitle>
+                                        <AlertDialogDescription asChild>
+                                          <div className="whitespace-pre-wrap break-words text-left text-sm max-h-[60vh] overflow-auto border rounded-md p-3 bg-muted/40 font-mono">
+                                            {activity.action}
+                                          </div>
+                                        </AlertDialogDescription>
+                                      </AlertDialogHeader>
+                                      <AlertDialogFooter>
+                                        <AlertDialogCancel>
+                                          Close
+                                        </AlertDialogCancel>
+                                      </AlertDialogFooter>
+                                    </AlertDialogContent>
+                                  </AlertDialog>
+                                )}
+                            </div>
                           </TableCell>
                           <TableCell>
                             <div className="flex flex-col text-xs text-muted-foreground gap-1">

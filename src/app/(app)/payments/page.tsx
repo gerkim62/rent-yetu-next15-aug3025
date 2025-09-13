@@ -66,10 +66,6 @@ export default async function PaymentsPage() {
   const toTransactionMethod = (v: string): keyof typeof TransactionMethod =>
     isTransactionMethodKey(v) ? v : "CASH";
 
-  const formatDateTime = (d: Date | string): string => {
-    const date = typeof d === "string" ? new Date(d) : d;
-    return isNaN(date.getTime()) ? "-" : date.toLocaleString();
-  };
   // Fetch payments (includes tenancies + stats now) TODO: hook up pagination UI
   const paymentsResult = await getPayments({ page: 1, limit: 100 });
 
@@ -275,7 +271,7 @@ export default async function PaymentsPage() {
                 <TableHead>Tenant</TableHead>
                 <TableHead>Unit</TableHead>
                 <TableHead>Amount</TableHead>
-                <TableHead>Paid</TableHead>
+                <TableHead>Paid At</TableHead>
                 <TableHead>Method</TableHead>
                 <TableHead>Reference</TableHead>
                 <TableHead>Description</TableHead>
@@ -285,7 +281,7 @@ export default async function PaymentsPage() {
             <TableBody>
               {payments.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={9} className="text-center py-8">
+                  <TableCell colSpan={8} className="text-center py-8">
                     <div className="flex flex-col items-center gap-2">
                       <DollarSign className="h-8 w-8 text-muted-foreground" />
                       <p className="text-muted-foreground">No payments found</p>
@@ -304,20 +300,35 @@ export default async function PaymentsPage() {
                       </div>
                     </TableCell>
                     <TableCell>
-                      <Button className="px-0" asChild variant="link">
-                        <Link
-                          href={{
-                            pathname: `/properties/${String(p.propertyId)}`,
-                          }}
-                        >
-                          {p.propertyName}
-                        </Link>
-                      </Button>
-                    </TableCell>
-                    <TableCell>
-                      <div className="flex items-center gap-1">
-                        <Users className="h-3 w-3" />
-                        {p.unitName}
+                      <div className="">
+                        <div>
+                          <Button className="px-0!" asChild variant="link">
+                            <Link
+                              href={{
+                                pathname: `/properties`,
+                                query: {
+                                  q: p.propertyName,
+                                },
+                              }}
+                            >
+                              {p.propertyName}
+                            </Link>
+                          </Button>
+                        </div>
+                        <div className="flex items-center">
+                          <Button className="p-0! -mt-2 mb-1.5" asChild variant="link">
+                            <Link
+                              href={{
+                                pathname: `/units`,
+                                query: {
+                                  q: p.unitName,
+                                },
+                              }}
+                            >
+                              {p.unitName}
+                            </Link>
+                          </Button>
+                        </div>
                       </div>
                     </TableCell>
                     <TableCell>
@@ -325,7 +336,23 @@ export default async function PaymentsPage() {
                         {formatCurrency(p.amount, "Ksh")}
                       </div>
                     </TableCell>
-                    <TableCell>{formatDateTime(p.paidAt)}</TableCell>
+                    <TableCell>
+                      {(() => {
+                        const date =
+                          typeof p.paidAt === "string"
+                            ? new Date(p.paidAt)
+                            : p.paidAt;
+                        if (isNaN(date.getTime())) return "-";
+                        return (
+                          <div className="space-y-1">
+                            <div>{date.toLocaleDateString()}</div>
+                            <div className="text-sm text-muted-foreground">
+                              {date.toLocaleTimeString()}
+                            </div>
+                          </div>
+                        );
+                      })()}
+                    </TableCell>
                     <TableCell>
                       {String(p.method).replaceAll("_", " ")}
                     </TableCell>

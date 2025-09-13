@@ -89,7 +89,7 @@ export default async function TenantsPage() {
     );
   }
 
-  const tenantArray = tenantsRes.data.payload as any[]; // enriched shape
+  const tenantArray = tenantsRes.data.payload; // enriched shape
   const unitOptions = tenantsRes.data.unitOptions || [];
 
   const rows: Row[] = tenantArray.map((tenant): Row => {
@@ -106,7 +106,6 @@ export default async function TenantsPage() {
       };
     }
     const rentAmount = activeTenancy?.unit.rentHistory[0]?.amount ?? 0;
-    const balance = activeTenancy?.computed?.balance ?? 0; // from server enrichment
     return {
       id: tenant.id,
       name: tenant.name,
@@ -128,7 +127,6 @@ export default async function TenantsPage() {
               },
             },
             lastPayment,
-            balance,
           }
         : null,
     };

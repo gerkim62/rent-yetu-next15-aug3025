@@ -9,6 +9,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
+import { UpsertTenantModal } from "@/features/tenants/components/upsert";
 import {
   AlertTriangle,
   Building2,
@@ -20,7 +21,7 @@ import {
   Minus,
   Plus,
   Star,
-  Users
+  Users,
 } from "lucide-react";
 
 const PropertyDashboard = () => {
@@ -200,10 +201,14 @@ const PropertyDashboard = () => {
             </div>
             <Separator className="mb-4" />
             <div className="flex gap-3">
-              <Button className="flex-1 flex items-center gap-2">
-                <Plus className="h-4 w-4" />
-                Add Tenant(s)
-              </Button>
+              <UpsertTenantModal
+              
+              >
+                <Button className="flex-1 flex items-center gap-2">
+                  <Plus className="h-4 w-4" />
+                  Add Tenant(s)
+                </Button>
+              </UpsertTenantModal>
               <Button
                 variant="outline"
                 className="flex-1 flex items-center gap-2"

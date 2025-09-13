@@ -309,7 +309,9 @@ function SidebarInset({ className, ...props }: React.ComponentProps<"main">) {
     <main
       data-slot="sidebar-inset"
       className={cn(
-        "bg-background relative flex w-full flex-1 flex-col",
+  // Removed w-full and added min-w-0 to prevent horizontal overflow when combined
+  // with the sidebar gap element (otherwise layout width = 100% + sidebar width).
+  "bg-background relative flex flex-1 min-w-0 flex-col",
         "md:peer-data-[variant=inset]:m-2 md:peer-data-[variant=inset]:ml-0 md:peer-data-[variant=inset]:rounded-xl md:peer-data-[variant=inset]:shadow-sm md:peer-data-[variant=inset]:peer-data-[state=collapsed]:ml-2 rounded-none! m-0!",
         className
       )}

@@ -76,7 +76,7 @@ export const deleteUnit = actionClient
       ) {
         after(async () => {
           await logActivity({
-            action: "Tried to delete unit with related records",
+            action: `Blocked deletion of unit #${id} due to existing related records (FK constraint)`,
             status: "FAILED",
             entityType: "Unit",
             metadata: { id, error: JSON.stringify(error) },
@@ -95,7 +95,7 @@ export const deleteUnit = actionClient
 
       after(async () => {
         await logActivity({
-          action: "Error deleting unit",
+          action: `Unexpected error deleting unit #${id}`,
           status: "FAILED",
           entityType: "Unit",
           metadata: { id, error: JSON.stringify(error) },

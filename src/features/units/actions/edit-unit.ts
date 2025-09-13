@@ -4,6 +4,7 @@ import actionClient from "@/lib/safe-action";
 import { authorize } from "@/lib/safe-action/middlewares";
 import { after } from "next/server";
 import { logActivity } from "@/features/shared/helpers/logging";
+import { diffObjects } from "@/lib/diff";
 import { prisma } from "@/lib/prisma";
 import { Prisma, Unit } from "@/prisma.gen/client";
 import { z } from "zod";
@@ -128,13 +129,8 @@ export const editUnit = actionClient
         },
       });
 
-      const changedFields = [
-        ...Object.keys(filteredUpdateData),
-        ...(validatedPropertyId !== undefined ? ["propertyId"] : []),
-      ];
-      const actionDescription = `Updated unit '${updated.name}' (#${
-        updated.id
-      }) changes: ${changedFields.length ? changedFields.join(", ") : "none"}`;
+      const diffText = diffObjects(existingUnit, updated) || "no changes";
+      const actionDescription = `Edited unit '${updated.name}' (#${updated.id}) changes => ${diffText}`;
       after(async () => {
         await logActivity({
           action: actionDescription,

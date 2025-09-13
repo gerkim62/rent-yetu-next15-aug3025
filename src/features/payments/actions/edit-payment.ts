@@ -4,6 +4,7 @@ import actionClient from "@/lib/safe-action";
 import { authorize } from "@/lib/safe-action/middlewares";
 import { after } from "next/server";
 import { logActivity } from "@/features/shared/helpers/logging";
+import { diffObjects } from "@/lib/diff";
 import { prisma } from "@/lib/prisma";
 import { z } from "zod";
 import { TransactionMethod, TransactionType } from "@/prisma.gen/enums";
@@ -89,6 +90,20 @@ export const editPayment = actionClient
       }
     }
 
+    const before = await prisma.transaction.findUnique({
+      where: { id: parsedInput.id },
+      include: {
+        tenancy: {
+          select: {
+            tenant: { select: { name: true } },
+            unit: {
+              select: { name: true, property: { select: { name: true } } },
+            },
+          },
+        },
+      },
+    });
+
     const updated = await prisma.transaction.update({
       where: { id: parsedInput.id },
       data: {
@@ -111,13 +126,8 @@ export const editPayment = actionClient
         },
       },
     });
-
-    const changedFields = Object.keys(parsedInput).filter((k) => k !== "id");
-    const actionDescription = `Updated payment (#${updated.id}) fields: ${
-      changedFields.length ? changedFields.join(", ") : "none"
-    } for tenant '${updated.tenancy?.tenant.name}' unit '${
-      updated.tenancy?.unit.name
-    }' property '${updated.tenancy?.unit.property.name}'`;
+    const diffText = before ? diffObjects(before, updated) : "no changes";
+    const actionDescription = `Edited payment (#${updated.id}) changes => ${diffText} | tenant '${updated.tenancy?.tenant.name}' unit '${updated.tenancy?.unit.name}' property '${updated.tenancy?.unit.property.name}'`;
     after(async () => {
       await logActivity({
         action: actionDescription,

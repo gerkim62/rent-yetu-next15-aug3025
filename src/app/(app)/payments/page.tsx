@@ -1,4 +1,20 @@
-import Link from "next/link";
+import { ActionButton } from "@/components/ui/action-button";
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import {
   Table,
   TableBody,
@@ -7,42 +23,24 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { ActionButton } from "@/components/ui/action-button";
 import { UpsertPaymentModal } from "@/features/payments/components/upsert";
-import { getPayments } from "@/features/payments/server/get-payments";
 import { deletePayment } from "@/features/payments/server/delete-payment";
-import { prisma } from "@/lib/prisma";
+import { getPayments } from "@/features/payments/server/get-payments";
 import { formatCurrency } from "@/lib/format";
 import { TransactionMethod } from "@/prisma.gen/enums";
 import {
-  PlusCircle,
-  Upload,
-  Search,
-  Filter,
-  DollarSign,
-  CheckCircle,
-  Calendar,
   Building2,
-  Users,
+  Calendar,
+  CheckCircle,
+  DollarSign,
+  Filter,
   Pencil,
+  PlusCircle,
+  Search,
   Trash2,
+  Users
 } from "lucide-react";
+import Link from "next/link";
 
 export default async function PaymentsPage() {
   type PaymentRow = {
@@ -71,6 +69,7 @@ export default async function PaymentsPage() {
     return isNaN(date.getTime()) ? "-" : date.toLocaleString();
   };
   // Fetch payments and active tenancies for the modal
+  // TODO: IMPLEMENT PAGINATION
   const [paymentsResult, activeTenancies] = await Promise.all([
     getPayments({ page: 1, limit: 100 }),
     prisma.tenancy.findMany({
@@ -166,10 +165,6 @@ export default async function PaymentsPage() {
               Record Payment
             </Button>
           </UpsertPaymentModal>
-          <Button variant="outline">
-            <Upload className="mr-2 h-4 w-4" />
-            Import
-          </Button>
         </div>
       </div>
 

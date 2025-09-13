@@ -20,7 +20,7 @@ Rent Yetu - Property Management System
 ✔ Design properties table schema @database @high @done(25-09-02 14:20)
 ✔ Design units table schema @database @high @done(25-09-02 14:20)
 ✔ Design tenants table schema @database @high @done(25-09-04 14:10)
-☐ Design payments table schema @database @high
+✔ Design payments table schema @database @high @done(25-09-13 08:19)
 ☐ Design invoices table schema @database @high
 ☐ Design maintenance requests table schema @database @medium
 ☐ Design expenses table schema @database @medium
@@ -30,9 +30,9 @@ Rent Yetu - Property Management System
 ## Property Management +properties
 ✔ Create add/edit property form @properties @high @done(25-09-02 17:47)
 ✔ Create property listing page @properties @high @done(25-09-02 17:48)
-☐ Implement property switcher for dashboard @properties @high
-☐ Add units management to properties @properties @high
-☐ Create tenant assignment to units (1 per unit) @properties @high
+✔ Implement property switcher for dashboard @properties @high @done(25-09-13 08:20)
+✔ Add units management to properties @properties @high @done(25-09-13 08:20)
+✔ Create tenant assignment to units (1 per unit) @properties @high @done(25-09-13 08:20)
 ☐ Implement tenant shifting functionality @properties @medium
 
 ## Communication System +communication
@@ -53,7 +53,7 @@ Rent Yetu - Property Management System
 ☐ Add invoice download/email functionality @invoices @low
 
 ## Payment Processing +payments
-☐ Create payment recording form (single tenant) @payments @high
+✔ Create payment recording form (single tenant) @payments @high @done(25-09-13 08:20)
 ☐ Implement bulk payment recording @payments @high
 ☐ Create payment history listing with filters @payments @high
 ☐ Add payment verification system @payments @medium

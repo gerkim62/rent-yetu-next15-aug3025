@@ -28,9 +28,15 @@ export interface FilterConfig {
 
 interface DynamicFiltersProps {
   filters: FilterConfig[];
+  variant?: "card" | "inline";
+  className?: string;
 }
 
-export function DynamicFilters({ filters }: DynamicFiltersProps) {
+export function DynamicFilters({
+  filters,
+  variant = "card",
+  className,
+}: DynamicFiltersProps) {
   const hasActiveFilters = filters.some(
     (filter) => filter.value && filter.value !== "" && filter.value !== "all"
   );
@@ -46,36 +52,41 @@ export function DynamicFilters({ filters }: DynamicFiltersProps) {
     });
   };
 
-  return (
-    <Card>
-      <CardContent className="pt-4 space-y-3">
-        {/* Filter Controls */}
-        <div className="flex flex-wrap items-end gap-3">
+  const content = (
+    <div
+      className={"space-y-2 " + (variant === "inline" ? className || "" : "")}
+    >
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
+        <div className="flex flex-wrap items-end gap-3 flex-1">
           {filters.map((filter) => (
-            <div key={filter.key} className="space-y-0.5 w-[180px]">
-              <label className="text-xs font-medium text-muted-foreground">
+            <div
+              key={filter.key}
+              className="space-y-0.5 w-[150px] sm:w-[170px]"
+            >
+              <label className="text-[11px] font-medium text-muted-foreground uppercase tracking-wide">
                 {filter.label}
               </label>
               <Select
                 value={filter.value || "all"}
                 onValueChange={filter.onValueChange}
               >
-                <SelectTrigger className="h-8 text-sm">
+                <SelectTrigger className="h-8 text-xs">
                   <SelectValue
                     placeholder={
-                      filter.placeholder || `Select ${filter.label.toLowerCase()}`
+                      filter.placeholder ||
+                      `Select ${filter.label.toLowerCase()}`
                     }
                   />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="all" className="font-medium text-sm">
+                  <SelectItem value="all" className="font-medium text-xs">
                     All {filter.label.toLowerCase()}s
                   </SelectItem>
                   {filter.options.map((option) => (
                     <SelectItem
                       key={option.value}
                       value={option.value}
-                      className="text-sm"
+                      className="text-xs"
                     >
                       {option.label}
                     </SelectItem>
@@ -85,63 +96,69 @@ export function DynamicFilters({ filters }: DynamicFiltersProps) {
             </div>
           ))}
         </div>
-
-        {/* Active Filters Section */}
-        {hasActiveFilters && (
-          <div className="bg-muted/40 rounded-md p-2 border space-y-2">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-1.5">
-                <span className="text-xs font-medium text-muted-foreground">
-                  Active filters
-                </span>
-                <Badge variant="outline" className="text-[10px] h-4 px-1">
-                  {activeFiltersCount}
+        <div className="flex items-center gap-2 self-start lg:self-end">
+          {hasActiveFilters && (
+            <Badge
+              variant="outline"
+              className="h-5 px-1.5 text-[10px] font-medium tracking-wide"
+            >
+              {activeFiltersCount} active
+            </Badge>
+          )}
+          {hasActiveFilters && (
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={clearAllFilters}
+              className="h-8 px-2 text-xs"
+            >
+              Reset
+            </Button>
+          )}
+        </div>
+      </div>
+      {hasActiveFilters && (
+        <div className="flex flex-wrap gap-1.5 pt-1 border-t border-border/60 mt-1">
+          {filters
+            .filter(
+              (filter) =>
+                filter.value && filter.value !== "" && filter.value !== "all"
+            )
+            .map((filter) => {
+              const selectedOption = filter.options.find(
+                (opt) => opt.value === filter.value
+              );
+              return (
+                <Badge
+                  key={filter.key}
+                  variant="secondary"
+                  className="gap-1 py-0.5 px-1.5 text-[11px] h-5"
+                >
+                  <span className="font-medium">{filter.label}:</span>
+                  <span>{selectedOption?.label || filter.value}</span>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="h-3.5 w-3.5 p-0 ml-0.5 hover:bg-muted rounded-full"
+                    onClick={() => filter.onValueChange("all")}
+                  >
+                    <X className="h-2.5 w-2.5" />
+                  </Button>
                 </Badge>
-              </div>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={clearAllFilters}
-                className="h-auto px-2 py-1 text-[11px]"
-              >
-                Clear all
-              </Button>
-            </div>
-            <div className="flex flex-wrap gap-1">
-              {filters
-                .filter(
-                  (filter) =>
-                    filter.value &&
-                    filter.value !== "" &&
-                    filter.value !== "all"
-                )
-                .map((filter) => {
-                  const selectedOption = filter.options.find(
-                    (opt) => opt.value === filter.value
-                  );
-                  return (
-                    <Badge
-                      key={filter.key}
-                      variant="secondary"
-                      className="gap-1 py-0.5 px-1.5 text-[11px] h-5"
-                    >
-                      <span className="font-medium">{filter.label}:</span>
-                      <span>{selectedOption?.label || filter.value}</span>
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className="h-3.5 w-3.5 p-0 ml-0.5 hover:bg-muted rounded-full"
-                        onClick={() => filter.onValueChange("all")}
-                      >
-                        <X className="h-2.5 w-2.5" />
-                      </Button>
-                    </Badge>
-                  );
-                })}
-            </div>
-          </div>
-        )}
-      </CardContent>
+              );
+            })}
+        </div>
+      )}
+    </div>
+  );
+
+  if (variant === "inline") {
+    return content;
+  }
+
+  return (
+    <Card className="border-dashed bg-muted/20 shadow-none">
+      <CardContent className="pt-4 pb-3 px-4">{content}</CardContent>
     </Card>
   );
 }

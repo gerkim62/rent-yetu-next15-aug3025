@@ -85,11 +85,5 @@ export function ActivityLogFilters({
     },
   ];
 
-  return (
-    <DynamicFilters
-      filters={filterConfigs}
-      onClearAll={handleClearFilters}
-      showClearAll={true}
-    />
-  );
+  return <DynamicFilters filters={filterConfigs} variant="inline" />;
 }

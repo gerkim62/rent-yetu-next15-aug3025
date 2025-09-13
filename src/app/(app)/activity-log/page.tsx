@@ -75,12 +75,12 @@ export default async function ActivityLogPage({
   const status: ActivityStatus = "FAILED";
 
   return (
-    <div className="container mx-auto py-6 space-y-6">
+    <div className="max-w-full mx-auto py-4 space-y-4 sm:py-6 sm:space-y-6 px-3 sm:px-4">
       {/* Page Header */}
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-        <h1 className="text-2xl font-semibold tracking-tight">Activity Log</h1>
-        <div className="flex items-center gap-2">
-          <Badge variant="outline" className="sm:inline-flex">
+        <h1 className="text-xl sm:text-2xl font-semibold tracking-tight">Activity Log</h1>
+        <div className="flex items-center gap-2 text-sm">
+          <Badge variant="outline" className="sm:inline-flex text-xs py-0.5 px-2">
             {totalActivities} total
           </Badge>
         </div>
@@ -88,8 +88,8 @@ export default async function ActivityLogPage({
 
       {/* Filters + Table */}
       <Card className="border-muted/40">
-        <CardHeader className="pb-4">
-          <div className="flex flex-col gap-4 w-full lg:flex-row lg:items-end lg:justify-between">
+        <CardHeader className="pb-3 sm:pb-4">
+          <div className="flex flex-col gap-3 w-full lg:flex-row lg:items-end lg:justify-between">
             <ActivityLogFilters uniqueEntityTypes={uniqueEntityTypes} />
           </div>
         </CardHeader>
@@ -99,15 +99,15 @@ export default async function ActivityLogPage({
           {error && <div className="text-sm text-red-600 mb-4">{error}</div>}
 
           <div className="rounded-md border">
-            <div className="w-full overflow-auto">
-              <Table>
+            <div className="w-full overflow-x-auto">
+              <Table className="text-sm">
                 <TableHeader>
-                  <TableRow>
-                    <TableHead className="w-[110px]">Status</TableHead>
-                    <TableHead className="min-w-[140px]">Entity</TableHead>
-                    <TableHead className="min-w-[160px]">User</TableHead>
-                    <TableHead className="min-w-[220px]">Action</TableHead>
-                    <TableHead className="min-w-[160px]">When</TableHead>
+                  <TableRow className="text-xs">
+                    <TableHead className="w-[80px] md:w-[110px]">Status</TableHead>
+                    <TableHead className="min-w-[120px] hidden sm:table-cell">Entity</TableHead>
+                    <TableHead className="min-w-[160px] hidden md:table-cell">User</TableHead>
+                    <TableHead className="min-w-[200px]">Action</TableHead>
+                    <TableHead className="min-w-[140px] md:min-w-[160px]">When</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -150,20 +150,20 @@ export default async function ActivityLogPage({
                               </Badge>
                             </div>
                           </TableCell>
-                          <TableCell>
+                          <TableCell className="hidden sm:table-cell">
                             <div className="flex items-center gap-2">
                               <Database className="h-3 w-3 text-muted-foreground" />
-                              <span className="font-medium text-sm">
+                              <span className="font-medium text-xs md:text-sm">
                                 {activity.entityType || "—"}
                               </span>
                             </div>
                           </TableCell>
-                          <TableCell>
-                            <div className="flex items-center gap-2 text-sm">
+                          <TableCell className="hidden md:table-cell">
+                            <div className="flex items-center gap-2 text-xs md:text-sm">
                               <User className="h-3 w-3 text-muted-foreground" />
                               <div className="flex flex-col">
                                 <span>{activity.user?.name || "Unknown"}</span>
-                                <span className="text-xs text-muted-foreground">
+                                <span className="text-[10px] md:text-xs text-muted-foreground">
                                   {activity.user?.email || "—"}
                                 </span>
                               </div>
@@ -212,8 +212,8 @@ export default async function ActivityLogPage({
                             </div>
                           </TableCell>
                           <TableCell>
-                            <div className="flex flex-col text-xs text-muted-foreground gap-1">
-                              <span>
+                            <div className="flex flex-col text-[10px] md:text-xs text-muted-foreground gap-1">
+                              <span className="font-medium text-xs md:text-sm text-foreground">
                                 {formatDistanceToNow(
                                   new Date(activity.createdAt),
                                   {
@@ -221,7 +221,7 @@ export default async function ActivityLogPage({
                                   }
                                 )}
                               </span>
-                              <span className="font-mono opacity-70">
+                              <span className="font-mono opacity-70 hidden sm:block">
                                 {new Date(activity.createdAt).toLocaleString()}
                               </span>
                             </div>

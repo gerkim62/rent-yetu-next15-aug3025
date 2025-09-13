@@ -8,10 +8,12 @@ import dynamic from 'next/dynamic';
 import { useEffect } from 'react';
 
 const BackOrHomeBtn = dynamic(
-  () => import('@/features/shared/components/back-or-home-btn'),
+  () => import("@/features/shared/components/back-or-home-btn"),
   {
-    ssr: true,
-    loading: () => <BackOrHomeBtnSkeleton />
+    // https://github.com/PostHog/posthog/issues/26016#issuecomment-2629036307
+    // i know, i know... but it works
+    ssr: !!false,
+    loading: () => <BackOrHomeBtnSkeleton />,
   }
 );
 

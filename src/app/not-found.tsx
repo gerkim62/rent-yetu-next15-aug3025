@@ -6,7 +6,9 @@ import dynamic from 'next/dynamic';
 const BackOrHomeBtn = dynamic(
   () => import('@/features/shared/components/back-or-home-btn'),
   {
-    ssr: true,
+    // https://github.com/PostHog/posthog/issues/26016#issuecomment-2629036307
+    // i know, i know... but it works
+    ssr: !!false,
     loading: () => <BackOrHomeBtnSkeleton />
   }
 );

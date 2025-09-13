@@ -1,56 +1,60 @@
-import { isValidPrismaId } from "@/lib/zod";
-import { capitalizeFirstLetter } from "better-auth";
-import { conditionalRoute, dynamicRoute, staticRoute } from "./factory";
+import { staticRoute } from "./factory";
 import { BreadcrumbConfig } from "@/types/breadcrumbs";
 
+// Breadcrumb configuration for application routes under / (root) and /(app)
+// Assumptions (no dynamic id folders present yet):
+// - Primary sections: properties, units, tenants, payments, activity-log, expenses, settings
+// - Auth & onboarding kept minimal (single page each, plus nested initial-workspace)
+// - Future dynamic segments (e.g., :propertyId) can be added by inserting a dynamicRoute
+
 const breadcrumbConfig: BreadcrumbConfig = [
+  // Auth & onboarding flows
   staticRoute({
-    pathSegment: "products",
-    displayName: "Products",
+    pathSegment: "auth",
+    displayName: "Sign In",
+  }),
+  staticRoute({
+    pathSegment: "onboarding",
+    displayName: "Onboarding",
     subRoutes: [
-      conditionalRoute({
-        pathSegment: "*segment",
-        matchType: (segment) =>
-          isValidPrismaId(segment) ? "static" : "dynamic",
-        displayName: (segment) =>
-          isValidPrismaId(segment)
-            ? `Product ${segment}`
-            : `${capitalizeFirstLetter(segment)} Product`,
+      staticRoute({
+        pathSegment: "initial-workspace",
+        displayName: "Name your Workspace",
       }),
     ],
   }),
+  // Main application area (mirrors /(app) segments)
   staticRoute({
-    pathSegment: "pos",
-    displayName: "Point of Sale",
-    subRoutes: [],
-  }),
-  staticRoute({
-    pathSegment: "employees",
-    displayName: "Employees",
+    pathSegment: "properties",
+    displayName: "Properties",
+    // placeholder for future nested dynamic routes
     subRoutes: [
-      dynamicRoute({
-        pathSegment: ":employeeId",
-        resolveDisplayName: (segment) => {
-          return `Employee ${segment}`;
-        },
-      }),
+      // example for future: dynamicRoute({ pathSegment: ":propertyId", resolveDisplayName: id => `Property ${id}` })
     ],
   }),
   staticRoute({
-    pathSegment: "notifications",
-    displayName: "My Notifications",
+    pathSegment: "units",
+    displayName: "Units",
   }),
   staticRoute({
-    pathSegment: "debts",
-    displayName: "Debts & Payments",
+    pathSegment: "tenants",
+    displayName: "Tenants",
   }),
   staticRoute({
-    pathSegment: "register-store",
-    displayName: "Register Your Store",
+    pathSegment: "payments",
+    displayName: "Payments",
   }),
   staticRoute({
-    pathSegment: "access-control",
-    displayName: "Access Control",
+    pathSegment: "activity-log",
+    displayName: "Activity Log",
+  }),
+  staticRoute({
+    pathSegment: "expenses",
+    displayName: "Expenses",
+  }),
+  staticRoute({
+    pathSegment: "settings",
+    displayName: "Settings",
   }),
 ];
 

@@ -5,30 +5,19 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   Building2,
-  Calendar,
   ChevronRight,
   CreditCard,
-  DollarSign,
-  FileText,
-  Home,
-  MessageSquare,
-  Settings,
-  Shield,
-  TrendingUp,
-  Users,
-  Wrench,
-  Plus,
   Receipt,
   BarChart3,
-  UserPlus,
-  Send,
-  FileDown,
-  AlertCircle,
-  Smartphone,
-  User,
+  Home,
+  MessageSquare,
+  Wrench,
+  Shield,
   HistoryIcon,
+  Settings,
+  Users,
+  Plus,
 } from "lucide-react";
-
 import {
   Sidebar,
   SidebarContent,
@@ -52,6 +41,7 @@ import {
   CollapsibleTrigger,
 } from "@/components/ui/collapsible";
 import { cn } from "@/lib/utils";
+import Image from "next/image";
 
 interface NavigationItem {
   title: string;
@@ -75,43 +65,21 @@ const propertyNavigation: NavigationItem[] = [
     icon: Building2,
     items: [
       { title: "All Properties", url: "/properties", icon: Building2 },
-      { title: "Add Property", url: "/properties/add", icon: Plus },
       { title: "Units", url: "/units", icon: Home },
     ],
   },
   {
     title: "Tenants",
     icon: Users,
-    items: [
-      { title: "All Tenants", url: "/tenants" },
-      { title: "Add Tenant", url: "/tenants/add" },
-      { title: "Tenant Transfer", url: "/tenants/transfer" },
-    ],
+    items: [{ title: "All Tenants", url: "/tenants" }],
   },
 ];
 
-// Financial management items - converted to flat structure
+// Financial management items
 const financialNavigation: NavigationItem[] = [
-  {
-    title: "Invoices",
-    url: "/invoices",
-    icon: FileText,
-  },
-  {
-    title: "Payments",
-    url: "/payments",
-    icon: CreditCard,
-  },
-  {
-    title: "Expenses",
-    url: "/expenses",
-    icon: Receipt,
-  },
-  {
-    title: "Reports",
-    url: "/reports",
-    icon: BarChart3,
-  },
+  { title: "Payments", url: "/payments", icon: CreditCard },
+  { title: "Expenses", url: "/expenses", icon: Receipt },
+  { title: "Reports", url: "/reports", icon: BarChart3 },
 ];
 
 // Operations items
@@ -138,21 +106,9 @@ const operationsNavigation: NavigationItem[] = [
 
 // System items
 const systemNavigation: NavigationItem[] = [
-  {
-    title: "Access Control",
-    url: "/access-control",
-    icon: Shield,
-  },
-  {
-    title: "Activity Log",
-    url: "/activity-log",
-    icon: HistoryIcon,
-  },
-  {
-    title: "Settings",
-    url: "/settings",
-    icon: Settings,
-  },
+  { title: "Access Control", url: "/access-control", icon: Shield },
+  { title: "Activity Log", url: "/activity-log", icon: HistoryIcon },
+  { title: "Settings", url: "/settings", icon: Settings },
 ];
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
@@ -263,8 +219,14 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
               className="data-[state=open]:bg-sidebar-accent"
             >
               <Link href="/" className="flex items-center gap-3 px-3">
-                <div className="flex aspect-square size-8 items-center justify-center rounded-md bg-primary text-primary-foreground">
-                  <Building2 className="size-4" />
+                <div className="flex aspect-square size-8 items-center justify-center rounded-md  text-primary-foreground">
+                  <Image
+                    src={"/logo.png"}
+                    alt="RentYetu Logo"
+                    width={48}
+                    height={48}
+                    className="size-8 bg-primary rounded"
+                  />
                 </div>
                 <div className="flex flex-col items-start text-sm">
                   <span className="font-semibold text-sidebar-foreground">
@@ -327,7 +289,6 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
           </SidebarGroupContent>
         </SidebarGroup>
       </SidebarContent>
-
 
       <SidebarRail />
     </Sidebar>

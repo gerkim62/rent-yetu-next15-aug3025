@@ -7,6 +7,7 @@ import { getActivitiesSchema } from "../schemas/get-activities";
 import { createPaginationMeta } from "@/features/shared/utils/pagination";
 import { after } from "next/server";
 import { logActivity } from "@/features/shared/helpers/logging";
+import { Prisma } from "@/prisma.gen/client";
 
 export const getActivities = actionClient
   .use(
@@ -61,7 +62,9 @@ export const getActivities = actionClient
         ...(status && { status }),
         ...(entity && { entity }),
         ...(userId && { userId }),
-      };
+      
+        
+      } satisfies Prisma.ActivityWhereInput;
 
       console.log(whereClause, "during where clause get activities");
 
@@ -77,6 +80,7 @@ export const getActivities = actionClient
                 image: true,
               },
             },
+            
           },
           orderBy: {
             createdAt: "desc",

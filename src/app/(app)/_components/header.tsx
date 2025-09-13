@@ -1,17 +1,11 @@
 "use client";
 
-import {
-  Breadcrumb,
-  BreadcrumbItem,
-  BreadcrumbLink,
-  BreadcrumbList,
-  BreadcrumbPage,
-  BreadcrumbSeparator,
-} from "@/components/ui/breadcrumb";
 import { Separator } from "@/components/ui/separator";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import useScrollAwareNav from "@/hooks/use-scroll-aware-nav";
 import { cn } from "@/lib/utils";
+import UserButton from "./user-button";
+import Breadcrumbs from "@/components/breadcrumbs";
 
 const AppHeader = () => {
   const { showNav } = useScrollAwareNav();
@@ -24,20 +18,15 @@ const AppHeader = () => {
         showNav ? "translate-y-0 opacity-100" : "-translate-y-full opacity-0"
       )}
     >
-      <div className="flex items-center gap-2 px-4 ">
-        <SidebarTrigger className="-ml-1 " />
-        <Separator orientation="vertical" className="mr-2 h-4" />
-        <Breadcrumb>
-          <BreadcrumbList>
-            <BreadcrumbItem className="hidden md:block">
-              <BreadcrumbLink href="/">Dashboard</BreadcrumbLink>
-            </BreadcrumbItem>
-            <BreadcrumbSeparator className="hidden md:block" />
-            <BreadcrumbItem>
-              <BreadcrumbPage>Property Management</BreadcrumbPage>
-            </BreadcrumbItem>
-          </BreadcrumbList>
-        </Breadcrumb>
+      <div className="flex items-center gap-2 px-2 sm:px-4 flex-1 min-w-0">
+        <SidebarTrigger className="-ml-1" />
+        <Separator orientation="vertical" className="mx-1 h-5" />
+        <Breadcrumbs />
+      </div>
+
+      <div className="flex items-center gap-3 pr-2 sm:pr-4">
+        {/* Placeholder for future actions (notifications, theme toggle, etc.) */}
+        <UserButton />
       </div>
     </header>
   );

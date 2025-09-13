@@ -273,10 +273,9 @@ export default async function PaymentsPage() {
             <TableHeader>
               <TableRow>
                 <TableHead>Tenant</TableHead>
-                <TableHead>Property</TableHead>
                 <TableHead>Unit</TableHead>
                 <TableHead>Amount</TableHead>
-                <TableHead>Paid At</TableHead>
+                <TableHead>Paid</TableHead>
                 <TableHead>Method</TableHead>
                 <TableHead>Reference</TableHead>
                 <TableHead>Description</TableHead>

@@ -201,14 +201,11 @@ const PropertyDashboard = () => {
             </div>
             <Separator className="mb-4" />
             <div className="flex gap-3">
-              <UpsertTenantModal
               
-              >
                 <Button className="flex-1 flex items-center gap-2">
                   <Plus className="h-4 w-4" />
                   Add Tenant(s)
                 </Button>
-              </UpsertTenantModal>
               <Button
                 variant="outline"
                 className="flex-1 flex items-center gap-2"

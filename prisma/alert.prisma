@@ -1,0 +1,10 @@
+model Alert {
+    id Int @id @default(autoincrement())
+
+    message     String
+    sentAt      DateTime
+    deliveredAt DateTime
+
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+}

@@ -15,7 +15,7 @@ const AppHeader = () => {
       className={cn(
         "border-b flex h-16 shrink-0 items-center gap-2 transition-[width,height] ease-linear group-has-[[data-collapsible=icon]]/sidebar-wrapper:h-12 container mx-auto sticky top-0 z-40 bg-background/80 backdrop-blur supports-[backdrop-filter]:bg-background/60",
         "transition-all duration-300 will-change-transform",
-        showNav ? "translate-y-0 opacity-100" : "-translate-y-full opacity-0"
+        showNav ? "top-0" : "-top-20"
       )}
     >
       <div className="flex items-center gap-2 px-2 sm:px-4 flex-1 min-w-0">

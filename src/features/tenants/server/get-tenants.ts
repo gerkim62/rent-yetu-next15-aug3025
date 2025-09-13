@@ -149,7 +149,7 @@ export const getTenants = actionClient
 
     after(() => {
       logActivity({
-        action: "Accessed tenants",
+        action: `Fetched tenants page=${page} limit=${limit}`,
         status: "SUCCEEDED",
         entityType: "Tenant",
         metadata: ctx,

@@ -38,7 +38,7 @@ export const deletePayment = actionClient
     }
 
     // Ensure payment belongs to org
-    const existing = await prisma.payment.findFirst({
+    const existing = await prisma.transaction.findFirst({
       where: {
         id,
         tenancy: {
@@ -47,7 +47,16 @@ export const deletePayment = actionClient
           },
         },
       },
-      select: { id: true },
+      include: {
+        tenancy: {
+          select: {
+            tenant: { select: { name: true } },
+            unit: {
+              select: { name: true, property: { select: { name: true } } },
+            },
+          },
+        },
+      },
     });
 
     if (!existing) {
@@ -58,11 +67,12 @@ export const deletePayment = actionClient
       } as const;
     }
 
-    const deleted = await prisma.payment.delete({ where: { id } });
+    const deleted = await prisma.transaction.delete({ where: { id } });
 
+    const actionDescription = `Deleted payment (#${id}) for tenant '${existing?.tenancy?.tenant.name}' unit '${existing?.tenancy?.unit.name}' property '${existing?.tenancy?.unit.property.name}'`;
     after(async () => {
       await logActivity({
-        action: "Deleted payment",
+        action: actionDescription,
         status: "SUCCEEDED",
         entityType: "Payment",
         metadata: { id },

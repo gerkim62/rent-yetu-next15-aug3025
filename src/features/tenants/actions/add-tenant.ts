@@ -46,7 +46,7 @@ export const addTenant = actionClient
         id: parsedInput.unitId,
         property: { organizationId: ctx.organization.organizationId },
       },
-      select: { id: true },
+      select: { id: true, name: true, property: { select: { name: true } } },
     });
 
     if (!unit) {
@@ -88,13 +88,14 @@ export const addTenant = actionClient
       },
     });
 
+    const actionDescription = `Created tenant '${tenant.name}' (#${tenant.id}) for unit '${unit?.name}' (property '${unit?.property.name}')`;
     after(async () => {
       await logActivity({
-        action: "Added tenant",
+        action: actionDescription,
         status: "SUCCEEDED",
         entityType: "Tenant",
         entityId: String(tenant.id),
-        metadata: parsedInput,
+        metadata: { input: parsedInput, tenancyId: tenancy.id },
         organizationId: ctx.organization?.organizationId || null,
         userId: ctx.organization?.userId || null,
       });

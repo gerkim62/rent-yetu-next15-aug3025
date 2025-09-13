@@ -121,10 +121,11 @@ export const getProperties = actionClient
         };
       });
 
+      const propertyCount = properties.length;
       after(() => {
         if (ctx.organization) {
           logActivity({
-            action: "Fetched properties",
+            action: `Fetched ${propertyCount} properties`,
             status: "SUCCEEDED",
             entityType: "Property",
             metadata: ctx,

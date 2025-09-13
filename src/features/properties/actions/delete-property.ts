@@ -109,9 +109,10 @@ export const deleteProperty = actionClient
       throw error;
     }
 
+    const actionDescription = `Deleted property '${deleted.name}' (#${deleted.id})`;
     after(async () => {
       await logActivity({
-        action: "Deleted property",
+        action: actionDescription,
         organizationId: ctx.organization?.organizationId || null,
         userId: ctx.organization?.userId || null,
         entityType: "Property",

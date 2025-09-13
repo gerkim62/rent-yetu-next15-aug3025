@@ -52,7 +52,11 @@ export const addPayment = actionClient
         id: parsedInput.tenancyId,
         unit: { property: { organizationId: ctx.organization.organizationId } },
       },
-      select: { id: true },
+      select: {
+        id: true,
+        tenant: { select: { name: true } },
+        unit: { select: { name: true, property: { select: { name: true } } } },
+      },
     });
 
     if (!tenancy) {
@@ -75,9 +79,10 @@ export const addPayment = actionClient
       },
     });
 
+    const actionDescription = `Recorded payment (#${payment.id}) amount ${payment.amount} for tenant '${tenancy?.tenant.name}' unit '${tenancy?.unit.name}' property '${tenancy?.unit.property.name}'`;
     after(async () => {
       await logActivity({
-        action: "Added payment",
+        action: actionDescription,
         status: "SUCCEEDED",
         entityType: "Payment",
         metadata: payment,

@@ -152,12 +152,13 @@ export const getPayments = actionClient
       pageAmount: totalAmountReceivedOnPage,
     } as const;
 
+    const actionDescription = `Fetched payments page=${page} limit=${limit}`;
     after(() => {
       logActivity({
-        action: "Accessed payments",
+        action: actionDescription,
         status: "SUCCEEDED",
         entityType: "Payment",
-        metadata: ctx,
+        metadata: { ...ctx, stats },
         organizationId: ctx.organization?.organizationId || null,
         userId: ctx.organization?.userId || null,
       });

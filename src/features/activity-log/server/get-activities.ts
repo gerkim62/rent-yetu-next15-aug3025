@@ -96,8 +96,16 @@ export const getActivities = actionClient
       });
 
       after(() => {
+        const filtersSummary =
+          [
+            status ? `status=${status}` : null,
+            entity ? `entity=${entity}` : null,
+            userId ? `userId=${userId}` : null,
+          ]
+            .filter(Boolean)
+            .join(" ") || "none";
         logActivity({
-          action: "Fetched activity logs",
+          action: `Fetched activity logs page=${page} limit=${limit} filters:${filtersSummary}`,
           status: "SUCCEEDED",
           entityType: "Activity",
           metadata: clientInput,

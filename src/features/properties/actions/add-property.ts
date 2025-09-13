@@ -95,9 +95,10 @@ export const addProperty = actionClient
     };
   }
 
+    const actionDescription = `Created property '${property.name}' (#${property.id}) at '${property.location}'`;
     after(async () => {
       await logActivity({
-        action: "Added property",
+        action: actionDescription,
         status: "SUCCEEDED",
         entityType: "Property",
         metadata: property,

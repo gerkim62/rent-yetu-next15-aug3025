@@ -107,9 +107,10 @@ export const deleteUnit = actionClient
       throw error;
     }
 
+    const actionDescription = `Deleted unit '${deleted.name}' (#${deleted.id})`;
     after(async () => {
       await logActivity({
-        action: "Deleted unit",
+        action: actionDescription,
         organizationId: ctx.organization?.organizationId || null,
         userId: ctx.organization?.userId || null,
         entityType: "Unit",

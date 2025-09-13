@@ -42,7 +42,11 @@ export const endTenancy = actionClient
           property: { organizationId: ctx.organization.organizationId },
         },
       },
-      select: { id: true },
+      select: {
+        id: true,
+        tenant: { select: { name: true } },
+        unit: { select: { name: true, property: { select: { name: true } } } },
+      },
     });
 
     if (!tenancy) {
@@ -58,9 +62,10 @@ export const endTenancy = actionClient
       data: { removedAt: new Date() },
     });
 
+    const actionDescription = `Ended tenancy (#${tenancyId}) for tenant '${tenancy?.tenant.name}' unit '${tenancy?.unit.name}' property '${tenancy?.unit.property.name}'`;
     after(async () => {
       await logActivity({
-        action: "Ended tenancy",
+        action: actionDescription,
         status: "SUCCEEDED",
         entityType: "Tenancy",
         entityId: String(tenancyId),

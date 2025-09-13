@@ -100,11 +100,27 @@ export const editPayment = actionClient
         tenancyId: parsedInput.tenancyId ?? Prisma.skip,
         type: parsedInput.type ?? Prisma.skip,
       },
+      include: {
+        tenancy: {
+          select: {
+            tenant: { select: { name: true } },
+            unit: {
+              select: { name: true, property: { select: { name: true } } },
+            },
+          },
+        },
+      },
     });
 
+    const changedFields = Object.keys(parsedInput).filter((k) => k !== "id");
+    const actionDescription = `Updated payment (#${updated.id}) fields: ${
+      changedFields.length ? changedFields.join(", ") : "none"
+    } for tenant '${updated.tenancy?.tenant.name}' unit '${
+      updated.tenancy?.unit.name
+    }' property '${updated.tenancy?.unit.property.name}'`;
     after(async () => {
       await logActivity({
-        action: "Edited payment",
+        action: actionDescription,
         status: "SUCCEEDED",
         entityType: "Payment",
         metadata: updated,

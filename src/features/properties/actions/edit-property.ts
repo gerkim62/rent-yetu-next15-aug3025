@@ -115,9 +115,13 @@ export const editProperty = actionClient
     data: filteredUpdateData,
   });
 
+    const changedFields = Object.keys(filteredUpdateData);
+    const actionDescription = `Updated property '${property.name}' (#${
+      property.id
+    }) fields: ${changedFields.length ? changedFields.join(", ") : "none"}`;
     after(async () => {
       await logActivity({
-        action: "Edited property",
+        action: actionDescription,
         status: "SUCCEEDED",
         entityType: "Property",
         metadata: {

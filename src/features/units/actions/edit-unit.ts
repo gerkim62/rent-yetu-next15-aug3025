@@ -70,7 +70,9 @@ export const editUnit = actionClient
         id,
         property: { organizationId: ctx.organization.organizationId },
       },
-      include: { property: { select: { id: true, organizationId: true } } },
+      include: {
+        property: { select: { id: true, organizationId: true, name: true } },
+      },
     });
 
     if (!existingUnit) {
@@ -126,9 +128,16 @@ export const editUnit = actionClient
         },
       });
 
+      const changedFields = [
+        ...Object.keys(filteredUpdateData),
+        ...(validatedPropertyId !== undefined ? ["propertyId"] : []),
+      ];
+      const actionDescription = `Updated unit '${updated.name}' (#${
+        updated.id
+      }) changes: ${changedFields.length ? changedFields.join(", ") : "none"}`;
       after(async () => {
         await logActivity({
-          action: "Edited unit",
+          action: actionDescription,
           status: "SUCCEEDED",
           entityType: "Unit",
           metadata: {

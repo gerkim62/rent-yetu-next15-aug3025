@@ -70,7 +70,7 @@ export const addUnit = actionClient
         id: parsedInput.propertyId,
         organizationId: ctx.organization.organizationId,
       },
-      select: { id: true },
+      select: { id: true, name: true },
     });
 
     if (!property) {
@@ -122,9 +122,12 @@ export const addUnit = actionClient
       } as const;
     }
 
+    const actionDescription = `Created unit '${unit.name}' (#${
+      unit.id
+    }) in property '${property?.name ?? parsedInput.propertyId}'`;
     after(async () => {
       await logActivity({
-        action: "Added unit",
+        action: actionDescription,
         status: "SUCCEEDED",
         entityType: "Unit",
         metadata: unit,

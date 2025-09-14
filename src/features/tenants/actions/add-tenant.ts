@@ -6,11 +6,12 @@ import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { after } from "next/server";
 import { logActivity } from "@/features/shared/helpers/logging";
+import { purgeCache } from "@/services/caching/utils";
 
 const AddTenantSchema = z.object({
   name: z.string().min(1, "Name is required"),
   phone: z.string().min(3, "Phone is required"),
-  email: z.string().email().optional().or(z.literal("")),
+  email: z.email().optional().or(z.literal("")),
   unitId: z.number().int().positive(),
 });
 
@@ -100,6 +101,19 @@ export const addTenant = actionClient
         userId: ctx.organization?.userId || null,
       });
     });
+
+    purgeCache([
+      {
+        model: "Tenancy",
+        orgId: ctx.organization.organizationId,
+        id: tenancy.id,
+      },
+      {
+        model: "Unit",
+        orgId: ctx.organization.organizationId,
+        id: tenancy.unitId,
+      },
+    ]);
 
     return {
       success: true,

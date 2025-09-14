@@ -6,6 +6,7 @@ import { after } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { z } from "zod";
 import { logActivity } from "@/features/shared/helpers/logging";
+import { purgeCache } from "@/services/caching/utils";
 
 export const endTenancy = actionClient
   .use(
@@ -44,6 +45,7 @@ export const endTenancy = actionClient
       },
       select: {
         id: true,
+        unitId: true,
         tenant: { select: { name: true } },
         unit: { select: { name: true, property: { select: { name: true } } } },
       },
@@ -74,6 +76,19 @@ export const endTenancy = actionClient
         userId: ctx.organization?.userId || null,
       });
     });
+
+    purgeCache([
+      {
+        model: "Tenancy",
+        orgId: ctx.organization.organizationId,
+        id: tenancy.id,
+      },
+      {
+        model: "Unit",
+        orgId: ctx.organization.organizationId,
+        id: tenancy.unitId,
+      },
+    ]);
 
     return {
       success: true,

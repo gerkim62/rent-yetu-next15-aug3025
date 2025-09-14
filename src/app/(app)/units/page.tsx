@@ -25,9 +25,10 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { UpsertTenantModal } from "@/features/tenants/components/upsert";
+import { deleteUnit } from "@/features/units/actions/delete-unit";
 import { UpsertUnitModal } from "@/features/units/components/upsert";
 import { loadUnitsSearchParams } from "@/features/units/search-params";
-import { deleteUnit } from "@/features/units/actions/delete-unit";
 import { getUnits } from "@/features/units/server/get-units";
 import { formatCurrency } from "@/lib/format";
 import {
@@ -40,6 +41,7 @@ import {
   Search,
   Trash2,
   Upload,
+  UserMinus,
   Users,
 } from "lucide-react";
 
@@ -96,7 +98,7 @@ export default async function UnitsPage({
     );
   }
 
-  const units = unitsResult.data.payload.map((u: any) => {
+  const units = unitsResult.data.payload.map((u) => {
     const rentAmount = u.rentHistory?.[0]?.amount ?? 0;
     return {
       id: u.id,
@@ -309,13 +311,13 @@ export default async function UnitsPage({
                               </Link>
                             </Button>
                             <p className=" flex items-center gap-1 text-xs text-muted-foreground">
-                              {unit.propertyLocation}
+                              in {unit.propertyLocation}
                             </p>
                           </div>
                         </TableCell>
                         <TableCell>
                           {unit.tenantName ? (
-                            <div className="space-y-1">
+                            <div className="flex flex-col w-min items-start">
                               <Button className="px-0" asChild variant={"link"}>
                                 <Link
                                   href={`/tenants?search=${encodeURIComponent(
@@ -326,11 +328,34 @@ export default async function UnitsPage({
                                   {unit.tenantName}
                                 </Link>
                               </Button>
+                              <Button className="text-muted-foreground border border-destructive/40" variant="ghost" size="sm">
+                                <UserMinus className="h-3 w-3 mr-1" />
+                                Remove Tenant
+                              </Button>
                             </div>
                           ) : (
-                            <div className="text-muted-foreground flex items-center gap-1">
-                              <Users className="h-3 w-3" />
-                              No tenant
+                            <div className="text-muted-foreground flex flex-col gap-2 w-min">
+                              <div className="flex items-center gap-1">
+                                <Users className="h-3 w-3" />
+                                No tenant
+                              </div>
+                              <UpsertTenantModal
+                                units={[
+                                  {
+                                    id: unit.id,
+                                    label: unit.name + "-" + unit.property,
+                                  },
+                                ]}
+                              >
+                                <Button
+                                  variant="outline"
+                                  size="sm"
+                                  className="text-xs"
+                                >
+                                  <PlusCircle className="h-3 w-3 mr-1" />
+                                  Add Tenant
+                                </Button>
+                              </UpsertTenantModal>
                             </div>
                           )}
                         </TableCell>

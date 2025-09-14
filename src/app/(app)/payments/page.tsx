@@ -24,7 +24,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { UpsertPaymentModal } from "@/features/payments/components/upsert";
-import { deletePayment } from "@/features/payments/server/delete-payment";
+import { deletePayment } from "@/features/payments/actions/delete-payment";
 import { getPayments } from "@/features/payments/server/get-payments";
 import { formatCurrency } from "@/lib/format";
 import { TransactionMethod } from "@/prisma.gen/enums";

@@ -6,6 +6,7 @@ import { authorize } from "@/lib/safe-action/middlewares";
 import { after } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { z } from "zod";
+import { purgeCache } from "@/services/caching/utils";
 
 export const deletePayment = actionClient
   .use(
@@ -82,6 +83,13 @@ export const deletePayment = actionClient
       });
     });
 
+    purgeCache([
+      {
+        model: "Transaction",
+        orgId: ctx.organization.organizationId,
+        id: deleted.id,
+      },
+    ]);
     return {
       success: true,
       message: "Payment deleted successfully",

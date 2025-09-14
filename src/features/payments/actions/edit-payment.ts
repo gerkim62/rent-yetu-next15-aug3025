@@ -9,6 +9,7 @@ import { prisma } from "@/lib/prisma";
 import { z } from "zod";
 import { TransactionMethod, TransactionType } from "@/prisma.gen/enums";
 import { Prisma } from "@/prisma.gen/client";
+import { purgeCache } from "@/services/caching/utils";
 
 const editPaymentSchema = z.object({
   id: z.number().int().positive(),
@@ -139,6 +140,14 @@ export const editPayment = actionClient
         userId: ctx.organization?.userId || null,
       });
     });
+
+    purgeCache([
+      {
+        model: "Transaction",
+        orgId: ctx.organization.organizationId,
+        id: updated.id,
+      },
+    ]);
 
     return {
       success: true,

@@ -7,6 +7,7 @@ import { logActivity } from "@/features/shared/helpers/logging";
 import { prisma } from "@/lib/prisma";
 import { z } from "zod";
 import { TransactionMethod, TransactionType } from "@/prisma.gen/enums";
+import { purgeCache } from "@/services/caching/utils";
 
 const addPaymentSchema = z.object({
   amount: z.number().positive("Amount must be greater than 0"),
@@ -91,6 +92,14 @@ export const addPayment = actionClient
         userId: ctx.organization?.userId || null,
       });
     });
+
+    purgeCache([
+      {
+        model: "Transaction",
+        orgId: ctx.organization.organizationId,
+        id: payment.id,
+      },
+    ]);
 
     return {
       success: true,

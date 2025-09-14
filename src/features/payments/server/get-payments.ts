@@ -6,6 +6,7 @@ import { after } from "next/server";
 import { logActivity } from "@/features/shared/helpers/logging";
 import { prisma } from "@/lib/prisma";
 import { startOfMonth, endOfMonth } from "date-fns";
+import { enrollToCaching } from "@/services/caching/utils";
 
 export const getPayments = actionClient
   .inputSchema(PaginationInputSchema)
@@ -39,104 +40,19 @@ export const getPayments = actionClient
     // endOfMonth gives last moment; use lt end + 1ms by adding 1 day boundary pattern with <=, simpler: use gte monthStart and lte endOfMonth
     const monthEnd = endOfMonth(now);
 
-    const [
+    const {
       payments,
       totalPaymentsAllTime,
       monthAggregate,
       activeTenancies,
       totalAmountAllTimeAgg,
-    ] = await Promise.all([
-      prisma.transaction.findMany({
-        take: limit,
-        skip: (page - 1) * limit,
-        orderBy: { paidAt: "desc" },
-        where: {
-          tenancy: {
-            unit: {
-              property: { organizationId: ctx.organization.organizationId },
-            },
-          },
-          type: "REAL",
-        },
-        include: {
-          tenancy: {
-            select: {
-              id: true,
-              tenant: {
-                select: { id: true, name: true, email: true, phone: true },
-              },
-              unit: {
-                select: {
-                  id: true,
-                  name: true,
-                  rentHistory: {
-                    take: 1,
-                    orderBy: { createdAt: "desc" },
-                    where: { validUntil: null },
-                  },
-                  property: {
-                    select: { id: true, name: true, location: true },
-                  },
-                },
-              },
-            },
-          },
-        },
-      }),
-      prisma.transaction.count({
-        where: {
-          tenancy: {
-            unit: {
-              property: { organizationId: ctx.organization.organizationId },
-            },
-          },
-          type: "REAL",
-        },
-      }),
-      prisma.transaction.aggregate({
-        _sum: { amount: true },
-        _count: { _all: true },
-        where: {
-          tenancy: {
-            unit: {
-              property: { organizationId: ctx.organization.organizationId },
-            },
-          },
-          type: "REAL",
-          paidAt: { gte: monthStart, lte: monthEnd },
-        },
-      }),
-      prisma.tenancy.findMany({
-        where: {
-          removedAt: null,
-          unit: {
-            property: { organizationId: ctx.organization.organizationId },
-          },
-        },
-        select: {
-          id: true,
-          tenant: { select: { name: true } },
-          unit: {
-            select: {
-              name: true,
-              property: { select: { name: true } },
-            },
-          },
-        },
-        orderBy: { id: "desc" },
-      }),
-      prisma.transaction.aggregate({
-        _sum: { amount: true },
-        where: {
-          tenancy: {
-            unit: {
-              property: { organizationId: ctx.organization.organizationId },
-            },
-          },
-          type: "REAL",
-        },
-      }),
-    ]);
+    } = await fetchPaymentsWithCaching({
+      organizationId: ctx.organization.organizationId,
+      page,
+      limit,
+      monthStart,
+      monthEnd,
+    });
 
     // Compute totals for the current page (not all time)
     const totalAmountReceivedOnPage = payments.reduce(
@@ -181,5 +97,132 @@ export const getPayments = actionClient
       },
     } as const;
   });
+
+async function fetchPaymentsWithCaching({
+  organizationId,
+  page,
+  limit,
+  monthStart,
+  monthEnd,
+}: {
+  organizationId: string;
+  page: number;
+  limit: number;
+  monthStart: Date;
+  monthEnd: Date;
+}) {
+  "use cache";
+  enrollToCaching({
+    model: "Transaction",
+    orgId: organizationId,
+  });
+
+  const [
+    payments,
+    totalPaymentsAllTime,
+    monthAggregate,
+    activeTenancies,
+    totalAmountAllTimeAgg,
+  ] = await Promise.all([
+    prisma.transaction.findMany({
+      take: limit,
+      skip: (page - 1) * limit,
+      orderBy: { paidAt: "desc" },
+      where: {
+        tenancy: {
+          unit: {
+            property: { organizationId },
+          },
+        },
+        type: "REAL",
+      },
+      include: {
+        tenancy: {
+          select: {
+            id: true,
+            tenant: {
+              select: { id: true, name: true, email: true, phone: true },
+            },
+            unit: {
+              select: {
+                id: true,
+                name: true,
+                rentHistory: {
+                  take: 1,
+                  orderBy: { createdAt: "desc" },
+                  where: { validUntil: null },
+                },
+                property: {
+                  select: { id: true, name: true, location: true },
+                },
+              },
+            },
+          },
+        },
+      },
+    }),
+    prisma.transaction.count({
+      where: {
+        tenancy: {
+          unit: {
+            property: { organizationId },
+          },
+        },
+        type: "REAL",
+      },
+    }),
+    prisma.transaction.aggregate({
+      _sum: { amount: true },
+      _count: { _all: true },
+      where: {
+        tenancy: {
+          unit: {
+            property: { organizationId },
+          },
+        },
+        type: "REAL",
+        paidAt: { gte: monthStart, lte: monthEnd },
+      },
+    }),
+    prisma.tenancy.findMany({
+      where: {
+        removedAt: null,
+        unit: {
+          property: { organizationId },
+        },
+      },
+      select: {
+        id: true,
+        tenant: { select: { name: true } },
+        unit: {
+          select: {
+            name: true,
+            property: { select: { name: true } },
+          },
+        },
+      },
+      orderBy: { id: "desc" },
+    }),
+    prisma.transaction.aggregate({
+      _sum: { amount: true },
+      where: {
+        tenancy: {
+          unit: {
+            property: { organizationId },
+          },
+        },
+        type: "REAL",
+      },
+    }),
+  ]);
+
+  return {
+    payments,
+    totalPaymentsAllTime,
+    monthAggregate,
+    activeTenancies,
+    totalAmountAllTimeAgg,
+  };
+}
 
 export default getPayments;

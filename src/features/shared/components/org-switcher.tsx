@@ -40,9 +40,9 @@ export function OrgSwitcherModal() {
   const errorMessage = useMemo(() => {
     const msgA =
       activeError &&
-      (activeError.message || "Failed to load active workspace.");
+      ( "Failed to load your workspace.");
     const msgL =
-      listError && (listError.message || "Failed to load organizations.");
+      listError && "Please check your internet."
     return [msgA, msgL].filter(Boolean).join(" ");
   }, [activeError, listError]);
 

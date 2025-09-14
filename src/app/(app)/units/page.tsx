@@ -207,10 +207,10 @@ export default async function UnitsPage({
         <CardContent>
           {/* Search & Filters (presentational only) */}
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between mb-4">
-            <div className="relative w-full sm:max-w-xs">
+            <div className="relative flex-1">
               <Search className="absolute left-2 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input
-                className="pl-8"
+                className="pl-8 flex-1"
                 placeholder="Search units, tenants, properties..."
                 aria-label="Search units"
               />
@@ -239,7 +239,6 @@ export default async function UnitsPage({
                   <SelectItem value="vacant">Vacant</SelectItem>
                 </SelectContent>
               </Select>
-              <Button variant="ghost">Reset</Button>
             </div>
           </div>
           {/* Results Count */}

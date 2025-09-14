@@ -37,8 +37,7 @@ import {
   Pencil,
   PlusCircle,
   Search,
-  Trash2,
-  Users
+  Trash2
 } from "lucide-react";
 import Link from "next/link";
 
@@ -301,22 +300,8 @@ export default async function PaymentsPage() {
                     </TableCell>
                     <TableCell>
                       <div className="">
-                        <div>
-                          <Button className="px-0!" asChild variant="link">
-                            <Link
-                              href={{
-                                pathname: `/properties`,
-                                query: {
-                                  q: p.propertyName,
-                                },
-                              }}
-                            >
-                              {p.propertyName}
-                            </Link>
-                          </Button>
-                        </div>
                         <div className="flex items-center">
-                          <Button className="p-0! -mt-2 mb-1.5" asChild variant="link">
+                          <Button className="px-0!" asChild variant="link">
                             <Link
                               href={{
                                 pathname: `/units`,
@@ -326,6 +311,20 @@ export default async function PaymentsPage() {
                               }}
                             >
                               {p.unitName}
+                            </Link>
+                          </Button>
+                        </div>
+                        <div>
+                          <Button className="p-0! -mt-2 mb-1.5 text-sm italic" asChild variant="link">
+                            <Link
+                              href={{
+                                pathname: `/properties`,
+                                query: {
+                                  q: p.propertyName,
+                                },
+                              }}
+                            >
+                              {p.propertyName}
                             </Link>
                           </Button>
                         </div>

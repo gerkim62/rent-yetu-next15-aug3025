@@ -255,8 +255,7 @@ export default async function UnitsPage({
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Unit</TableHead>
-                    <TableHead>Property</TableHead>
+                    <TableHead>Unit & Property</TableHead>
                     <TableHead>Tenant</TableHead>
                     <TableHead className="text-right">Rent</TableHead>
                     <TableHead className="text-right">Actions</TableHead>
@@ -265,7 +264,7 @@ export default async function UnitsPage({
                 <TableBody>
                   {units.length === 0 ? (
                     <TableRow>
-                      <TableCell colSpan={5} className="text-center py-8">
+                      <TableCell colSpan={4} className="text-center py-8">
                         <div className="flex flex-col items-center gap-2">
                           <Building2 className="h-8 w-8 text-muted-foreground" />
                           <p className="text-muted-foreground">
@@ -278,41 +277,50 @@ export default async function UnitsPage({
                     units.map((unit) => (
                       <TableRow key={unit.id} className="group">
                         <TableCell>
-                          <div className="space-y-1">
-                            {unit.name}
-
-                            <UpsertUnitModal
-                              properties={propertyOptions}
-                              unit={{
-                                id: unit.id,
-                                name: unit.name,
-                                rentAmount: unit.rentAmount,
-                                propertyId: unit.propertyId,
-                              }}
-                            >
+                          <div className="flex flex-col gap-1">
+                            <div className="flex items-center gap-2">
+                              <span className="font-medium">{unit.name}</span>
+                              <UpsertUnitModal
+                                properties={propertyOptions}
+                                unit={{
+                                  id: unit.id,
+                                  name: unit.name,
+                                  rentAmount: unit.rentAmount,
+                                  propertyId: unit.propertyId,
+                                }}
+                              >
+                                <Button
+                                  variant="ghost"
+                                  size="icon"
+                                  className="h-4 w-4 p-0 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity"
+                                >
+                                  <Pencil className="h-3 w-3" />
+                                  <span className="sr-only">Edit unit</span>
+                                </Button>
+                              </UpsertUnitModal>
+                            </div>
+                            <div className="text-sm italic text-muted-foreground">
                               <Button
-                                variant="ghost"
-                                size="icon"
-                                className="p-0!"
+                                className="px-0 h-auto p-0"
+                                asChild
+                                variant={"link"}
                               >
-                                <Pencil className="size-3" />
-                                <span className="sr-only">Edit unit</span>
+                                <Link
+                                  href={{
+                                    pathname: "/properties",
+                                    query: {
+                                      q: unit.property,
+                                    },
+                                  }}
+                                  className="italic text-muted-foreground hover:text-primary"
+                                >
+                                  {unit.property}
+                                </Link>
                               </Button>
-                            </UpsertUnitModal>
-                          </div>
-                        </TableCell>
-                        <TableCell>
-                          <div className="">
-                            <Button className="px-0" asChild variant={"link"}>
-                              <Link
-                                href={`/properties/${unit.propertyId}` as any}
-                              >
-                                {unit.property}
-                              </Link>
-                            </Button>
-                            <p className=" flex items-center gap-1 text-xs text-muted-foreground">
-                              in {unit.propertyLocation}
-                            </p>
+                              <p className="flex items-center gap-1 text-xs text-muted-foreground mt-1">
+                                in {unit.propertyLocation}
+                              </p>
+                            </div>
                           </div>
                         </TableCell>
                         <TableCell>
@@ -328,7 +336,11 @@ export default async function UnitsPage({
                                   {unit.tenantName}
                                 </Link>
                               </Button>
-                              <Button className="text-muted-foreground border border-destructive/40" variant="ghost" size="sm">
+                              <Button
+                                className="text-muted-foreground border border-destructive/40"
+                                variant="ghost"
+                                size="sm"
+                              >
                                 <UserMinus className="h-3 w-3 mr-1" />
                                 Remove Tenant
                               </Button>

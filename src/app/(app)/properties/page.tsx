@@ -114,13 +114,13 @@ export default async function PropertiesPage() {
         <h2 className="text-3xl font-bold tracking-tight">Properties</h2>
         <div className="flex items-center space-x-2">
           <UpsertUnitModal
-              properties={properties.map((p) => ({ id: p.id, name: p.name }))}
-            >
-              <Button variant="outline">
-                <Plus className="mr-2 h-4 w-4" />
-                Add Unit
-              </Button>
-            </UpsertUnitModal>
+            properties={properties.map((p) => ({ id: p.id, name: p.name }))}
+          >
+            <Button variant="outline">
+              <Plus className="mr-2 h-4 w-4" />
+              Add Unit
+            </Button>
+          </UpsertUnitModal>
           <UpsertPropertyModal>
             <Button>
               <PlusCircle className="mr-2 h-4 w-4" />
@@ -200,8 +200,7 @@ export default async function PropertiesPage() {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Property</TableHead>
-                <TableHead>Location</TableHead>
+                <TableHead>Property & Location</TableHead>
                 <TableHead>Units</TableHead>
                 <TableHead>Occupancy</TableHead>
                 <TableHead>{format(now, "LLL")}. Revenue</TableHead>
@@ -220,17 +219,15 @@ export default async function PropertiesPage() {
                 return (
                   <TableRow key={property.id}>
                     <TableCell className="font-medium">
-                      <div className="space-y-1">
+                      <div className="flex flex-col gap-1">
                         <div className="flex items-center">
                           <Building2 className="mr-2 h-4 w-4" />
                           <p>{property.name}</p>
                         </div>
-                      </div>
-                    </TableCell>
-                    <TableCell>
-                      <div className="flex items-center text-sm">
-                        <MapPin className="mr-1 h-3 w-3" />
-                        {property.location}
+                        <div className="flex items-center text-sm italic text-muted-foreground">
+                          <MapPin className="mr-1 h-3 w-3" />
+                          {property.location}
+                        </div>
                       </div>
                     </TableCell>
                     <TableCell>
@@ -248,14 +245,20 @@ export default async function PropertiesPage() {
                     <TableCell>
                       <Button className="px-0" asChild variant={"link"}>
                         <Link
-                          href={`/properties/${property.id}/tenants` as any}
-                          className="block underline decoration-dotted underline-offset-4 text-foreground hover:text-primary transition-colors"
+                          href={{
+                            pathname:"/tenants",
+                            query:{
+                              q:property.name
+                            },
+
+                          }}
+                          className="flex flex-col items-start"
                         >
                           <div className="text-sm font-medium">
                             {occupancyRate}%
                           </div>
-                          <div className="text-xs">
-                            ({occupiedPropertyUnits} tenants)
+                          <div className="text-xs italic">
+                            {occupiedPropertyUnits} occupied
                           </div>
                         </Link>
                       </Button>

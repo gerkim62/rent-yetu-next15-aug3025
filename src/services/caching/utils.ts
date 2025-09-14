@@ -1,7 +1,7 @@
 import { Prisma } from "@/prisma.gen/client";
 import { revalidateTag } from "next/cache";
+import { GLOBAL_CACHE_TAG } from "./constants";
 
-const GLOBAL_CACHE_TAG = "cache" as const;
 
 type ModelName = keyof typeof Prisma.ModelName;
 type CacheTag = `cache${CacheSegments}`;

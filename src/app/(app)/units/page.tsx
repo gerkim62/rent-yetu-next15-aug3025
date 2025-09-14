@@ -44,6 +44,7 @@ import {
   UserMinus,
   Users,
 } from "lucide-react";
+import endTenancy from "@/features/tenants/actions/end-tenancy";
 
 // TODO: implement pagination, anr rent editing, and proper filtering
 export default async function UnitsPage({
@@ -109,6 +110,7 @@ export default async function UnitsPage({
       propertyLocation: u.property.location,
       tenantName: u.tenancies[0]?.tenant.name ?? null,
       tenantId: u.tenancies[0]?.tenant.id ?? null,
+      tenancyId:u.tenancies[0]?.id??null
     };
   });
 
@@ -323,7 +325,7 @@ export default async function UnitsPage({
                           </div>
                         </TableCell>
                         <TableCell>
-                          {unit.tenantName ? (
+                          {unit.tenancyId && unit.tenantName ? (
                             <div className="flex flex-col w-min items-start">
                               <Button className="px-0" asChild variant={"link"}>
                                 <Link
@@ -335,14 +337,22 @@ export default async function UnitsPage({
                                   {unit.tenantName}
                                 </Link>
                               </Button>
-                              <Button
+
+                              <ActionButton
                                 className="text-muted-foreground border border-destructive/40"
                                 variant="ghost"
                                 size="sm"
+                                requireAreYouSure
+                                areYouSureDescription="The tenant will be removed from this unit."
+                                action={endTenancy.bind(null, {
+                                  tenancyId: unit.tenancyId,
+                                })}
+                                yesText="Yes, remove"
+                              
                               >
                                 <UserMinus className="h-3 w-3 mr-1" />
                                 Remove Tenant
-                              </Button>
+                              </ActionButton>
                             </div>
                           ) : (
                             <div className="text-muted-foreground flex flex-col gap-2 w-min">

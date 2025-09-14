@@ -91,7 +91,7 @@ export const deleteProperty = actionClient
         return {
           success: false,
           message:
-            "Cannot delete property with existing related records (e.g., units). Please remove related records first.",
+            "Cannot delete property with existing related records (e.g., units).",
           logged: true,
         };
       }

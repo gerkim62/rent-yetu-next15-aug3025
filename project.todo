@@ -25,7 +25,7 @@ Rent Yetu - Property Management System
 ☐ Design maintenance requests table schema @database @medium
 ☐ Design expenses table schema @database @medium
 ☐ Design SMS history table schema @database @medium
-☐ Setup database relationships and constraints @database @medium
+✔ Setup database relationships and constraints @database @medium @done(25-09-15 01:56)
 
 ## Property Management +properties
 ✔ Create add/edit property form @properties @high @done(25-09-02 17:47)

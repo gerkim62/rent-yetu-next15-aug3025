@@ -236,7 +236,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         </SidebarMenu>
       </SidebarHeader>
 
-      <SidebarContent className="gap-0 overflow-x-hidden">
+      <SidebarContent className="gap-0 overflow-x-hidden scrollbar-thin">
         {/* Property Management */}
         <SidebarGroup className="py-4">
           <SidebarGroupLabel className="px-2 text-xs font-medium text-sidebar-foreground/70 uppercase tracking-wider">

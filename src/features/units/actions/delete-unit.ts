@@ -89,7 +89,7 @@ export const deleteUnit = actionClient
         return {
           success: false,
           message:
-            "Cannot delete unit with existing related records (e.g., active tenancies or payments). Remove related records first.",
+            "Cannot delete unit with existing related records (e.g., tenancies or payments).",
           logged: true,
         } as const;
       }

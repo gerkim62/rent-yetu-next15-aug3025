@@ -41,7 +41,7 @@ import { Loader2 } from "lucide-react";
 const schema = z.object({
   name: z.string().min(1, "Required"),
   phone: z.string().min(3, "Required"),
-  email: z.string().email().optional().or(z.literal("")),
+  email: z.email().optional().or(z.literal("")),
   unitId: z.number().int().positive(),
 });
 
@@ -63,7 +63,7 @@ export function UpsertTenantModal({
     defaultValues: { name: "", phone: "", email: "", unitId: units?.[0]?.id },
   });
 
-  const { execute, isExecuting } = useAction(addTenant, {
+  const { execute, isPending,  } = useAction(addTenant, {
     onSuccess: ({ data }) => {
       if (data?.success) {
         toast.success("Tenant created");
@@ -80,7 +80,7 @@ export function UpsertTenantModal({
   const onSubmit = (values: InputType) => execute(values);
 
   return (
-    <Credenza open={open} onOpenChange={(v) => !isExecuting && setOpen(v)}>
+    <Credenza open={open} onOpenChange={(v) => !isPending && setOpen(v)}>
       <CredenzaTrigger asChild>{children}</CredenzaTrigger>
       <CredenzaContent className="sm:max-w-[520px]">
         <CredenzaHeader>
@@ -97,7 +97,7 @@ export function UpsertTenantModal({
               <span className="sr-only">No vacant units available</span>
             </CredenzaBody>
             <CredenzaFooter>
-              <Button asChild disabled={isExecuting}>
+              <Button asChild disabled={isPending}>
                 <Link
                   href="/units"
                   aria-label="Go to units to manage or free a unit"
@@ -106,7 +106,7 @@ export function UpsertTenantModal({
                 </Link>
               </Button>
               <CredenzaClose asChild>
-                <Button type="button" variant="outline" disabled={isExecuting}>
+                <Button type="button" variant="outline" disabled={isPending}>
                   Close
                 </Button>
               </CredenzaClose>
@@ -125,7 +125,7 @@ export function UpsertTenantModal({
                         <FormLabel>Assign to Unit</FormLabel>
                         <FormControl>
                           <Select
-                            disabled={isExecuting}
+                            disabled={isPending}
                             value={
                               field.value !== undefined && field.value !== null
                                 ? String(field.value)
@@ -158,7 +158,7 @@ export function UpsertTenantModal({
                         <FormControl>
                           <Input
                             placeholder="Full name"
-                            disabled={isExecuting}
+                            disabled={isPending}
                             {...field}
                           />
                         </FormControl>
@@ -175,7 +175,7 @@ export function UpsertTenantModal({
                         <FormControl>
                           <Input
                             placeholder="Phone number"
-                            disabled={isExecuting}
+                            disabled={isPending}
                             {...field}
                           />
                         </FormControl>
@@ -192,7 +192,7 @@ export function UpsertTenantModal({
                         <FormControl>
                           <Input
                             placeholder="Email (optional)"
-                            disabled={isExecuting}
+                            disabled={isPending}
                             {...field}
                           />
                         </FormControl>
@@ -207,17 +207,17 @@ export function UpsertTenantModal({
                   <Button
                     type="button"
                     variant="outline"
-                    disabled={isExecuting}
+                    disabled={isPending}
                   >
                     Cancel
                   </Button>
                 </CredenzaClose>
                 <Button
                   type="submit"
-                  disabled={isExecuting || !form.watch("unitId")}
+                  disabled={isPending || !form.watch("unitId")}
                   className="min-w-[120px]"
                 >
-                  {isExecuting && (
+                  {isPending && (
                     <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                   )}
                   Save Tenant

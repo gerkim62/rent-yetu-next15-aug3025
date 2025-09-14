@@ -1,12 +1,17 @@
 model Rent {
     id Int @id @default(autoincrement())
 
+    // New one-to-many relation: each Rent belongs to exactly one Unit
+    unit   Unit @relation(fields: [unitId], references: [id])
+    unitId Int
+
     amount Float
     validFrom DateTime
     validUntil DateTime?
 
-    units Unit[]
-
     createdAt DateTime @default(now())
     updatedAt DateTime @updatedAt
+
+    @@unique([unitId, validFrom])
+    @@index([unitId, validFrom])
 }

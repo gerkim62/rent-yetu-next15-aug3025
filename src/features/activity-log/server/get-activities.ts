@@ -8,6 +8,7 @@ import { createPaginationMeta } from "@/features/shared/utils/pagination";
 import { after } from "next/server";
 import { logActivity } from "@/features/shared/helpers/logging";
 import { Prisma } from "@/prisma.gen/client";
+import { enrollToCaching } from "@/services/caching/utils";
 
 export const getActivities = actionClient
   .use(
@@ -56,14 +57,17 @@ export const getActivities = actionClient
     const { page, limit, status, entity, userId } = parsedInput;
     const skip = (page - 1) * limit;
 
+    // ("use cache");
+    // enrollToCaching({
+    //   model: "Activity",
+    //   orgId: ctx.organization.organizationId,
+    // });
     try {
       const whereClause = {
         organizationId: ctx.organization.organizationId,
         ...(status && { status }),
         ...(entity && { entity }),
         ...(userId && { userId }),
-      
-        
       } satisfies Prisma.ActivityWhereInput;
 
       console.log(whereClause, "during where clause get activities");
@@ -80,7 +84,6 @@ export const getActivities = actionClient
                 image: true,
               },
             },
-            
           },
           orderBy: {
             createdAt: "desc",

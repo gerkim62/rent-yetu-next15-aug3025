@@ -5,6 +5,7 @@ import { prisma } from "@/lib/prisma";
 import actionClient from "@/lib/safe-action";
 import { authorize } from "@/lib/safe-action/middlewares";
 import { Prisma, Unit } from "@/prisma.gen/client";
+import { purgeCache } from "@/services/caching/utils";
 import { after } from "next/server";
 import z from "zod";
 
@@ -119,6 +120,19 @@ export const deleteUnit = actionClient
         metadata: deleted,
       });
     });
+
+    purgeCache([
+      {
+        model: "Unit",
+        orgId: ctx.organization.organizationId,
+        id: deleted.id,
+      },
+      {
+        model: "Property",
+        id: deleted.propertyId,
+        orgId: ctx.organization.organizationId,
+      },
+    ]);
 
     return {
       success: true,

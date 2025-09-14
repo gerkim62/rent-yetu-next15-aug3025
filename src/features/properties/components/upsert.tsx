@@ -77,41 +77,47 @@ export function UpsertPropertyModal({
   const isEditing = !!property;
 
   // Set up actions
-  const { execute: executeAddProperty, isExecuting: isAdding } = useAction(
-    addProperty,
-    {
-      onSuccess: ({ data }) => {
-        if (data?.success && data.payload) {
-          setOpen(false);
-          form.reset();
-          toast.success("Property added successfully");
-        } else {
-          toast.error(data?.message || "Failed to add property");
-        }
-      },
-      onError: ({ error }) => {
-        toast.error(error.serverError || "An unexpected error occurred");
-      },
-    }
-  );
+  const {
+    execute: executeAddProperty,
+    isExecuting: isAdding,
+    isTransitioning: isAddPropertyTransitioning,
+  } = useAction(addProperty, {
+    onSuccess: ({ data }) => {
+      if (data?.success && data.payload) {
+        setOpen(false);
+        form.reset();
+        toast.success("Property added successfully");
+      } else {
+        toast.error(data?.message || "Failed to add property");
+      }
+    },
+    onError: ({ error }) => {
+      toast.error(error.serverError || "An unexpected error occurred");
+    },
+  });
 
-  const { execute: executeEditProperty, isExecuting: isEditingProperty } =
-    useAction(editProperty, {
-      onSuccess: ({ data }) => {
-        if (data?.success && data.payload) {
-          setOpen(false);
-          form.reset();
-          toast.success("Property updated successfully");
-        } else {
-          toast.error(data?.message || "Failed to update property");
-        }
-      },
-      onError: ({ error }) => {
-        toast.error(error.serverError || "An unexpected error occurred");
-      },
-    });
+  const {
+    execute: executeEditProperty,
+    isExecuting: isEditingProperty,
+    isTransitioning: isEditPropertyTransitioning,
+  } = useAction(editProperty, {
+    onSuccess: ({ data }) => {
+      if (data?.success && data.payload) {
+        setOpen(false);
+        form.reset();
+        toast.success("Property updated successfully");
+      } else {
+        toast.error(data?.message || "Failed to update property");
+      }
+    },
+    onError: ({ error }) => {
+      toast.error(error.serverError || "An unexpected error occurred");
+    },
+  });
 
-  const isLoading = isAdding || isEditingProperty;
+  const isTransitioning =
+  isAddPropertyTransitioning || isEditPropertyTransitioning;
+  const isLoading = isAdding || isEditingProperty || isTransitioning
 
   // Reset form when property changes or modal opens
   React.useEffect(() => {
@@ -125,7 +131,6 @@ export function UpsertPropertyModal({
   }, [property, open, form]);
 
   const onSubmit = async (data: UpsertPropertyInput) => {
-
     if (isEditing && property?.id) {
       executeEditProperty({
         id: property.id,
@@ -192,8 +197,6 @@ export function UpsertPropertyModal({
                     </FormItem>
                   )}
                 />
-
-             
               </div>
             </CredenzaBody>
 

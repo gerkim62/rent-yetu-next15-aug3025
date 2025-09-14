@@ -1,10 +1,11 @@
+import { logActivity } from "@/features/shared/helpers/logging";
+import { prisma } from "@/lib/prisma";
 import actionClient from "@/lib/safe-action";
 import { authorize } from "@/lib/safe-action/middlewares";
-import "server-only";
-import { prisma } from "@/lib/prisma";
-import { after } from "next/server";
-import { logActivity } from "@/features/shared/helpers/logging";
+import { enrollToCaching } from "@/services/caching/utils";
 import { endOfMonth, startOfMonth } from "date-fns";
+import { after } from "next/server";
+import "server-only";
 
 export const getProperties = actionClient
   .use(
@@ -51,47 +52,10 @@ export const getProperties = actionClient
 
     try {
       const now = new Date();
-      const properties = await prisma.property.findMany({
-        where: {
-          organizationId: ctx.organization.organizationId,
-        },
-        select: {
-          id: true,
-          name: true,
-          location: true,
-          createdAt: true,
-          _count: {
-            select: {
-              units: true,
-            },
-          },
-          units: {
-            select: {
-              id: true,
-              tenancies: {
-                where: {
-                  removedAt: null,
-                },
-                select: {
-                  id: true,
-                  transactions: {
-                    where: {
-                      paidAt: {
-                        gte: startOfMonth(now),
-                        lte: endOfMonth(now),
-                      },
-                    },
-                    select: {
-                      amount: true,
-                    },
-                  },
-                },
-              },
-            },
-          },
-        },
+      const properties = await fetchPropertiesWithCaching({
+        now,
+        organizationId: ctx.organization.organizationId,
       });
-
       // Transform into UI-ready format
       const formatted = properties.map((p) => {
         const totalUnits = p._count.units;
@@ -104,7 +68,8 @@ export const getProperties = actionClient
             sum +
             u.tenancies.reduce(
               (tSum, t) =>
-                tSum + t.transactions.reduce((pSum, pay) => pSum + pay.amount, 0),
+                tSum +
+                t.transactions.reduce((pSum, pay) => pSum + pay.amount, 0),
               0
             ),
           0
@@ -161,3 +126,57 @@ export const getProperties = actionClient
       };
     }
   });
+
+async function fetchPropertiesWithCaching({
+  organizationId,
+  now,
+}: {
+  organizationId: string;
+  now: Date;
+}) {
+  "use cache";
+  enrollToCaching({
+    model: "Property",
+    orgId: organizationId,
+  });
+  return await prisma.property.findMany({
+    where: {
+      organizationId,
+    },
+    select: {
+      id: true,
+      name: true,
+      location: true,
+      createdAt: true,
+      _count: {
+        select: {
+          units: true,
+        },
+      },
+      units: {
+        select: {
+          id: true,
+          tenancies: {
+            where: {
+              removedAt: null,
+            },
+            select: {
+              id: true,
+              transactions: {
+                where: {
+                  paidAt: {
+                    gte: startOfMonth(now),
+                    lte: endOfMonth(now),
+                  },
+                },
+                select: {
+                  amount: true,
+                },
+              },
+            },
+          },
+        },
+      },
+    },
+  });
+}

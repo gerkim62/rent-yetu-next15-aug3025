@@ -7,6 +7,7 @@ import { authorize } from "@/lib/safe-action/middlewares";
 import { Prisma, Property } from "@/prisma.gen/client";
 import { after } from "next/server";
 import { addPropertySchema } from "../schemas/add-property";
+import { purgeCache } from "@/services/caching/utils";
 
 export const addProperty = actionClient
   .use(
@@ -16,6 +17,9 @@ export const addProperty = actionClient
   )
   .inputSchema(addPropertySchema)
   .action(async ({ parsedInput, ctx }) => {
+
+    
+
     if (!ctx.permitted) {
       after(async () => {
         await logActivity({
@@ -107,6 +111,12 @@ export const addProperty = actionClient
         userId: ctx.organization?.userId || null,
       });
     });
+
+    purgeCache({
+      model:"Property",
+      id:property.id,
+      orgId:ctx.organization.organizationId
+    })
 
     return {
       success: true,

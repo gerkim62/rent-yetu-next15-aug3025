@@ -7,6 +7,7 @@ import { after } from "next/server";
 import { logActivity } from "@/features/shared/helpers/logging";
 import { diffObjects } from "@/lib/diff";
 import { prisma } from "@/lib/prisma";
+import { purgeCache } from "@/services/caching/utils";
 
 export const editProperty = actionClient
   .use(
@@ -133,6 +134,12 @@ export const editProperty = actionClient
         organizationId: ctx.organization?.organizationId || null,
         userId: ctx.organization?.userId || null,
       });
+    });
+
+    purgeCache({
+      model: "Property",
+      id: property.id, orgId:ctx.organization.organizationId
+  
     });
 
     return {

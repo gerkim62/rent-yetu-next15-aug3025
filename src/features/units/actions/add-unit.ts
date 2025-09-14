@@ -7,6 +7,7 @@ import { logActivity } from "@/features/shared/helpers/logging";
 import { prisma } from "@/lib/prisma";
 import { Prisma, Unit } from "@/prisma.gen/client";
 import { z } from "zod";
+import { purgeCache } from "@/services/caching/utils";
 
 const addUnitSchema = z.object({
   name: z.string().min(1, "Unit name is required").max(100),
@@ -136,6 +137,20 @@ export const addUnit = actionClient
         userId: ctx.organization?.userId || null,
       });
     });
+
+    
+    purgeCache([
+      {
+        model: "Unit",
+        orgId: ctx.organization.organizationId,
+        id: unit.id,
+      },
+      {
+        model: "Property",
+        id: unit.propertyId,
+        orgId: ctx.organization.organizationId,
+      },
+    ]);
 
     return {
       success: true,

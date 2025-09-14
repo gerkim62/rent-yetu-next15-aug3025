@@ -8,6 +8,7 @@ import { diffObjects } from "@/lib/diff";
 import { prisma } from "@/lib/prisma";
 import { Prisma, Unit } from "@/prisma.gen/client";
 import { z } from "zod";
+import { purgeCache } from "@/services/caching/utils";
 
 const editUnitSchema = z.object({
   id: z.number().int(),
@@ -146,6 +147,20 @@ export const editUnit = actionClient
           userId: ctx.organization?.userId || null,
         });
       });
+
+      
+          purgeCache([
+            {
+              model: "Unit",
+              orgId: ctx.organization.organizationId,
+              id: updated.id,
+            },
+            {
+              model: "Property",
+              id: updated.propertyId,
+              orgId: ctx.organization.organizationId,
+            },
+          ]);
 
       return {
         success: true,

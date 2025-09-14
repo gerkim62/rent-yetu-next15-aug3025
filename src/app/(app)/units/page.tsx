@@ -27,7 +27,7 @@ import {
 } from "@/components/ui/select";
 import { UpsertUnitModal } from "@/features/units/components/upsert";
 import { loadUnitsSearchParams } from "@/features/units/search-params";
-import { deleteUnit } from "@/features/units/server/delete-unit";
+import { deleteUnit } from "@/features/units/actions/delete-unit";
 import { getUnits } from "@/features/units/server/get-units";
 import { formatCurrency } from "@/lib/format";
 import {

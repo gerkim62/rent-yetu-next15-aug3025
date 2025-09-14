@@ -17,6 +17,8 @@ import {
   Settings,
   Users,
   Plus,
+  Percent,
+  DollarSign,
 } from "lucide-react";
 import {
   Sidebar,
@@ -60,25 +62,17 @@ interface NavigationSubItem {
 
 // Property management items
 const propertyNavigation: NavigationItem[] = [
-  {
-    title: "Properties",
-    icon: Building2,
-    items: [
-      { title: "All Properties", url: "/properties", icon: Building2 },
-      { title: "Units", url: "/units", icon: Home },
-    ],
-  },
-  {
-    title: "Tenants",
-    icon: Users,
-    items: [{ title: "All Tenants", url: "/tenants" }],
-  },
+  { title: "Properties", url: "/properties", icon: Building2 },
+  { title: "Units", url: "/units", icon: Home },
+  { title: "Tenants", url: "/tenants", icon: Users },
 ];
 
 // Financial management items
 const financialNavigation: NavigationItem[] = [
   { title: "Payments", url: "/payments", icon: CreditCard },
   { title: "Expenses", url: "/expenses", icon: Receipt },
+  { title: "Rent Discounts", url: "/discounts", icon: Percent },
+  { title: "Update Rent", url: "/rent-pricing", icon: DollarSign },
   { title: "Reports", url: "/reports", icon: BarChart3 },
 ];
 

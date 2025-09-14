@@ -72,7 +72,7 @@ const financialNavigation: NavigationItem[] = [
   { title: "Payments", url: "/payments", icon: CreditCard },
   { title: "Expenses", url: "/expenses", icon: Receipt },
   { title: "Rent Discounts", url: "/discounts", icon: Percent },
-  { title: "Update Rent", url: "/rent-pricing", icon: DollarSign },
+  { title: "Update Rent", url: "/rent", icon: DollarSign },
   { title: "Reports", url: "/reports", icon: BarChart3 },
 ];
 

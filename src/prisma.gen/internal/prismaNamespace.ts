@@ -400,6 +400,7 @@ type FieldRefInputType<Model, FieldType> = Model extends never ? never : FieldRe
 
 export const ModelName = {
   Activity: 'Activity',
+  Alert: 'Alert',
   AttributeDefinition: 'AttributeDefinition',
   AttributeValue: 'AttributeValue',
   Property: 'Property',
@@ -411,6 +412,7 @@ export const ModelName = {
   Organization: 'Organization',
   Member: 'Member',
   Invitation: 'Invitation',
+  ShortenedURL: 'ShortenedURL',
   Tenancy: 'Tenancy',
   Tenant: 'Tenant',
   Transaction: 'Transaction',
@@ -430,7 +432,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "activity" | "attributeDefinition" | "attributeValue" | "property" | "rent" | "user" | "session" | "account" | "verification" | "organization" | "member" | "invitation" | "tenancy" | "tenant" | "transaction" | "unit"
+    modelProps: "activity" | "alert" | "attributeDefinition" | "attributeValue" | "property" | "rent" | "user" | "session" | "account" | "verification" | "organization" | "member" | "invitation" | "shortenedURL" | "tenancy" | "tenant" | "transaction" | "unit"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -505,6 +507,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.ActivityCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.ActivityCountAggregateOutputType> | number
+        }
+      }
+    }
+    Alert: {
+      payload: Prisma.$AlertPayload<ExtArgs>
+      fields: Prisma.AlertFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.AlertFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AlertPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.AlertFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AlertPayload>
+        }
+        findFirst: {
+          args: Prisma.AlertFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AlertPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.AlertFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AlertPayload>
+        }
+        findMany: {
+          args: Prisma.AlertFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AlertPayload>[]
+        }
+        create: {
+          args: Prisma.AlertCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AlertPayload>
+        }
+        createMany: {
+          args: Prisma.AlertCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.AlertCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AlertPayload>[]
+        }
+        delete: {
+          args: Prisma.AlertDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AlertPayload>
+        }
+        update: {
+          args: Prisma.AlertUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AlertPayload>
+        }
+        deleteMany: {
+          args: Prisma.AlertDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.AlertUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.AlertUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AlertPayload>[]
+        }
+        upsert: {
+          args: Prisma.AlertUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AlertPayload>
+        }
+        aggregate: {
+          args: Prisma.AlertAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateAlert>
+        }
+        groupBy: {
+          args: Prisma.AlertGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AlertGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.AlertCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AlertCountAggregateOutputType> | number
         }
       }
     }
@@ -1322,6 +1398,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    ShortenedURL: {
+      payload: Prisma.$ShortenedURLPayload<ExtArgs>
+      fields: Prisma.ShortenedURLFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ShortenedURLFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ShortenedURLPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ShortenedURLFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ShortenedURLPayload>
+        }
+        findFirst: {
+          args: Prisma.ShortenedURLFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ShortenedURLPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ShortenedURLFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ShortenedURLPayload>
+        }
+        findMany: {
+          args: Prisma.ShortenedURLFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ShortenedURLPayload>[]
+        }
+        create: {
+          args: Prisma.ShortenedURLCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ShortenedURLPayload>
+        }
+        createMany: {
+          args: Prisma.ShortenedURLCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.ShortenedURLCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ShortenedURLPayload>[]
+        }
+        delete: {
+          args: Prisma.ShortenedURLDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ShortenedURLPayload>
+        }
+        update: {
+          args: Prisma.ShortenedURLUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ShortenedURLPayload>
+        }
+        deleteMany: {
+          args: Prisma.ShortenedURLDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ShortenedURLUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ShortenedURLUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ShortenedURLPayload>[]
+        }
+        upsert: {
+          args: Prisma.ShortenedURLUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ShortenedURLPayload>
+        }
+        aggregate: {
+          args: Prisma.ShortenedURLAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateShortenedURL>
+        }
+        groupBy: {
+          args: Prisma.ShortenedURLGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ShortenedURLGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ShortenedURLCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ShortenedURLCountAggregateOutputType> | number
+        }
+      }
+    }
     Tenancy: {
       payload: Prisma.$TenancyPayload<ExtArgs>
       fields: Prisma.TenancyFieldRefs
@@ -1681,13 +1831,27 @@ export const RelationLoadStrategy = {
 export type RelationLoadStrategy = (typeof RelationLoadStrategy)[keyof typeof RelationLoadStrategy]
 
 
+export const AlertScalarFieldEnum = {
+  id: 'id',
+  message: 'message',
+  sentAt: 'sentAt',
+  deliveredAt: 'deliveredAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type AlertScalarFieldEnum = (typeof AlertScalarFieldEnum)[keyof typeof AlertScalarFieldEnum]
+
+
 export const AttributeDefinitionScalarFieldEnum = {
   id: 'id',
   name: 'name',
   required: 'required',
   description: 'description',
   active: 'active',
-  organizationId: 'organizationId'
+  organizationId: 'organizationId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
 } as const
 
 export type AttributeDefinitionScalarFieldEnum = (typeof AttributeDefinitionScalarFieldEnum)[keyof typeof AttributeDefinitionScalarFieldEnum]
@@ -1697,7 +1861,9 @@ export const AttributeValueScalarFieldEnum = {
   id: 'id',
   value: 'value',
   tenantId: 'tenantId',
-  attributeId: 'attributeId'
+  attributeId: 'attributeId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
 } as const
 
 export type AttributeValueScalarFieldEnum = (typeof AttributeValueScalarFieldEnum)[keyof typeof AttributeValueScalarFieldEnum]
@@ -1717,6 +1883,7 @@ export type PropertyScalarFieldEnum = (typeof PropertyScalarFieldEnum)[keyof typ
 
 export const RentScalarFieldEnum = {
   id: 'id',
+  unitId: 'unitId',
   amount: 'amount',
   validFrom: 'validFrom',
   validUntil: 'validUntil',
@@ -1820,6 +1987,16 @@ export const InvitationScalarFieldEnum = {
 } as const
 
 export type InvitationScalarFieldEnum = (typeof InvitationScalarFieldEnum)[keyof typeof InvitationScalarFieldEnum]
+
+
+export const ShortenedURLScalarFieldEnum = {
+  id: 'id',
+  url: 'url',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ShortenedURLScalarFieldEnum = (typeof ShortenedURLScalarFieldEnum)[keyof typeof ShortenedURLScalarFieldEnum]
 
 
 export const TenancyScalarFieldEnum = {
@@ -2123,6 +2300,7 @@ export interface PrismaClientOptions {
 }
 export type GlobalOmitConfig = {
   activity?: Prisma.ActivityOmit
+  alert?: Prisma.AlertOmit
   attributeDefinition?: Prisma.AttributeDefinitionOmit
   attributeValue?: Prisma.AttributeValueOmit
   property?: Prisma.PropertyOmit
@@ -2134,6 +2312,7 @@ export type GlobalOmitConfig = {
   organization?: Prisma.OrganizationOmit
   member?: Prisma.MemberOmit
   invitation?: Prisma.InvitationOmit
+  shortenedURL?: Prisma.ShortenedURLOmit
   tenancy?: Prisma.TenancyOmit
   tenant?: Prisma.TenantOmit
   transaction?: Prisma.TransactionOmit

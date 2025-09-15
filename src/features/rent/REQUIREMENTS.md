@@ -54,7 +54,8 @@ NOTE: Schema updated to one-to-many (each rent entry is for exactly one unit). B
 
 ## Core Concepts
 
-- A `Rent` record with multiple linked units represents a synchronized rent change applied to those units.
+- Each `Rent` record belongs to exactly one unit (one-to-many relationship).
+- Bulk scheduling creates multiple `Rent` records (one per unit) with the same amount and effective date.
 - Historical chain: Ordering by `validFrom` ascending per unit.
 - Active rent at date D: last rent where `validFrom <= D` and (`validUntil IS NULL OR validUntil > D`). (UI may need computed logic; not persisted.)
 - When scheduling a new future rent for selected units, we do NOT retroactively set `validUntil` on previous entries automatically in this phase (unless easy). We will optionally (configurable) close previous record's `validUntil` to (new.validFrom) for cleaner timeline. (Flag: `closePrevious` default true.)
@@ -65,8 +66,8 @@ NOTE: Schema updated to one-to-many (each rent entry is for exactly one unit). B
 
 - Navigate to /rent page.
 - Default property selector (if multiple properties; else auto-selected).
-- Table: columns [Units (badge count or single name), Amount, Effective From, Effective Until (derived or explicit), Applied Units (#), Created At, Actions].
-- Expand row / click to view unit breakdown (list of unit names) in a popover or drawer.
+- Table: columns [Unit Name, Amount, Effective From, Effective Until (derived or explicit), Created At, Actions].
+- Filter by property (required selector at top).
 - Inline edit icon only for historical rows (validFrom < now()).
 
 ### 2. Schedule Rent Change (Bulk)

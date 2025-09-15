@@ -38,6 +38,8 @@ export type AttributeValueMinAggregateOutputType = {
   value: string | null
   tenantId: number | null
   attributeId: string | null
+  createdAt: Date | null
+  updatedAt: Date | null
 }
 
 export type AttributeValueMaxAggregateOutputType = {
@@ -45,6 +47,8 @@ export type AttributeValueMaxAggregateOutputType = {
   value: string | null
   tenantId: number | null
   attributeId: string | null
+  createdAt: Date | null
+  updatedAt: Date | null
 }
 
 export type AttributeValueCountAggregateOutputType = {
@@ -52,6 +56,8 @@ export type AttributeValueCountAggregateOutputType = {
   value: number
   tenantId: number
   attributeId: number
+  createdAt: number
+  updatedAt: number
   _all: number
 }
 
@@ -69,6 +75,8 @@ export type AttributeValueMinAggregateInputType = {
   value?: true | runtime.Types.Skip
   tenantId?: true | runtime.Types.Skip
   attributeId?: true | runtime.Types.Skip
+  createdAt?: true | runtime.Types.Skip
+  updatedAt?: true | runtime.Types.Skip
 }
 
 export type AttributeValueMaxAggregateInputType = {
@@ -76,6 +84,8 @@ export type AttributeValueMaxAggregateInputType = {
   value?: true | runtime.Types.Skip
   tenantId?: true | runtime.Types.Skip
   attributeId?: true | runtime.Types.Skip
+  createdAt?: true | runtime.Types.Skip
+  updatedAt?: true | runtime.Types.Skip
 }
 
 export type AttributeValueCountAggregateInputType = {
@@ -83,6 +93,8 @@ export type AttributeValueCountAggregateInputType = {
   value?: true | runtime.Types.Skip
   tenantId?: true | runtime.Types.Skip
   attributeId?: true | runtime.Types.Skip
+  createdAt?: true | runtime.Types.Skip
+  updatedAt?: true | runtime.Types.Skip
   _all?: true | runtime.Types.Skip
 }
 
@@ -177,6 +189,8 @@ export type AttributeValueGroupByOutputType = {
   value: string
   tenantId: number
   attributeId: string
+  createdAt: Date
+  updatedAt: Date
   _count: AttributeValueCountAggregateOutputType | null
   _avg: AttributeValueAvgAggregateOutputType | null
   _sum: AttributeValueSumAggregateOutputType | null
@@ -207,6 +221,8 @@ export type AttributeValueWhereInput = {
   value?: Prisma.StringFilter<"AttributeValue"> | string | runtime.Types.Skip
   tenantId?: Prisma.IntFilter<"AttributeValue"> | number | runtime.Types.Skip
   attributeId?: Prisma.StringFilter<"AttributeValue"> | string | runtime.Types.Skip
+  createdAt?: Prisma.DateTimeFilter<"AttributeValue"> | Date | string | runtime.Types.Skip
+  updatedAt?: Prisma.DateTimeFilter<"AttributeValue"> | Date | string | runtime.Types.Skip
   tenant?: Prisma.XOR<Prisma.TenantScalarRelationFilter, Prisma.TenantWhereInput> | runtime.Types.Skip
   attribute?: Prisma.XOR<Prisma.AttributeDefinitionScalarRelationFilter, Prisma.AttributeDefinitionWhereInput> | runtime.Types.Skip
 }
@@ -216,6 +232,8 @@ export type AttributeValueOrderByWithRelationInput = {
   value?: Prisma.SortOrder | runtime.Types.Skip
   tenantId?: Prisma.SortOrder | runtime.Types.Skip
   attributeId?: Prisma.SortOrder | runtime.Types.Skip
+  createdAt?: Prisma.SortOrder | runtime.Types.Skip
+  updatedAt?: Prisma.SortOrder | runtime.Types.Skip
   tenant?: Prisma.TenantOrderByWithRelationInput | runtime.Types.Skip
   attribute?: Prisma.AttributeDefinitionOrderByWithRelationInput | runtime.Types.Skip
 }
@@ -228,6 +246,8 @@ export type AttributeValueWhereUniqueInput = Prisma.AtLeast<{
   value?: Prisma.StringFilter<"AttributeValue"> | string | runtime.Types.Skip
   tenantId?: Prisma.IntFilter<"AttributeValue"> | number | runtime.Types.Skip
   attributeId?: Prisma.StringFilter<"AttributeValue"> | string | runtime.Types.Skip
+  createdAt?: Prisma.DateTimeFilter<"AttributeValue"> | Date | string | runtime.Types.Skip
+  updatedAt?: Prisma.DateTimeFilter<"AttributeValue"> | Date | string | runtime.Types.Skip
   tenant?: Prisma.XOR<Prisma.TenantScalarRelationFilter, Prisma.TenantWhereInput> | runtime.Types.Skip
   attribute?: Prisma.XOR<Prisma.AttributeDefinitionScalarRelationFilter, Prisma.AttributeDefinitionWhereInput> | runtime.Types.Skip
 }, "id">
@@ -237,6 +257,8 @@ export type AttributeValueOrderByWithAggregationInput = {
   value?: Prisma.SortOrder | runtime.Types.Skip
   tenantId?: Prisma.SortOrder | runtime.Types.Skip
   attributeId?: Prisma.SortOrder | runtime.Types.Skip
+  createdAt?: Prisma.SortOrder | runtime.Types.Skip
+  updatedAt?: Prisma.SortOrder | runtime.Types.Skip
   _count?: Prisma.AttributeValueCountOrderByAggregateInput | runtime.Types.Skip
   _avg?: Prisma.AttributeValueAvgOrderByAggregateInput | runtime.Types.Skip
   _max?: Prisma.AttributeValueMaxOrderByAggregateInput | runtime.Types.Skip
@@ -252,11 +274,15 @@ export type AttributeValueScalarWhereWithAggregatesInput = {
   value?: Prisma.StringWithAggregatesFilter<"AttributeValue"> | string | runtime.Types.Skip
   tenantId?: Prisma.IntWithAggregatesFilter<"AttributeValue"> | number | runtime.Types.Skip
   attributeId?: Prisma.StringWithAggregatesFilter<"AttributeValue"> | string | runtime.Types.Skip
+  createdAt?: Prisma.DateTimeWithAggregatesFilter<"AttributeValue"> | Date | string | runtime.Types.Skip
+  updatedAt?: Prisma.DateTimeWithAggregatesFilter<"AttributeValue"> | Date | string | runtime.Types.Skip
 }
 
 export type AttributeValueCreateInput = {
   id?: string | runtime.Types.Skip
   value: string
+  createdAt?: Date | string | runtime.Types.Skip
+  updatedAt?: Date | string | runtime.Types.Skip
   tenant: Prisma.TenantCreateNestedOneWithoutAttributesInput
   attribute: Prisma.AttributeDefinitionCreateNestedOneWithoutValuesInput
 }
@@ -266,11 +292,15 @@ export type AttributeValueUncheckedCreateInput = {
   value: string
   tenantId: number
   attributeId: string
+  createdAt?: Date | string | runtime.Types.Skip
+  updatedAt?: Date | string | runtime.Types.Skip
 }
 
 export type AttributeValueUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string | runtime.Types.Skip
   value?: Prisma.StringFieldUpdateOperationsInput | string | runtime.Types.Skip
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string | runtime.Types.Skip
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string | runtime.Types.Skip
   tenant?: Prisma.TenantUpdateOneRequiredWithoutAttributesNestedInput | runtime.Types.Skip
   attribute?: Prisma.AttributeDefinitionUpdateOneRequiredWithoutValuesNestedInput | runtime.Types.Skip
 }
@@ -280,6 +310,8 @@ export type AttributeValueUncheckedUpdateInput = {
   value?: Prisma.StringFieldUpdateOperationsInput | string | runtime.Types.Skip
   tenantId?: Prisma.IntFieldUpdateOperationsInput | number | runtime.Types.Skip
   attributeId?: Prisma.StringFieldUpdateOperationsInput | string | runtime.Types.Skip
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string | runtime.Types.Skip
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string | runtime.Types.Skip
 }
 
 export type AttributeValueCreateManyInput = {
@@ -287,11 +319,15 @@ export type AttributeValueCreateManyInput = {
   value: string
   tenantId: number
   attributeId: string
+  createdAt?: Date | string | runtime.Types.Skip
+  updatedAt?: Date | string | runtime.Types.Skip
 }
 
 export type AttributeValueUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string | runtime.Types.Skip
   value?: Prisma.StringFieldUpdateOperationsInput | string | runtime.Types.Skip
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string | runtime.Types.Skip
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string | runtime.Types.Skip
 }
 
 export type AttributeValueUncheckedUpdateManyInput = {
@@ -299,6 +335,8 @@ export type AttributeValueUncheckedUpdateManyInput = {
   value?: Prisma.StringFieldUpdateOperationsInput | string | runtime.Types.Skip
   tenantId?: Prisma.IntFieldUpdateOperationsInput | number | runtime.Types.Skip
   attributeId?: Prisma.StringFieldUpdateOperationsInput | string | runtime.Types.Skip
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string | runtime.Types.Skip
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string | runtime.Types.Skip
 }
 
 export type AttributeValueListRelationFilter = {
@@ -316,6 +354,8 @@ export type AttributeValueCountOrderByAggregateInput = {
   value?: Prisma.SortOrder | runtime.Types.Skip
   tenantId?: Prisma.SortOrder | runtime.Types.Skip
   attributeId?: Prisma.SortOrder | runtime.Types.Skip
+  createdAt?: Prisma.SortOrder | runtime.Types.Skip
+  updatedAt?: Prisma.SortOrder | runtime.Types.Skip
 }
 
 export type AttributeValueAvgOrderByAggregateInput = {
@@ -327,6 +367,8 @@ export type AttributeValueMaxOrderByAggregateInput = {
   value?: Prisma.SortOrder | runtime.Types.Skip
   tenantId?: Prisma.SortOrder | runtime.Types.Skip
   attributeId?: Prisma.SortOrder | runtime.Types.Skip
+  createdAt?: Prisma.SortOrder | runtime.Types.Skip
+  updatedAt?: Prisma.SortOrder | runtime.Types.Skip
 }
 
 export type AttributeValueMinOrderByAggregateInput = {
@@ -334,6 +376,8 @@ export type AttributeValueMinOrderByAggregateInput = {
   value?: Prisma.SortOrder | runtime.Types.Skip
   tenantId?: Prisma.SortOrder | runtime.Types.Skip
   attributeId?: Prisma.SortOrder | runtime.Types.Skip
+  createdAt?: Prisma.SortOrder | runtime.Types.Skip
+  updatedAt?: Prisma.SortOrder | runtime.Types.Skip
 }
 
 export type AttributeValueSumOrderByAggregateInput = {
@@ -427,6 +471,8 @@ export type AttributeValueUncheckedUpdateManyWithoutTenantNestedInput = {
 export type AttributeValueCreateWithoutAttributeInput = {
   id?: string | runtime.Types.Skip
   value: string
+  createdAt?: Date | string | runtime.Types.Skip
+  updatedAt?: Date | string | runtime.Types.Skip
   tenant: Prisma.TenantCreateNestedOneWithoutAttributesInput
 }
 
@@ -434,6 +480,8 @@ export type AttributeValueUncheckedCreateWithoutAttributeInput = {
   id?: string | runtime.Types.Skip
   value: string
   tenantId: number
+  createdAt?: Date | string | runtime.Types.Skip
+  updatedAt?: Date | string | runtime.Types.Skip
 }
 
 export type AttributeValueCreateOrConnectWithoutAttributeInput = {
@@ -470,11 +518,15 @@ export type AttributeValueScalarWhereInput = {
   value?: Prisma.StringFilter<"AttributeValue"> | string | runtime.Types.Skip
   tenantId?: Prisma.IntFilter<"AttributeValue"> | number | runtime.Types.Skip
   attributeId?: Prisma.StringFilter<"AttributeValue"> | string | runtime.Types.Skip
+  createdAt?: Prisma.DateTimeFilter<"AttributeValue"> | Date | string | runtime.Types.Skip
+  updatedAt?: Prisma.DateTimeFilter<"AttributeValue"> | Date | string | runtime.Types.Skip
 }
 
 export type AttributeValueCreateWithoutTenantInput = {
   id?: string | runtime.Types.Skip
   value: string
+  createdAt?: Date | string | runtime.Types.Skip
+  updatedAt?: Date | string | runtime.Types.Skip
   attribute: Prisma.AttributeDefinitionCreateNestedOneWithoutValuesInput
 }
 
@@ -482,6 +534,8 @@ export type AttributeValueUncheckedCreateWithoutTenantInput = {
   id?: string | runtime.Types.Skip
   value: string
   attributeId: string
+  createdAt?: Date | string | runtime.Types.Skip
+  updatedAt?: Date | string | runtime.Types.Skip
 }
 
 export type AttributeValueCreateOrConnectWithoutTenantInput = {
@@ -514,11 +568,15 @@ export type AttributeValueCreateManyAttributeInput = {
   id?: string | runtime.Types.Skip
   value: string
   tenantId: number
+  createdAt?: Date | string | runtime.Types.Skip
+  updatedAt?: Date | string | runtime.Types.Skip
 }
 
 export type AttributeValueUpdateWithoutAttributeInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string | runtime.Types.Skip
   value?: Prisma.StringFieldUpdateOperationsInput | string | runtime.Types.Skip
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string | runtime.Types.Skip
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string | runtime.Types.Skip
   tenant?: Prisma.TenantUpdateOneRequiredWithoutAttributesNestedInput | runtime.Types.Skip
 }
 
@@ -526,23 +584,31 @@ export type AttributeValueUncheckedUpdateWithoutAttributeInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string | runtime.Types.Skip
   value?: Prisma.StringFieldUpdateOperationsInput | string | runtime.Types.Skip
   tenantId?: Prisma.IntFieldUpdateOperationsInput | number | runtime.Types.Skip
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string | runtime.Types.Skip
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string | runtime.Types.Skip
 }
 
 export type AttributeValueUncheckedUpdateManyWithoutAttributeInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string | runtime.Types.Skip
   value?: Prisma.StringFieldUpdateOperationsInput | string | runtime.Types.Skip
   tenantId?: Prisma.IntFieldUpdateOperationsInput | number | runtime.Types.Skip
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string | runtime.Types.Skip
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string | runtime.Types.Skip
 }
 
 export type AttributeValueCreateManyTenantInput = {
   id?: string | runtime.Types.Skip
   value: string
   attributeId: string
+  createdAt?: Date | string | runtime.Types.Skip
+  updatedAt?: Date | string | runtime.Types.Skip
 }
 
 export type AttributeValueUpdateWithoutTenantInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string | runtime.Types.Skip
   value?: Prisma.StringFieldUpdateOperationsInput | string | runtime.Types.Skip
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string | runtime.Types.Skip
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string | runtime.Types.Skip
   attribute?: Prisma.AttributeDefinitionUpdateOneRequiredWithoutValuesNestedInput | runtime.Types.Skip
 }
 
@@ -550,12 +616,16 @@ export type AttributeValueUncheckedUpdateWithoutTenantInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string | runtime.Types.Skip
   value?: Prisma.StringFieldUpdateOperationsInput | string | runtime.Types.Skip
   attributeId?: Prisma.StringFieldUpdateOperationsInput | string | runtime.Types.Skip
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string | runtime.Types.Skip
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string | runtime.Types.Skip
 }
 
 export type AttributeValueUncheckedUpdateManyWithoutTenantInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string | runtime.Types.Skip
   value?: Prisma.StringFieldUpdateOperationsInput | string | runtime.Types.Skip
   attributeId?: Prisma.StringFieldUpdateOperationsInput | string | runtime.Types.Skip
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string | runtime.Types.Skip
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string | runtime.Types.Skip
 }
 
 
@@ -565,6 +635,8 @@ export type AttributeValueSelect<ExtArgs extends runtime.Types.Extensions.Intern
   value?: boolean | runtime.Types.Skip
   tenantId?: boolean | runtime.Types.Skip
   attributeId?: boolean | runtime.Types.Skip
+  createdAt?: boolean | runtime.Types.Skip
+  updatedAt?: boolean | runtime.Types.Skip
   tenant?: boolean | Prisma.TenantDefaultArgs<ExtArgs> | runtime.Types.Skip
   attribute?: boolean | Prisma.AttributeDefinitionDefaultArgs<ExtArgs> | runtime.Types.Skip
 }, ExtArgs["result"]["attributeValue"]>
@@ -574,6 +646,8 @@ export type AttributeValueSelectCreateManyAndReturn<ExtArgs extends runtime.Type
   value?: boolean | runtime.Types.Skip
   tenantId?: boolean | runtime.Types.Skip
   attributeId?: boolean | runtime.Types.Skip
+  createdAt?: boolean | runtime.Types.Skip
+  updatedAt?: boolean | runtime.Types.Skip
   tenant?: boolean | Prisma.TenantDefaultArgs<ExtArgs> | runtime.Types.Skip
   attribute?: boolean | Prisma.AttributeDefinitionDefaultArgs<ExtArgs> | runtime.Types.Skip
 }, ExtArgs["result"]["attributeValue"]>
@@ -583,6 +657,8 @@ export type AttributeValueSelectUpdateManyAndReturn<ExtArgs extends runtime.Type
   value?: boolean | runtime.Types.Skip
   tenantId?: boolean | runtime.Types.Skip
   attributeId?: boolean | runtime.Types.Skip
+  createdAt?: boolean | runtime.Types.Skip
+  updatedAt?: boolean | runtime.Types.Skip
   tenant?: boolean | Prisma.TenantDefaultArgs<ExtArgs> | runtime.Types.Skip
   attribute?: boolean | Prisma.AttributeDefinitionDefaultArgs<ExtArgs> | runtime.Types.Skip
 }, ExtArgs["result"]["attributeValue"]>
@@ -592,9 +668,11 @@ export type AttributeValueSelectScalar = {
   value?: boolean | runtime.Types.Skip
   tenantId?: boolean | runtime.Types.Skip
   attributeId?: boolean | runtime.Types.Skip
+  createdAt?: boolean | runtime.Types.Skip
+  updatedAt?: boolean | runtime.Types.Skip
 }
 
-export type AttributeValueOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "value" | "tenantId" | "attributeId", ExtArgs["result"]["attributeValue"], runtime.Types.Skip>
+export type AttributeValueOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "value" | "tenantId" | "attributeId" | "createdAt" | "updatedAt", ExtArgs["result"]["attributeValue"], runtime.Types.Skip>
 export type AttributeValueInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   tenant?: boolean | Prisma.TenantDefaultArgs<ExtArgs> | runtime.Types.Skip
   attribute?: boolean | Prisma.AttributeDefinitionDefaultArgs<ExtArgs> | runtime.Types.Skip
@@ -619,6 +697,8 @@ export type $AttributeValuePayload<ExtArgs extends runtime.Types.Extensions.Inte
     value: string
     tenantId: number
     attributeId: string
+    createdAt: Date
+    updatedAt: Date
   }, ExtArgs["result"]["attributeValue"]>
   composites: {}
 }
@@ -1048,6 +1128,8 @@ export interface AttributeValueFieldRefs {
   readonly value: Prisma.FieldRef<"AttributeValue", 'String'>
   readonly tenantId: Prisma.FieldRef<"AttributeValue", 'Int'>
   readonly attributeId: Prisma.FieldRef<"AttributeValue", 'String'>
+  readonly createdAt: Prisma.FieldRef<"AttributeValue", 'DateTime'>
+  readonly updatedAt: Prisma.FieldRef<"AttributeValue", 'DateTime'>
 }
     
 

@@ -279,7 +279,7 @@ export type UnitCreateInput = {
   createdAt?: Date | string | runtime.Types.Skip
   updatedAt?: Date | string | runtime.Types.Skip
   tenancies?: Prisma.TenancyCreateNestedManyWithoutUnitInput | runtime.Types.Skip
-  rentHistory?: Prisma.RentCreateNestedManyWithoutUnitsInput | runtime.Types.Skip
+  rentHistory?: Prisma.RentCreateNestedManyWithoutUnitInput | runtime.Types.Skip
   property: Prisma.PropertyCreateNestedOneWithoutUnitsInput
 }
 
@@ -290,7 +290,7 @@ export type UnitUncheckedCreateInput = {
   createdAt?: Date | string | runtime.Types.Skip
   updatedAt?: Date | string | runtime.Types.Skip
   tenancies?: Prisma.TenancyUncheckedCreateNestedManyWithoutUnitInput | runtime.Types.Skip
-  rentHistory?: Prisma.RentUncheckedCreateNestedManyWithoutUnitsInput | runtime.Types.Skip
+  rentHistory?: Prisma.RentUncheckedCreateNestedManyWithoutUnitInput | runtime.Types.Skip
 }
 
 export type UnitUpdateInput = {
@@ -298,7 +298,7 @@ export type UnitUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string | runtime.Types.Skip
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string | runtime.Types.Skip
   tenancies?: Prisma.TenancyUpdateManyWithoutUnitNestedInput | runtime.Types.Skip
-  rentHistory?: Prisma.RentUpdateManyWithoutUnitsNestedInput | runtime.Types.Skip
+  rentHistory?: Prisma.RentUpdateManyWithoutUnitNestedInput | runtime.Types.Skip
   property?: Prisma.PropertyUpdateOneRequiredWithoutUnitsNestedInput | runtime.Types.Skip
 }
 
@@ -309,7 +309,7 @@ export type UnitUncheckedUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string | runtime.Types.Skip
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string | runtime.Types.Skip
   tenancies?: Prisma.TenancyUncheckedUpdateManyWithoutUnitNestedInput | runtime.Types.Skip
-  rentHistory?: Prisma.RentUncheckedUpdateManyWithoutUnitsNestedInput | runtime.Types.Skip
+  rentHistory?: Prisma.RentUncheckedUpdateManyWithoutUnitNestedInput | runtime.Types.Skip
 }
 
 export type UnitCreateManyInput = {
@@ -430,42 +430,18 @@ export type UnitUncheckedUpdateManyWithoutPropertyNestedInput = {
   deleteMany?: Prisma.UnitScalarWhereInput | Prisma.UnitScalarWhereInput[] | runtime.Types.Skip
 }
 
-export type UnitCreateNestedManyWithoutRentHistoryInput = {
-  create?: Prisma.XOR<Prisma.UnitCreateWithoutRentHistoryInput, Prisma.UnitUncheckedCreateWithoutRentHistoryInput> | Prisma.UnitCreateWithoutRentHistoryInput[] | Prisma.UnitUncheckedCreateWithoutRentHistoryInput[] | runtime.Types.Skip
-  connectOrCreate?: Prisma.UnitCreateOrConnectWithoutRentHistoryInput | Prisma.UnitCreateOrConnectWithoutRentHistoryInput[] | runtime.Types.Skip
-  connect?: Prisma.UnitWhereUniqueInput | Prisma.UnitWhereUniqueInput[] | runtime.Types.Skip
+export type UnitCreateNestedOneWithoutRentHistoryInput = {
+  create?: Prisma.XOR<Prisma.UnitCreateWithoutRentHistoryInput, Prisma.UnitUncheckedCreateWithoutRentHistoryInput> | runtime.Types.Skip
+  connectOrCreate?: Prisma.UnitCreateOrConnectWithoutRentHistoryInput | runtime.Types.Skip
+  connect?: Prisma.UnitWhereUniqueInput | runtime.Types.Skip
 }
 
-export type UnitUncheckedCreateNestedManyWithoutRentHistoryInput = {
-  create?: Prisma.XOR<Prisma.UnitCreateWithoutRentHistoryInput, Prisma.UnitUncheckedCreateWithoutRentHistoryInput> | Prisma.UnitCreateWithoutRentHistoryInput[] | Prisma.UnitUncheckedCreateWithoutRentHistoryInput[] | runtime.Types.Skip
-  connectOrCreate?: Prisma.UnitCreateOrConnectWithoutRentHistoryInput | Prisma.UnitCreateOrConnectWithoutRentHistoryInput[] | runtime.Types.Skip
-  connect?: Prisma.UnitWhereUniqueInput | Prisma.UnitWhereUniqueInput[] | runtime.Types.Skip
-}
-
-export type UnitUpdateManyWithoutRentHistoryNestedInput = {
-  create?: Prisma.XOR<Prisma.UnitCreateWithoutRentHistoryInput, Prisma.UnitUncheckedCreateWithoutRentHistoryInput> | Prisma.UnitCreateWithoutRentHistoryInput[] | Prisma.UnitUncheckedCreateWithoutRentHistoryInput[] | runtime.Types.Skip
-  connectOrCreate?: Prisma.UnitCreateOrConnectWithoutRentHistoryInput | Prisma.UnitCreateOrConnectWithoutRentHistoryInput[] | runtime.Types.Skip
-  upsert?: Prisma.UnitUpsertWithWhereUniqueWithoutRentHistoryInput | Prisma.UnitUpsertWithWhereUniqueWithoutRentHistoryInput[] | runtime.Types.Skip
-  set?: Prisma.UnitWhereUniqueInput | Prisma.UnitWhereUniqueInput[] | runtime.Types.Skip
-  disconnect?: Prisma.UnitWhereUniqueInput | Prisma.UnitWhereUniqueInput[] | runtime.Types.Skip
-  delete?: Prisma.UnitWhereUniqueInput | Prisma.UnitWhereUniqueInput[] | runtime.Types.Skip
-  connect?: Prisma.UnitWhereUniqueInput | Prisma.UnitWhereUniqueInput[] | runtime.Types.Skip
-  update?: Prisma.UnitUpdateWithWhereUniqueWithoutRentHistoryInput | Prisma.UnitUpdateWithWhereUniqueWithoutRentHistoryInput[] | runtime.Types.Skip
-  updateMany?: Prisma.UnitUpdateManyWithWhereWithoutRentHistoryInput | Prisma.UnitUpdateManyWithWhereWithoutRentHistoryInput[] | runtime.Types.Skip
-  deleteMany?: Prisma.UnitScalarWhereInput | Prisma.UnitScalarWhereInput[] | runtime.Types.Skip
-}
-
-export type UnitUncheckedUpdateManyWithoutRentHistoryNestedInput = {
-  create?: Prisma.XOR<Prisma.UnitCreateWithoutRentHistoryInput, Prisma.UnitUncheckedCreateWithoutRentHistoryInput> | Prisma.UnitCreateWithoutRentHistoryInput[] | Prisma.UnitUncheckedCreateWithoutRentHistoryInput[] | runtime.Types.Skip
-  connectOrCreate?: Prisma.UnitCreateOrConnectWithoutRentHistoryInput | Prisma.UnitCreateOrConnectWithoutRentHistoryInput[] | runtime.Types.Skip
-  upsert?: Prisma.UnitUpsertWithWhereUniqueWithoutRentHistoryInput | Prisma.UnitUpsertWithWhereUniqueWithoutRentHistoryInput[] | runtime.Types.Skip
-  set?: Prisma.UnitWhereUniqueInput | Prisma.UnitWhereUniqueInput[] | runtime.Types.Skip
-  disconnect?: Prisma.UnitWhereUniqueInput | Prisma.UnitWhereUniqueInput[] | runtime.Types.Skip
-  delete?: Prisma.UnitWhereUniqueInput | Prisma.UnitWhereUniqueInput[] | runtime.Types.Skip
-  connect?: Prisma.UnitWhereUniqueInput | Prisma.UnitWhereUniqueInput[] | runtime.Types.Skip
-  update?: Prisma.UnitUpdateWithWhereUniqueWithoutRentHistoryInput | Prisma.UnitUpdateWithWhereUniqueWithoutRentHistoryInput[] | runtime.Types.Skip
-  updateMany?: Prisma.UnitUpdateManyWithWhereWithoutRentHistoryInput | Prisma.UnitUpdateManyWithWhereWithoutRentHistoryInput[] | runtime.Types.Skip
-  deleteMany?: Prisma.UnitScalarWhereInput | Prisma.UnitScalarWhereInput[] | runtime.Types.Skip
+export type UnitUpdateOneRequiredWithoutRentHistoryNestedInput = {
+  create?: Prisma.XOR<Prisma.UnitCreateWithoutRentHistoryInput, Prisma.UnitUncheckedCreateWithoutRentHistoryInput> | runtime.Types.Skip
+  connectOrCreate?: Prisma.UnitCreateOrConnectWithoutRentHistoryInput | runtime.Types.Skip
+  upsert?: Prisma.UnitUpsertWithoutRentHistoryInput | runtime.Types.Skip
+  connect?: Prisma.UnitWhereUniqueInput | runtime.Types.Skip
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UnitUpdateToOneWithWhereWithoutRentHistoryInput, Prisma.UnitUpdateWithoutRentHistoryInput>, Prisma.UnitUncheckedUpdateWithoutRentHistoryInput> | runtime.Types.Skip
 }
 
 export type UnitCreateNestedOneWithoutTenanciesInput = {
@@ -487,7 +463,7 @@ export type UnitCreateWithoutPropertyInput = {
   createdAt?: Date | string | runtime.Types.Skip
   updatedAt?: Date | string | runtime.Types.Skip
   tenancies?: Prisma.TenancyCreateNestedManyWithoutUnitInput | runtime.Types.Skip
-  rentHistory?: Prisma.RentCreateNestedManyWithoutUnitsInput | runtime.Types.Skip
+  rentHistory?: Prisma.RentCreateNestedManyWithoutUnitInput | runtime.Types.Skip
 }
 
 export type UnitUncheckedCreateWithoutPropertyInput = {
@@ -496,7 +472,7 @@ export type UnitUncheckedCreateWithoutPropertyInput = {
   createdAt?: Date | string | runtime.Types.Skip
   updatedAt?: Date | string | runtime.Types.Skip
   tenancies?: Prisma.TenancyUncheckedCreateNestedManyWithoutUnitInput | runtime.Types.Skip
-  rentHistory?: Prisma.RentUncheckedCreateNestedManyWithoutUnitsInput | runtime.Types.Skip
+  rentHistory?: Prisma.RentUncheckedCreateNestedManyWithoutUnitInput | runtime.Types.Skip
 }
 
 export type UnitCreateOrConnectWithoutPropertyInput = {
@@ -558,27 +534,39 @@ export type UnitCreateOrConnectWithoutRentHistoryInput = {
   create: Prisma.XOR<Prisma.UnitCreateWithoutRentHistoryInput, Prisma.UnitUncheckedCreateWithoutRentHistoryInput>
 }
 
-export type UnitUpsertWithWhereUniqueWithoutRentHistoryInput = {
-  where: Prisma.UnitWhereUniqueInput
+export type UnitUpsertWithoutRentHistoryInput = {
   update: Prisma.XOR<Prisma.UnitUpdateWithoutRentHistoryInput, Prisma.UnitUncheckedUpdateWithoutRentHistoryInput>
   create: Prisma.XOR<Prisma.UnitCreateWithoutRentHistoryInput, Prisma.UnitUncheckedCreateWithoutRentHistoryInput>
+  where?: Prisma.UnitWhereInput | runtime.Types.Skip
 }
 
-export type UnitUpdateWithWhereUniqueWithoutRentHistoryInput = {
-  where: Prisma.UnitWhereUniqueInput
+export type UnitUpdateToOneWithWhereWithoutRentHistoryInput = {
+  where?: Prisma.UnitWhereInput | runtime.Types.Skip
   data: Prisma.XOR<Prisma.UnitUpdateWithoutRentHistoryInput, Prisma.UnitUncheckedUpdateWithoutRentHistoryInput>
 }
 
-export type UnitUpdateManyWithWhereWithoutRentHistoryInput = {
-  where: Prisma.UnitScalarWhereInput
-  data: Prisma.XOR<Prisma.UnitUpdateManyMutationInput, Prisma.UnitUncheckedUpdateManyWithoutRentHistoryInput>
+export type UnitUpdateWithoutRentHistoryInput = {
+  name?: Prisma.StringFieldUpdateOperationsInput | string | runtime.Types.Skip
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string | runtime.Types.Skip
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string | runtime.Types.Skip
+  tenancies?: Prisma.TenancyUpdateManyWithoutUnitNestedInput | runtime.Types.Skip
+  property?: Prisma.PropertyUpdateOneRequiredWithoutUnitsNestedInput | runtime.Types.Skip
+}
+
+export type UnitUncheckedUpdateWithoutRentHistoryInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number | runtime.Types.Skip
+  name?: Prisma.StringFieldUpdateOperationsInput | string | runtime.Types.Skip
+  propertyId?: Prisma.IntFieldUpdateOperationsInput | number | runtime.Types.Skip
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string | runtime.Types.Skip
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string | runtime.Types.Skip
+  tenancies?: Prisma.TenancyUncheckedUpdateManyWithoutUnitNestedInput | runtime.Types.Skip
 }
 
 export type UnitCreateWithoutTenanciesInput = {
   name: string
   createdAt?: Date | string | runtime.Types.Skip
   updatedAt?: Date | string | runtime.Types.Skip
-  rentHistory?: Prisma.RentCreateNestedManyWithoutUnitsInput | runtime.Types.Skip
+  rentHistory?: Prisma.RentCreateNestedManyWithoutUnitInput | runtime.Types.Skip
   property: Prisma.PropertyCreateNestedOneWithoutUnitsInput
 }
 
@@ -588,7 +576,7 @@ export type UnitUncheckedCreateWithoutTenanciesInput = {
   propertyId: number
   createdAt?: Date | string | runtime.Types.Skip
   updatedAt?: Date | string | runtime.Types.Skip
-  rentHistory?: Prisma.RentUncheckedCreateNestedManyWithoutUnitsInput | runtime.Types.Skip
+  rentHistory?: Prisma.RentUncheckedCreateNestedManyWithoutUnitInput | runtime.Types.Skip
 }
 
 export type UnitCreateOrConnectWithoutTenanciesInput = {
@@ -611,7 +599,7 @@ export type UnitUpdateWithoutTenanciesInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string | runtime.Types.Skip
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string | runtime.Types.Skip
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string | runtime.Types.Skip
-  rentHistory?: Prisma.RentUpdateManyWithoutUnitsNestedInput | runtime.Types.Skip
+  rentHistory?: Prisma.RentUpdateManyWithoutUnitNestedInput | runtime.Types.Skip
   property?: Prisma.PropertyUpdateOneRequiredWithoutUnitsNestedInput | runtime.Types.Skip
 }
 
@@ -621,7 +609,7 @@ export type UnitUncheckedUpdateWithoutTenanciesInput = {
   propertyId?: Prisma.IntFieldUpdateOperationsInput | number | runtime.Types.Skip
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string | runtime.Types.Skip
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string | runtime.Types.Skip
-  rentHistory?: Prisma.RentUncheckedUpdateManyWithoutUnitsNestedInput | runtime.Types.Skip
+  rentHistory?: Prisma.RentUncheckedUpdateManyWithoutUnitNestedInput | runtime.Types.Skip
 }
 
 export type UnitCreateManyPropertyInput = {
@@ -636,7 +624,7 @@ export type UnitUpdateWithoutPropertyInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string | runtime.Types.Skip
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string | runtime.Types.Skip
   tenancies?: Prisma.TenancyUpdateManyWithoutUnitNestedInput | runtime.Types.Skip
-  rentHistory?: Prisma.RentUpdateManyWithoutUnitsNestedInput | runtime.Types.Skip
+  rentHistory?: Prisma.RentUpdateManyWithoutUnitNestedInput | runtime.Types.Skip
 }
 
 export type UnitUncheckedUpdateWithoutPropertyInput = {
@@ -645,37 +633,12 @@ export type UnitUncheckedUpdateWithoutPropertyInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string | runtime.Types.Skip
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string | runtime.Types.Skip
   tenancies?: Prisma.TenancyUncheckedUpdateManyWithoutUnitNestedInput | runtime.Types.Skip
-  rentHistory?: Prisma.RentUncheckedUpdateManyWithoutUnitsNestedInput | runtime.Types.Skip
+  rentHistory?: Prisma.RentUncheckedUpdateManyWithoutUnitNestedInput | runtime.Types.Skip
 }
 
 export type UnitUncheckedUpdateManyWithoutPropertyInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number | runtime.Types.Skip
   name?: Prisma.StringFieldUpdateOperationsInput | string | runtime.Types.Skip
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string | runtime.Types.Skip
-  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string | runtime.Types.Skip
-}
-
-export type UnitUpdateWithoutRentHistoryInput = {
-  name?: Prisma.StringFieldUpdateOperationsInput | string | runtime.Types.Skip
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string | runtime.Types.Skip
-  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string | runtime.Types.Skip
-  tenancies?: Prisma.TenancyUpdateManyWithoutUnitNestedInput | runtime.Types.Skip
-  property?: Prisma.PropertyUpdateOneRequiredWithoutUnitsNestedInput | runtime.Types.Skip
-}
-
-export type UnitUncheckedUpdateWithoutRentHistoryInput = {
-  id?: Prisma.IntFieldUpdateOperationsInput | number | runtime.Types.Skip
-  name?: Prisma.StringFieldUpdateOperationsInput | string | runtime.Types.Skip
-  propertyId?: Prisma.IntFieldUpdateOperationsInput | number | runtime.Types.Skip
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string | runtime.Types.Skip
-  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string | runtime.Types.Skip
-  tenancies?: Prisma.TenancyUncheckedUpdateManyWithoutUnitNestedInput | runtime.Types.Skip
-}
-
-export type UnitUncheckedUpdateManyWithoutRentHistoryInput = {
-  id?: Prisma.IntFieldUpdateOperationsInput | number | runtime.Types.Skip
-  name?: Prisma.StringFieldUpdateOperationsInput | string | runtime.Types.Skip
-  propertyId?: Prisma.IntFieldUpdateOperationsInput | number | runtime.Types.Skip
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string | runtime.Types.Skip
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string | runtime.Types.Skip
 }

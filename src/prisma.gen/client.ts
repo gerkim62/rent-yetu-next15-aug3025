@@ -44,6 +44,11 @@ export { Prisma }
  */
 export type Activity = Prisma.ActivityModel
 /**
+ * Model Alert
+ * 
+ */
+export type Alert = Prisma.AlertModel
+/**
  * Model AttributeDefinition
  * 
  */
@@ -98,6 +103,11 @@ export type Member = Prisma.MemberModel
  * 
  */
 export type Invitation = Prisma.InvitationModel
+/**
+ * Model ShortenedURL
+ * 
+ */
+export type ShortenedURL = Prisma.ShortenedURLModel
 /**
  * Model Tenancy
  * 

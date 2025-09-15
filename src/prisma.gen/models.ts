@@ -8,6 +8,7 @@
  * 🟢 You can import this file directly.
  */
 export type * from './models/Activity'
+export type * from './models/Alert'
 export type * from './models/AttributeDefinition'
 export type * from './models/AttributeValue'
 export type * from './models/Property'
@@ -19,6 +20,7 @@ export type * from './models/Verification'
 export type * from './models/Organization'
 export type * from './models/Member'
 export type * from './models/Invitation'
+export type * from './models/ShortenedURL'
 export type * from './models/Tenancy'
 export type * from './models/Tenant'
 export type * from './models/Transaction'

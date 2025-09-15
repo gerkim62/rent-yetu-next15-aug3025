@@ -30,6 +30,8 @@ export type AttributeDefinitionMinAggregateOutputType = {
   description: string | null
   active: boolean | null
   organizationId: string | null
+  createdAt: Date | null
+  updatedAt: Date | null
 }
 
 export type AttributeDefinitionMaxAggregateOutputType = {
@@ -39,6 +41,8 @@ export type AttributeDefinitionMaxAggregateOutputType = {
   description: string | null
   active: boolean | null
   organizationId: string | null
+  createdAt: Date | null
+  updatedAt: Date | null
 }
 
 export type AttributeDefinitionCountAggregateOutputType = {
@@ -48,6 +52,8 @@ export type AttributeDefinitionCountAggregateOutputType = {
   description: number
   active: number
   organizationId: number
+  createdAt: number
+  updatedAt: number
   _all: number
 }
 
@@ -59,6 +65,8 @@ export type AttributeDefinitionMinAggregateInputType = {
   description?: true | runtime.Types.Skip
   active?: true | runtime.Types.Skip
   organizationId?: true | runtime.Types.Skip
+  createdAt?: true | runtime.Types.Skip
+  updatedAt?: true | runtime.Types.Skip
 }
 
 export type AttributeDefinitionMaxAggregateInputType = {
@@ -68,6 +76,8 @@ export type AttributeDefinitionMaxAggregateInputType = {
   description?: true | runtime.Types.Skip
   active?: true | runtime.Types.Skip
   organizationId?: true | runtime.Types.Skip
+  createdAt?: true | runtime.Types.Skip
+  updatedAt?: true | runtime.Types.Skip
 }
 
 export type AttributeDefinitionCountAggregateInputType = {
@@ -77,6 +87,8 @@ export type AttributeDefinitionCountAggregateInputType = {
   description?: true | runtime.Types.Skip
   active?: true | runtime.Types.Skip
   organizationId?: true | runtime.Types.Skip
+  createdAt?: true | runtime.Types.Skip
+  updatedAt?: true | runtime.Types.Skip
   _all?: true | runtime.Types.Skip
 }
 
@@ -159,6 +171,8 @@ export type AttributeDefinitionGroupByOutputType = {
   description: string | null
   active: boolean
   organizationId: string
+  createdAt: Date
+  updatedAt: Date
   _count: AttributeDefinitionCountAggregateOutputType | null
   _min: AttributeDefinitionMinAggregateOutputType | null
   _max: AttributeDefinitionMaxAggregateOutputType | null
@@ -189,6 +203,8 @@ export type AttributeDefinitionWhereInput = {
   description?: Prisma.StringNullableFilter<"AttributeDefinition"> | string | null | runtime.Types.Skip
   active?: Prisma.BoolFilter<"AttributeDefinition"> | boolean | runtime.Types.Skip
   organizationId?: Prisma.StringFilter<"AttributeDefinition"> | string | runtime.Types.Skip
+  createdAt?: Prisma.DateTimeFilter<"AttributeDefinition"> | Date | string | runtime.Types.Skip
+  updatedAt?: Prisma.DateTimeFilter<"AttributeDefinition"> | Date | string | runtime.Types.Skip
   organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput> | runtime.Types.Skip
   values?: Prisma.AttributeValueListRelationFilter | runtime.Types.Skip
 }
@@ -200,6 +216,8 @@ export type AttributeDefinitionOrderByWithRelationInput = {
   description?: Prisma.SortOrderInput | Prisma.SortOrder | runtime.Types.Skip
   active?: Prisma.SortOrder | runtime.Types.Skip
   organizationId?: Prisma.SortOrder | runtime.Types.Skip
+  createdAt?: Prisma.SortOrder | runtime.Types.Skip
+  updatedAt?: Prisma.SortOrder | runtime.Types.Skip
   organization?: Prisma.OrganizationOrderByWithRelationInput | runtime.Types.Skip
   values?: Prisma.AttributeValueOrderByRelationAggregateInput | runtime.Types.Skip
 }
@@ -214,6 +232,8 @@ export type AttributeDefinitionWhereUniqueInput = Prisma.AtLeast<{
   description?: Prisma.StringNullableFilter<"AttributeDefinition"> | string | null | runtime.Types.Skip
   active?: Prisma.BoolFilter<"AttributeDefinition"> | boolean | runtime.Types.Skip
   organizationId?: Prisma.StringFilter<"AttributeDefinition"> | string | runtime.Types.Skip
+  createdAt?: Prisma.DateTimeFilter<"AttributeDefinition"> | Date | string | runtime.Types.Skip
+  updatedAt?: Prisma.DateTimeFilter<"AttributeDefinition"> | Date | string | runtime.Types.Skip
   organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput> | runtime.Types.Skip
   values?: Prisma.AttributeValueListRelationFilter | runtime.Types.Skip
 }, "id">
@@ -225,6 +245,8 @@ export type AttributeDefinitionOrderByWithAggregationInput = {
   description?: Prisma.SortOrderInput | Prisma.SortOrder | runtime.Types.Skip
   active?: Prisma.SortOrder | runtime.Types.Skip
   organizationId?: Prisma.SortOrder | runtime.Types.Skip
+  createdAt?: Prisma.SortOrder | runtime.Types.Skip
+  updatedAt?: Prisma.SortOrder | runtime.Types.Skip
   _count?: Prisma.AttributeDefinitionCountOrderByAggregateInput | runtime.Types.Skip
   _max?: Prisma.AttributeDefinitionMaxOrderByAggregateInput | runtime.Types.Skip
   _min?: Prisma.AttributeDefinitionMinOrderByAggregateInput | runtime.Types.Skip
@@ -240,6 +262,8 @@ export type AttributeDefinitionScalarWhereWithAggregatesInput = {
   description?: Prisma.StringNullableWithAggregatesFilter<"AttributeDefinition"> | string | null | runtime.Types.Skip
   active?: Prisma.BoolWithAggregatesFilter<"AttributeDefinition"> | boolean | runtime.Types.Skip
   organizationId?: Prisma.StringWithAggregatesFilter<"AttributeDefinition"> | string | runtime.Types.Skip
+  createdAt?: Prisma.DateTimeWithAggregatesFilter<"AttributeDefinition"> | Date | string | runtime.Types.Skip
+  updatedAt?: Prisma.DateTimeWithAggregatesFilter<"AttributeDefinition"> | Date | string | runtime.Types.Skip
 }
 
 export type AttributeDefinitionCreateInput = {
@@ -248,6 +272,8 @@ export type AttributeDefinitionCreateInput = {
   required: boolean
   description?: string | null | runtime.Types.Skip
   active?: boolean | runtime.Types.Skip
+  createdAt?: Date | string | runtime.Types.Skip
+  updatedAt?: Date | string | runtime.Types.Skip
   organization: Prisma.OrganizationCreateNestedOneWithoutAttributeDefinitionsInput
   values?: Prisma.AttributeValueCreateNestedManyWithoutAttributeInput | runtime.Types.Skip
 }
@@ -259,6 +285,8 @@ export type AttributeDefinitionUncheckedCreateInput = {
   description?: string | null | runtime.Types.Skip
   active?: boolean | runtime.Types.Skip
   organizationId: string
+  createdAt?: Date | string | runtime.Types.Skip
+  updatedAt?: Date | string | runtime.Types.Skip
   values?: Prisma.AttributeValueUncheckedCreateNestedManyWithoutAttributeInput | runtime.Types.Skip
 }
 
@@ -268,6 +296,8 @@ export type AttributeDefinitionUpdateInput = {
   required?: Prisma.BoolFieldUpdateOperationsInput | boolean | runtime.Types.Skip
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null | runtime.Types.Skip
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean | runtime.Types.Skip
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string | runtime.Types.Skip
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string | runtime.Types.Skip
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutAttributeDefinitionsNestedInput | runtime.Types.Skip
   values?: Prisma.AttributeValueUpdateManyWithoutAttributeNestedInput | runtime.Types.Skip
 }
@@ -279,6 +309,8 @@ export type AttributeDefinitionUncheckedUpdateInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null | runtime.Types.Skip
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean | runtime.Types.Skip
   organizationId?: Prisma.StringFieldUpdateOperationsInput | string | runtime.Types.Skip
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string | runtime.Types.Skip
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string | runtime.Types.Skip
   values?: Prisma.AttributeValueUncheckedUpdateManyWithoutAttributeNestedInput | runtime.Types.Skip
 }
 
@@ -289,6 +321,8 @@ export type AttributeDefinitionCreateManyInput = {
   description?: string | null | runtime.Types.Skip
   active?: boolean | runtime.Types.Skip
   organizationId: string
+  createdAt?: Date | string | runtime.Types.Skip
+  updatedAt?: Date | string | runtime.Types.Skip
 }
 
 export type AttributeDefinitionUpdateManyMutationInput = {
@@ -297,6 +331,8 @@ export type AttributeDefinitionUpdateManyMutationInput = {
   required?: Prisma.BoolFieldUpdateOperationsInput | boolean | runtime.Types.Skip
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null | runtime.Types.Skip
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean | runtime.Types.Skip
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string | runtime.Types.Skip
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string | runtime.Types.Skip
 }
 
 export type AttributeDefinitionUncheckedUpdateManyInput = {
@@ -306,6 +342,8 @@ export type AttributeDefinitionUncheckedUpdateManyInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null | runtime.Types.Skip
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean | runtime.Types.Skip
   organizationId?: Prisma.StringFieldUpdateOperationsInput | string | runtime.Types.Skip
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string | runtime.Types.Skip
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string | runtime.Types.Skip
 }
 
 export type AttributeDefinitionCountOrderByAggregateInput = {
@@ -315,6 +353,8 @@ export type AttributeDefinitionCountOrderByAggregateInput = {
   description?: Prisma.SortOrder | runtime.Types.Skip
   active?: Prisma.SortOrder | runtime.Types.Skip
   organizationId?: Prisma.SortOrder | runtime.Types.Skip
+  createdAt?: Prisma.SortOrder | runtime.Types.Skip
+  updatedAt?: Prisma.SortOrder | runtime.Types.Skip
 }
 
 export type AttributeDefinitionMaxOrderByAggregateInput = {
@@ -324,6 +364,8 @@ export type AttributeDefinitionMaxOrderByAggregateInput = {
   description?: Prisma.SortOrder | runtime.Types.Skip
   active?: Prisma.SortOrder | runtime.Types.Skip
   organizationId?: Prisma.SortOrder | runtime.Types.Skip
+  createdAt?: Prisma.SortOrder | runtime.Types.Skip
+  updatedAt?: Prisma.SortOrder | runtime.Types.Skip
 }
 
 export type AttributeDefinitionMinOrderByAggregateInput = {
@@ -333,6 +375,8 @@ export type AttributeDefinitionMinOrderByAggregateInput = {
   description?: Prisma.SortOrder | runtime.Types.Skip
   active?: Prisma.SortOrder | runtime.Types.Skip
   organizationId?: Prisma.SortOrder | runtime.Types.Skip
+  createdAt?: Prisma.SortOrder | runtime.Types.Skip
+  updatedAt?: Prisma.SortOrder | runtime.Types.Skip
 }
 
 export type AttributeDefinitionScalarRelationFilter = {
@@ -416,6 +460,8 @@ export type AttributeDefinitionCreateWithoutValuesInput = {
   required: boolean
   description?: string | null | runtime.Types.Skip
   active?: boolean | runtime.Types.Skip
+  createdAt?: Date | string | runtime.Types.Skip
+  updatedAt?: Date | string | runtime.Types.Skip
   organization: Prisma.OrganizationCreateNestedOneWithoutAttributeDefinitionsInput
 }
 
@@ -426,6 +472,8 @@ export type AttributeDefinitionUncheckedCreateWithoutValuesInput = {
   description?: string | null | runtime.Types.Skip
   active?: boolean | runtime.Types.Skip
   organizationId: string
+  createdAt?: Date | string | runtime.Types.Skip
+  updatedAt?: Date | string | runtime.Types.Skip
 }
 
 export type AttributeDefinitionCreateOrConnectWithoutValuesInput = {
@@ -450,6 +498,8 @@ export type AttributeDefinitionUpdateWithoutValuesInput = {
   required?: Prisma.BoolFieldUpdateOperationsInput | boolean | runtime.Types.Skip
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null | runtime.Types.Skip
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean | runtime.Types.Skip
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string | runtime.Types.Skip
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string | runtime.Types.Skip
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutAttributeDefinitionsNestedInput | runtime.Types.Skip
 }
 
@@ -460,6 +510,8 @@ export type AttributeDefinitionUncheckedUpdateWithoutValuesInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null | runtime.Types.Skip
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean | runtime.Types.Skip
   organizationId?: Prisma.StringFieldUpdateOperationsInput | string | runtime.Types.Skip
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string | runtime.Types.Skip
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string | runtime.Types.Skip
 }
 
 export type AttributeDefinitionCreateWithoutOrganizationInput = {
@@ -468,6 +520,8 @@ export type AttributeDefinitionCreateWithoutOrganizationInput = {
   required: boolean
   description?: string | null | runtime.Types.Skip
   active?: boolean | runtime.Types.Skip
+  createdAt?: Date | string | runtime.Types.Skip
+  updatedAt?: Date | string | runtime.Types.Skip
   values?: Prisma.AttributeValueCreateNestedManyWithoutAttributeInput | runtime.Types.Skip
 }
 
@@ -477,6 +531,8 @@ export type AttributeDefinitionUncheckedCreateWithoutOrganizationInput = {
   required: boolean
   description?: string | null | runtime.Types.Skip
   active?: boolean | runtime.Types.Skip
+  createdAt?: Date | string | runtime.Types.Skip
+  updatedAt?: Date | string | runtime.Types.Skip
   values?: Prisma.AttributeValueUncheckedCreateNestedManyWithoutAttributeInput | runtime.Types.Skip
 }
 
@@ -516,6 +572,8 @@ export type AttributeDefinitionScalarWhereInput = {
   description?: Prisma.StringNullableFilter<"AttributeDefinition"> | string | null | runtime.Types.Skip
   active?: Prisma.BoolFilter<"AttributeDefinition"> | boolean | runtime.Types.Skip
   organizationId?: Prisma.StringFilter<"AttributeDefinition"> | string | runtime.Types.Skip
+  createdAt?: Prisma.DateTimeFilter<"AttributeDefinition"> | Date | string | runtime.Types.Skip
+  updatedAt?: Prisma.DateTimeFilter<"AttributeDefinition"> | Date | string | runtime.Types.Skip
 }
 
 export type AttributeDefinitionCreateManyOrganizationInput = {
@@ -524,6 +582,8 @@ export type AttributeDefinitionCreateManyOrganizationInput = {
   required: boolean
   description?: string | null | runtime.Types.Skip
   active?: boolean | runtime.Types.Skip
+  createdAt?: Date | string | runtime.Types.Skip
+  updatedAt?: Date | string | runtime.Types.Skip
 }
 
 export type AttributeDefinitionUpdateWithoutOrganizationInput = {
@@ -532,6 +592,8 @@ export type AttributeDefinitionUpdateWithoutOrganizationInput = {
   required?: Prisma.BoolFieldUpdateOperationsInput | boolean | runtime.Types.Skip
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null | runtime.Types.Skip
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean | runtime.Types.Skip
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string | runtime.Types.Skip
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string | runtime.Types.Skip
   values?: Prisma.AttributeValueUpdateManyWithoutAttributeNestedInput | runtime.Types.Skip
 }
 
@@ -541,6 +603,8 @@ export type AttributeDefinitionUncheckedUpdateWithoutOrganizationInput = {
   required?: Prisma.BoolFieldUpdateOperationsInput | boolean | runtime.Types.Skip
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null | runtime.Types.Skip
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean | runtime.Types.Skip
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string | runtime.Types.Skip
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string | runtime.Types.Skip
   values?: Prisma.AttributeValueUncheckedUpdateManyWithoutAttributeNestedInput | runtime.Types.Skip
 }
 
@@ -550,6 +614,8 @@ export type AttributeDefinitionUncheckedUpdateManyWithoutOrganizationInput = {
   required?: Prisma.BoolFieldUpdateOperationsInput | boolean | runtime.Types.Skip
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null | runtime.Types.Skip
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean | runtime.Types.Skip
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string | runtime.Types.Skip
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string | runtime.Types.Skip
 }
 
 
@@ -590,6 +656,8 @@ export type AttributeDefinitionSelect<ExtArgs extends runtime.Types.Extensions.I
   description?: boolean | runtime.Types.Skip
   active?: boolean | runtime.Types.Skip
   organizationId?: boolean | runtime.Types.Skip
+  createdAt?: boolean | runtime.Types.Skip
+  updatedAt?: boolean | runtime.Types.Skip
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs> | runtime.Types.Skip
   values?: boolean | Prisma.AttributeDefinition$valuesArgs<ExtArgs> | runtime.Types.Skip
   _count?: boolean | Prisma.AttributeDefinitionCountOutputTypeDefaultArgs<ExtArgs> | runtime.Types.Skip
@@ -602,6 +670,8 @@ export type AttributeDefinitionSelectCreateManyAndReturn<ExtArgs extends runtime
   description?: boolean | runtime.Types.Skip
   active?: boolean | runtime.Types.Skip
   organizationId?: boolean | runtime.Types.Skip
+  createdAt?: boolean | runtime.Types.Skip
+  updatedAt?: boolean | runtime.Types.Skip
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs> | runtime.Types.Skip
 }, ExtArgs["result"]["attributeDefinition"]>
 
@@ -612,6 +682,8 @@ export type AttributeDefinitionSelectUpdateManyAndReturn<ExtArgs extends runtime
   description?: boolean | runtime.Types.Skip
   active?: boolean | runtime.Types.Skip
   organizationId?: boolean | runtime.Types.Skip
+  createdAt?: boolean | runtime.Types.Skip
+  updatedAt?: boolean | runtime.Types.Skip
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs> | runtime.Types.Skip
 }, ExtArgs["result"]["attributeDefinition"]>
 
@@ -622,9 +694,11 @@ export type AttributeDefinitionSelectScalar = {
   description?: boolean | runtime.Types.Skip
   active?: boolean | runtime.Types.Skip
   organizationId?: boolean | runtime.Types.Skip
+  createdAt?: boolean | runtime.Types.Skip
+  updatedAt?: boolean | runtime.Types.Skip
 }
 
-export type AttributeDefinitionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "required" | "description" | "active" | "organizationId", ExtArgs["result"]["attributeDefinition"], runtime.Types.Skip>
+export type AttributeDefinitionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "required" | "description" | "active" | "organizationId" | "createdAt" | "updatedAt", ExtArgs["result"]["attributeDefinition"], runtime.Types.Skip>
 export type AttributeDefinitionInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs> | runtime.Types.Skip
   values?: boolean | Prisma.AttributeDefinition$valuesArgs<ExtArgs> | runtime.Types.Skip
@@ -650,6 +724,8 @@ export type $AttributeDefinitionPayload<ExtArgs extends runtime.Types.Extensions
     description: string | null
     active: boolean
     organizationId: string
+    createdAt: Date
+    updatedAt: Date
   }, ExtArgs["result"]["attributeDefinition"]>
   composites: {}
 }
@@ -1081,6 +1157,8 @@ export interface AttributeDefinitionFieldRefs {
   readonly description: Prisma.FieldRef<"AttributeDefinition", 'String'>
   readonly active: Prisma.FieldRef<"AttributeDefinition", 'Boolean'>
   readonly organizationId: Prisma.FieldRef<"AttributeDefinition", 'String'>
+  readonly createdAt: Prisma.FieldRef<"AttributeDefinition", 'DateTime'>
+  readonly updatedAt: Prisma.FieldRef<"AttributeDefinition", 'DateTime'>
 }
     
 

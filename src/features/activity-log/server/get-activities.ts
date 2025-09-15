@@ -102,29 +102,10 @@ export const getActivities = actionClient
         total: totalCount,
       });
 
-      after(() => {
-        const filtersSummary =
-          [
-            status ? `status=${status}` : null,
-            entity ? `entity=${entity}` : null,
-            userId ? `userId=${userId}` : null,
-          ]
-            .filter(Boolean)
-            .join(" ") || "none";
-        logActivity({
-          action: `Fetched activity logs page=${page} limit=${limit} filters:${filtersSummary}`,
-          status: "SUCCEEDED",
-          entityType: "Activity",
-          metadata: clientInput,
-          organizationId: ctx.organization?.organizationId || null,
-          userId: ctx.organization?.userId || null,
-        });
-      });
-
       return {
         success: true,
         message: "Activities fetched successfully",
-        logged: true,
+        logged: false,
         payload: {
           activities,
         },

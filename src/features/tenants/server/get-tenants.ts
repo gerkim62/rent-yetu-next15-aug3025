@@ -147,21 +147,10 @@ export const getTenants = actionClient
       label: `${u.name} - ${u.property.name}`,
     }));
 
-    after(() => {
-      logActivity({
-        action: `Fetched tenants page=${page} limit=${limit}`,
-        status: "SUCCEEDED",
-        entityType: "Tenant",
-        metadata: ctx,
-        organizationId: orgId || null,
-        userId: ctx.organization?.userId || null,
-      });
-    });
-
     return {
       success: true as const,
       message: "Tenants fetched successfully",
-      logged: true as const,
+      logged: false as const,
       payload: enrichedTenants,
       unitOptions,
       pagination: createPaginationMeta({ page, limit, total }),

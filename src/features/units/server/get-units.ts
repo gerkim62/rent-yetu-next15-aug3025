@@ -121,21 +121,10 @@ export const getUnits = actionClient
         }),
       ]);
 
-      after(() => {
-        logActivity({
-          action: "Accessed units",
-          status: "SUCCEEDED",
-          entityType: "Unit",
-          metadata: ctx,
-          organizationId: ctx.organization?.organizationId || null,
-          userId: ctx.organization?.userId || null,
-        });
-      });
-
       return {
         success: true,
         message: "Units fetched successfully",
-        logged: true,
+        logged: false,
         payload: units,
         properties,
         pagination: createPaginationMeta({

@@ -1,5 +1,5 @@
 import { PaginationInputSchema } from "@/shared/schemas/pagination";
-import { ActivityStatus } from "@/prisma.gen/enums";
+import { ActivityStatus } from "@prisma/client";
 import z from "zod";
 
 const getActivitiesSchema = z.object({

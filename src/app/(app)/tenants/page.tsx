@@ -22,7 +22,7 @@ import TenantsFilters from "@/features/tenants/components/filters";
 import { UpsertTenantModal } from "@/features/tenants/components/upsert";
 import { getTenants } from "@/features/tenants/server/get-tenants";
 import { formatCurrency } from "@/lib/format";
-import { TransactionMethod } from "@/prisma.gen/enums";
+import { TransactionMethod } from "@prisma/client";
 import {
   Calendar,
   CheckCircle,

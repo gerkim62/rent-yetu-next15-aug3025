@@ -1,6 +1,6 @@
 import "server-only";
 
-import { Prisma } from "@/prisma.gen/client";
+import { Prisma } from "@prisma/client";
 import { revalidateTag, unstable_cacheTag } from "next/cache";
 import { GLOBAL_CACHE_TAG } from "./constants";
 

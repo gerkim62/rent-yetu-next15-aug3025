@@ -5,7 +5,7 @@ import { authorize } from "@/lib/safe-action/middlewares";
 import { after } from "next/server";
 import { logActivity } from "@/shared/server/logging";
 import { prisma } from "@/lib/prisma";
-import { Prisma, Unit } from "@/prisma.gen/client";
+import { Prisma, Unit } from "@prisma/client";
 import { z } from "zod";
 import { purgeCache } from "@/services/caching/utils";
 

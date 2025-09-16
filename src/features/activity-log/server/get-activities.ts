@@ -7,7 +7,7 @@ import { getActivitiesSchema } from "../schemas/get-activities";
 import { createPaginationMeta } from "@/shared/utils/pagination";
 import { after } from "next/server";
 import { logActivity } from "@/shared/server/logging";
-import { Prisma } from "@/prisma.gen/client";
+import { Prisma } from "@prisma/client";
 import { enrollToCaching } from "@/services/caching/utils";
 
 export const getActivities = actionClient

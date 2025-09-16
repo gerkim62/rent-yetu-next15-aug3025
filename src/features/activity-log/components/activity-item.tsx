@@ -2,7 +2,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { ActivityModel } from "@/prisma.gen/models";
+import { Activity } from "@prisma/client";
 import { formatDistanceToNow } from "date-fns";
 import {
   AlertTriangle,
@@ -12,7 +12,7 @@ import {
   XCircle,
 } from "lucide-react";
 
-type ActivityWithUser = ActivityModel & {
+type ActivityWithUser = Activity & {
   user: {
     id: string;
     name: string;

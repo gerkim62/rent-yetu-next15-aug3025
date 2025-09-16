@@ -4,7 +4,7 @@ import { logActivity } from "@/shared/server/logging";
 import { prisma } from "@/lib/prisma";
 import actionClient from "@/lib/safe-action";
 import { authorize } from "@/lib/safe-action/middlewares";
-import { Prisma, Unit } from "@/prisma.gen/client";
+import { Prisma, Unit } from "@prisma/client";
 import { purgeCache } from "@/services/caching/utils";
 import { after } from "next/server";
 import z from "zod";

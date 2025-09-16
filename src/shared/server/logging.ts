@@ -1,14 +1,13 @@
 import "server-only";
 
 import { prisma } from "@/lib/prisma";
-import { Prisma } from "@/prisma.gen/client";
-import { ActivityCreateInput } from "@/prisma.gen/models";
+import { Prisma } from "@prisma/client";
 import { after } from "next/server";
 import { purgeCache } from "@/services/caching/utils";
 
 export async function logActivity(
   payload: Omit<
-    ActivityCreateInput,
+    Prisma.ActivityCreateInput,
     "user" | "organization" | "userId" | "organizationId"
   > & {
     userId: string | null;
@@ -27,7 +26,7 @@ export async function logActivity(
   const { userId, organizationId, metadata, ...rest } = payload;
 
   // Build a properly typed ActivityCreateInput using conditional spreads
-  const data: ActivityCreateInput = {
+  const data: Prisma.ActivityCreateInput = {
     ...rest,
     metadata: metadata ? metadata : Prisma.skip,
     ...(userId ? { user: { connect: { id: userId } } } : {}),

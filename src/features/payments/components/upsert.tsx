@@ -44,7 +44,7 @@ import {
 } from "@/components/ui/select";
 import { formatDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import { TransactionMethod } from "@/prisma.gen/enums";
+import { TransactionMethod } from "@prisma/client";
 import { CalendarIcon } from "lucide-react";
 import { toast } from "sonner";
 import { addPayment } from "../actions/add-payment";

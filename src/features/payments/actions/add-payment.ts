@@ -6,7 +6,7 @@ import { after } from "next/server";
 import { logActivity } from "@/shared/server/logging";
 import { prisma } from "@/lib/prisma";
 import { z } from "zod";
-import { TransactionMethod, TransactionType } from "@/prisma.gen/enums";
+import { TransactionMethod, TransactionType } from "@prisma/client";
 import { purgeCache } from "@/services/caching/utils";
 
 const addPaymentSchema = z.object({

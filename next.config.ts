@@ -1,4 +1,6 @@
 import type { NextConfig } from "next";
+// @ts-expect-error no types available 
+import { PrismaPlugin } from "@prisma/nextjs-monorepo-workaround-plugin";
 
 const nextConfig: NextConfig = {
   typedRoutes: true,
@@ -8,6 +10,13 @@ const nextConfig: NextConfig = {
   },
   logging: {
     incomingRequests: true,
+  },
+  // Ensure Prisma engines and schema are available in server bundle/build
+  webpack: (config, { isServer }) => {
+    if (isServer) {
+      config.plugins = [...config.plugins, new PrismaPlugin()];
+    }
+    return config;
   },
 };
 

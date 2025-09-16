@@ -28,9 +28,9 @@ import { getActivities } from "@/features/activity-log/server/get-activities";
 import Pagination from "@/shared/components/pagination";
 import { loadPaginationSearchParams } from "@/shared/search-params/pagination";
 import { getReadableActionResult } from "@/lib/safe-action";
-import { ActivityStatus } from "@/prisma.gen/enums";
 import { formatDistanceToNow } from "date-fns";
 import { Database, History, User } from "lucide-react";
+import { ActivityStatus } from "@prisma/client";
 
 export default async function ActivityLogPage({
   searchParams,

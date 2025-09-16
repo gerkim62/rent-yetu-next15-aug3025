@@ -6,7 +6,7 @@ import { after } from "next/server";
 import { logActivity } from "@/shared/server/logging";
 import { prisma } from "@/lib/prisma";
 import { createPaginationMeta } from "@/shared/utils/pagination";
-import { Prisma } from "@/prisma.gen/client";
+import { Prisma } from "@prisma/client";
 import { enrollToCaching } from "@/services/caching/utils";
 
 export const getTenants = actionClient

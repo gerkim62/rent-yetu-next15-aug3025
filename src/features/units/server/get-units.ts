@@ -7,8 +7,8 @@ import { after } from "next/server";
 import { logActivity } from "@/shared/server/logging";
 import { prisma } from "@/lib/prisma";
 import { createPaginationMeta } from "@/shared/utils/pagination";
-import type { UnitWhereInput } from "@/prisma.gen/models";
 import { enrollToCaching } from "@/services/caching/utils";
+import { Prisma } from "@prisma/client";
 
 export const getUnits = actionClient
   .inputSchema(unitsFilterSchema.extend(PaginationInputSchema.in.shape))
@@ -39,7 +39,7 @@ export const getUnits = actionClient
 
       // Build filters
       const trimmedSearch = (search || "").trim();
-      const andFilters: UnitWhereInput[] = [];
+      const andFilters: Prisma.UnitWhereInput[] = [];
 
       // Always scope to organization and optional property
       andFilters.push({
@@ -86,7 +86,7 @@ export const getUnits = actionClient
         });
       }
 
-      const where: UnitWhereInput = andFilters.length
+      const where: Prisma.UnitWhereInput = andFilters.length
         ? { AND: andFilters }
         : {};
 
@@ -143,7 +143,7 @@ async function fetchUnitsWithCaching({
   limit,
   page,
 }: {
-  where: UnitWhereInput;
+  where: Prisma.UnitWhereInput;
   organizationId: string;
   limit: number;
   page: number;

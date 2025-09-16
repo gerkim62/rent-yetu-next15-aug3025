@@ -1,9 +1,9 @@
 "use client";
 
 import { ActivityItem } from "@/features/activity-log/components/activity-item";
-import { ActivityModel } from "@/prisma.gen/models";
+import { Activity } from "@prisma/client";
 
-type ActivityWithUser = ActivityModel & {
+type ActivityWithUser = Activity & {
   user: {
     id: string;
     name: string;

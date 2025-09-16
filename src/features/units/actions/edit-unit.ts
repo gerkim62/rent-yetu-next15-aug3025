@@ -6,7 +6,7 @@ import { after } from "next/server";
 import { logActivity } from "@/shared/server/logging";
 import { diffObjects } from "@/lib/diff";
 import { prisma } from "@/lib/prisma";
-import { Prisma, Unit } from "@/prisma.gen/client";
+import { Prisma, Unit } from "@prisma/client";
 import { z } from "zod";
 import { purgeCache } from "@/services/caching/utils";
 

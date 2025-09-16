@@ -1,6 +1,5 @@
 generator client {
-  provider        = "prisma-client"
-  output          = "../src/prisma.gen"
+  provider        = "prisma-client-js"
   previewFeatures = ["relationJoins", "strictUndefinedChecks"]
   binaryTargets   = ["native", "rhel-openssl-3.0.x"]
 }

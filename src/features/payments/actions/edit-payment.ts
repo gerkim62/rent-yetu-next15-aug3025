@@ -7,8 +7,8 @@ import { logActivity } from "@/shared/server/logging";
 import { diffObjects } from "@/lib/diff";
 import { prisma } from "@/lib/prisma";
 import { z } from "zod";
-import { TransactionMethod, TransactionType } from "@/prisma.gen/enums";
-import { Prisma } from "@/prisma.gen/client";
+import { TransactionMethod, TransactionType } from "@prisma/client";
+import { Prisma } from "@prisma/client";
 import { purgeCache } from "@/services/caching/utils";
 
 const editPaymentSchema = z.object({

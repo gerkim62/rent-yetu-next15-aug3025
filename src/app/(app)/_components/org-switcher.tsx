@@ -79,6 +79,9 @@ export function OrgSwitcherModal() {
     refetchList();
   }
 
+  const isUnauthorized =
+    activeError?.status === 401 || listError?.status === 401;
+
   const showList =
     !isLoading &&
     !hasError &&
@@ -88,19 +91,28 @@ export function OrgSwitcherModal() {
   return (
     <AlertDialog open={!selectedStore && isClient}>
       <AlertDialogContent>
-        {JSON.stringify(activeError) + JSON.stringify(listError)
-        // CAN BE THIS IF NOT LOGGED IN
-        // {"status":401,"statusText":"UNAUTHORIZED"}
-
-        // SHOW LOGIN BUTTON TO /AUTH IF SO
-        }
         <AlertDialogHeader>
           {isLoading && <LoadingHeader />}
-          {!isLoading && hasError && <ErrorHeader message={errorMessage} />}
+          {!isLoading && hasError && (
+            <ErrorHeader
+              message={errorMessage}
+              isUnauthorized={isUnauthorized}
+            />
+          )}
           {showList && <ListHeader />}
+          {!isLoading &&
+            !hasError &&
+            Array.isArray(organizations) &&
+            organizations.length === 0 && <EmptyHeader />}
         </AlertDialogHeader>
 
-        {!isLoading && hasError && <ErrorBody onRetry={handleRetry} />}
+        {!isLoading && hasError && (
+          <ErrorBody
+            onRetry={handleRetry}
+            activeError={activeError}
+            listError={listError}
+          />
+        )}
         {showList && (
           <ListBody
             organizations={organizations}
@@ -133,16 +145,27 @@ function LoadingHeader() {
   );
 }
 
-function ErrorHeader({ message }: { message?: string }) {
+function ErrorHeader({
+  message,
+  isUnauthorized,
+}: {
+  message?: string;
+  isUnauthorized?: boolean;
+}) {
+  const title = isUnauthorized
+    ? "Authentication Required"
+    : "Could not load workspace";
+  const description = isUnauthorized
+    ? "You need to log in to access your workspace."
+    : message || "Something went wrong. Please try again.";
+
   return (
     <>
       <AlertDialogTitle className="flex items-center gap-2 text-destructive">
         <AlertCircle className="h-4 w-4" />
-        Could not load workspace
+        {title}
       </AlertDialogTitle>
-      <AlertDialogDescription>
-        {message || "Something went wrong. Please try again."}
-      </AlertDialogDescription>
+      <AlertDialogDescription>{description}</AlertDialogDescription>
     </>
   );
 }
@@ -158,7 +181,39 @@ function ListHeader() {
   );
 }
 
-function ErrorBody({ onRetry }: { onRetry: () => void }) {
+function EmptyHeader() {
+  return (
+    <>
+      <AlertDialogTitle>Get Started</AlertDialogTitle>
+      <AlertDialogDescription>
+        Please create your workspace to get started.
+      </AlertDialogDescription>
+    </>
+  );
+}
+
+function ErrorBody({
+  onRetry,
+  activeError,
+  listError,
+}: {
+  onRetry: () => void;
+  activeError: any;
+  listError: any;
+}) {
+  const isUnauthorized =
+    activeError?.status === 401 || listError?.status === 401;
+
+  if (isUnauthorized) {
+    return (
+      <div className="flex items-center justify-between gap-3 py-2">
+        <Button asChild>
+          <Link href="/auth">Login</Link>
+        </Button>
+      </div>
+    );
+  }
+
   return (
     <div className="flex items-center justify-between gap-3 py-2">
       <Button variant="outline" onClick={onRetry}>
@@ -221,9 +276,6 @@ function ListBody({
 function EmptyBody() {
   return (
     <div className="py-2">
-      <AlertDialogDescription>
-        Please create your workspace to get started.
-      </AlertDialogDescription>
       <div className="mt-3">
         <Button asChild variant="outline">
           <Link href="/onboarding/initial-workspace">

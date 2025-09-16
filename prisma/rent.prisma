@@ -2,7 +2,7 @@ model Rent {
     id Int @id @default(autoincrement())
 
     // New one-to-many relation: each Rent belongs to exactly one Unit
-    unit   Unit @relation(fields: [unitId], references: [id])
+    unit   Unit @relation(fields: [unitId], references: [id], onDelete: Cascade)
     unitId Int
 
     amount Float

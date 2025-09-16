@@ -54,7 +54,7 @@ export const deleteUnit = actionClient
       ) {
         after(async () => {
           await logActivity({
-            action: "Tried to delete non-existing unit",
+            action: `Tried to delete non-existing unit #${id}`,
             status: "FAILED",
             entityType: "Unit",
             metadata: { id, error: JSON.stringify(error) },

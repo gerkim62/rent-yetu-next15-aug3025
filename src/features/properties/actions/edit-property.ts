@@ -55,11 +55,7 @@ export const editProperty = actionClient
       };
     }
 
-    const { id, defaultRent, ...restData } =
-      parsedInput as typeof parsedInput & {
-        defaultRent?: { id?: number; amount?: number };
-      };
-
+    const { id, ...restData } = parsedInput;
     // Check if property exists and belongs to the organization
     const existingProperty = await prisma.property.findFirst({
       where: {
@@ -71,7 +67,7 @@ export const editProperty = actionClient
     if (!existingProperty) {
       after(async () => {
         await logActivity({
-          action: "Tried to edit non-existent or unauthorized property",
+          action: `Tried to edit non-existent or unauthorized property #${id}`,
           status: "FAILED",
           entityType: "Property",
           metadata: parsedInput,
@@ -89,29 +85,13 @@ export const editProperty = actionClient
     }
 
     // Only update fields that are provided (not undefined)
-    const filteredUpdateData: Record<string, any> = Object.fromEntries(
-      Object.entries(restData).filter(([_, value]) => value !== undefined)
-    );
-
-    // Process defaultRent if provided
-    if (defaultRent) {
-      if ("id" in defaultRent && defaultRent.id) {
-        const existing = await prisma.rent.findUnique({
-          where: { id: defaultRent.id },
-        });
-        if (existing) {
-          filteredUpdateData["rentId"] = existing.id;
-        }
-      } else if ("amount" in defaultRent && defaultRent.amount) {
-        const newRent = await prisma.rent.create({
-          data: {
-            amount: defaultRent.amount,
-            validFrom: new Date(),
-          },
-        });
-        filteredUpdateData["rentId"] = newRent.id;
-      }
-    }
+    const filteredUpdateData: {
+      [K in keyof typeof restData]: NonNullable<(typeof restData)[K]>;
+    } = Object.fromEntries(
+      Object.entries(restData).filter(
+        ([_, value]) => value !== undefined && value !== null
+      )
+    );   
 
     const property = await prisma.property.update({
       where: { id },

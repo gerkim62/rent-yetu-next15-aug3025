@@ -56,7 +56,7 @@ export const deleteProperty = actionClient
       ) {
         after(async () => {
           await logActivity({
-            action: "Tried to delete non-existing property",
+            action: `Tried to delete non-existing property #${id}`,
             status: "FAILED",
             entityType: "Property",
             metadata: { id, error: JSON.stringify(error) },

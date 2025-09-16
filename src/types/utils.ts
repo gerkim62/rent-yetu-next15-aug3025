@@ -22,7 +22,7 @@ type MutableArrays<T> = {
   [K in keyof T]: T[K] extends readonly (infer U)[] ? U[] : T[K];
 };
 
-export function toMutable<T extends Record<string, readonly any[]>>(obj: T): MutableArrays<T> {
+export function toMutable<T extends Record<string, readonly unknown[]>>(obj: T): MutableArrays<T> {
   return Object.fromEntries(
     Object.entries(obj).map(([k, v]) => [k, Array.from(v as readonly unknown[])])
   ) as MutableArrays<T>;

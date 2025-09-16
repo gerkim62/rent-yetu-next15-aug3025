@@ -83,7 +83,7 @@ export const addProperty = actionClient
 
     after(async () => {
       await logActivity({
-        action: "Tried to add property with existing name",
+        action: `Tried to add property '${parsedInput.name}' with existing name at '${parsedInput.location}'`,
         status: "FAILED",
         entityType: "Property",
         metadata: parsedInput,

@@ -80,7 +80,7 @@ export const editUnit = actionClient
     if (!existingUnit) {
       after(async () => {
         await logActivity({
-          action: "Tried to edit non-existent or unauthorized unit",
+          action: `Tried to edit non-existent or unauthorized unit #${id}`,
           status: "FAILED",
           entityType: "Unit",
           metadata: parsedInput,
@@ -148,19 +148,18 @@ export const editUnit = actionClient
         });
       });
 
-      
-          purgeCache([
-            {
-              model: "Unit",
-              orgId: ctx.organization.organizationId,
-              id: updated.id,
-            },
-            {
-              model: "Property",
-              id: updated.propertyId,
-              orgId: ctx.organization.organizationId,
-            },
-          ]);
+      purgeCache([
+        {
+          model: "Unit",
+          orgId: ctx.organization.organizationId,
+          id: updated.id,
+        },
+        {
+          model: "Property",
+          id: updated.propertyId,
+          orgId: ctx.organization.organizationId,
+        },
+      ]);
 
       return {
         success: true,
@@ -176,7 +175,7 @@ export const editUnit = actionClient
       ) {
         after(async () => {
           await logActivity({
-            action: "Tried to edit unit to conflicting name",
+            action: `Tried to edit unit '${existingUnit.name}' (#${existingUnit.id}) to conflicting name '${parsedInput.name}'`,
             status: "FAILED",
             entityType: "Unit",
             metadata: parsedInput,

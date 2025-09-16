@@ -6,6 +6,9 @@ const nextConfig: NextConfig = {
     // cacheComponents: true,
     useCache: true,
   },
+  logging: {
+    incomingRequests: true,
+  },
 };
 
 export default nextConfig;

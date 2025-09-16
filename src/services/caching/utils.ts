@@ -70,17 +70,4 @@ function purgeGlobalCache() {
   console.log("CACHING: Global cache purge requested, done", GLOBAL_CACHE_TAG);
 }
 
-// THIS HAS FAILED TO WORK AS EXPECTED SO DISABLING FOR NOW,
-// THROWS:
-// Attempted to call a temporary Client Reference from the server but it is on the client. It's not possible to invoke a client function from the server, it can only be rendered as a Component or passed to props of a Client Component.
-// async function cachedFn<T>(
-//   _args: CachingFnArgs,
-//   fn: () => T | Promise<T>
-// ): Promise<T> {
-//   "use cache";
-//   console.log("our cached fn invoked");
-//   enrollToCaching(_args);
-//   return await fn();
-// }
-
 export { purgeCache, enrollToCaching, purgeGlobalCache };

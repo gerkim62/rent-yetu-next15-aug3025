@@ -106,7 +106,11 @@ export const addUnit = actionClient
 
       after(async () => {
         await logActivity({
-          action: "Tried to add unit with existing name",
+          action: `Tried to add unit '${
+            parsedInput.name
+          }' with existing name in property '${
+            property?.name ?? parsedInput.propertyId
+          }'`,
           status: "FAILED",
           entityType: "Unit",
           metadata: parsedInput,

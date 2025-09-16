@@ -92,10 +92,13 @@ export const getActivities = actionClient
       console.error("Error fetching activities:", error);
       after(() => {
         logActivity({
-          action: "Failed to fetch activity logs",
+          action: "Unable to retrieve activity logs due to a system error",
           status: "FAILED",
           entityType: "Activity",
-          metadata: clientInput,
+          metadata: {
+            ...clientInput,
+            error: JSON.stringify(error),
+          },
           organizationId: ctx.organization?.organizationId || null,
           userId: ctx.organization?.userId || null,
         });

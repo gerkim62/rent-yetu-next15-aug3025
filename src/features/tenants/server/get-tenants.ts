@@ -117,7 +117,7 @@ export const getTenants = actionClient
       );
     };
 
-    // Attach computed balance info to the tenancy (mutate copy)
+    // Attach computed balance info to the tenancy (create new object)
     const enrichedTenants = tenants.map((tenant) => {
       const tenancy = tenant.tenancies[0];
       if (tenancy) {
@@ -126,8 +126,15 @@ export const getTenants = actionClient
         const due = rentAmount * Math.max(0, months);
         const paid = paidByTenancy.get(tenancy.id) ?? 0;
         const balance = +(due - paid).toFixed(2);
-        // @ts-expect-error augmenting runtime object
-        tenancy.computed = { rentAmount, months, due, paid, balance };
+        return {
+          ...tenant,
+          tenancies: [
+            {
+              ...tenancy,
+              computed: { rentAmount, months, due, paid, balance },
+            },
+          ],
+        };
       }
       return tenant;
     });

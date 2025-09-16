@@ -91,16 +91,19 @@ export const getProperties = actionClient
         message: "Properties fetched successfully.",
         payload: formatted,
         pagination: false,
-        logged: true,
+        logged: false,
       };
     } catch (error) {
       console.error("Error fetching properties:", error);
       after(() => {
         logActivity({
-          action: "Failed to fetch properties",
+          action: "Unable to retrieve properties due to a system error",
           status: "FAILED",
           entityType: "Property",
-          metadata: ctx,
+          metadata: {
+            ...ctx,
+            error: JSON.stringify(error),
+          },
           organizationId: ctx.organization?.organizationId || null,
           userId: ctx.organization?.userId || null,
         });

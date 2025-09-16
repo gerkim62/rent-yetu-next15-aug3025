@@ -29,7 +29,7 @@ export function LoadingSwap({
           className,
         )}
       >
-        <Loader2Icon className="animate-spin" />
+        <Loader2Icon className="animate-[spin_0.4s_linear_infinite]" />
       </div>
     </div>
   )

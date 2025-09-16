@@ -33,20 +33,20 @@ export const listRentHistory = actionClient
 
     const { propertyId, unitIds, page = 1, pageSize = 20 } = parsedInput;
 
-    const where = {
+    const where: Parameters<typeof prisma.rent.findMany>[0]["where"] = {
       unit: {
         propertyId,
         property: { organizationId: ctx.organization.organizationId },
         ...(unitIds && unitIds.length ? { id: { in: unitIds } } : {}),
       },
-    } as any; // Cast: prisma client types may be outdated until generate runs
+    };
 
     const [items, total] = await Promise.all([
       prisma.rent.findMany({
         where,
         include: {
           unit: { select: { id: true, name: true, propertyId: true } },
-        } as any,
+        },
         orderBy: { validFrom: "desc" },
         skip: (page - 1) * pageSize,
         take: pageSize,

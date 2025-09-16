@@ -23,7 +23,8 @@ export default function ForbiddenPage() {
           </div>
           <CardTitle className="text-2xl font-bold">Access Forbidden</CardTitle>
           <CardDescription>
-            You don't have permission to access this resource. Please contact your administrator if you believe this is an error.
+            You don&apos;t have permission to access this resource. Please
+            contact your administrator if you believe this is an error.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">

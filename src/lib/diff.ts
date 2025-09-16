@@ -12,13 +12,16 @@ export function diffObjects<T extends Record<string, unknown>>(
   const lines: string[] = [];
 
   const allKeys = Array.from(
-    new Set([...Object.keys(before || {}), ...Object.keys(after || {})])
+    new Set([
+      ...(before ? Object.keys(before) : []),
+      ...(after ? Object.keys(after) : []),
+    ])
   ) as (keyof T)[];
 
   for (const key of allKeys) {
     seen.add(String(key));
-    const oldVal = (before ?? ({} as T))[key];
-    const newVal = (after ?? ({} as T))[key];
+    const oldVal = before?.[key];
+    const newVal = after?.[key];
     if (isSame(oldVal, newVal)) continue;
     lines.push(`${String(key)}: ${formatVal(oldVal)} -> ${formatVal(newVal)}`);
   }

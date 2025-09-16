@@ -119,7 +119,7 @@ export const editUnit = actionClient
 
     const filteredUpdateData = Object.fromEntries(
       Object.entries(updateData).filter(([, value]) => value !== undefined)
-    ) as Partial<Omit<Unit, "id">>;
+    ) as Partial<Pick<Unit, "name" | "propertyId">>;
 
     try {
       const updated = await prisma.unit.update({

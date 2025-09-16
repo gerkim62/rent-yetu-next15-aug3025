@@ -16,13 +16,14 @@ type UnitsSearchParams = {
 };
 
 export const unitsSearchParams = {
-  property: createParser<{} | null>({
-    parse: (value: string | string[] | undefined): number | "all" | null => {
-      if (!value) return "all";
-      //   @ts-expect-error during usage of includes
-      if ((["string", "number", "bigint"] as const).includes(typeof value))
-        return parseAsInteger.parse(value.toString());
-
+  // property id or "all" sentinel
+  property: createParser<number | "all">({
+    parse: (value: string | string[] | undefined): number | "all" => {
+      if (value == null) return "all";
+      const single = Array.isArray(value) ? value[0] : value;
+      // accept numeric-like strings, else "all"
+      const maybeNum = Number(single);
+      if (!Number.isNaN(maybeNum) && single.trim() !== "") return maybeNum;
       return "all";
     },
     serialize: (value) => (value === "all" ? "all" : String(value)),

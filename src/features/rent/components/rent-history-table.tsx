@@ -15,10 +15,23 @@ import { Pencil, Calendar } from "lucide-react";
 import { format } from "date-fns";
 import { toast } from "sonner";
 
+interface RentItem {
+  id: number | string;
+  unit?: {
+    id: number | string;
+    name: string | null;
+    propertyId: number;
+  } | null;
+  amount: number;
+  validFrom: string | Date;
+  validUntil?: string | Date | null;
+  createdAt: string | Date;
+}
+
 interface RentHistoryTableProps {
   propertyId: number;
   initialData: {
-    items: any[];
+    items: RentItem[];
     pagination: {
       page: number;
       pageSize: number;
@@ -75,7 +88,7 @@ export function RentHistoryTable({
               </TableRow>
             </TableHeader>
             <TableBody>
-              {items.map((rent: any) => {
+              {items.map((rent) => {
                 const isHistorical = new Date(rent.validFrom) < now;
                 const isFuture = new Date(rent.validFrom) > now;
 

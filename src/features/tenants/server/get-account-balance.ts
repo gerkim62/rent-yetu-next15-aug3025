@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { Rent } from "@prisma/client";
 import {
   startOfMonth,
   isBefore,
@@ -21,6 +22,7 @@ export async function getAccountBalance({
   balance: number;
   totalPaid: number;
   totalDue: number;
+  activeRent: Rent;
 }> {
   const tenancy = await prisma.tenancy.findUnique({
     where: { id: tenancyId },
@@ -50,6 +52,10 @@ export async function getAccountBalance({
     },
     orderBy: { validFrom: "asc" },
   });
+
+  const activeRent = rents.find(
+    (r) => !r.validUntil || isAfter(r.validUntil, new Date())
+  )!;
 
   // 3. Compute overlap × rent amount
   let totalDue = 0;
@@ -100,5 +106,6 @@ export async function getAccountBalance({
     balance: totalPaid - totalDue,
     totalPaid,
     totalDue,
+    activeRent,
   };
 }

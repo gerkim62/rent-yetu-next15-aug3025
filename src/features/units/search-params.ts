@@ -1,11 +1,10 @@
 import type { ParserBuilder, SearchParams } from "nuqs/server";
 import {
   createLoader,
+  createParser,
   createSerializer,
-  parseAsInteger,
   parseAsString,
   parseAsStringEnum,
-  createParser,
 } from "nuqs/server";
 import { UnitsFilterInput, unitsFilterSchema } from "./schemas/filters";
 
@@ -16,14 +15,14 @@ type UnitsSearchParams = {
 };
 
 export const unitsSearchParams = {
-  // property id or "all" sentinel
+  // @ts-expect-error this is bullshit from nuqs, it does not properly infer the type here
   property: createParser<number | "all">({
     parse: (value: string | string[] | undefined): number | "all" => {
       if (value == null) return "all";
       const single = Array.isArray(value) ? value[0] : value;
       // accept numeric-like strings, else "all"
       const maybeNum = Number(single);
-      if (!Number.isNaN(maybeNum) && single.trim() !== "") return maybeNum;
+      if (!Number.isNaN(maybeNum) && single?.trim() !== "") return maybeNum;
       return "all";
     },
     serialize: (value) => (value === "all" ? "all" : String(value)),

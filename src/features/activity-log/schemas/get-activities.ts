@@ -1,4 +1,4 @@
-import { PaginationInputSchema } from "@/features/shared/schemas/pagination";
+import { PaginationInputSchema } from "@/shared/schemas/pagination";
 import { ActivityStatus } from "@/prisma.gen/enums";
 import z from "zod";
 

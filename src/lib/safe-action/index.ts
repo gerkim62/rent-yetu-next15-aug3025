@@ -1,4 +1,4 @@
-import { PaginationMetaSchema } from "@/features/shared/schemas/pagination";
+import { PaginationMetaSchema } from "@/shared/schemas/pagination";
 import {
   createSafeActionClient,
   InferSafeActionFnResult,

@@ -36,6 +36,8 @@ const eslintConfig = [
             "src/types/**/*",
             "src/env.ts",
             "src/prisma.gen/**/*",
+            "src/services/**/*",
+            "src/shared/**/*",
           ],
         },
         {

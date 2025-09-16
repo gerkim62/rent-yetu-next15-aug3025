@@ -4,7 +4,7 @@ import actionClient from "@/lib/safe-action";
 import { authorize } from "@/lib/safe-action/middlewares";
 import { editPropertySchema } from "../schemas/edit-property";
 import { after } from "next/server";
-import { logActivity } from "@/features/shared/helpers/logging";
+import { logActivity } from "@/shared/server/logging";
 import { diffObjects } from "@/lib/diff";
 import { prisma } from "@/lib/prisma";
 import { purgeCache } from "@/services/caching/utils";
@@ -89,9 +89,9 @@ export const editProperty = actionClient
       [K in keyof typeof restData]: NonNullable<(typeof restData)[K]>;
     } = Object.fromEntries(
       Object.entries(restData).filter(
-        ([_, value]) => value !== undefined && value !== null
+        ([, value]) => value !== undefined && value !== null
       )
-    );   
+    );
 
     const property = await prisma.property.update({
       where: { id },
@@ -118,8 +118,8 @@ export const editProperty = actionClient
 
     purgeCache({
       model: "Property",
-      id: property.id, orgId:ctx.organization.organizationId
-  
+      id: property.id,
+      orgId: ctx.organization.organizationId,
     });
 
     return {

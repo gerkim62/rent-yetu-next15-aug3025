@@ -9,7 +9,6 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
-import { UpsertTenantModal } from "@/features/tenants/components/upsert";
 import {
   AlertTriangle,
   Building2,

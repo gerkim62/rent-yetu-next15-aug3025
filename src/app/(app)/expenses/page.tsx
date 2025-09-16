@@ -1,18 +1,7 @@
 "use client";
 
-import Link from "next/link";
-import { useState } from "react";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
@@ -21,13 +10,6 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
@@ -35,27 +17,41 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { Input } from "@/components/ui/input";
 import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import {
+  AlertCircle,
+  Building2,
+  Calendar,
+  DollarSign,
+  Download,
+  Edit,
+  Eye,
+  Filter,
   MoreHorizontal,
   PlusCircle,
-  Upload,
-  Search,
-  Filter,
-  DollarSign,
   Receipt,
-  TrendingUp,
-  TrendingDown,
-  Calendar,
-  Building2,
-  Wrench,
-  Users,
-  FileText,
-  Eye,
-  Edit,
+  Search,
   Trash2,
-  Download,
-  AlertCircle,
+  TrendingUp,
+  Upload
 } from "lucide-react";
+import Link from "next/link";
+import { useState } from "react";
 
 // Enhanced dummy data for expenses - replace with your actual data fetching logic
 const expenses = [
@@ -253,7 +249,7 @@ export default function ExpensesPage() {
         <h2 className="text-3xl font-bold tracking-tight">Expenses</h2>
         <div className="flex items-center space-x-2">
           <Button asChild>
-            <Link href="/expenses/new">
+            <Link href="/expenses">
               <PlusCircle className="mr-2 h-4 w-4" />
               Add Expense
             </Link>
@@ -477,7 +473,7 @@ export default function ExpensesPage() {
                       <DropdownMenuContent align="end">
                         <DropdownMenuLabel>Actions</DropdownMenuLabel>
                         <DropdownMenuItem asChild>
-                          <Link href={`/expenses/${expense.id}`}>
+                          <Link href={`/expenses`}>
                             <Eye className="mr-2 h-4 w-4" />
                             View Details
                           </Link>

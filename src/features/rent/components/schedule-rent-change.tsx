@@ -46,6 +46,7 @@ export function ScheduleRentChange({ onSuccess }: ScheduleRentChangeProps) {
       setEffectiveDate(undefined);
       onSuccess?.();
     } catch (error) {
+      console.error(error);
       toast.error('Failed to schedule rent change');
     } finally {
       setPending(false);

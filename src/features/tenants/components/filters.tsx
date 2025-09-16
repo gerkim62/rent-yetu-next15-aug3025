@@ -9,7 +9,6 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Filter, Search } from "lucide-react";
-import React from "react";
 
 export default function TenantsFilters() {
   const statusFilter = "all";

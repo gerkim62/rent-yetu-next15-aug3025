@@ -15,6 +15,7 @@ import { toast } from "sonner";
 import { Loader2, AlertCircle, ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { Organization } from "better-auth/plugins";
+import { BetterFetchError } from "better-auth/react";
 
 export function OrgSwitcherModal() {
   const {
@@ -48,6 +49,7 @@ export function OrgSwitcherModal() {
     if (selectedStore || savingStoreId) return;
     const storeId = organizations[0]?.id;
     if (storeId) onSelectOrganization(storeId);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [organizations, selectedStore, savingStoreId]);
 
   if (!isClient || selectedStore) return null;
@@ -68,6 +70,7 @@ export function OrgSwitcherModal() {
         refetchActive();
       }
     } catch (error) {
+      console.log(error);
       toast.error("An unexpected error occurred.");
     } finally {
       setSavingStoreId(null);
@@ -198,8 +201,8 @@ function ErrorBody({
   listError,
 }: {
   onRetry: () => void;
-  activeError: any;
-  listError: any;
+  activeError: BetterFetchError | null;
+  listError: BetterFetchError | null;
 }) {
   const isUnauthorized =
     activeError?.status === 401 || listError?.status === 401;

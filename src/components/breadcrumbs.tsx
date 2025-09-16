@@ -16,13 +16,13 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 import useBreadcrumbs from "@/hooks/use-breadcrumbs";
 import Link from "next/link";
-import { UrlObject } from "url";
+import { Route } from "next";
 
 interface BreadcrumbsProps {
   className?: string;
   defaultCrumb?: {
     icon: ReactNode;
-    path: string;
+    path: Route;
     label: string;
   };
 }
@@ -47,8 +47,7 @@ const Breadcrumbs: React.FC<BreadcrumbsProps> = ({
         <BreadcrumbList>
           <BreadcrumbItem>
             <BreadcrumbLink asChild className="flex items-center">
-           
-              <Link href={defaultCrumb.path as unknown as UrlObject}>
+              <Link href={defaultCrumb.path}>
                 {defaultCrumb.icon}
                 <span className="sr-only">{defaultCrumb.label}</span>
               </Link>
@@ -84,7 +83,7 @@ const Breadcrumbs: React.FC<BreadcrumbsProps> = ({
             asChild
             className="flex items-center hover:text-primary"
           >
-            <Link href={defaultCrumb.path as unknown as UrlObject}>
+            <Link href={defaultCrumb.path}>
               {defaultCrumb.icon}
               <span className="sr-only">{defaultCrumb.label}</span>
             </Link>
@@ -106,7 +105,9 @@ const Breadcrumbs: React.FC<BreadcrumbsProps> = ({
                   asChild
                   className="hover:text-primary transition-colors"
                 >
-                  <Link href={breadcrumb.path as unknown as UrlObject}>{breadcrumb.label}</Link>
+                 
+                  <Link
+                  href={breadcrumb.path}>{breadcrumb.label}</Link>
                 </BreadcrumbLink>
               )}
             </BreadcrumbItem>

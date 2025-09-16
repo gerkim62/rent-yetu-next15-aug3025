@@ -1,4 +1,5 @@
-import { fromBase36 } from "./_utils";
+import { fromBase36 } from "@/lib/utils";
+
 
 type Props = PageProps<"/go/[url_id]">;
 
@@ -7,6 +8,7 @@ export default async function Page({ params }: Props) {
 
   const id = fromBase36(url_id);
 
+  console.log(id)
   
 
   return null;

@@ -1,3 +1,5 @@
+import { Route } from "next";
+
 // Represents a literal URL path segment like "users" or "posts"
 export type StaticPathSegment = string & Exclude<string, `:${string}`>;
 
@@ -65,9 +67,8 @@ export type BreadcrumbRoute =
 export type BreadcrumbConfig = BreadcrumbRoute[];
 
 //resolved breadcrumbs
-export type URLPath = `/${string}` &
-  (string extends `${string}/` ? never : unknown);
 export type ResolvedBreadcrumb = {
   label: string; // the display name of the breadcrumb
-  path: URLPath; // the resolved path for the breadcrumb
+  path: Route; // the resolved path for the breadcrumb
 };
+

@@ -5,11 +5,11 @@ import { Card, CardContent } from "@/components/ui/card";
 import { ActivityModel } from "@/prisma.gen/models";
 import { formatDistanceToNow } from "date-fns";
 import {
-    AlertTriangle,
-    CheckCircle,
-    Clock,
-    UserX,
-    XCircle,
+  AlertTriangle,
+  CheckCircle,
+  Clock,
+  UserX,
+  XCircle,
 } from "lucide-react";
 
 type ActivityWithUser = ActivityModel & {
@@ -54,20 +54,7 @@ export function ActivityItem({ activity }: ActivityItemProps) {
     }
   };
 
-  const formatMetadata = (metadata: any) => {
-    if (!metadata) return null;
 
-    try {
-      const parsed =
-        typeof metadata === "string" ? JSON.parse(metadata) : metadata;
-
-      // For other cases, show a shortened version
-      const keys = Object.keys(parsed).slice(0, 2);
-      return keys.map((key) => `${key}: ${parsed[key]}`).join(", ");
-    } catch {
-      return String(metadata).slice(0, 50) + "...";
-    }
-  };
 
   return (
     <Card className="mb-4">
@@ -113,12 +100,7 @@ export function ActivityItem({ activity }: ActivityItemProps) {
               {activity.action}
             </p>
 
-            {/* Metadata */}
-            {activity.metadata && (
-              <p className="text-xs text-gray-500 mb-2 break-all">
-                {formatMetadata(activity.metadata)}
-              </p>
-            )}
+        
 
             {/* Timestamp and Actions */}
             <div className="flex items-center justify-between mt-3">

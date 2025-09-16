@@ -83,14 +83,13 @@ const Pagination = ({
         {/* Previous button */}
         <PaginationItem>
           <PaginationPrevious
-            // @ts-expect-error since we are using other ways to validate pagination params
-            href={
-              hasPrev
+            href={{
+              search: hasPrev
                 ? serializePaginationSearchParams({
                     page: page - 1,
                   })
-                : "#"
-            }
+                : undefined,
+            }}
             className={!hasPrev ? "pointer-events-none opacity-50" : ""}
           />
         </PaginationItem>
@@ -102,10 +101,11 @@ const Pagination = ({
               <PaginationEllipsis />
             ) : (
               <PaginationLink
-                // @ts-expect-error since we are using other ways to validate pagination params
-                href={serializePaginationSearchParams({
-                  page: pageNum,
-                })}
+                href={{
+                  search: serializePaginationSearchParams({
+                    page: pageNum,
+                  }),
+                }}
                 isActive={pageNum === page}
               >
                 {pageNum}
@@ -117,14 +117,13 @@ const Pagination = ({
         {/* Next button */}
         <PaginationItem>
           <PaginationNext
-            // @ts-expect-error since we are using other ways to validate pagination params
-            href={
-              hasNext
+            href={{
+              search: hasNext
                 ? serializePaginationSearchParams({
                     page: page + 1,
                   })
-                : "#"
-            }
+                : undefined,
+            }}
             className={!hasNext ? "pointer-events-none opacity-50" : ""}
           />
         </PaginationItem>

@@ -3,7 +3,7 @@
 import actionClient from "@/lib/safe-action";
 import { authorize } from "@/lib/safe-action/middlewares";
 import { after } from "next/server";
-import { logActivity } from "@/features/shared/helpers/logging";
+import { logActivity } from "@/shared/server/logging";
 import { diffObjects } from "@/lib/diff";
 import { prisma } from "@/lib/prisma";
 import { Prisma, Unit } from "@/prisma.gen/client";
@@ -117,9 +117,10 @@ export const editUnit = actionClient
       validatedPropertyId = targetProp.id;
     }
 
-    const filteredUpdateData = Object.fromEntries(
-      Object.entries(updateData).filter(([, value]) => value !== undefined)
-    ) as Partial<Pick<Unit, "name" | "propertyId">>;
+    const filteredUpdateData: Partial<Pick<Unit, "name" | "propertyId">> =
+      Object.fromEntries(
+        Object.entries(updateData).filter(([, value]) => value !== undefined)
+      );
 
     try {
       const updated = await prisma.unit.update({

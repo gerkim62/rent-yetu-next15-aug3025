@@ -11,12 +11,12 @@ export function diffObjects<T extends Record<string, unknown>>(
   const seen = new Set<string>();
   const lines: string[] = [];
 
-  const allKeys = Array.from(
+  const allKeys: (keyof T)[] = Array.from(
     new Set([
       ...(before ? Object.keys(before) : []),
       ...(after ? Object.keys(after) : []),
     ])
-  ) as (keyof T)[];
+  );
 
   for (const key of allKeys) {
     seen.add(String(key));

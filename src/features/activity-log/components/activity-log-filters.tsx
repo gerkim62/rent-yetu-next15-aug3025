@@ -3,7 +3,7 @@
 import {
   DynamicFilters,
   FilterConfig,
-} from "@/features/shared/components/dynamic-filters";
+} from "@/shared/components/dynamic-filters";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback } from "react";
 
@@ -52,9 +52,7 @@ export function ActivityLogFilters({
     router.push(`?${queryString}`);
   };
 
-  const handleClearFilters = () => {
-    router.push("/activity-log");
-  };
+
 
   // Configure filters for DynamicFilters component
   const filterConfigs: FilterConfig[] = [

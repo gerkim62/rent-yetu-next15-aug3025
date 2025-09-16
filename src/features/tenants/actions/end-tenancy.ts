@@ -5,7 +5,7 @@ import { authorize } from "@/lib/safe-action/middlewares";
 import { after } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { z } from "zod";
-import { logActivity } from "@/features/shared/helpers/logging";
+import { logActivity } from "@/shared/server/logging";
 import { purgeCache } from "@/services/caching/utils";
 
 export const endTenancy = actionClient

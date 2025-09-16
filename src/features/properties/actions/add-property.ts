@@ -1,6 +1,6 @@
 "use server";
 
-import { logActivity } from "@/features/shared/helpers/logging";
+import { logActivity } from "@/shared/server/logging";
 import { prisma } from "@/lib/prisma";
 import actionClient from "@/lib/safe-action";
 import { authorize } from "@/lib/safe-action/middlewares";

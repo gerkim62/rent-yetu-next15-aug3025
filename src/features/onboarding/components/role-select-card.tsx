@@ -2,10 +2,22 @@
 
 import React from "react";
 import { useQueryState } from "nuqs";
-import { Card, CardHeader, CardContent, CardTitle, CardDescription } from "@/components/ui/card";
+import {
+  Card,
+  CardHeader,
+  CardContent,
+  CardTitle,
+  CardDescription,
+} from "@/components/ui/card";
 import { cn } from "@/lib/utils";
+import { Skeleton } from "@/components/ui/skeleton";
 
-type Role = "tenant" | "manager";
+const ROLES = ["tenant", "manager"] as const;
+type Role = (typeof ROLES)[number];
+
+function isRole(val: string): val is Role {
+  return (ROLES as readonly string[]).includes(val);
+}
 
 interface Props {
   title: string;
@@ -14,10 +26,14 @@ interface Props {
   value: Role;
 }
 
-export default function RoleSelectCard({ title, description, icon, value }: Props) {
+export default function RoleSelectCard({
+  title,
+  description,
+  icon,
+  value,
+}: Props) {
   const [role, setRole] = useQueryState<Role | null>("role", {
-    parse: (val) =>
-      val && (["tenant", "manager"] as const).includes(val as Role) ? (val as Role) : null,
+    parse: (val) => (isRole(val) ? val : null),
   });
 
   const selected = role === value;
@@ -72,7 +88,9 @@ export default function RoleSelectCard({ title, description, icon, value }: Prop
             <div
               className={cn(
                 "size-2 rounded-full transition-colors duration-200",
-                selected ? "bg-primary" : "bg-muted-foreground group-hover:bg-primary"
+                selected
+                  ? "bg-primary"
+                  : "bg-muted-foreground group-hover:bg-primary"
               )}
             />
             {selected ? "Selected" : "Select this option"}
@@ -82,3 +100,36 @@ export default function RoleSelectCard({ title, description, icon, value }: Prop
     </button>
   );
 }
+
+export const RoleSelectCardSkeleton: React.FC = () => {
+  return (
+    <div className="w-full">
+      <div
+        aria-hidden="true"
+        className="text-left w-full rounded-xl border-2 border-border"
+      >
+        <Card className="h-full border-0 shadow-none">
+          <CardHeader className="space-y-4 p-6">
+            <div className="inline-flex items-center justify-center rounded-lg size-12 bg-muted">
+              <Skeleton className="size-6" />
+            </div>
+            <div className="space-y-2">
+              <Skeleton className="h-6 w-40" />
+              <div className="space-y-2">
+                <Skeleton className="h-4 w-full" />
+                <Skeleton className="h-4 w-5/6" />
+              </div>
+            </div>
+          </CardHeader>
+
+          <CardContent className="px-6 pb-6">
+            <div className="flex items-center gap-2">
+              <Skeleton className="size-2 rounded-full" />
+              <Skeleton className="h-4 w-32" />
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+    </div>
+  );
+};

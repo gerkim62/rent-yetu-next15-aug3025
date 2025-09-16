@@ -1,10 +1,11 @@
 import { resolveBreadcrumbs } from "@/lib/breadcrumbs/resolver";
+import { Route } from "next";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 
 const useBreadcrumbs = () => {
   const [breadcrumbs, setBreadcrumbs] = useState<Array<{
-    path: string;
+    path: Route;
     label: string;
   }> | null>(null);
   const [loading, setLoading] = useState(true);

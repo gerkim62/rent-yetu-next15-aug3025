@@ -5,7 +5,7 @@ import { authorize } from "@/lib/safe-action/middlewares";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { after } from "next/server";
-import { logActivity } from "@/features/shared/helpers/logging";
+import { logActivity } from "@/shared/server/logging";
 import { purgeCache } from "@/services/caching/utils";
 
 const AddTenantSchema = z.object({

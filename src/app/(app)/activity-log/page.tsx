@@ -25,8 +25,8 @@ import {
 } from "@/components/ui/table";
 import { ActivityLogFilters } from "@/features/activity-log/components/activity-log-filters";
 import { getActivities } from "@/features/activity-log/server/get-activities";
-import Pagination from "@/features/shared/components/pagination";
-import { loadPaginationSearchParams } from "@/features/shared/search-params/pagination";
+import Pagination from "@/shared/components/pagination";
+import { loadPaginationSearchParams } from "@/shared/search-params/pagination";
 import { getReadableActionResult } from "@/lib/safe-action";
 import { ActivityStatus } from "@/prisma.gen/enums";
 import { formatDistanceToNow } from "date-fns";

@@ -1,12 +1,12 @@
 import actionClient from "@/lib/safe-action";
 import "server-only";
 import { unitsFilterSchema } from "../schemas/filters";
-import { PaginationInputSchema } from "@/features/shared/schemas/pagination";
+import { PaginationInputSchema } from "@/shared/schemas/pagination";
 import { authorize } from "@/lib/safe-action/middlewares";
 import { after } from "next/server";
-import { logActivity } from "@/features/shared/helpers/logging";
+import { logActivity } from "@/shared/server/logging";
 import { prisma } from "@/lib/prisma";
-import { createPaginationMeta } from "@/features/shared/utils/pagination";
+import { createPaginationMeta } from "@/shared/utils/pagination";
 import type { UnitWhereInput } from "@/prisma.gen/models";
 import { enrollToCaching } from "@/services/caching/utils";
 

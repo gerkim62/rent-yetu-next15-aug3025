@@ -1,9 +1,9 @@
 import actionClient from "@/lib/safe-action";
 import "server-only";
-import { PaginationInputSchema } from "@/features/shared/schemas/pagination";
+import { PaginationInputSchema } from "@/shared/schemas/pagination";
 import { authorize } from "@/lib/safe-action/middlewares";
 import { after } from "next/server";
-import { logActivity } from "@/features/shared/helpers/logging";
+import { logActivity } from "@/shared/server/logging";
 import { prisma } from "@/lib/prisma";
 import { startOfMonth, endOfMonth } from "date-fns";
 import { enrollToCaching } from "@/services/caching/utils";

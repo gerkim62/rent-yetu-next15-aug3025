@@ -1,29 +1,13 @@
 "use client";
 
-import * as React from "react";
-import Link from "next/link";
-import { usePathname } from "next/navigation";
 import {
-  Building2,
-  ChevronRight,
-  CreditCard,
-  Receipt,
-  BarChart3,
-  Home,
-  MessageSquare,
-  Wrench,
-  Shield,
-  HistoryIcon,
-  Settings,
-  Users,
-  Plus,
-  Percent,
-  DollarSign,
-} from "lucide-react";
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from "@/components/ui/collapsible";
 import {
   Sidebar,
   SidebarContent,
-  SidebarFooter,
   SidebarGroup,
   SidebarGroupContent,
   SidebarGroupLabel,
@@ -37,17 +21,29 @@ import {
   SidebarRail,
   SidebarSeparator,
 } from "@/components/ui/sidebar";
-import {
-  Collapsible,
-  CollapsibleContent,
-  CollapsibleTrigger,
-} from "@/components/ui/collapsible";
 import { cn } from "@/lib/utils";
+import {
+  Building2,
+  ChevronRight,
+  CreditCard,
+  DollarSign,
+  HistoryIcon,
+  Home,
+  Percent,
+  Receipt,
+  Settings,
+  Shield,
+  Users
+} from "lucide-react";
+import { Route } from "next";
 import Image from "next/image";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import * as React from "react";
 
 interface NavigationItem {
   title: string;
-  url?: string;
+  url?: Route;
   icon: React.ComponentType<{ className?: string }>;
   items?: NavigationSubItem[];
   badge?: string;
@@ -55,7 +51,7 @@ interface NavigationItem {
 
 interface NavigationSubItem {
   title: string;
-  url: string;
+  url: Route;
   icon?: React.ComponentType<{ className?: string }>;
   badge?: string;
 }
@@ -73,29 +69,29 @@ const financialNavigation: NavigationItem[] = [
   { title: "Expenses", url: "/expenses", icon: Receipt },
   { title: "Rent Discounts", url: "/discounts", icon: Percent },
   { title: "Update Rent", url: "/rent", icon: DollarSign },
-  { title: "Reports", url: "/reports", icon: BarChart3 },
+  // { title: "Reports", url: "/reports", icon: BarChart3 },
 ];
 
 // Operations items
 const operationsNavigation: NavigationItem[] = [
-  {
-    title: "Communications",
-    icon: MessageSquare,
-    items: [
-      { title: "Send Messages", url: "/communications/send" },
-      { title: "Rent Reminders", url: "/communications/reminders" },
-      { title: "Templates", url: "/communications/templates" },
-    ],
-  },
-  {
-    title: "Maintenance",
-    icon: Wrench,
-    items: [
-      { title: "Requests", url: "/maintenance/requests" },
-      { title: "Create Request", url: "/maintenance/create" },
-      { title: "Scheduled", url: "/maintenance/scheduled" },
-    ],
-  },
+  // {
+  //   title: "Communications",
+  //   icon: MessageSquare,
+  //   items: [
+  //     { title: "Send Messages", url: "/communications/send" },
+  //     { title: "Rent Reminders", url: "/communications/reminders" },
+  //     { title: "Templates", url: "/communications/templates" },
+  //   ],
+  // },
+  // {
+  //   title: "Maintenance",
+  //   icon: Wrench,
+  //   items: [
+  //     { title: "Requests", url: "/maintenance/requests" },
+  //     { title: "Create Request", url: "/maintenance/create" },
+  //     { title: "Scheduled", url: "/maintenance/scheduled" },
+  //   ],
+  // },
 ];
 
 // System items

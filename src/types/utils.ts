@@ -23,7 +23,8 @@ type MutableArrays<T> = {
 };
 
 export function toMutable<T extends Record<string, readonly unknown[]>>(obj: T): MutableArrays<T> {
+  // @ts-expect-error .fromEntries returns [string, unknown][] instead of [keyof T, valueOf T][]
   return Object.fromEntries(
-    Object.entries(obj).map(([k, v]) => [k, Array.from(v as readonly unknown[])])
-  ) as MutableArrays<T>;
+    Object.entries(obj).map(([k, v]) => [k, Array.from(v)])
+  );
 }

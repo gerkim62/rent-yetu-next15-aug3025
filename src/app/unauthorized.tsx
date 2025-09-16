@@ -1,17 +1,17 @@
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { BackOrHomeBtnSkeleton } from '@/features/shared/components/back-or-home-btn';
-import { UserX } from 'lucide-react';
-import dynamic from 'next/dynamic';
-import Link from 'next/link';
+import { BackOrHomeBtnSkeleton } from "@/shared/components/back-or-home-btn";
+import { UserX } from "lucide-react";
+import dynamic from "next/dynamic";
+import Link from "next/link";
 
 const BackOrHomeBtn = dynamic(
-  () => import('@/features/shared/components/back-or-home-btn'),
+  () => import("@/shared/components/back-or-home-btn"),
   {
     // https://github.com/PostHog/posthog/issues/26016#issuecomment-2629036307
     // i know, i know... but it works
     ssr: !!false,
-    loading: () => <BackOrHomeBtnSkeleton />
+    loading: () => <BackOrHomeBtnSkeleton />,
   }
 );
 

@@ -161,7 +161,7 @@ export default function UserButton({
         <DropdownMenuSeparator />
         <DropdownMenuGroup>
           <DropdownMenuItem asChild>
-            <Link href="/settings/profile" className="flex items-center gap-2">
+            <Link href="/profile" className="flex items-center gap-2">
               <User className="size-4" /> Profile
             </Link>
           </DropdownMenuItem>

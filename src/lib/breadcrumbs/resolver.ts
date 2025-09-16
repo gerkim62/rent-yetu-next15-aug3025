@@ -1,6 +1,5 @@
 import breadcrumbConfig from "@/lib/breadcrumbs/config";
 import {
-  URLPath,
   BreadcrumbConfig,
   BreadcrumbRoute,
   ResolvedBreadcrumb,
@@ -32,26 +31,28 @@ async function resolveBreadcrumbs(
 
     if (!match) break;
 
-    currentPath += `/${segment}` as URLPath;
+    currentPath += `/${segment}`;
     const finalPath = currentPath; // Capture current value for closure
 
     // Create a promise for each breadcrumb that will resolve immediately or after resolveDisplayName
-    const breadcrumbPromise: Promise<ResolvedBreadcrumb> = (async () => {
-      let label: string;
+    const breadcrumbPromise: Promise<ResolvedBreadcrumb> =
+      (async (): Promise<ResolvedBreadcrumb> => {
+        let label: string;
 
-      if ("displayName" in match && typeof match.displayName === "string") {
-        label = match.displayName;
-      } else if ("resolveDisplayName" in match) {
-        label = await match.resolveDisplayName(segment);
-      } else {
-        label = segment;
-      }
+        if ("displayName" in match && typeof match.displayName === "string") {
+          label = match.displayName;
+        } else if ("resolveDisplayName" in match) {
+          label = await match.resolveDisplayName(segment);
+        } else {
+          label = segment;
+        }
 
-      return {
-        label,
-        path: finalPath as URLPath,
-      };
-    })();
+        return {
+          label,
+          // @ts-expect-error since we have constructed the Route dynamically, it will be typed as string but we know it's a Route
+          path: finalPath,
+        };
+      })();
 
     breadcrumbPromises.push(breadcrumbPromise);
     currentConfig = match.subRoutes;
@@ -62,3 +63,4 @@ async function resolveBreadcrumbs(
 }
 
 export { resolveBreadcrumbs };
+

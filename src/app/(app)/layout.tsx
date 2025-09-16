@@ -3,8 +3,8 @@ import {
   SidebarInset,
   SidebarProvider
 } from "@/components/ui/sidebar";
-import { OrgSwitcherModal } from "@/app/(app)/_components/org-switcher";
-import AppHeader from "./_components/header";
+import { OrgSwitcherModal } from "@/components/org-switcher";
+import AppHeader from "../../components/header";
 
 interface LayoutProps {
   children: React.ReactNode;

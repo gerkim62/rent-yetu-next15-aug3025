@@ -1,6 +1,6 @@
 import { auth } from "@/lib/auth";
 import { redirect } from "next/navigation";
-import WorkspaceForm from "./_components/workspace-form";
+import WorkspaceForm from "../../../features/onboarding/components/workspace-form";
 import {
   Card,
   CardContent,

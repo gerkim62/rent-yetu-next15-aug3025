@@ -4,9 +4,9 @@ import { prisma } from "@/lib/prisma";
 import actionClient from "@/lib/safe-action";
 import { authorize } from "@/lib/safe-action/middlewares";
 import { getActivitiesSchema } from "../schemas/get-activities";
-import { createPaginationMeta } from "@/features/shared/utils/pagination";
+import { createPaginationMeta } from "@/shared/utils/pagination";
 import { after } from "next/server";
-import { logActivity } from "@/features/shared/helpers/logging";
+import { logActivity } from "@/shared/server/logging";
 import { Prisma } from "@/prisma.gen/client";
 import { enrollToCaching } from "@/services/caching/utils";
 
@@ -121,9 +121,13 @@ async function fetchActivitiesWithCaching({
   limit: number;
 }) {
   "use cache";
+  const orgId =
+    typeof whereClause.organizationId === "string"
+      ? whereClause.organizationId
+      : null;
   enrollToCaching({
     model: "Activity",
-    orgId: whereClause.organizationId as string,
+    orgId: orgId,
   });
 
   const [activities, totalCount] = await Promise.all([

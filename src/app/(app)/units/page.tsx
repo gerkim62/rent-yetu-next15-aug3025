@@ -47,13 +47,9 @@ import {
 import endTenancy from "@/features/tenants/actions/end-tenancy";
 
 // TODO: implement pagination, anr rent editing, and proper filtering
-export default async function UnitsPage({
-  searchParams,
-}: {
-  searchParams: Record<string, string | string[] | undefined>;
-}) {
+export default async function UnitsPage({ searchParams }: PageProps<"/units">) {
   // Parse search params like properties page does
-  const filters = loadUnitsSearchParams(searchParams);
+  const filters = loadUnitsSearchParams(await searchParams);
 
   // Fetch units and property options
   // TODO: implement pagination
@@ -110,7 +106,7 @@ export default async function UnitsPage({
       propertyLocation: u.property.location,
       tenantName: u.tenancies[0]?.tenant.name ?? null,
       tenantId: u.tenancies[0]?.tenant.id ?? null,
-      tenancyId:u.tenancies[0]?.id??null
+      tenancyId: u.tenancies[0]?.id ?? null,
     };
   });
 
@@ -348,7 +344,6 @@ export default async function UnitsPage({
                                   tenancyId: unit.tenancyId,
                                 })}
                                 yesText="Yes, remove"
-                              
                               >
                                 <UserMinus className="h-3 w-3 mr-1" />
                                 Remove Tenant

@@ -57,11 +57,6 @@ export const getActivities = actionClient
     const { page, limit, status, entity, userId } = parsedInput;
     const skip = (page - 1) * limit;
 
-    // ("use cache");
-    // enrollToCaching({
-    //   model: "Activity",
-    //   orgId: ctx.organization.organizationId,
-    // });
     try {
       const whereClause = {
         organizationId: ctx.organization.organizationId,
@@ -72,29 +67,11 @@ export const getActivities = actionClient
 
       console.log(whereClause, "during where clause get activities");
 
-      const [activities, totalCount] = await Promise.all([
-        prisma.activity.findMany({
-          where: whereClause,
-          include: {
-            user: {
-              select: {
-                id: true,
-                name: true,
-                email: true,
-                image: true,
-              },
-            },
-          },
-          orderBy: {
-            createdAt: "desc",
-          },
-          skip,
-          take: limit,
-        }),
-        prisma.activity.count({
-          where: whereClause,
-        }),
-      ]);
+      const { activities, totalCount } = await fetchActivitiesWithCaching({
+        whereClause,
+        skip,
+        limit,
+      });
 
       const pagination = createPaginationMeta({
         page,
@@ -130,3 +107,45 @@ export const getActivities = actionClient
       };
     }
   });
+
+async function fetchActivitiesWithCaching({
+  whereClause,
+  skip,
+  limit,
+}: {
+  whereClause: Prisma.ActivityWhereInput;
+  skip: number;
+  limit: number;
+}) {
+  "use cache";
+  enrollToCaching({
+    model: "Activity",
+    orgId: whereClause.organizationId as string,
+  });
+
+  const [activities, totalCount] = await Promise.all([
+    prisma.activity.findMany({
+      where: whereClause,
+      include: {
+        user: {
+          select: {
+            id: true,
+            name: true,
+            email: true,
+            image: true,
+          },
+        },
+      },
+      orderBy: {
+        createdAt: "desc",
+      },
+      skip,
+      take: limit,
+    }),
+    prisma.activity.count({
+      where: whereClause,
+    }),
+  ]);
+
+  return { activities, totalCount };
+}

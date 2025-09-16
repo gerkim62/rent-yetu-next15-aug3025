@@ -3,6 +3,8 @@ import "server-only";
 import { prisma } from "@/lib/prisma";
 import { Prisma } from "@/prisma.gen/client";
 import { ActivityCreateInput } from "@/prisma.gen/models";
+import { after } from "next/server";
+import { purgeCache } from "@/services/caching/utils";
 
 export async function logActivity(
   payload: Omit<
@@ -37,12 +39,13 @@ export async function logActivity(
   const activity = await prisma.activity.create({ data });
 
   console.log("activity log saved", activity);
-  // after(() => {
-  //   purgeCache({
-  //     model: "Activity",
-  //     id: activity.id,
-  //   });
-  // });
+  after(() => {
+    purgeCache({
+      model: "Activity",
+      id: activity.id,
+      orgId: activity.organizationId,
+    });
+  });
 
   return activity;
 }

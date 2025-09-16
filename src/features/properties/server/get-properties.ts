@@ -86,20 +86,6 @@ export const getProperties = actionClient
         };
       });
 
-      const propertyCount = properties.length;
-      after(() => {
-        if (ctx.organization) {
-          logActivity({
-            action: `Fetched ${propertyCount} properties`,
-            status: "SUCCEEDED",
-            entityType: "Property",
-            metadata: ctx,
-            organizationId: ctx.organization.organizationId,
-            userId: ctx.organization.userId,
-          });
-        }
-      });
-
       return {
         success: true,
         message: "Properties fetched successfully.",

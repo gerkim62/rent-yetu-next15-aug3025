@@ -126,20 +126,20 @@ importers:
         specifier: ^0.542.0
         version: 0.542.0(react@19.1.0)
       next:
-        specifier: 15.6.0-canary.2
-        version: 15.6.0-canary.2(react-dom@19.1.0(react@19.1.0))(react@19.1.0)
+        specifier: 15.6.0-canary.9
+        version: 15.6.0-canary.9(react-dom@19.1.0(react@19.1.0))(react@19.1.0)
       next-safe-action:
         specifier: ^8.0.11
-        version: 8.0.11(next@15.6.0-canary.2(react-dom@19.1.0(react@19.1.0))(react@19.1.0))(react-dom@19.1.0(react@19.1.0))(react@19.1.0)
+        version: 8.0.11(next@15.6.0-canary.9(react-dom@19.1.0(react@19.1.0))(react@19.1.0))(react-dom@19.1.0(react@19.1.0))(react@19.1.0)
       next-themes:
         specifier: ^0.4.6
         version: 0.4.6(react-dom@19.1.0(react@19.1.0))(react@19.1.0)
       nextjs-toploader:
         specifier: ^3.8.16
-        version: 3.8.16(next@15.6.0-canary.2(react-dom@19.1.0(react@19.1.0))(react@19.1.0))(react-dom@19.1.0(react@19.1.0))(react@19.1.0)
+        version: 3.8.16(next@15.6.0-canary.9(react-dom@19.1.0(react@19.1.0))(react@19.1.0))(react-dom@19.1.0(react@19.1.0))(react@19.1.0)
       nuqs:
         specifier: ^2.5.2
-        version: 2.5.2(next@15.6.0-canary.2(react-dom@19.1.0(react@19.1.0))(react@19.1.0))(react@19.1.0)
+        version: 2.5.2(next@15.6.0-canary.9(react-dom@19.1.0(react@19.1.0))(react@19.1.0))(react@19.1.0)
       react:
         specifier: 19.1.0
         version: 19.1.0
@@ -474,56 +474,56 @@ packages:
   '@napi-rs/wasm-runtime@0.2.12':
     resolution: {integrity: sha512-ZVWUcfwY4E/yPitQJl481FjFo3K22D6qF0DuFH6Y/nbnE11GY5uguDxZMGXPQ8WQ0128MXQD7TnfHyK4oWoIJQ==}
 
-  '@next/env@15.6.0-canary.2':
-    resolution: {integrity: sha512-GCPZWJfG6nGO3/qBtBHL6lfo4Bkfap9zW7VdTdPa5ctwj8rpPTatB2KTUlUEaJdLqvP0BhwDimTFG+dGcKjzlg==}
+  '@next/env@15.6.0-canary.9':
+    resolution: {integrity: sha512-GKAWkAXSG6QRRB21g3pndRDtwsQnAxJ0o+edR+YmPUYVN6XHWIgJm1NWOAiCAUUpdtgzHj15pmq1RDvPjJ2CQg==}
 
   '@next/eslint-plugin-next@15.5.2':
     resolution: {integrity: sha512-lkLrRVxcftuOsJNhWatf1P2hNVfh98k/omQHrCEPPriUypR6RcS13IvLdIrEvkm9AH2Nu2YpR5vLqBuy6twH3Q==}
 
-  '@next/swc-darwin-arm64@15.6.0-canary.2':
-    resolution: {integrity: sha512-8aINduCfamS4fSkvf5m4H634baTRSqQTHA0yiZvXFsefB4VLpqAlN8KMG5Yq3BivS/RlOZfxcXecJKSNxNn0Fg==}
+  '@next/swc-darwin-arm64@15.6.0-canary.9':
+    resolution: {integrity: sha512-4mc8nUITpLHt+DCaNzI4nfmlPiVu12n/MZZEuUyse8ehaHG0q1UFX7CPV5pI+gIr3nIHXjucFR7CSpB3MxX7SA==}
     engines: {node: '>= 10'}
     cpu: [arm64]
     os: [darwin]
 
-  '@next/swc-darwin-x64@15.6.0-canary.2':
-    resolution: {integrity: sha512-UgqWTTkSUXjMPASOsJJsPi+A/MbkEd1Ow14lZYZ4ZqX4xhVVzVIUhiTIGeMwfbFpCohn9scbNEmyr7k+r/L1lg==}
+  '@next/swc-darwin-x64@15.6.0-canary.9':
+    resolution: {integrity: sha512-cwbZNrBN8JX++Zi7s7Fej8k7deNfrr4qwwB22BeZWs+p6FRflRnUWHw1rO4K6llTnbCRiY0uBP0bab53GroAHg==}
     engines: {node: '>= 10'}
     cpu: [x64]
     os: [darwin]
 
-  '@next/swc-linux-arm64-gnu@15.6.0-canary.2':
-    resolution: {integrity: sha512-e20H2eBQWHKdVNqgJo59kTyOQTCRClHOMY7UsGd16zXbnsI+UwDS1Pch+2fOEcbpjEb+9+JQyJQjhwoojjeEJA==}
+  '@next/swc-linux-arm64-gnu@15.6.0-canary.9':
+    resolution: {integrity: sha512-cKVmE15EL+6oa6XLGOK9DjEbRn+SuZJbS5qoBo35PibehPP34Pa47KuowYXwU1iGGmx33aFX0C1i+TFvL3J7Tg==}
     engines: {node: '>= 10'}
     cpu: [arm64]
     os: [linux]
 
-  '@next/swc-linux-arm64-musl@15.6.0-canary.2':
-    resolution: {integrity: sha512-5SRBS0DXALKu7xJeImkysJeKQc8IN8fAxn5Oq0clGzN8awQjf3r2p83gRrdo1k2umLUXaUVGTtGMrYFYe9bneg==}
+  '@next/swc-linux-arm64-musl@15.6.0-canary.9':
+    resolution: {integrity: sha512-ALaKd5pyJHS3O9up23Jg8fqMVt0UJgscJv6nVlkgCwC+5W5xHls+aDfGk26+b6oH6QK0uJUsoZduZ7pyWZZnmw==}
     engines: {node: '>= 10'}
     cpu: [arm64]
     os: [linux]
 
-  '@next/swc-linux-x64-gnu@15.6.0-canary.2':
-    resolution: {integrity: sha512-n0BBExw5fhonJbYHFZU+ljrKBdn0dWprPE8VAByuUz2HAXb9SAq2Hj+gSIzbGGFJdV3CXlWL/MneKGZCC8d6Ew==}
+  '@next/swc-linux-x64-gnu@15.6.0-canary.9':
+    resolution: {integrity: sha512-OfRIPF6c94KLpbi/fvjLGngRcLLF69RfodvHIdkuqC9yGT64I/Tca8EoFIzXqSDUGNVAQgNBO3kSNfJmTJ8/lA==}
     engines: {node: '>= 10'}
     cpu: [x64]
     os: [linux]
 
-  '@next/swc-linux-x64-musl@15.6.0-canary.2':
-    resolution: {integrity: sha512-Cyhy1Ha1BIE/3BgaUVj5YWQcQ+mNONorAcKFGxUnP3qyUHCLIwpPlt8s050L8lcpPePCICXQZRsa6DE+vFxtMg==}
+  '@next/swc-linux-x64-musl@15.6.0-canary.9':
+    resolution: {integrity: sha512-3W3EIv0V6lhjCq1Avbn/Ki0p31PPE9UEdyjlqghOxu6P3FapvlGjGj3/wq3ZBvkdN9oW3nT5WuUlKovGxOYHxw==}
     engines: {node: '>= 10'}
     cpu: [x64]
     os: [linux]
 
-  '@next/swc-win32-arm64-msvc@15.6.0-canary.2':
-    resolution: {integrity: sha512-TllDsvq3YNEuUGCmEbwo+KoCoLDaYyQQcZby7O+xGghVoTGLxNaDiK1VLH9cT5v0/CJe076i537KpfLBHDNCPQ==}
+  '@next/swc-win32-arm64-msvc@15.6.0-canary.9':
+    resolution: {integrity: sha512-1S/kfOPl22OFmgYhjQ/3xpRflqQiGSAmbk07CaHcrs9Bqb1ks+rxXPJI34zmhWxgTvTP9ZLRUBwne3YKSnddvQ==}
     engines: {node: '>= 10'}
     cpu: [arm64]
     os: [win32]
 
-  '@next/swc-win32-x64-msvc@15.6.0-canary.2':
-    resolution: {integrity: sha512-pqpu88WyjPrEV5a4elInmKHQqw2SXQKLnHk5vZRjhP69Q5A+/inoBQnzyrjhU9NtIvQNRBsrKDSSLonFOu1udw==}
+  '@next/swc-win32-x64-msvc@15.6.0-canary.9':
+    resolution: {integrity: sha512-tzzhkeJq+m6L3Z43lgpgAShJp3AmDTwpGlW7tekdXvnCggQETubwdoHEsXFgcfTdwiW9rOUOY02L5Omn3oJ3iw==}
     engines: {node: '>= 10'}
     cpu: [x64]
     os: [win32]
@@ -2612,8 +2612,8 @@ packages:
       react: ^16.8 || ^17 || ^18 || ^19 || ^19.0.0-rc
       react-dom: ^16.8 || ^17 || ^18 || ^19 || ^19.0.0-rc
 
-  next@15.6.0-canary.2:
-    resolution: {integrity: sha512-ItDbWb3OucvJ5atDIQd/TZdmAFRjEkRnn27MAkl0JK5E81vtzFQd6Xs12+OH5y8ezQwlbUV5d4h36twZyrb0kw==}
+  next@15.6.0-canary.9:
+    resolution: {integrity: sha512-WvdibpOY2xmgdK4fd5kaHh+Z2+YUUsZ4axfEYhoJ82wSQnMXjwQo4Bxk2QgSEBKob5TIFitSedd+wxN3EYgOsw==}
     engines: {node: '>=20.9.0'}
     hasBin: true
     peerDependencies:
@@ -3458,34 +3458,34 @@ snapshots:
       '@tybys/wasm-util': 0.10.0
     optional: true
 
-  '@next/env@15.6.0-canary.2': {}
+  '@next/env@15.6.0-canary.9': {}
 
   '@next/eslint-plugin-next@15.5.2':
     dependencies:
       fast-glob: 3.3.1
 
-  '@next/swc-darwin-arm64@15.6.0-canary.2':
+  '@next/swc-darwin-arm64@15.6.0-canary.9':
     optional: true
 
-  '@next/swc-darwin-x64@15.6.0-canary.2':
+  '@next/swc-darwin-x64@15.6.0-canary.9':
     optional: true
 
-  '@next/swc-linux-arm64-gnu@15.6.0-canary.2':
+  '@next/swc-linux-arm64-gnu@15.6.0-canary.9':
     optional: true
 
-  '@next/swc-linux-arm64-musl@15.6.0-canary.2':
+  '@next/swc-linux-arm64-musl@15.6.0-canary.9':
     optional: true
 
-  '@next/swc-linux-x64-gnu@15.6.0-canary.2':
+  '@next/swc-linux-x64-gnu@15.6.0-canary.9':
     optional: true
 
-  '@next/swc-linux-x64-musl@15.6.0-canary.2':
+  '@next/swc-linux-x64-musl@15.6.0-canary.9':
     optional: true
 
-  '@next/swc-win32-arm64-msvc@15.6.0-canary.2':
+  '@next/swc-win32-arm64-msvc@15.6.0-canary.9':
     optional: true
 
-  '@next/swc-win32-x64-msvc@15.6.0-canary.2':
+  '@next/swc-win32-x64-msvc@15.6.0-canary.9':
     optional: true
 
   '@noble/ciphers@0.6.0': {}
@@ -5718,9 +5718,9 @@ snapshots:
 
   natural-compare@1.4.0: {}
 
-  next-safe-action@8.0.11(next@15.6.0-canary.2(react-dom@19.1.0(react@19.1.0))(react@19.1.0))(react-dom@19.1.0(react@19.1.0))(react@19.1.0):
+  next-safe-action@8.0.11(next@15.6.0-canary.9(react-dom@19.1.0(react@19.1.0))(react@19.1.0))(react-dom@19.1.0(react@19.1.0))(react@19.1.0):
     dependencies:
-      next: 15.6.0-canary.2(react-dom@19.1.0(react@19.1.0))(react@19.1.0)
+      next: 15.6.0-canary.9(react-dom@19.1.0(react@19.1.0))(react@19.1.0)
       react: 19.1.0
       react-dom: 19.1.0(react@19.1.0)
 
@@ -5729,9 +5729,9 @@ snapshots:
       react: 19.1.0
       react-dom: 19.1.0(react@19.1.0)
 
-  next@15.6.0-canary.2(react-dom@19.1.0(react@19.1.0))(react@19.1.0):
+  next@15.6.0-canary.9(react-dom@19.1.0(react@19.1.0))(react@19.1.0):
     dependencies:
-      '@next/env': 15.6.0-canary.2
+      '@next/env': 15.6.0-canary.9
       '@swc/helpers': 0.5.15
       caniuse-lite: 1.0.30001737
       postcss: 8.4.31
@@ -5739,22 +5739,22 @@ snapshots:
       react-dom: 19.1.0(react@19.1.0)
       styled-jsx: 5.1.6(react@19.1.0)
     optionalDependencies:
-      '@next/swc-darwin-arm64': 15.6.0-canary.2
-      '@next/swc-darwin-x64': 15.6.0-canary.2
-      '@next/swc-linux-arm64-gnu': 15.6.0-canary.2
-      '@next/swc-linux-arm64-musl': 15.6.0-canary.2
-      '@next/swc-linux-x64-gnu': 15.6.0-canary.2
-      '@next/swc-linux-x64-musl': 15.6.0-canary.2
-      '@next/swc-win32-arm64-msvc': 15.6.0-canary.2
-      '@next/swc-win32-x64-msvc': 15.6.0-canary.2
+      '@next/swc-darwin-arm64': 15.6.0-canary.9
+      '@next/swc-darwin-x64': 15.6.0-canary.9
+      '@next/swc-linux-arm64-gnu': 15.6.0-canary.9
+      '@next/swc-linux-arm64-musl': 15.6.0-canary.9
+      '@next/swc-linux-x64-gnu': 15.6.0-canary.9
+      '@next/swc-linux-x64-musl': 15.6.0-canary.9
+      '@next/swc-win32-arm64-msvc': 15.6.0-canary.9
+      '@next/swc-win32-x64-msvc': 15.6.0-canary.9
       sharp: 0.34.3
     transitivePeerDependencies:
       - '@babel/core'
       - babel-plugin-macros
 
-  nextjs-toploader@3.8.16(next@15.6.0-canary.2(react-dom@19.1.0(react@19.1.0))(react@19.1.0))(react-dom@19.1.0(react@19.1.0))(react@19.1.0):
+  nextjs-toploader@3.8.16(next@15.6.0-canary.9(react-dom@19.1.0(react@19.1.0))(react@19.1.0))(react-dom@19.1.0(react@19.1.0))(react@19.1.0):
     dependencies:
-      next: 15.6.0-canary.2(react-dom@19.1.0(react@19.1.0))(react@19.1.0)
+      next: 15.6.0-canary.9(react-dom@19.1.0(react@19.1.0))(react@19.1.0)
       nprogress: 0.2.0
       prop-types: 15.8.1
       react: 19.1.0
@@ -5764,12 +5764,12 @@ snapshots:
 
   nprogress@0.2.0: {}
 
-  nuqs@2.5.2(next@15.6.0-canary.2(react-dom@19.1.0(react@19.1.0))(react@19.1.0))(react@19.1.0):
+  nuqs@2.5.2(next@15.6.0-canary.9(react-dom@19.1.0(react@19.1.0))(react@19.1.0))(react@19.1.0):
     dependencies:
       '@standard-schema/spec': 1.0.0
       react: 19.1.0
     optionalDependencies:
-      next: 15.6.0-canary.2(react-dom@19.1.0(react@19.1.0))(react@19.1.0)
+      next: 15.6.0-canary.9(react-dom@19.1.0(react@19.1.0))(react@19.1.0)
 
   nypm@0.6.1:
     dependencies:

@@ -6,6 +6,9 @@ import {
   differenceInMonths,
   differenceInCalendarDays,
   endOfMonth,
+  addMonths,
+  max,
+  min,
 } from "date-fns";
 
 export async function getAccountBalance({
@@ -42,7 +45,7 @@ export async function getAccountBalance({
   const rents = await prisma.rent.findMany({
     where: {
       unitId,
-      validFrom: { lte: stayEnd },            // started on/before we left
+      validFrom: { lte: stayEnd }, // started on/before we left
       NOT: { validUntil: { lt: stayStart } }, // not ended before we joined
     },
     orderBy: { validFrom: "asc" },
@@ -52,8 +55,8 @@ export async function getAccountBalance({
   let totalDue = 0;
 
   for (const rent of rents) {
-    const rentStart = (rent.validFrom);
-    const rentEnd = rent.validUntil ? (rent.validUntil) : stayEnd;
+    const rentStart = rent.validFrom;
+    const rentEnd = rent.validUntil ? rent.validUntil : stayEnd;
 
     const overlapStart = isAfter(rentStart, stayStart) ? rentStart : stayStart;
     const overlapEnd = isBefore(rentEnd, stayEnd) ? rentEnd : stayEnd;
@@ -66,15 +69,29 @@ export async function getAccountBalance({
         const months = differenceInMonths(mEnd, mStart) + 1;
         totalDue += months * Number(rent.amount);
       } else {
-        // Daily pro-rata
-        const days = differenceInCalendarDays(overlapEnd, overlapStart) + 1;
-        const monthDays =
-          differenceInCalendarDays(
-            endOfMonth(overlapStart),
-            startOfMonth(overlapStart)
-          ) + 1;
-        const dailyRate = Number(rent.amount) / monthDays;
-        totalDue += days * dailyRate;
+        // Daily pro-rata across calendar months: each month's portion uses that month's day count
+        let cursor = overlapStart;
+        const finalEnd = overlapEnd;
+        while (!isAfter(cursor, finalEnd)) {
+          const monthStart = startOfMonth(cursor);
+          const monthEnd = endOfMonth(cursor);
+
+          // Portion of overlap inside this month
+          const segmentStart = max([cursor, overlapStart]);
+          const segmentEnd = min([finalEnd, monthEnd]);
+
+          if (!isAfter(segmentStart, segmentEnd)) {
+            const daysInSegment =
+              differenceInCalendarDays(segmentEnd, segmentStart) + 1;
+            const daysInMonth =
+              differenceInCalendarDays(monthEnd, monthStart) + 1;
+            const monthlyRate = Number(rent.amount);
+            totalDue += (monthlyRate * daysInSegment) / daysInMonth;
+          }
+
+          // move to next month
+          cursor = addMonths(monthStart, 1);
+        }
       }
     }
   }

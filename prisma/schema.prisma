@@ -2,6 +2,7 @@ generator client {
   provider        = "prisma-client"
   output          = "../src/prisma.gen"
   previewFeatures = ["relationJoins", "strictUndefinedChecks"]
+  binaryTargets   = ["native", "rhel-openssl-3.0.x"]
 }
 
 datasource db {
@@ -83,8 +84,8 @@ model Organization {
   invitations Invitation[]
 
   // my_fields_start
-  properties Property[]
-  activities Activity[]
+  properties           Property[]
+  activities           Activity[]
   attributeDefinitions AttributeDefinition[]
   // my_fields_end
 

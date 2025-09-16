@@ -12,11 +12,11 @@ import {
 import { cn } from "@/lib/utils";
 import { Skeleton } from "@/components/ui/skeleton";
 
-const ROLES = ["tenant", "manager"] as const;
+const ROLES:readonly string[] = ["tenant", "manager"] as const;
 type Role = (typeof ROLES)[number];
 
 function isRole(val: string): val is Role {
-  return (ROLES as readonly string[]).includes(val);
+  return (ROLES).includes(val);
 }
 
 interface Props {

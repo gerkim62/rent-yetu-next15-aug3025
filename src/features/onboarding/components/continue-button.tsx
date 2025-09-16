@@ -5,11 +5,11 @@ import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { useQueryState } from "nuqs";
 
-const ROLES = ["tenant", "manager"] as const;
+const ROLES: readonly string[] = ["tenant", "manager"] as const;
 type Role = (typeof ROLES)[number];
 
 function isRole(val: string): val is Role {
-  return (ROLES as readonly string[]).includes(val);
+  return (ROLES).includes(val);
 }
 export default function ContinueButton() {
  const [role] = useQueryState<Role | null>("role", {

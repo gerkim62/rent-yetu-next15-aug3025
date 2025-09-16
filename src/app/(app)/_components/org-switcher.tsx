@@ -38,11 +38,8 @@ export function OrgSwitcherModal() {
   const isLoading = isActiveLoading || isListLoading || !!savingStoreId;
 
   const errorMessage = useMemo(() => {
-    const msgA =
-      activeError &&
-      ( "Failed to load your workspace.");
-    const msgL =
-      listError && "Please check your internet."
+    const msgA = activeError && "Failed to load your workspace.";
+    const msgL = listError && "Please check your internet.";
     return [msgA, msgL].filter(Boolean).join(" ");
   }, [activeError, listError]);
 
@@ -68,7 +65,7 @@ export function OrgSwitcherModal() {
             "Error " + result.error.status + ": " + result.error.statusText
         );
       } else {
-        await refetchActive();
+        refetchActive();
       }
     } catch (error) {
       toast.error("An unexpected error occurred.");
@@ -91,6 +88,12 @@ export function OrgSwitcherModal() {
   return (
     <AlertDialog open={!selectedStore && isClient}>
       <AlertDialogContent>
+        {JSON.stringify(activeError) + JSON.stringify(listError)
+        // CAN BE THIS IF NOT LOGGED IN
+        // {"status":401,"statusText":"UNAUTHORIZED"}
+
+        // SHOW LOGIN BUTTON TO /AUTH IF SO
+        }
         <AlertDialogHeader>
           {isLoading && <LoadingHeader />}
           {!isLoading && hasError && <ErrorHeader message={errorMessage} />}
@@ -154,7 +157,6 @@ function ListHeader() {
     </>
   );
 }
-
 
 function ErrorBody({ onRetry }: { onRetry: () => void }) {
   return (

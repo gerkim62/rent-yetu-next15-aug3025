@@ -8,6 +8,7 @@ import { logActivity } from "@/features/shared/helpers/logging";
 import { prisma } from "@/lib/prisma";
 import { createPaginationMeta } from "@/features/shared/utils/pagination";
 import type { UnitWhereInput } from "@/prisma.gen/models";
+import { enrollToCaching } from "@/services/caching/utils";
 
 export const getUnits = actionClient
   .inputSchema(unitsFilterSchema.extend(PaginationInputSchema.in.shape))
@@ -89,51 +90,104 @@ export const getUnits = actionClient
         ? { AND: andFilters }
         : {};
 
-      // Fetch units and related count plus property options for filters/UI
-      const [units, unitsCount, properties] = await Promise.all([
-        prisma.unit.findMany({
-          take: limit,
-          skip: (page - 1) * limit,
+      try {
+        // Fetch units and related count plus property options for filters/UI
+        const { units, unitsCount, properties } = await fetchUnitsWithCaching({
           where,
-          orderBy: { name: "asc" },
-          include: {
-            property: { select: { id: true, name: true, location: true } },
-            tenancies: {
-              where: { removedAt: null },
-              select: {
-                id: true,
-                tenant: { select: { id: true, name: true } },
-              },
-            },
-            rentHistory: {
-              where: { validUntil: null },
-              take: 1,
-              orderBy: { validFrom: "desc" },
-              select: { id: true, amount: true, validFrom: true },
-            },
-          },
-        }),
-        prisma.unit.count({ where }),
-        prisma.property.findMany({
-          where: { organizationId: ctx.organization.organizationId },
-          select: { id: true, name: true, location: true },
-          orderBy: { name: "asc" },
-        }),
-      ]);
-
-      return {
-        success: true,
-        message: "Units fetched successfully",
-        logged: false,
-        payload: units,
-        properties,
-        pagination: createPaginationMeta({
+          organizationId: ctx.organization.organizationId,
           limit,
           page,
-          total: unitsCount,
-        }),
-      };
+        });
+
+        return {
+          success: true,
+          message: "Units fetched successfully",
+          logged: false,
+          payload: units,
+          properties,
+          pagination: createPaginationMeta({
+            limit,
+            page,
+            total: unitsCount,
+          }),
+        };
+      } catch (error) {
+        console.error("Error fetching units:", error);
+        after(async () => {
+          await logActivity({
+            action: "Unable to retrieve units due to a system error",
+            status: "FAILED",
+            entityType: "Unit",
+            metadata: {
+              ...ctx,
+              error: JSON.stringify(error),
+            },
+            organizationId: ctx.organization?.organizationId || null,
+            userId: ctx.organization?.userId || null,
+          });
+        });
+        return {
+          success: false,
+          message: "Failed to fetch units",
+          logged: true,
+        };
+      }
     }
   );
 
 export default getUnits;
+
+async function fetchUnitsWithCaching({
+  where,
+  organizationId,
+  limit,
+  page,
+}: {
+  where: UnitWhereInput;
+  organizationId: string;
+  limit: number;
+  page: number;
+}) {
+  "use cache";
+  enrollToCaching({
+    model: "Unit",
+    orgId: organizationId,
+  });
+
+  const [units, unitsCount, properties] = await Promise.all([
+    prisma.unit.findMany({
+      take: limit,
+      skip: (page - 1) * limit,
+      where,
+      orderBy: { name: "asc" },
+      include: {
+        property: { select: { id: true, name: true, location: true } },
+        tenancies: {
+          where: { removedAt: null },
+          select: {
+            id: true,
+            tenant: { select: { id: true, name: true } },
+          },
+        },
+        rentHistory: {
+          where: { validUntil: null },
+          take: 1,
+          orderBy: { validFrom: "desc" },
+          select: { id: true, amount: true, validFrom: true },
+        },
+      },
+    }),
+    prisma.unit.count({ where }),
+    prisma.property.findMany({
+      where: { organizationId },
+      select: { id: true, name: true, location: true },
+      orderBy: { name: "asc" },
+    }),
+  ]);
+
+  return {
+    units,
+    unitsCount,
+    properties,
+  };
+}

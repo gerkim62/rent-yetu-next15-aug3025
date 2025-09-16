@@ -3,7 +3,7 @@ import {
   SidebarInset,
   SidebarProvider
 } from "@/components/ui/sidebar";
-import { OrgSwitcherModal } from "@/features/shared/components/org-switcher";
+import { OrgSwitcherModal } from "@/app/(app)/_components/org-switcher";
 import AppHeader from "./_components/header";
 
 interface LayoutProps {

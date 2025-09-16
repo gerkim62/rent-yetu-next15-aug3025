@@ -40,52 +40,72 @@ export const getPayments = actionClient
     // endOfMonth gives last moment; use lt end + 1ms by adding 1 day boundary pattern with <=, simpler: use gte monthStart and lte endOfMonth
     const monthEnd = endOfMonth(now);
 
-    const {
-      payments,
-      totalPaymentsAllTime,
-      monthAggregate,
-      activeTenancies,
-      totalAmountAllTimeAgg,
-    } = await fetchPaymentsWithCaching({
-      organizationId: ctx.organization.organizationId,
-      page,
-      limit,
-      monthStart,
-      monthEnd,
-    });
-
-    // Compute totals for the current page (not all time)
-    const totalAmountReceivedOnPage = payments.reduce(
-      (sum, p) => sum + (p.amount || 0),
-      0
-    );
-
-    const stats = {
-      thisMonthAmount: monthAggregate._sum.amount || 0,
-      thisMonthCount: monthAggregate._count._all || 0,
-      totalPaymentsAllTime,
-      totalAmountAllTime: totalAmountAllTimeAgg._sum.amount || 0,
-      pageAmount: totalAmountReceivedOnPage,
-    } as const;
-
-
-
-    return {
-      success: true,
-      message: "Payments fetched successfully",
-      logged: false,
-      payload: payments,
-      tenancies: activeTenancies,
-      stats,
-      pagination: {
+    try {
+      const {
+        payments,
+        totalPaymentsAllTime,
+        monthAggregate,
+        activeTenancies,
+        totalAmountAllTimeAgg,
+      } = await fetchPaymentsWithCaching({
+        organizationId: ctx.organization.organizationId,
         page,
         limit,
-        total: totalPaymentsAllTime,
-        totalPages: Math.ceil(totalPaymentsAllTime / limit),
-        hasNext: page * limit < totalPaymentsAllTime,
-        hasPrev: page > 1,
-      },
-    } as const;
+        monthStart,
+        monthEnd,
+      });
+
+      // Compute totals for the current page (not all time)
+      const totalAmountReceivedOnPage = payments.reduce(
+        (sum, p) => sum + (p.amount || 0),
+        0
+      );
+
+      const stats = {
+        thisMonthAmount: monthAggregate._sum.amount || 0,
+        thisMonthCount: monthAggregate._count._all || 0,
+        totalPaymentsAllTime,
+        totalAmountAllTime: totalAmountAllTimeAgg._sum.amount || 0,
+        pageAmount: totalAmountReceivedOnPage,
+      } as const;
+
+      return {
+        success: true,
+        message: "Payments fetched successfully",
+        logged: false,
+        payload: payments,
+        tenancies: activeTenancies,
+        stats,
+        pagination: {
+          page,
+          limit,
+          total: totalPaymentsAllTime,
+          totalPages: Math.ceil(totalPaymentsAllTime / limit),
+          hasNext: page * limit < totalPaymentsAllTime,
+          hasPrev: page > 1,
+        },
+      } as const;
+    } catch (error) {
+      console.error("Error fetching payments:", error);
+      after(async () => {
+        await logActivity({
+          action: "Unable to retrieve payments due to a system error",
+          status: "FAILED",
+          entityType: "Payment",
+          metadata: {
+            ...ctx,
+            error: JSON.stringify(error),
+          },
+          organizationId: ctx.organization?.organizationId || null,
+          userId: ctx.organization?.userId || null,
+        });
+      });
+      return {
+        success: false,
+        message: "Failed to fetch payments",
+        logged: true,
+      } as const;
+    }
   });
 
 async function fetchPaymentsWithCaching({

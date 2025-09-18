@@ -1,15 +1,25 @@
 import { fromBase36 } from "@/lib/utils";
-
+import { notFound, redirect } from "next/navigation";
+import { prisma } from "@/lib/prisma";
 
 type Props = PageProps<"/go/[url_id]">;
 
 export default async function Page({ params }: Props) {
-  const { url_id } =await params;
+  const { url_id } = await params;
 
   const id = fromBase36(url_id);
 
-  console.log(id)
-  
+  if (isNaN(id)) {
+    notFound();
+  }
 
-  return null;
+  const data = await prisma.shortenedURL.findUnique({
+    where: { id },
+  });
+
+  if (!data) {
+    notFound();
+  }
+
+  redirect(data.url);
 }

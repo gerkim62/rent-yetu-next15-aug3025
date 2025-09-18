@@ -8,7 +8,7 @@ import { prisma } from "@/lib/prisma";
 import { createPaginationMeta } from "@/shared/utils/pagination";
 import { Prisma } from "@prisma/client";
 import { enrollToCaching } from "@/services/caching/utils";
-import { getAccountBalance } from "./get-account-balance";
+import { getAccountBalances } from "./get-account-balance";
 
 export const getTenants = actionClient
   .inputSchema(PaginationInputSchema)
@@ -128,13 +128,9 @@ async function fetchTenantsWithCaching({
     select: { id: true },
   });
 
-  const allBalancesPromise = Promise.all(
-    allTenancyIds.map((t) =>
-      getAccountBalance({
-        tenancyId: t.id,
-      })
-    )
-  );
+  const allBalancesPromise = getAccountBalances({
+    tenancyIds: allTenancyIds.map((t) => t.id),
+  });
 
   const [tenants, count] = await Promise.all([
     prisma.tenant.findMany({
@@ -166,25 +162,36 @@ async function fetchTenantsWithCaching({
     prisma.tenant.count({ where: whereClause }),
   ]);
 
-  const enrichedTenants = await Promise.all(
-    tenants.map(async (tenant) => {
-      return {
-        ...tenant,
-        ...(await getAccountBalance({
-          // @ts-expect-error we know this exists due to the where clause above
-          tenancyId: tenant.tenancies[0]?.id,
-        })),
-      };
-    })
-  );
+  // Collect tenancy IDs for batching
+  const tenantTenancyIds = tenants
+    .map((t) => t.tenancies[0]?.id)
+    .filter((id): id is number => id !== undefined);
 
-  const allBalances = await allBalancesPromise;
+  const [tenantBalances, allBalances] = await Promise.all([
+    getAccountBalances({ tenancyIds: tenantTenancyIds }),
+    allBalancesPromise,
+  ]);
 
+  const enrichedTenants = tenants.map((tenant) => {
+    const tenancyId = tenant.tenancies[0]?.id;
+    const balance = tenancyId ? tenantBalances[tenancyId] : null;
+    return {
+      ...tenant,
+      ...(balance || {
+        balance: 0,
+        totalPaid: 0,
+        totalDue: 0,
+        activeRent: null,
+      }),
+    };
+  });
 
-  const totalOverpaid = allBalances
+  const allBalancesArray = Object.values(allBalances);
+
+  const totalOverpaid = allBalancesArray
     .filter((b) => b.balance > 0)
     .reduce((sum, b) => sum + Math.abs(b.balance), 0);
-  const totalOutstanding = allBalances
+  const totalOutstanding = allBalancesArray
     .filter((b) => b.balance < 0)
     .reduce((sum, b) => sum + Math.abs(b.balance), 0);
 

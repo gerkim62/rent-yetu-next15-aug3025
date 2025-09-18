@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { enrollToCaching } from "@/services/caching/utils";
 import { Rent } from "@prisma/client";
 import {
   startOfMonth,
@@ -11,8 +12,10 @@ import {
   max,
   min,
 } from "date-fns";
+import { cache } from "react";
 
-export async function getAccountBalance({
+
+export const getAccountBalance = cache(async ({
   tenancyId,
   wholeMonthBilling = true,
 }: {
@@ -22,11 +25,25 @@ export async function getAccountBalance({
   balance: number;
   totalPaid: number;
   totalDue: number;
-  activeRent: Rent;
-}> {
+  activeRent: Rent | null;
+}> => {
+  console.time("getAccountBalanceForTenancy" + tenancyId);
   const tenancy = await prisma.tenancy.findUnique({
     where: { id: tenancyId },
-    select: { unitId: true, assignedAt: true, removedAt: true },
+    select: {
+      unitId: true,
+      assignedAt: true,
+      removedAt: true,
+      unit: {
+        select: {
+          property: {
+            select: {
+              organizationId: true,
+            },
+          },
+        },
+      },
+    },
   });
   if (!tenancy) throw new Error("Tenancy not found");
 
@@ -47,15 +64,19 @@ export async function getAccountBalance({
   const rents = await prisma.rent.findMany({
     where: {
       unitId,
-      validFrom: { lte: stayEnd }, // started on/before we left
-      NOT: { validUntil: { lt: stayStart } }, // not ended before we joined
+      validFrom: { lte: stayEnd }, // started before stay ended, and
+      OR: [
+        { validUntil: null }, // still active, or
+        { validUntil: { gte: stayStart } }, // ended after stay started
+      ],
     },
     orderBy: { validFrom: "asc" },
   });
 
-  const activeRent = rents.find(
-    (r) => !r.validUntil || isAfter(r.validUntil, new Date())
-  )!;
+
+  const activeRent =
+    rents.find((r) => !r.validUntil || isAfter(r.validUntil, new Date())) ||
+    null;
 
   // 3. Compute overlap × rent amount
   let totalDue = 0;
@@ -102,10 +123,23 @@ export async function getAccountBalance({
     }
   }
 
+  enrollToCaching({
+    model: "Tenancy",
+    orgId: tenancy.unit.property.organizationId,
+    id: tenancyId,
+  });
+
+  enrollToCaching({
+    model: "Rent",
+    orgId: tenancy.unit.property.organizationId,
+  });
+
+  console.timeEnd("getAccountBalanceForTenancy" + tenancyId);
+
   return {
     balance: totalPaid - totalDue,
     totalPaid,
     totalDue,
     activeRent,
   };
-}
+});

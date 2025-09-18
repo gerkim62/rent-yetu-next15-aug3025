@@ -52,6 +52,7 @@ export const deletePayment = actionClient
         tenancy: {
           select: {
             tenant: { select: { name: true } },
+            id: true,
             unit: {
               select: { name: true, property: { select: { name: true } } },
             },
@@ -88,7 +89,8 @@ export const deletePayment = actionClient
         model: "Transaction",
         orgId: ctx.organization.organizationId,
         id: deleted.id,
-      },
+      },  { model: "Tenancy", orgId: ctx.organization.organizationId, id: existing.tenancy.id },
+     
     ]);
     return {
       success: true,

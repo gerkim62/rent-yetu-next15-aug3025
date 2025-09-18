@@ -22,7 +22,6 @@ import TenantsFilters from "@/features/tenants/components/filters";
 import { UpsertTenantModal } from "@/features/tenants/components/upsert";
 import { getTenants } from "@/features/tenants/server/get-tenants";
 import { formatCurrency } from "@/lib/format";
-import { TransactionMethod } from "@prisma/client";
 import {
   Calendar,
   CheckCircle,
@@ -37,41 +36,6 @@ import {
 } from "lucide-react";
 
 export default async function TenantsPage() {
-  type Row = {
-    id: number;
-    name: string;
-    email: string;
-    phone: string;
-    createdAt?: Date | string;
-    activeTenancy?: {
-      id: number;
-      assignedAt: Date | string;
-      unit: {
-        id: number;
-        name: string;
-        rentAmount: number;
-        property: { id: number; name: string; location: string };
-      };
-      lastPayment?: {
-        id: number;
-        amount: number;
-        paidAt: Date | string;
-        method: keyof typeof TransactionMethod;
-        reference: string | null;
-      } | null;
-      balance?: number;
-    } | null;
-  };
-  type RowActiveTenancy = NonNullable<Row["activeTenancy"]>;
-  type RowLastPayment = RowActiveTenancy["lastPayment"];
-
-  const isTransactionMethodKey = (
-    v: string
-  ): v is keyof typeof TransactionMethod =>
-    Object.prototype.hasOwnProperty.call(TransactionMethod, v);
-  const toTransactionMethod = (v: string): keyof typeof TransactionMethod =>
-    isTransactionMethodKey(v) ? v : "CASH";
-
   const tenantsRes = await getTenants({ page: 1, limit: 100 });
 
   if (!tenantsRes?.data?.success || !tenantsRes?.data?.payload) {
@@ -89,64 +53,15 @@ export default async function TenantsPage() {
     );
   }
 
-  const tenantArray = tenantsRes.data.payload; // enriched shape
+  const tenants = tenantsRes.data.payload; // enriched shape from server
   const unitOptions = tenantsRes.data.unitOptions || [];
 
-  const rows: Row[] = tenantArray.map((tenant): Row => {
-    const activeTenancy = tenant.tenancies[0] || null; // already filtered & ordered
-    let lastPayment: RowLastPayment | null = null;
-    const transaction = activeTenancy?.transactions[0];
-    if (transaction) {
-      lastPayment = {
-        id: transaction.id,
-        amount: transaction.amount,
-        paidAt: transaction.paidAt,
-        method: toTransactionMethod(String(transaction.method)),
-        reference: transaction.reference ?? null,
-      };
-    }
-    const rentAmount = activeTenancy?.unit.rentHistory[0]?.amount ?? 0;
-    return {
-      id: tenant.id,
-      name: tenant.name,
-      email: tenant.email,
-      phone: tenant.phone,
-      createdAt: tenant.createdAt,
-      activeTenancy: activeTenancy
-        ? {
-            id: activeTenancy.id,
-            assignedAt: activeTenancy.assignedAt,
-            unit: {
-              id: activeTenancy.unit.id,
-              name: activeTenancy.unit.name,
-              rentAmount,
-              property: {
-                id: activeTenancy.unit.property.id,
-                name: activeTenancy.unit.property.name,
-                location: activeTenancy.unit.property.location,
-              },
-            },
-            lastPayment,
-          }
-        : null,
-    };
-  });
-
-  const total = rows.length;
-  const activeCount = rows.filter((r) => !!r.activeTenancy).length;
-  const totalArrears = rows.reduce(
-    (sum, r) =>
-      sum +
-      (r.activeTenancy?.balance && r.activeTenancy.balance > 0
-        ? r.activeTenancy.balance
-        : 0),
-    0
-  );
-  const thirtyDaysAgo = new Date();
-  thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
-  const newTenants = rows.filter(
-    (r) => new Date(r.createdAt ?? 0) >= thirtyDaysAgo
+  const total = tenants.length;
+  const activeCount = tenants.filter((t) =>
+    t.tenancies?.[0] ? true : false
   ).length;
+  const totalArrears = tenantsRes.data.totalArrears || 0;
+  const totalOverpaid = tenantsRes.data.totalAdvancePayments || 0;
 
   return (
     <div className="container mx-auto py-8 space-y-8">
@@ -165,7 +80,6 @@ export default async function TenantsPage() {
           </Button>
         </UpsertTenantModal>
       </div>
-
       {/* Summary Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
         <Card>
@@ -204,18 +118,20 @@ export default async function TenantsPage() {
             <div className="text-2xl font-bold text-destructive">
               {formatCurrency(totalArrears, "Ksh")}
             </div>
-            <p className="text-xs text-muted-foreground">
-              Across active tenancies
-            </p>
+            <p className="text-xs text-muted-foreground">Across all tenants</p>
           </CardContent>
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">New Tenants</CardTitle>
+            <CardTitle className="text-sm font-medium">
+              Advance Payments
+            </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{newTenants}</div>
-            <p className="text-xs text-muted-foreground">Last 30 days</p>
+            <div className="text-2xl font-bold">
+              {formatCurrency(totalOverpaid, "Ksh")}
+            </div>
+            <p className="text-xs text-muted-foreground">Across all Tenants</p>
           </CardContent>
         </Card>
       </div>
@@ -236,7 +152,7 @@ export default async function TenantsPage() {
           {/* Results Count */}
           <div className="flex items-center justify-between mb-4">
             <p className="text-sm text-muted-foreground">
-              Showing {rows.length} of {total} tenants
+              Showing {tenants.length} of {total} tenants
             </p>
           </div>
 
@@ -255,7 +171,7 @@ export default async function TenantsPage() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {rows.length === 0 ? (
+                  {tenants.length === 0 ? (
                     <TableRow>
                       <TableCell colSpan={8} className="text-center py-8">
                         <div className="flex flex-col items-center gap-2">
@@ -267,9 +183,9 @@ export default async function TenantsPage() {
                       </TableCell>
                     </TableRow>
                   ) : (
-                    rows.map((t) => {
-                      const tenancy = t.activeTenancy;
-                      const last = tenancy?.lastPayment;
+                    tenants.map((t) => {
+                      const tenancy = t.tenancies?.[0];
+                      const last = tenancy?.transactions?.[0];
                       const tenancyOption = tenancy
                         ? [
                             {
@@ -284,17 +200,13 @@ export default async function TenantsPage() {
                           <TableCell>
                             <div className="space-y-1">
                               <div>
-
                                 {/* 
                                 removing this causes the ppayment btn to not populate correctly intermittently
                                 */}
-                                <p hidden>
-                                  {
-                                    JSON.stringify(t)
-                                  }
-                                </p>
-                                
-                                {t.name}</div>
+                                <p hidden>{JSON.stringify(t)}</p>
+
+                                {t.name}
+                              </div>
                               {tenancy && (
                                 <ActionButton
                                   variant="destructive"
@@ -345,7 +257,10 @@ export default async function TenantsPage() {
                           <TableCell>
                             {tenancy ? (
                               <div className="font-medium">
-                                {formatCurrency(tenancy.unit.rentAmount, "Ksh")}
+                                {formatCurrency(
+                                  t.activeRent?.amount ?? 0,
+                                  "Ksh"
+                                )}
                                 <p className="text-xs text-muted-foreground italic">
                                   Monthly
                                 </p>
@@ -357,13 +272,16 @@ export default async function TenantsPage() {
                           <TableCell>
                             {tenancy ? (
                               (() => {
-                                const bal = tenancy.balance ?? 0;
+                                const bal = t.balance ?? 0;
                                 const cls =
                                   bal > 0 ? "text-destructive" : "text-primary";
                                 return (
                                   <div className="flex flex-col gap-2">
                                     <div className={`font-semibold ${cls}`}>
-                                      {formatCurrency(bal, "Ksh")}
+                                      {formatCurrency(Math.abs(bal), "Ksh")}
+                                      {bal < 0
+                                        ? " Unpaid"
+                                        : " Advance"}
                                     </div>
                                     <UpsertPaymentModal
                                       tenancies={[

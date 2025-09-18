@@ -99,6 +99,8 @@ export const addPayment = actionClient
         orgId: ctx.organization.organizationId,
         id: payment.id,
       },
+      { model: "Tenancy", orgId: ctx.organization.organizationId, id: tenancy.id },
+      
     ]);
 
     return {

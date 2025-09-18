@@ -19,6 +19,7 @@ export const authenticate = createMiddleware().define(async ({ next }) => {
   });
 });
 
+
 export const authorize = function (inputStatements: StatementsInput) {
   return createMiddleware().define(async ({ next }) => {
     try {
@@ -27,17 +28,16 @@ export const authorize = function (inputStatements: StatementsInput) {
       const hasPermissionPromise = getHasPermission(inputStatements);
       const organizationPromise = getActiveMember();
 
-      console.log("authorization promises loading");
 
       const [permitted, organization] = await Promise.all([
         hasPermissionPromise,
         organizationPromise,
       ]);
 
-      console.log("Authorization results:", {
-        permitted,
-        organization,
-      });
+      // console.log("Authorization results:", {
+      //   permitted,
+      //   organization,
+      // });
 
       return next({
         ctx: {

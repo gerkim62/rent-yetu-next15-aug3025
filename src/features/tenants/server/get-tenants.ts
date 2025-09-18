@@ -8,6 +8,7 @@ import { prisma } from "@/lib/prisma";
 import { createPaginationMeta } from "@/shared/utils/pagination";
 import { Prisma } from "@prisma/client";
 import { enrollToCaching } from "@/services/caching/utils";
+import { getAccountBalance } from "./get-account-balance";
 
 export const getTenants = actionClient
   .inputSchema(PaginationInputSchema)
@@ -35,46 +36,20 @@ export const getTenants = actionClient
       };
     }
 
-  
     try {
-      const { tenants, total, paidByTenancy, availableUnits } =
-        await fetchTenantsWithCaching({
-          organizationId: ctx.organization.organizationId,
-          page,
-          limit,
-        });
-
-      const monthsElapsed = (start: Date) => {
-        const s = new Date(start);
-        const n = new Date();
-        return (
-          (n.getFullYear() - s.getFullYear()) * 12 +
-          (n.getMonth() - s.getMonth()) +
-          1
-        );
-      };
-
-      // Attach computed balance info to the tenancy (create new object)
-      const enrichedTenants = tenants.map((tenant) => {
-        const tenancy = tenant.tenancies[0];
-        if (tenancy) {
-          const rentAmount = tenancy.unit.rentHistory[0]?.amount ?? 0;
-          const months = monthsElapsed(new Date(tenancy.assignedAt));
-          const due = rentAmount * Math.max(0, months);
-          const paid = paidByTenancy.get(tenancy.id) ?? 0;
-          const balance = +(due - paid).toFixed(2);
-          return {
-            ...tenant,
-            tenancies: [
-              {
-                ...tenancy,
-                computed: { rentAmount, months, due, paid, balance },
-              },
-            ],
-          };
-        }
-        return tenant;
+      const {
+        tenants,
+        count,
+        availableUnits,
+        totalAdvancePayments,
+        totalArrears,
+      } = await fetchTenantsWithCaching({
+        organizationId: ctx.organization.organizationId,
+        page,
+        limit,
       });
+
+      console.log(tenants);
 
       const unitOptions = availableUnits.map((u) => ({
         id: u.id,
@@ -85,9 +60,11 @@ export const getTenants = actionClient
         success: true as const,
         message: "Tenants fetched successfully",
         logged: false as const,
-        payload: enrichedTenants,
+        payload: tenants,
         unitOptions,
-        pagination: createPaginationMeta({ page, limit, total }),
+        pagination: createPaginationMeta({ page, limit, total: count }),
+        totalAdvancePayments,
+        totalArrears,
       };
     } catch (error) {
       console.error("Error fetching tenants:", error);
@@ -144,7 +121,22 @@ async function fetchTenantsWithCaching({
     ],
   };
 
-  const [tenants, total] = await Promise.all([
+  const allTenancyIds = await prisma.tenancy.findMany({
+    where: {
+      unit: { property: { organizationId } },
+    },
+    select: { id: true },
+  });
+
+  const allBalancesPromise = Promise.all(
+    allTenancyIds.map((t) =>
+      getAccountBalance({
+        tenancyId: t.id,
+      })
+    )
+  );
+
+  const [tenants, count] = await Promise.all([
     prisma.tenant.findMany({
       take: limit,
       skip: (page - 1) * limit,
@@ -160,16 +152,7 @@ async function fetchTenantsWithCaching({
               select: {
                 id: true,
                 name: true,
-                rentHistory: {
-                  take: 1,
-                  orderBy: { createdAt: "desc" },
-                  where: { validUntil: null },
-                  select: {
-                    id: true,
-                    amount: true,
-                    createdAt: true,
-                  },
-                },
+
                 property: {
                   select: { id: true, name: true, location: true },
                 },
@@ -183,22 +166,27 @@ async function fetchTenantsWithCaching({
     prisma.tenant.count({ where: whereClause }),
   ]);
 
-  // Collect active tenancy ids for balance calculation
-  const activeTenancyIds = tenants
-    .map((t) => t.tenancies[0]?.id)
-    .filter((id): id is number => typeof id === "number");
+  const enrichedTenants = await Promise.all(
+    tenants.map(async (tenant) => {
+      return {
+        ...tenant,
+        ...(await getAccountBalance({
+          // @ts-expect-error we know this exists due to the where clause above
+          tenancyId: tenant.tenancies[0]?.id,
+        })),
+      };
+    })
+  );
 
-  let paidByTenancy = new Map<number, number>();
-  if (activeTenancyIds.length) {
-    const groups = await prisma.transaction.groupBy({
-      by: ["tenancyId"],
-      where: { tenancyId: { in: activeTenancyIds } },
-      _sum: { amount: true },
-    });
-    paidByTenancy = new Map(
-      groups.map((g) => [g.tenancyId, Number(g._sum.amount ?? 0)])
-    );
-  }
+  const allBalances = await allBalancesPromise;
+
+
+  const totalOverpaid = allBalances
+    .filter((b) => b.balance > 0)
+    .reduce((sum, b) => sum + Math.abs(b.balance), 0);
+  const totalOutstanding = allBalances
+    .filter((b) => b.balance < 0)
+    .reduce((sum, b) => sum + Math.abs(b.balance), 0);
 
   // Fetch unit options (units without an active tenancy) scoped to org
   const availableUnits = await prisma.unit.findMany({
@@ -211,9 +199,10 @@ async function fetchTenantsWithCaching({
   });
 
   return {
-    tenants,
-    total,
-    paidByTenancy,
+    tenants: enrichedTenants,
+    count,
     availableUnits,
+    totalArrears: totalOutstanding,
+    totalAdvancePayments: totalOverpaid,
   };
 }

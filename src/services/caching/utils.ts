@@ -49,7 +49,7 @@ function purgeCache(input: CachingFnArgs | CachingFnArgs[]) {
     });
 
     tags.forEach(revalidateTag);
-    console.log(`CACHING: Requested to purge cache for tags, done`, tags);
+    // console.log(`CACHING: Requested to purge cache for tags, done`, tags);
   }
 }
 
@@ -62,8 +62,11 @@ function enrollToCaching({ model, id, orgId }: CachingFnArgs) {
   });
 
   unstable_cacheTag(...tags);
-  console.log(`CACHING: Tags enroll requested, done.`, tags);
+  // console.log(`CACHING: Tags enroll requested, done.`, tags);
 }
+
+
+
 
 function purgeGlobalCache() {
   revalidateTag(GLOBAL_CACHE_TAG);

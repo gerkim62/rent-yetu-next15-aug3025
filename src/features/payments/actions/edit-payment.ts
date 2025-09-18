@@ -119,6 +119,7 @@ export const editPayment = actionClient
       include: {
         tenancy: {
           select: {
+            id: true,
             tenant: { select: { name: true } },
             unit: {
               select: { name: true, property: { select: { name: true } } },
@@ -146,7 +147,8 @@ export const editPayment = actionClient
         model: "Transaction",
         orgId: ctx.organization.organizationId,
         id: updated.id,
-      },
+      },  { model: "Tenancy", orgId: ctx.organization.organizationId, id: updated.tenancy.id },
+     
     ]);
 
     return {

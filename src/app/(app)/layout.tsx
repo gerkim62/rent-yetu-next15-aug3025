@@ -16,7 +16,10 @@ export default function Layout({ children }: LayoutProps) {
       <AppSidebar />
       <SidebarInset>
         <AppHeader />
-        <div className="flex flex-1 flex-col gap-4 p-4 pt-0 ">
+        <div
+          vaul-drawer-wrapper=""
+          className="flex flex-1 flex-col gap-4 p-4 pt-0 bg-background"
+        >
           <OrgSwitcherModal />
           {children}
         </div>

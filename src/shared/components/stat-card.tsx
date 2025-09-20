@@ -1,12 +1,12 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { LucideIcon, ChevronDown } from "lucide-react";
 import {
-  Credenza,
-  CredenzaTrigger,
-  CredenzaContent,
-  CredenzaTitle,
-  CredenzaDescription,
-} from "@/components/credenza";
+  Dialog,
+  DialogTrigger,
+  DialogContent,
+  DialogTitle,
+  DialogDescription,
+} from "@/components/ui/dialog";
 
 interface StatCardProps {
   title: string;
@@ -26,15 +26,15 @@ export function StatCard({
   valueClassName = "text-lg sm:text-2xl font-bold",
 }: StatCardProps) {
   return (
-    <Credenza>
+    <Dialog>
       <Card className="relative h-full gap-3 py-3 sm:gap-6 sm:py-6">
-        <CredenzaTrigger asChild>
+        <DialogTrigger asChild>
           <button
             type="button"
             className="absolute inset-0 sm:hidden z-10 bg-transparent"
             aria-label={`Open ${title} details`}
           />
-        </CredenzaTrigger>
+        </DialogTrigger>
 
         <CardHeader className="flex items-start justify-between px-4 sm:px-6 pb-1 sm:pb-2">
           <CardTitle className="truncate text-xs font-medium sm:text-sm">
@@ -60,9 +60,9 @@ export function StatCard({
         </CardContent>
       </Card>
 
-      <CredenzaContent>
-        <CredenzaTitle>{title}</CredenzaTitle>
-        <CredenzaDescription>
+      <DialogContent>
+        <DialogTitle>{title}</DialogTitle>
+        <DialogDescription>
           <span className="block mt-2 text-2xl sm:text-3xl font-bold">
             {value}
           </span>
@@ -71,8 +71,8 @@ export function StatCard({
               {description}
             </span>
           )}
-        </CredenzaDescription>
-      </CredenzaContent>
-    </Credenza>
+        </DialogDescription>
+      </DialogContent>
+    </Dialog>
   );
 }

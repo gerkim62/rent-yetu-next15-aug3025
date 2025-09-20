@@ -47,22 +47,27 @@ export default async function PropertiesPage() {
   if (!result?.data?.success || !result?.data?.payload) {
     return (
       <div className="flex-1 space-y-4">
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between space-y-2">
-          <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">
-            Properties
-          </h2>
-          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:space-x-2">
-            <Button variant="outline" className="w-full sm:w-auto">
-              <Plus className="mr-2 h-4 w-4" />
-              Add Unit
-            </Button>
-            <UpsertPropertyModal>
-              <Button className="w-full sm:w-auto">
-                <PlusCircle className="mr-2 h-4 w-4" />
-                Add Property
+        <div className="flex flex-col items-center justify-between">
+          <div className="flex items-center justify-between gap-4 w-full">
+            <h1 className="text-3xl font-bold tracking-tight">Properties</h1>
+            <div className="flex items-center gap-2">
+              <Button variant="outline" className="w-full sm:w-auto">
+                <Plus className="mr-2 h-4 w-4" />
+                Add Unit
               </Button>
-            </UpsertPropertyModal>
+              <UpsertPropertyModal>
+                <Button className="w-full sm:w-auto">
+                  <PlusCircle className="mr-2 h-4 w-4" />
+                  Add Property
+                </Button>
+              </UpsertPropertyModal>
+            </div>
           </div>
+          <p className="text-muted-foreground mt-1 w-full">
+            {result?.data?.success
+              ? "Manage your rental properties and track performance"
+              : result?.data?.message || "Failed to load properties"}
+          </p>
         </div>
         <Card>
           <CardContent className="flex flex-col items-center justify-center py-8">
@@ -111,26 +116,29 @@ export default async function PropertiesPage() {
 
   return (
     <div className="flex-1 space-y-4">
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-        <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">
-          Properties
-        </h2>
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:space-x-2">
-          <UpsertUnitModal
-            properties={properties.map((p) => ({ id: p.id, name: p.name }))}
-          >
-            <Button variant="outline" className="w-full sm:w-auto">
-              <Plus className="mr-2 h-4 w-4" />
-              Add Unit
-            </Button>
-          </UpsertUnitModal>
-          <UpsertPropertyModal>
-            <Button className="w-full sm:w-auto">
-              <PlusCircle className="mr-2 h-4 w-4" />
-              Add Property
-            </Button>
-          </UpsertPropertyModal>
+      <div className="flex flex-col items-center justify-between">
+        <div className="flex items-center justify-between gap-4 w-full">
+          <h1 className="text-3xl font-bold tracking-tight">Properties</h1>
+          <div className="flex items-center gap-2">
+            <UpsertUnitModal
+              properties={properties.map((p) => ({ id: p.id, name: p.name }))}
+            >
+              <Button variant="outline">
+                <Plus className="mr-2 h-4 w-4" />
+                Add Unit
+              </Button>
+            </UpsertUnitModal>
+            <UpsertPropertyModal>
+              <Button>
+                <PlusCircle className="mr-2 h-4 w-4" />
+                Add Property
+              </Button>
+            </UpsertPropertyModal>
+          </div>
         </div>
+        <p className="text-muted-foreground mt-1 w-full">
+          Manage your rental properties and track performance
+        </p>
       </div>
 
       {/* Summary Cards */}

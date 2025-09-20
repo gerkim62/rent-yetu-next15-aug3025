@@ -48,7 +48,7 @@ import {
   Search,
   Trash2,
   TrendingUp,
-  Upload
+  Upload,
 } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
@@ -246,20 +246,25 @@ export default function ExpensesPage() {
 
   return (
     <div className="flex-1 space-y-4">
-      <div className="flex items-center justify-between space-y-2">
-        <h2 className="text-3xl font-bold tracking-tight">Expenses</h2>
-        <div className="flex items-center space-x-2">
-          <Button asChild>
-            <Link href="/expenses">
-              <PlusCircle className="mr-2 h-4 w-4" />
-              Add Expense
-            </Link>
-          </Button>
-          <Button variant="outline">
-            <Upload className="mr-2 h-4 w-4" />
-            Import
-          </Button>
+      <div className="flex flex-col items-center justify-between">
+        <div className="flex items-center justify-between gap-4 w-full">
+          <h1 className="text-3xl font-bold tracking-tight">Expenses</h1>
+          <div className="flex items-center gap-2">
+            <Button asChild>
+              <Link href="/expenses">
+                <PlusCircle className="mr-2 h-4 w-4" />
+                Add Expense
+              </Link>
+            </Button>
+            <Button variant="outline">
+              <Upload className="mr-2 h-4 w-4" />
+              Import
+            </Button>
+          </div>
         </div>
+        <p className="text-muted-foreground mt-1 w-full">
+          Track and manage all property-related expenses
+        </p>
       </div>
 
       {/* Summary Cards */}

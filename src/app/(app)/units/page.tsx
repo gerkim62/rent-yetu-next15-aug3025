@@ -66,16 +66,23 @@ export default async function UnitsPage({ searchParams }: PageProps<"/units">) {
   if (!unitsResult?.data?.success || !unitsResult?.data?.payload) {
     return (
       <div className="flex-1 space-y-4">
-        <div className="flex items-center justify-between space-y-2">
-          <h2 className="text-3xl font-bold tracking-tight">Units</h2>
-          <div className="flex items-center space-x-2">
-            <UpsertUnitModal properties={propertyOptions}>
-              <Button>
-                <PlusCircle className="mr-2 h-4 w-4" />
-                Add Unit
-              </Button>
-            </UpsertUnitModal>
+        <div className="flex flex-col items-center justify-between">
+          <div className="flex items-center justify-between gap-4 w-full">
+            <h1 className="text-3xl font-bold tracking-tight">Units</h1>
+            <div className="flex items-center gap-2">
+              <UpsertUnitModal properties={propertyOptions}>
+                <Button>
+                  <PlusCircle className="mr-2 h-4 w-4" />
+                  Add Unit
+                </Button>
+              </UpsertUnitModal>
+            </div>
           </div>
+          <p className="text-muted-foreground mt-1 w-full">
+            {unitsResult?.data?.success
+              ? "Manage your rental units and properties"
+              : unitsResult?.data?.message || "Failed to load units"}
+          </p>
         </div>
         <Card>
           <CardContent className="flex flex-col items-center justify-center py-8">
@@ -122,25 +129,25 @@ export default async function UnitsPage({ searchParams }: PageProps<"/units">) {
   return (
     <div className="space-y-8">
       {/* Header Section */}
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-        <div>
+      <div className="flex flex-col items-center justify-between">
+        <div className="flex items-center justify-between gap-4 w-full">
           <h1 className="text-3xl font-bold tracking-tight">Units</h1>
-          <p className="text-muted-foreground mt-1">
-            Manage your rental units and properties
-          </p>
-        </div>
-        <div className="flex items-center gap-2">
-          <Button variant="outline" className="gap-2">
-            <Upload className="h-4 w-4" />
-            Export
-          </Button>
-          <UpsertUnitModal properties={propertyOptions}>
-            <Button className="gap-2">
-              <PlusCircle className="h-4 w-4" />
-              Add Unit
+          <div className="flex items-center gap-2">
+            <Button variant="outline" className="gap-2">
+              <Upload className="h-4 w-4" />
+              Export
             </Button>
-          </UpsertUnitModal>
+            <UpsertUnitModal properties={propertyOptions}>
+              <Button className="gap-2">
+                <PlusCircle className="h-4 w-4" />
+                Add Unit
+              </Button>
+            </UpsertUnitModal>
+          </div>
         </div>
+        <p className="text-muted-foreground mt-1 w-full">
+          Manage your rental units and properties
+        </p>
       </div>
 
       {/* Statistics Cards */}

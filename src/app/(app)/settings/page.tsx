@@ -1,9 +1,11 @@
 export default function SettingsPage() {
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-3xl font-bold tracking-tight">Settings</h1>
-        <p className="text-muted-foreground">
+      <div className="flex flex-col items-center justify-between">
+        <div className="flex items-center justify-between gap-4 w-full">
+          <h1 className="text-3xl font-bold tracking-tight">Settings</h1>
+        </div>
+        <p className="text-muted-foreground mt-1 w-full">
           Configure your application preferences
         </p>
       </div>

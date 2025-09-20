@@ -75,18 +75,21 @@ export default async function ActivityLogPage({
   return (
     <div className="max-w-full mx-auto space-y-4 sm:space-y-6">
       {/* Page Header */}
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-        <h1 className="text-xl sm:text-2xl font-semibold tracking-tight">
-          Activity Log
-        </h1>
-        <div className="flex items-center gap-2 text-sm">
-          <Badge
-            variant="outline"
-            className="sm:inline-flex text-xs py-0.5 px-2"
-          >
-            {totalActivities} total
-          </Badge>
+      <div className="flex flex-col items-center justify-between">
+        <div className="flex items-center justify-between gap-4 w-full">
+          <h1 className="text-3xl font-bold tracking-tight">Activity Log</h1>
+          <div className="flex items-center gap-2 text-sm">
+            <Badge
+              variant="outline"
+              className="sm:inline-flex text-xs py-0.5 px-2"
+            >
+              {totalActivities} total
+            </Badge>
+          </div>
         </div>
+        <p className="text-muted-foreground mt-1 w-full">
+          Monitor system activities and user actions
+        </p>
       </div>
 
       {/* Filters + Table */}

@@ -72,15 +72,19 @@ export default async function PaymentsPage() {
   if (!paymentsResult?.data?.success || !paymentsResult?.data?.payload) {
     return (
       <div className="flex-1 space-y-4">
-        <div className="flex items-center justify-between space-y-2">
-          <h2 className="text-3xl font-bold tracking-tight">Payments</h2>
-          <div className="flex items-center space-x-2">
-            {/* Record Payment button (disabled when unauthorized) */}
+        <div className="flex flex-col items-center justify-between">
+          <div className="flex items-center justify-between gap-4 w-full">
+            <h1 className="text-3xl font-bold tracking-tight">Payments</h1>
             <Button disabled>
               <PlusCircle className="mr-2 h-4 w-4" />
               Record Payment
             </Button>
           </div>
+          <p className="text-muted-foreground mt-1 w-full">
+            {paymentsResult?.data?.success
+              ? "Track rent payments and other receipts"
+              : paymentsResult?.data?.message || "Failed to load payments"}
+          </p>
         </div>
         <Card>
           <CardContent className="flex flex-col items-center justify-center py-8">
@@ -138,9 +142,9 @@ export default async function PaymentsPage() {
 
   return (
     <div className="flex-1 space-y-4">
-      <div className="flex items-center justify-between space-y-2">
-        <h2 className="text-3xl font-bold tracking-tight">Payments</h2>
-        <div className="flex items-center space-x-2">
+      <div className="flex flex-col items-center justify-between">
+        <div className="flex items-center justify-between gap-4 w-full">
+          <h1 className="text-3xl font-bold tracking-tight">Payments</h1>
           <UpsertPaymentModal tenancies={tenancyOptions}>
             <Button>
               <PlusCircle className="mr-2 h-4 w-4" />
@@ -148,6 +152,9 @@ export default async function PaymentsPage() {
             </Button>
           </UpsertPaymentModal>
         </div>
+        <p className="text-muted-foreground mt-1 w-full">
+          Track rent payments and other receipts
+        </p>
       </div>
 
       {/* Summary Cards (based on available DB fields) */}

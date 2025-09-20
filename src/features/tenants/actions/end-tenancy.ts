@@ -14,8 +14,11 @@ export const endTenancy = actionClient
       property: ["write"],
     })
   )
-  .inputSchema(z.object({ tenancyId: z.number().int().positive() }))
-  .action(async ({ parsedInput: { tenancyId }, ctx }) => {
+  .inputSchema(z.object({ 
+    tenancyId: z.number().int().positive(),
+    removedAt: z.date()
+  }))
+  .action(async ({ parsedInput: { tenancyId, removedAt }, ctx }) => {
     if (!ctx.permitted || !ctx.organization?.organizationId) {
       after(async () => {
         await logActivity({
@@ -62,7 +65,7 @@ export const endTenancy = actionClient
 
     const updated = await prisma.tenancy.update({
       where: { id: tenancyId },
-      data: { removedAt: new Date() },
+      data: { removedAt },
     });
 
     const actionDescription = `Ended tenancy (#${tenancyId}) for tenant '${tenancy?.tenant.name}' unit '${tenancy?.unit.name}' property '${tenancy?.unit.property.name}'`;

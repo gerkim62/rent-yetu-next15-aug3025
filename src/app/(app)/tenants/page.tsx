@@ -1,4 +1,3 @@
-import { ActionButton } from "@/components/ui/action-button";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -17,9 +16,9 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { UpsertPaymentModal } from "@/features/payments/components/upsert";
-import { endTenancy } from "@/features/tenants/actions/end-tenancy";
 import TenantsFilters from "@/features/tenants/components/filters";
 import { UpsertTenantModal } from "@/features/tenants/components/upsert";
+import { EndTenancyModal } from "@/features/tenants/components/end-tenancy-modal";
 import { getTenants } from "@/features/tenants/server/get-tenants";
 import { formatCurrency } from "@/lib/format";
 import { loadSearchQuerySearchParams } from "@/shared/search-params/search-query";
@@ -210,20 +209,21 @@ export default async function TenantsPage({
                                 {t.name}
                               </div>
                               {tenancy && (
-                                <ActionButton
-                                  variant="destructive"
-                                  size="sm"
-                                  requireAreYouSure
-                                  areYouSureDescription="The tenant will be removed from this unit."
-                                  action={endTenancy.bind(null, {
-                                    tenancyId: tenancy.id,
-                                  })}
-                                  yesText="Yes, remove"
-                                  className="py-0! h-6 px-2 text-xs font-normal opacity-80 hover:opacity-100 gap-1 rounded-sm"
+                                <EndTenancyModal
+                                  tenancyId={tenancy.id}
+                                  tenantName={t.name}
+                                  unitName={tenancy.unit.name}
+                                  propertyName={tenancy.unit.property.name}
                                 >
-                                  <UserMinus />
-                                  Remove tenant
-                                </ActionButton>
+                                  <Button
+                                    variant="destructive"
+                                    size="sm"
+                                    className="py-0! h-6 px-2 text-xs font-normal opacity-80 hover:opacity-100 gap-1 rounded-sm"
+                                  >
+                                    <UserMinus />
+                                    Remove tenant
+                                  </Button>
+                                </EndTenancyModal>
                               )}
                             </div>
                           </TableCell>
@@ -324,7 +324,7 @@ export default async function TenantsPage({
                                       method: last.method,
                                       reference: last.reference,
                                       description: undefined,
-                                      tenancyId: tenancy!.id,
+                                      tenancyId: tenancy.id,
                                     }}
                                   >
                                     <Button

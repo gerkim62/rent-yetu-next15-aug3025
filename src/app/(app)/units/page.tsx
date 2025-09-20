@@ -26,6 +26,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { UpsertTenantModal } from "@/features/tenants/components/upsert";
+import { EndTenancyModal } from "@/features/tenants/components/end-tenancy-modal";
 import { deleteUnit } from "@/features/units/actions/delete-unit";
 import { UpsertUnitModal } from "@/features/units/components/upsert";
 import { loadUnitsSearchParams } from "@/features/units/search-params";
@@ -44,7 +45,6 @@ import {
   UserMinus,
   Users,
 } from "lucide-react";
-import endTenancy from "@/features/tenants/actions/end-tenancy";
 
 // TODO: implement pagination, anr rent editing, and proper filtering
 export default async function UnitsPage({ searchParams }: PageProps<"/units">) {
@@ -334,20 +334,21 @@ export default async function UnitsPage({ searchParams }: PageProps<"/units">) {
                                 </Link>
                               </Button>
 
-                              <ActionButton
-                                className="text-muted-foreground border border-destructive/40"
-                                variant="ghost"
-                                size="sm"
-                                requireAreYouSure
-                                areYouSureDescription="The tenant will be removed from this unit."
-                                action={endTenancy.bind(null, {
-                                  tenancyId: unit.tenancyId,
-                                })}
-                                yesText="Yes, remove"
+                              <EndTenancyModal
+                                tenancyId={unit.tenancyId}
+                                tenantName={unit.tenantName}
+                                unitName={unit.name}
+                                propertyName={unit.property}
                               >
-                                <UserMinus className="h-3 w-3 mr-1" />
-                                Remove Tenant
-                              </ActionButton>
+                                <Button
+                                  className="text-muted-foreground border border-destructive/40"
+                                  variant="ghost"
+                                  size="sm"
+                                >
+                                  <UserMinus className="h-3 w-3 mr-1" />
+                                  Remove Tenant
+                                </Button>
+                              </EndTenancyModal>
                             </div>
                           ) : (
                             <div className="text-muted-foreground flex flex-col gap-2 w-min">

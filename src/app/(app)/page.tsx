@@ -25,7 +25,7 @@ import {
 
 const PropertyDashboard = () => {
   return (
-    <div className="space-y-6 container mx-auto">
+    <div className="space-y-6">
       {/* Header with Property Chooser */}
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div>
@@ -200,11 +200,10 @@ const PropertyDashboard = () => {
             </div>
             <Separator className="mb-4" />
             <div className="flex gap-3">
-              
-                <Button className="flex-1 flex items-center gap-2">
-                  <Plus className="h-4 w-4" />
-                  Add Tenant(s)
-                </Button>
+              <Button className="flex-1 flex items-center gap-2">
+                <Plus className="h-4 w-4" />
+                Add Tenant(s)
+              </Button>
               <Button
                 variant="outline"
                 className="flex-1 flex items-center gap-2"

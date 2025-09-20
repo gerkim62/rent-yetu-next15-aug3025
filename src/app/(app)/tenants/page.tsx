@@ -43,7 +43,7 @@ export default async function TenantsPage({
 
   if (!tenantsRes?.data?.success || !tenantsRes?.data?.payload) {
     return (
-      <div className="container mx-auto py-8 space-y-8">
+      <div className="space-y-8">
         <div className="flex items-center justify-between">
           <div>
             <h1 className="text-3xl font-bold tracking-tight">Tenants</h1>
@@ -65,7 +65,7 @@ export default async function TenantsPage({
   const totalOverpaid = tenantsRes.data.totalAdvancePayments || 0;
 
   return (
-    <div className="container mx-auto py-8 space-y-8">
+    <div className="space-y-8">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>

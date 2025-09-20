@@ -73,12 +73,17 @@ export default async function ActivityLogPage({
   const status: ActivityStatus = "FAILED";
 
   return (
-    <div className="max-w-full mx-auto py-4 space-y-4 sm:py-6 sm:space-y-6 px-3 sm:px-4">
+    <div className="max-w-full mx-auto space-y-4 sm:space-y-6">
       {/* Page Header */}
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-        <h1 className="text-xl sm:text-2xl font-semibold tracking-tight">Activity Log</h1>
+        <h1 className="text-xl sm:text-2xl font-semibold tracking-tight">
+          Activity Log
+        </h1>
         <div className="flex items-center gap-2 text-sm">
-          <Badge variant="outline" className="sm:inline-flex text-xs py-0.5 px-2">
+          <Badge
+            variant="outline"
+            className="sm:inline-flex text-xs py-0.5 px-2"
+          >
             {totalActivities} total
           </Badge>
         </div>
@@ -101,11 +106,19 @@ export default async function ActivityLogPage({
               <Table className="text-sm">
                 <TableHeader>
                   <TableRow className="text-xs">
-                    <TableHead className="w-[80px] md:w-[110px]">Status</TableHead>
-                    <TableHead className="min-w-[120px] hidden sm:table-cell">Entity</TableHead>
-                    <TableHead className="min-w-[160px] hidden md:table-cell">User</TableHead>
+                    <TableHead className="w-[80px] md:w-[110px]">
+                      Status
+                    </TableHead>
+                    <TableHead className="min-w-[120px] hidden sm:table-cell">
+                      Entity
+                    </TableHead>
+                    <TableHead className="min-w-[160px] hidden md:table-cell">
+                      User
+                    </TableHead>
                     <TableHead className="min-w-[200px]">Action</TableHead>
-                    <TableHead className="min-w-[140px] md:min-w-[160px]">When</TableHead>
+                    <TableHead className="min-w-[140px] md:min-w-[160px]">
+                      When
+                    </TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -178,35 +191,35 @@ export default async function ActivityLogPage({
                                   : activity.action}
                               </p>
                               {activity.action && (
-                                  <AlertDialog>
-                                    <AlertDialogTrigger asChild>
-                                      <Button
-                                        variant="outline"
-                                        size="sm"
-                                        className="h-6 px-2 text-xs"
-                                      >
-                                        View
-                                      </Button>
-                                    </AlertDialogTrigger>
-                                    <AlertDialogContent className="max-w-lg">
-                                      <AlertDialogHeader>
-                                        <AlertDialogTitle>
-                                          Full Action Message
-                                        </AlertDialogTitle>
-                                        <AlertDialogDescription asChild>
-                                          <div className="whitespace-pre-wrap break-words text-left text-sm max-h-[60vh] overflow-auto border rounded-md p-3 bg-muted/40 font-mono">
-                                            {activity.action}
-                                          </div>
-                                        </AlertDialogDescription>
-                                      </AlertDialogHeader>
-                                      <AlertDialogFooter>
-                                        <AlertDialogCancel>
-                                          Close
-                                        </AlertDialogCancel>
-                                      </AlertDialogFooter>
-                                    </AlertDialogContent>
-                                  </AlertDialog>
-                                )}
+                                <AlertDialog>
+                                  <AlertDialogTrigger asChild>
+                                    <Button
+                                      variant="outline"
+                                      size="sm"
+                                      className="h-6 px-2 text-xs"
+                                    >
+                                      View
+                                    </Button>
+                                  </AlertDialogTrigger>
+                                  <AlertDialogContent className="max-w-lg">
+                                    <AlertDialogHeader>
+                                      <AlertDialogTitle>
+                                        Full Action Message
+                                      </AlertDialogTitle>
+                                      <AlertDialogDescription asChild>
+                                        <div className="whitespace-pre-wrap break-words text-left text-sm max-h-[60vh] overflow-auto border rounded-md p-3 bg-muted/40 font-mono">
+                                          {activity.action}
+                                        </div>
+                                      </AlertDialogDescription>
+                                    </AlertDialogHeader>
+                                    <AlertDialogFooter>
+                                      <AlertDialogCancel>
+                                        Close
+                                      </AlertDialogCancel>
+                                    </AlertDialogFooter>
+                                  </AlertDialogContent>
+                                </AlertDialog>
+                              )}
                             </div>
                           </TableCell>
                           <TableCell>

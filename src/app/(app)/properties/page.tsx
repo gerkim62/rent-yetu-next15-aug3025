@@ -45,7 +45,7 @@ export default async function PropertiesPage() {
 
   if (!result?.data?.success || !result?.data?.payload) {
     return (
-      <div className="flex-1 space-y-4 p-2 pt-4 md:p-8">
+      <div className="flex-1 space-y-4">
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between space-y-2">
           <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">
             Properties
@@ -109,7 +109,7 @@ export default async function PropertiesPage() {
   }, 0);
 
   return (
-    <div className="flex-1 space-y-4 p-2 pt-4 md:p-8">
+    <div className="flex-1 space-y-4">
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">
           Properties

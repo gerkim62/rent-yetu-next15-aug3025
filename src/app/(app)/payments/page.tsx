@@ -70,7 +70,7 @@ export default async function PaymentsPage() {
 
   if (!paymentsResult?.data?.success || !paymentsResult?.data?.payload) {
     return (
-      <div className="flex-1 space-y-4 p-4 pt-6 md:p-8">
+      <div className="flex-1 space-y-4">
         <div className="flex items-center justify-between space-y-2">
           <h2 className="text-3xl font-bold tracking-tight">Payments</h2>
           <div className="flex items-center space-x-2">
@@ -115,12 +115,10 @@ export default async function PaymentsPage() {
     propertyId: p.tenancy.unit.property.id,
   }));
 
-  const tenancyOptions = (paymentsResult.data.tenancies || []).map(
-    (t) => ({
-      id: t.id,
-      label: `${t.tenant.name} — ${t.unit.property.name} / ${t.unit.name}`,
-    })
-  );
+  const tenancyOptions = (paymentsResult.data.tenancies || []).map((t) => ({
+    id: t.id,
+    label: `${t.tenant.name} — ${t.unit.property.name} / ${t.unit.name}`,
+  }));
 
   // Stats provided by server (all-time totals and current month)
   const stats = paymentsResult.data.stats || {
@@ -138,7 +136,7 @@ export default async function PaymentsPage() {
   const thisMonthCount = stats.thisMonthCount;
 
   return (
-    <div className="flex-1 space-y-4 p-4 pt-6 md:p-8">
+    <div className="flex-1 space-y-4">
       <div className="flex items-center justify-between space-y-2">
         <h2 className="text-3xl font-bold tracking-tight">Payments</h2>
         <div className="flex items-center space-x-2">
@@ -315,7 +313,11 @@ export default async function PaymentsPage() {
                           </Button>
                         </div>
                         <div>
-                          <Button className="p-0! -mt-2 mb-1.5 text-sm italic" asChild variant="link">
+                          <Button
+                            className="p-0! -mt-2 mb-1.5 text-sm italic"
+                            asChild
+                            variant="link"
+                          >
                             <Link
                               href={{
                                 pathname: `/properties`,

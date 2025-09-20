@@ -2,7 +2,7 @@ export const metadata = { title: "Rent" };
 
 export default function RentPage() {
   return (
-    <div className="p-8 space-y-4">
+    <div className="space-y-4">
       <h1 className="text-2xl font-bold tracking-tight">
         Rent Feature Removed
       </h1>

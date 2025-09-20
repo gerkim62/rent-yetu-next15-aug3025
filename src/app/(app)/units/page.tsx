@@ -64,7 +64,7 @@ export default async function UnitsPage({ searchParams }: PageProps<"/units">) {
 
   if (!unitsResult?.data?.success || !unitsResult?.data?.payload) {
     return (
-      <div className="flex-1 space-y-4 p-4 pt-6 md:p-8">
+      <div className="flex-1 space-y-4">
         <div className="flex items-center justify-between space-y-2">
           <h2 className="text-3xl font-bold tracking-tight">Units</h2>
           <div className="flex items-center space-x-2">
@@ -119,7 +119,7 @@ export default async function UnitsPage({ searchParams }: PageProps<"/units">) {
     .reduce((sum, u) => sum + (u.rentAmount || 0), 0);
 
   return (
-    <div className="container mx-auto py-8 space-y-8">
+    <div className="space-y-8">
       {/* Header Section */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>

@@ -11,8 +11,8 @@ import { purgeCache } from "@/services/caching/utils";
 const AddTenantSchema = z.object({
   name: z.string().min(1, "Name is required"),
   phone: z.string().min(3, "Phone is required"),
-  email: z.email().optional().or(z.literal("")),
   unitId: z.number().int().positive(),
+  movedInAt: z.date(),
 });
 
 export const addTenant = actionClient
@@ -78,7 +78,7 @@ export const addTenant = actionClient
       data: {
         name: parsedInput.name,
         phone: parsedInput.phone,
-        email: parsedInput.email || "",
+        email: "",
       },
     });
 
@@ -86,6 +86,7 @@ export const addTenant = actionClient
       data: {
         tenantId: tenant.id,
         unitId: parsedInput.unitId,
+        assignedAt: parsedInput.movedInAt,
       },
     });
 
@@ -122,7 +123,7 @@ export const addTenant = actionClient
 
     return {
       success: true,
-      message: "Tenant and tenancy created",
+      message: "Tenant added successfully",
       logged: true,
       pagination: false,
       payload: { tenant, tenancy },

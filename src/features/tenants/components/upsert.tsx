@@ -37,12 +37,13 @@ import { toast } from "sonner";
 import { addTenant } from "../actions/add-tenant";
 import Link from "next/link";
 import { Loader2 } from "lucide-react";
-
+import { DatePicker } from "@/components/ui/date-picker";
+import { startOfMonth } from "date-fns";
 const schema = z.object({
   name: z.string().min(1, "Required"),
   phone: z.string().min(3, "Required"),
-  email: z.email().optional().or(z.literal("")),
   unitId: z.number().int().positive(),
+  movedInAt: z.date(),
 });
 
 type InputType = z.infer<typeof schema>;
@@ -60,17 +61,27 @@ export function UpsertTenantModal({
   const noVacantUnits = units.length === 0;
   const form = useForm<InputType>({
     resolver: zodResolver(schema),
-    defaultValues: { name: "", phone: "", email: "", unitId: units?.[0]?.id },
+    defaultValues: {
+      name: "",
+      phone: "",
+      unitId: units?.[0]?.id,
+      movedInAt: startOfMonth(new Date()),
+    },
   });
 
-  const { execute, isPending,  } = useAction(addTenant, {
+  const { execute, isPending } = useAction(addTenant, {
     onSuccess: ({ data }) => {
       if (data?.success) {
-        toast.success("Tenant created");
-        form.reset({ name: "", phone: "", email: "", unitId: units?.[0]?.id });
+        toast.success("Tenant added successfully");
+        form.reset({
+          name: "",
+          phone: "",
+          unitId: units?.[0]?.id,
+          movedInAt: startOfMonth(new Date()),
+        });
         setOpen(false);
       } else {
-        toast.error(data?.message || "Failed to create tenant");
+        toast.error(data?.message || "Failed to add tenant");
       }
     },
     onError: ({ error }) =>
@@ -185,15 +196,17 @@ export function UpsertTenantModal({
                   />
                   <FormField
                     control={form.control}
-                    name="email"
+                    name="movedInAt"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Email</FormLabel>
+                        <FormLabel>Moved In Date</FormLabel>
                         <FormControl>
-                          <Input
-                            placeholder="Email (optional)"
+                          <DatePicker
+                          
+                            date={field.value}
+                            onDateChange={field.onChange}
+                            placeholder="Select moved in date"
                             disabled={isPending}
-                            {...field}
                           />
                         </FormControl>
                         <FormMessage />
@@ -204,11 +217,7 @@ export function UpsertTenantModal({
               </CredenzaBody>
               <CredenzaFooter>
                 <CredenzaClose asChild>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    disabled={isPending}
-                  >
+                  <Button type="button" variant="outline" disabled={isPending}>
                     Cancel
                   </Button>
                 </CredenzaClose>

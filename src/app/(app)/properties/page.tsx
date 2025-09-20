@@ -46,23 +46,23 @@ export default async function PropertiesPage() {
   if (!result?.data?.success || !result?.data?.payload) {
     return (
       <div className="flex-1 space-y-4 p-4 pt-6 md:p-8">
-        <div className="flex items-center justify-between space-y-2">
-          <h2 className="text-3xl font-bold tracking-tight">Properties</h2>
-          <div className="flex items-center space-x-2">
-          
-            <Button variant="outline">
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between space-y-2">
+          <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">
+            Properties
+          </h2>
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:space-x-2">
+            <Button variant="outline" className="w-full sm:w-auto">
               <Plus className="mr-2 h-4 w-4" />
               Add Unit
             </Button>
             <UpsertPropertyModal>
-              <Button>
+              <Button className="w-full sm:w-auto">
                 <PlusCircle className="mr-2 h-4 w-4" />
                 Add Property
               </Button>
             </UpsertPropertyModal>
           </div>
         </div>
-
         <Card>
           <CardContent className="flex flex-col items-center justify-center py-8">
             <Building className="mb-4 h-12 w-12 text-muted-foreground" />
@@ -110,19 +110,21 @@ export default async function PropertiesPage() {
 
   return (
     <div className="flex-1 space-y-4 p-4 pt-6 md:p-8">
-      <div className="flex items-center justify-between space-y-2">
-        <h2 className="text-3xl font-bold tracking-tight">Properties</h2>
-        <div className="flex items-center space-x-2">
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+        <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">
+          Properties
+        </h2>
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:space-x-2">
           <UpsertUnitModal
             properties={properties.map((p) => ({ id: p.id, name: p.name }))}
           >
-            <Button variant="outline">
+            <Button variant="outline" className="w-full sm:w-auto">
               <Plus className="mr-2 h-4 w-4" />
               Add Unit
             </Button>
           </UpsertUnitModal>
           <UpsertPropertyModal>
-            <Button>
+            <Button className="w-full sm:w-auto">
               <PlusCircle className="mr-2 h-4 w-4" />
               Add Property
             </Button>
@@ -131,7 +133,7 @@ export default async function PropertiesPage() {
       </div>
 
       {/* Summary Cards */}
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">
@@ -197,110 +199,119 @@ export default async function PropertiesPage() {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Property & Location</TableHead>
-                <TableHead>Units</TableHead>
-                <TableHead>Occupancy</TableHead>
-                <TableHead>{format(now, "LLL")}. Revenue</TableHead>
-                <TableHead className="text-right">Actions</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {properties.map((property) => {
-                const propertyUnits = property.totalUnits;
-                const occupiedPropertyUnits = property.activeTenancies;
-                const occupancyRate =
-                  propertyUnits > 0
-                    ? Math.round((occupiedPropertyUnits / propertyUnits) * 100)
-                    : 0;
+          <div className="overflow-x-auto">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Property & Location</TableHead>
+                  <TableHead>Units</TableHead>
+                  <TableHead>Occupancy</TableHead>
+                  <TableHead className="hidden sm:table-cell">
+                    {format(now, "LLL")}. Revenue
+                  </TableHead>
+                  <TableHead className="text-right">Actions</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {properties.map((property) => {
+                  const propertyUnits = property.totalUnits;
+                  const occupiedPropertyUnits = property.activeTenancies;
+                  const occupancyRate =
+                    propertyUnits > 0
+                      ? Math.round(
+                          (occupiedPropertyUnits / propertyUnits) * 100
+                        )
+                      : 0;
 
-                return (
-                  <TableRow key={property.id}>
-                    <TableCell className="font-medium">
-                      <div className="flex flex-col gap-1">
-                        <div className="flex items-center">
-                          <Building2 className="mr-2 h-4 w-4" />
-                          <p>{property.name}</p>
+                  return (
+                    <TableRow key={property.id}>
+                      <TableCell className="font-medium">
+                        <div className="flex flex-col gap-1">
+                          <div className="flex items-center">
+                            <Building2 className="mr-2 h-4 w-4" />
+                            <p>{property.name}</p>
+                          </div>
+                          <div className="flex items-center text-sm italic text-muted-foreground">
+                            <MapPin className="mr-1 h-3 w-3" />
+                            {property.location}
+                          </div>
+                          <div className="flex items-center text-sm font-medium text-green-600 sm:hidden">
+                            <DollarSign className="mr-1 h-3 w-3" />
+                            {formatCurrency(property.monthlyRevenue, "Ksh")}
+                          </div>
                         </div>
-                        <div className="flex items-center text-sm italic text-muted-foreground">
-                          <MapPin className="mr-1 h-3 w-3" />
-                          {property.location}
+                      </TableCell>
+                      <TableCell>
+                        <Button className="px-0" asChild variant={"link"}>
+                          <Link href={`/units?property=${property.id}`}>
+                            <div className="text-sm font-medium">
+                              {propertyUnits}
+                            </div>
+                            <div className="text-xs">
+                              {propertyUnits === 1 ? "unit" : "units"}
+                            </div>
+                          </Link>
+                        </Button>
+                      </TableCell>
+                      <TableCell>
+                        <Button className="px-0" asChild variant={"link"}>
+                          <Link
+                            href={{
+                              pathname: "/tenants",
+                              query: {
+                                q: property.name,
+                              },
+                            }}
+                            className="flex flex-col items-start"
+                          >
+                            <div className="text-sm font-medium">
+                              {occupancyRate}%
+                            </div>
+                            <div className="text-xs italic">
+                              {occupiedPropertyUnits} occupied
+                            </div>
+                          </Link>
+                        </Button>
+                      </TableCell>
+                      <TableCell>
+                        <div className="text-sm">
+                          {formatCurrency(property.monthlyRevenue, "Ksh")}
                         </div>
-                      </div>
-                    </TableCell>
-                    <TableCell>
-                      <Button className="px-0" asChild variant={"link"}>
-                        <Link href={`/units?property=${property.id}`}>
-                          <div className="text-sm font-medium">
-                            {propertyUnits}
-                          </div>
-                          <div className="text-xs">
-                            {propertyUnits === 1 ? "unit" : "units"}
-                          </div>
-                        </Link>
-                      </Button>
-                    </TableCell>
-                    <TableCell>
-                      <Button className="px-0" asChild variant={"link"}>
-                        <Link
-                          href={{
-                            pathname:"/tenants",
-                            query:{
-                              q:property.name
-                            },
-
-                          }}
-                          className="flex flex-col items-start"
-                        >
-                          <div className="text-sm font-medium">
-                            {occupancyRate}%
-                          </div>
-                          <div className="text-xs italic">
-                            {occupiedPropertyUnits} occupied
-                          </div>
-                        </Link>
-                      </Button>
-                    </TableCell>
-                    <TableCell>
-                      <div className="text-sm">
-                        {formatCurrency(property.monthlyRevenue, "Ksh")}
-                      </div>
-                    </TableCell>
-                    <TableCell className="text-right">
-                      <div className="flex items-center justify-end gap-2">
-                        <UpsertPropertyModal property={property}>
-                          <Button
+                      </TableCell>
+                      <TableCell className="text-right">
+                        <div className="flex items-center justify-end gap-1 sm:gap-2">
+                          <UpsertPropertyModal property={property}>
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              className="h-8 w-8 p-0 sm:h-8 sm:w-8"
+                            >
+                              <Pencil className="h-4 w-4" />
+                              <span className="sr-only">Edit property</span>
+                            </Button>
+                          </UpsertPropertyModal>
+                          <ActionButton
+                            action={deleteProperty.bind(null, {
+                              id: property.id,
+                            })}
+                            requireAreYouSure
+                            areYouSureDescription="This will delete the property if it has no units."
+                            yesText="Yes, delete"
                             variant="ghost"
                             size="sm"
-                            className="h-8 w-8 p-0"
+                            className="h-8 w-8 p-0 text-destructive hover:text-destructive sm:h-8 sm:w-8"
                           >
-                            <Pencil className="h-4 w-4" />
-                            <span className="sr-only">Edit property</span>
-                          </Button>
-                        </UpsertPropertyModal>
-                        <ActionButton
-                          action={deleteProperty.bind(null, {
-                            id: property.id,
-                          })}
-                          requireAreYouSure
-                          areYouSureDescription="This will delete the property if it has no units."
-                          yesText="Yes, delete"
-                          variant="ghost"
-                          size="sm"
-                          className="h-8 w-8 p-0 text-destructive hover:text-destructive"
-                        >
-                          <Trash2 className="h-4 w-4" />
-                          <span className="sr-only">Delete property</span>
-                        </ActionButton>
-                      </div>
-                    </TableCell>
-                  </TableRow>
-                );
-              })}
-            </TableBody>
-          </Table>
+                            <Trash2 className="h-4 w-4" />
+                            <span className="sr-only">Delete property</span>
+                          </ActionButton>
+                        </div>
+                      </TableCell>
+                    </TableRow>
+                  );
+                })}
+              </TableBody>
+            </Table>
+          </div>
           {properties.length === 0 && (
             <div className="flex flex-col items-center justify-center py-8">
               <Building className="mb-4 h-12 w-12 text-muted-foreground" />

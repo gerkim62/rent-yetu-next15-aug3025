@@ -68,19 +68,19 @@ export default async function TenantsPage({
   return (
     <div className="space-y-8">
       {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight">Tenants ({q})</h1>
-          <p className="text-muted-foreground mt-1">
-            Manage your tenants and rental information
-          </p>
+      <div className="flex flex-col items-center justify-between">
+        <div className="flex items-center justify-between gap-4 w-full">
+          <h1 className="text-3xl font-bold tracking-tight">Tenants</h1>
+          <UpsertTenantModal units={unitOptions}>
+            <Button>
+              <PlusCircle className="mr-2 h-4 w-4" />
+              Add Tenant
+            </Button>
+          </UpsertTenantModal>
         </div>
-        <UpsertTenantModal units={unitOptions}>
-          <Button>
-            <PlusCircle className="mr-2 h-4 w-4" />
-            Add Tenant
-          </Button>
-        </UpsertTenantModal>
+        <p className="text-muted-foreground mt-1 w-full">
+          Manage your tenants and rental information
+        </p>
       </div>
       {/* Summary Cards */}
       <StatsGrid>

@@ -1,11 +1,12 @@
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { LucideIcon, ChevronDown } from "lucide-react";
 import {
-  Card,
-  CardAction,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import { LucideIcon } from "lucide-react";
+  Credenza,
+  CredenzaTrigger,
+  CredenzaContent,
+  CredenzaTitle,
+  CredenzaDescription,
+} from "@/components/credenza";
 
 interface StatCardProps {
   title: string;
@@ -25,25 +26,53 @@ export function StatCard({
   valueClassName = "text-lg sm:text-2xl font-bold",
 }: StatCardProps) {
   return (
-    <Card className="h-full gap-4 py-4 sm:gap-6 sm:py-6">
-      <CardHeader className="pb-1 sm:pb-2">
-        <CardTitle className="truncate text-xs font-medium sm:text-sm">
-          {title}
-        </CardTitle>
-        {Icon && (
-          <CardAction>
-            <Icon className={iconClassName} />
-          </CardAction>
-        )}
-      </CardHeader>
-      <CardContent className="px-4 sm:px-6">
-        <div className={valueClassName}>{value}</div>
-        {description && (
-          <p className="mt-1 hidden text-xs text-muted-foreground sm:block">
-            {description}
-          </p>
-        )}
-      </CardContent>
-    </Card>
+    <Credenza>
+      <Card className="relative h-full gap-3 py-3 sm:gap-6 sm:py-6">
+        <CredenzaTrigger asChild>
+          <button
+            type="button"
+            className="absolute inset-0 sm:hidden z-10 bg-transparent"
+            aria-label={`Open ${title} details`}
+          />
+        </CredenzaTrigger>
+
+        <CardHeader className="flex items-start justify-between px-4 sm:px-6 pb-1 sm:pb-2">
+          <CardTitle className="truncate text-xs font-medium sm:text-sm">
+            {title}
+          </CardTitle>
+          {Icon && <Icon className={iconClassName + " self-start"} />}
+        </CardHeader>
+        <CardContent className="px-4 sm:px-6 flex-1 flex flex-col justify-end">
+          <div className={valueClassName + " truncate leading-tight"}>
+            {value}
+          </div>
+          {description && (
+            <p className="mt-1 hidden text-xs text-muted-foreground sm:block">
+              {description}
+            </p>
+          )}
+
+          {/* Mobile affordance: tap hint */}
+          <div className="mt-2 flex items-center gap-2 text-xs text-muted-foreground sm:hidden">
+            <ChevronDown className="h-3 w-3" />
+            <span>Tap for details</span>
+          </div>
+        </CardContent>
+      </Card>
+
+      <CredenzaContent>
+        <CredenzaTitle>{title}</CredenzaTitle>
+        <CredenzaDescription>
+          <span className="block mt-2 text-2xl sm:text-3xl font-bold">
+            {value}
+          </span>
+          {description && (
+            <span className="block mt-2 text-sm">
+              {description}
+            </span>
+          )}
+        </CredenzaDescription>
+      </CredenzaContent>
+    </Credenza>
   );
 }

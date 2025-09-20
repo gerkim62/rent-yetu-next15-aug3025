@@ -32,6 +32,7 @@ import { UpsertUnitModal } from "@/features/units/components/upsert";
 import { loadUnitsSearchParams } from "@/features/units/search-params";
 import { getUnits } from "@/features/units/server/get-units";
 import { formatCurrency } from "@/lib/format";
+import { StatsGrid, StatCard } from "@/shared/components";
 import {
   Building2,
   CheckCircle,
@@ -143,58 +144,38 @@ export default async function UnitsPage({ searchParams }: PageProps<"/units">) {
       </div>
 
       {/* Statistics Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Total Units</CardTitle>
-            <Building2 className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{totalUnits}</div>
-            <p className="text-xs text-muted-foreground">
-              Across {propertyOptions.length} properties
-            </p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Occupied</CardTitle>
-            <CheckCircle className="h-4 w-4 text-green-600" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold text-green-600">
-              {occupiedUnits}
-            </div>
-            <p className="text-xs text-muted-foreground">
-              {Math.round((occupiedUnits / totalUnits) * 100)}% occupancy
-            </p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Vacant</CardTitle>
-            <Home className="h-4 w-4 text-blue-600" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold text-blue-600">
-              {vacantUnits}
-            </div>
-            <p className="text-xs text-muted-foreground">Ready for tenants</p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Monthly Rent</CardTitle>
-            <DollarSign className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">
-              {formatCurrency(totalRent, "Ksh")}
-            </div>
-            <p className="text-xs text-muted-foreground">From occupied units</p>
-          </CardContent>
-        </Card>
-      </div>
+      <StatsGrid>
+        <StatCard
+          title="Total Units"
+          value={totalUnits}
+          description={`Across ${propertyOptions.length} properties`}
+          icon={Building2}
+        />
+        <StatCard
+          title="Occupied"
+          value={occupiedUnits}
+          description={`${Math.round(
+            (occupiedUnits / totalUnits) * 100
+          )}% occupancy`}
+          icon={CheckCircle}
+          iconClassName="h-4 w-4 text-green-600"
+          valueClassName="text-2xl font-bold text-green-600"
+        />
+        <StatCard
+          title="Vacant"
+          value={vacantUnits}
+          description="Ready for tenants"
+          icon={Home}
+          iconClassName="h-4 w-4 text-blue-600"
+          valueClassName="text-2xl font-bold text-blue-600"
+        />
+        <StatCard
+          title="Monthly Rent"
+          value={formatCurrency(totalRent, "Ksh")}
+          description="From occupied units"
+          icon={DollarSign}
+        />
+      </StatsGrid>
 
       {/* Units Directory */}
       <Card>

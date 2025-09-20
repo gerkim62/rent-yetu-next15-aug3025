@@ -28,6 +28,7 @@ import { deletePayment } from "@/features/payments/actions/delete-payment";
 import { getPayments } from "@/features/payments/server/get-payments";
 import { formatCurrency } from "@/lib/format";
 import { TransactionMethod } from "@prisma/client";
+import { StatsGrid, StatCard } from "@/shared/components";
 import {
   Building2,
   Calendar,
@@ -37,7 +38,7 @@ import {
   Pencil,
   PlusCircle,
   Search,
-  Trash2
+  Trash2,
 } from "lucide-react";
 import Link from "next/link";
 
@@ -150,64 +151,34 @@ export default async function PaymentsPage() {
       </div>
 
       {/* Summary Cards (based on available DB fields) */}
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-        {/* 1. This Month Amount */}
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">
-              This Month Received
-            </CardTitle>
-            <Calendar className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold text-green-600">
-              {formatCurrency(thisMonthAmount, "Ksh")}
-            </div>
-            <p className="text-xs text-muted-foreground">Amount collected</p>
-          </CardContent>
-        </Card>
-        {/* 2. This Month Count */}
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">
-              Payments This Month
-            </CardTitle>
-            <CheckCircle className="h-4 w-4 text-green-600" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{thisMonthCount}</div>
-            <p className="text-xs text-muted-foreground">Number of payments</p>
-          </CardContent>
-        </Card>
-        {/* 3. Total Received (all time) */}
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">
-              Total Received
-            </CardTitle>
-            <DollarSign className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">
-              {formatCurrency(totalReceivedAllTime, "Ksh")}
-            </div>
-            <p className="text-xs text-muted-foreground">Across all time</p>
-          </CardContent>
-        </Card>
-        {/* 4. Total Payments All Time */}
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">
-              Total Payments
-            </CardTitle>
-            <Building2 className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{totalPaymentsAllTime}</div>
-            <p className="text-xs text-muted-foreground">All-time records</p>
-          </CardContent>
-        </Card>
-      </div>
+      <StatsGrid>
+        <StatCard
+          title="This Month Received"
+          value={formatCurrency(thisMonthAmount, "Ksh")}
+          description="Amount collected"
+          icon={Calendar}
+          valueClassName="text-2xl font-bold text-green-600"
+        />
+        <StatCard
+          title="Payments This Month"
+          value={thisMonthCount}
+          description="Number of payments"
+          icon={CheckCircle}
+          iconClassName="h-4 w-4 text-green-600"
+        />
+        <StatCard
+          title="Total Received"
+          value={formatCurrency(totalReceivedAllTime, "Ksh")}
+          description="Across all time"
+          icon={DollarSign}
+        />
+        <StatCard
+          title="Total Payments"
+          value={totalPaymentsAllTime}
+          description="All-time records"
+          icon={Building2}
+        />
+      </StatsGrid>
 
       {/* Filters (presentational only; unchanged per request) */}
       <Card>

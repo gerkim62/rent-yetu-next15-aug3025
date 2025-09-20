@@ -35,6 +35,7 @@ import { deleteProperty } from "@/features/properties/actions/delete-property";
 import { format } from "date-fns";
 import { formatCurrency } from "@/lib/format";
 import { UpsertUnitModal } from "@/features/units/components/upsert";
+import { StatsGrid, StatCard } from "@/shared/components";
 
 export default async function PropertiesPage() {
   const now = new Date();
@@ -133,62 +134,34 @@ export default async function PropertiesPage() {
       </div>
 
       {/* Summary Cards */}
-      <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">
-              Total Properties
-            </CardTitle>
-            <Building className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{totalProperties}</div>
-            <p className="text-xs text-muted-foreground">
-              Active portfolio properties
-            </p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Total Units</CardTitle>
-            <Home className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{totalUnits}</div>
-            <p className="text-xs text-muted-foreground">
-              {occupiedUnits} occupied, {totalUnits - occupiedUnits} vacant
-            </p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Vacancy Rate</CardTitle>
-            <Users className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{vacancyRate}%</div>
-            <p className="text-xs text-muted-foreground">
-              {totalUnits - occupiedUnits} vacant units
-            </p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">
-              {currentMonthName} Revenue
-            </CardTitle>
-            <DollarSign className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">
-              {formatCurrency(monthlyRevenue, "Ksh")}
-            </div>
-            <p className="text-xs text-muted-foreground">
-              Rent collected this month
-            </p>
-          </CardContent>
-        </Card>
-      </div>
+      <StatsGrid>
+        <StatCard
+          title="Total Properties"
+          value={totalProperties}
+          description="Active portfolio properties"
+          icon={Building}
+        />
+        <StatCard
+          title="Total Units"
+          value={totalUnits}
+          description={`${occupiedUnits} occupied, ${
+            totalUnits - occupiedUnits
+          } vacant`}
+          icon={Home}
+        />
+        <StatCard
+          title="Vacancy Rate"
+          value={`${vacancyRate}%`}
+          description={`${totalUnits - occupiedUnits} vacant units`}
+          icon={Users}
+        />
+        <StatCard
+          title={`${currentMonthName} Revenue`}
+          value={formatCurrency(monthlyRevenue, "Ksh")}
+          description="Rent collected this month"
+          icon={DollarSign}
+        />
+      </StatsGrid>
 
       {/* Properties Table */}
       <Card>

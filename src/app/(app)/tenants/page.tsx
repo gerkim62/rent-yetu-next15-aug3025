@@ -22,6 +22,7 @@ import { EndTenancyModal } from "@/features/tenants/components/end-tenancy-modal
 import { getTenants } from "@/features/tenants/server/get-tenants";
 import { formatCurrency } from "@/lib/format";
 import { loadSearchQuerySearchParams } from "@/shared/search-params/search-query";
+import { StatsGrid, StatCard } from "@/shared/components";
 import {
   Calendar,
   CheckCircle,
@@ -82,60 +83,33 @@ export default async function TenantsPage({
         </UpsertTenantModal>
       </div>
       {/* Summary Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Total Tenants</CardTitle>
-            <Users className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{activeCount}</div>
-            <p className="text-xs text-muted-foreground">
-              {activeCount} active
-            </p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">
-              With Active Tenancy
-            </CardTitle>
-            <CheckCircle className="h-4 w-4 text-green-600" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold text-green-600">
-              {activeCount}
-            </div>
-            <p className="text-xs text-muted-foreground">
-              Currently occupying units
-            </p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Total Arrears</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold text-destructive">
-              {formatCurrency(totalArrears, "Ksh")}
-            </div>
-            <p className="text-xs text-muted-foreground">Across all tenants</p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">
-              Advance Payments
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">
-              {formatCurrency(totalOverpaid, "Ksh")}
-            </div>
-            <p className="text-xs text-muted-foreground">Across all Tenants</p>
-          </CardContent>
-        </Card>
-      </div>
+      <StatsGrid>
+        <StatCard
+          title="Total Tenants"
+          value={activeCount}
+          description={`${activeCount} active`}
+          icon={Users}
+        />
+        <StatCard
+          title="With Active Tenancy"
+          value={activeCount}
+          description="Currently occupying units"
+          icon={CheckCircle}
+          iconClassName="h-4 w-4 text-green-600"
+          valueClassName="text-2xl font-bold text-green-600"
+        />
+        <StatCard
+          title="Total Arrears"
+          value={formatCurrency(totalArrears, "Ksh")}
+          description="Across all tenants"
+          valueClassName="text-2xl font-bold text-destructive"
+        />
+        <StatCard
+          title="Advance Payments"
+          value={formatCurrency(totalOverpaid, "Ksh")}
+          description="Across all Tenants"
+        />
+      </StatsGrid>
 
       {/* Filters (presentational; unchanged) */}
       <Card>

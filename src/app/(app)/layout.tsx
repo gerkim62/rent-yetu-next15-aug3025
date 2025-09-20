@@ -18,7 +18,7 @@ export default function Layout({ children }: LayoutProps) {
         <AppHeader />
         <div
           vaul-drawer-wrapper=""
-          className="flex flex-1 flex-col gap-4 p-4 pt-0 bg-background"
+          className="flex flex-1 flex-col gap-4 p-2 pt-0 md:p-4 bg-background"
         >
           <OrgSwitcherModal />
           {children}

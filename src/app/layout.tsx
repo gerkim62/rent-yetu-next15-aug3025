@@ -20,7 +20,9 @@ export default function RootLayout({
         <NuqsAdapter>
           <NextTopLoader />
           <Toaster richColors />
-          {children}
+          <div vaul-drawer-wrapper="" className="bg-background">
+            {children}
+          </div>
         </NuqsAdapter>
       </body>
     </html>

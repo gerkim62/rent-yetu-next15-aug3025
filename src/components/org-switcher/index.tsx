@@ -1,0 +1,139 @@
+"use client";
+import {
+  AlertDialog,
+  AlertDialogContent,
+  AlertDialogHeader,
+} from "@/components/ui/alert-dialog";
+import { authClient } from "@/lib/auth-client";
+import { useIsClient } from "@uidotdev/usehooks";
+import { useEffect, useMemo, useState } from "react";
+import { toast } from "sonner";
+import { LoadingHeader } from "./loading-header";
+import { ErrorHeader } from "./error-header";
+import { ListHeader } from "./list-header";
+import { EmptyHeader } from "./empty-header";
+import { ErrorBody } from "./error-body";
+import { ListBody } from "./list-body";
+import { EmptyBody } from "./empty-body";
+
+export function OrgSwitcherModal() {
+  const {
+    data: selectedStore,
+    isPending: isActiveLoading,
+    error: activeError,
+    refetch: refetchActive,
+  } = authClient.useActiveOrganization();
+
+  const {
+    data: organizations,
+    isPending: isListLoading,
+    error: listError,
+    refetch: refetchList,
+  } = authClient.useListOrganizations();
+
+  const [savingStoreId, setSavingStoreId] = useState<string | null>(null);
+  const isClient = useIsClient();
+
+  const hasError = Boolean(activeError || listError);
+  const isLoading = isActiveLoading || isListLoading || !!savingStoreId;
+
+  const errorMessage = useMemo(() => {
+    const msgA = activeError && "Failed to load your workspace.";
+    const msgL = listError && "Please check your internet.";
+    return [msgA, msgL].filter(Boolean).join(" ");
+  }, [activeError, listError]);
+
+  useEffect(() => {
+    if (!organizations || organizations.length !== 1) return;
+    if (selectedStore || savingStoreId) return;
+    const storeId = organizations[0]?.id;
+    if (storeId) onSelectOrganization(storeId);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [organizations, selectedStore, savingStoreId]);
+
+  if (!isClient || selectedStore) return null;
+
+  async function onSelectOrganization(id: string) {
+    setSavingStoreId(id);
+    try {
+      const result = await authClient.organization.setActive({
+        organizationId: id,
+      });
+
+      if (result.error) {
+        toast.error(
+          result.error.message ||
+            "Error " + result.error.status + ": " + result.error.statusText
+        );
+      } else {
+        refetchActive();
+      }
+    } catch (error) {
+      console.log(error);
+      toast.error("An unexpected error occurred.");
+    } finally {
+      setSavingStoreId(null);
+    }
+  }
+
+  function handleRetry() {
+    refetchActive();
+    refetchList();
+  }
+
+  const isUnauthorized =
+    activeError?.status === 401 || listError?.status === 401;
+
+  const showList =
+    !isLoading &&
+    !hasError &&
+    Array.isArray(organizations) &&
+    organizations.length > 0;
+
+  return (
+    <AlertDialog open={!selectedStore && isClient}>
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          {isLoading && <LoadingHeader />}
+          {!isLoading && hasError && (
+            <ErrorHeader
+              message={errorMessage}
+              isUnauthorized={isUnauthorized}
+            />
+          )}
+          {showList && <ListHeader />}
+          {!isLoading &&
+            !hasError &&
+            Array.isArray(organizations) &&
+            organizations.length === 0 && <EmptyHeader />}
+        </AlertDialogHeader>
+
+        {!isLoading && hasError && (
+          <ErrorBody
+            onRetry={handleRetry}
+            activeError={activeError}
+            listError={listError}
+          />
+        )}
+        {showList && (
+          <ListBody
+            organizations={organizations}
+            savingStoreId={savingStoreId}
+            onSelect={onSelectOrganization}
+          />
+        )}
+        {!isLoading &&
+          !hasError &&
+          Array.isArray(organizations) &&
+          organizations.length === 0 && (
+            <EmptyBody
+              onWorkspaceCreated={() => {
+                refetchList();
+                refetchActive();
+              }}
+            />
+          )}
+      </AlertDialogContent>
+    </AlertDialog>
+  );
+}

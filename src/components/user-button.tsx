@@ -200,10 +200,7 @@ export default function UserButton({
               })
             ) : (
               <DropdownMenuItem asChild>
-                <Link
-                  href="/onboarding/initial-workspace"
-                  className="flex items-center gap-2"
-                >
+                <Link href="/" className="flex items-center gap-2">
                   <ArrowRight className="size-4" /> Create workspace
                 </Link>
               </DropdownMenuItem>

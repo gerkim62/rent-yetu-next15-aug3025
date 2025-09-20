@@ -16,12 +16,6 @@ const breadcrumbConfig: BreadcrumbConfig = [
   staticRoute({
     pathSegment: "onboarding",
     displayName: "Onboarding",
-    subRoutes: [
-      staticRoute({
-        pathSegment: "initial-workspace",
-        displayName: "Name your Workspace",
-      }),
-    ],
   }),
   // Main application area (mirrors /(app) segments)
   staticRoute({

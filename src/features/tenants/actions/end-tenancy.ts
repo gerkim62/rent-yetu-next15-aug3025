@@ -46,6 +46,7 @@ export const endTenancy = actionClient
       select: {
         id: true,
         unitId: true,
+        tenantId: true,
         tenant: { select: { name: true } },
         unit: { select: { name: true, property: { select: { name: true } } } },
       },
@@ -87,6 +88,11 @@ export const endTenancy = actionClient
         model: "Unit",
         orgId: ctx.organization.organizationId,
         id: tenancy.unitId,
+      },
+      {
+        model: "Tenant",
+        orgId: ctx.organization.organizationId,
+        id: tenancy.tenantId,
       },
     ]);
 

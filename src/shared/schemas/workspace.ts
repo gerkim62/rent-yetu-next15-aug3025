@@ -4,12 +4,7 @@ export const workspaceSchema = z.object({
   name: z
     .string()
     .min(1, "Workspace name is required")
-    .min(2, "Workspace name must be at least 2 characters")
-    .max(50, "Workspace name must be less than 50 characters")
-    .regex(
-      /^[a-zA-Z0-9\s-_]+$/,
-      "Workspace name can only contain letters, numbers, spaces, hyphens, and underscores"
-    ),
+    .max(50, "Workspace name must be less than 50 characters"),
   slug: z
     .string()
     .min(1, "Required")
@@ -18,7 +13,8 @@ export const workspaceSchema = z.object({
     .regex(
       /^[a-z0-9-]+$/,
       "Can only contain lowercase letters, numbers, and hyphens"
-    ),
+    )
+    .optional(),
 });
 
 export type WorkspaceInput = z.infer<typeof workspaceSchema>;

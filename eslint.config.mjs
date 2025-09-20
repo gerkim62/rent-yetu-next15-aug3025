@@ -19,6 +19,7 @@ const eslintConfig = [
       "out/**",
       "build/**",
       "next-env.d.ts",
+      "src/components/ui/**/*",
     ],
     plugins: {
       boundaries,
@@ -60,8 +61,9 @@ const eslintConfig = [
       ],
     },
     rules: {
-      // TypeScript rules - disallow any and as
+      // TypeScript rules - disallow any, as, and !
       "@typescript-eslint/no-explicit-any": "error",
+      "@typescript-eslint/no-non-null-assertion": "error",
       "@typescript-eslint/consistent-type-assertions": [
         "error",
         {
@@ -98,13 +100,6 @@ const eslintConfig = [
           ],
         },
       ],
-    },
-  },
-  // Separate configuration for UI components - allow type assertions
-  {
-    files: ["src/components/ui/**/*.tsx"],
-    rules: {
-      "@typescript-eslint/consistent-type-assertions": "off",
     },
   },
 ];

@@ -9,15 +9,22 @@ import { createPaginationMeta } from "@/shared/utils/pagination";
 import { Prisma } from "@prisma/client";
 import { enrollToCaching } from "@/services/caching/utils";
 import { getAccountBalances } from "./get-account-balance";
+import { SearchQuerySchema } from "@/shared/schemas/search";
+import z from "zod";
+
+const Schema = z.object({
+  ...PaginationInputSchema.in.shape,
+  ...SearchQuerySchema.shape,
+});
 
 export const getTenants = actionClient
-  .inputSchema(PaginationInputSchema)
+  .inputSchema(Schema)
   .use(
     authorize({
       property: ["read"],
     })
   )
-  .action(async ({ parsedInput: { page, limit }, ctx }) => {
+  .action(async ({ parsedInput: { page, limit, q }, ctx }) => {
     if (!ctx.permitted || !ctx.organization?.organizationId) {
       after(async () => {
         await logActivity({
@@ -47,6 +54,7 @@ export const getTenants = actionClient
         organizationId: ctx.organization.organizationId,
         page,
         limit,
+        searchQuery: q,
       });
 
       console.log(tenants);
@@ -95,10 +103,12 @@ async function fetchTenantsWithCaching({
   organizationId,
   page,
   limit,
+  searchQuery,
 }: {
   organizationId: string;
   page: number;
   limit: number;
+  searchQuery: string;
 }) {
   "use cache";
   enrollToCaching({
@@ -106,7 +116,7 @@ async function fetchTenantsWithCaching({
     orgId: organizationId,
   });
 
-  const whereClause: Prisma.TenantWhereInput = {
+  const mandatoryWhereClause: Prisma.TenantWhereInput = {
     OR: [
       {
         tenancies: {
@@ -121,6 +131,68 @@ async function fetchTenantsWithCaching({
     ],
   };
 
+  const or: Prisma.TenantWhereInput[] = [
+    { name: { contains: searchQuery, mode: "insensitive" } },
+    { email: { contains: searchQuery, mode: "insensitive" } },
+    { phone: { contains: searchQuery, mode: "insensitive" } },
+    {
+      attributes: {
+        some: {
+          OR: [
+            { value: { contains: searchQuery, mode: "insensitive" } },
+            {
+              attribute: {
+                name: { contains: searchQuery, mode: "insensitive" },
+              },
+            },
+          ],
+        },
+      },
+    },
+    {
+      tenancies: {
+        some: {
+          unit: {
+            OR: [
+              { name: { contains: searchQuery, mode: "insensitive" } },
+              {
+                property: {
+                  OR: [
+                    { name: { contains: searchQuery, mode: "insensitive" } },
+                    {
+                      location: { contains: searchQuery, mode: "insensitive" },
+                    },
+                  ],
+                },
+              },
+            ],
+          },
+        },
+      },
+    },
+    {
+      tenancies: {
+        some: {
+          transactions: {
+            some: {
+              OR: [
+                { reference: { contains: searchQuery, mode: "insensitive" } },
+                { description: { contains: searchQuery, mode: "insensitive" } },
+              ],
+            },
+          },
+        },
+      },
+    },
+  ];
+
+  if (!isNaN(Number(searchQuery))) {
+    or.push({ id: Number(searchQuery) });
+  }
+
+  const whereSearchClause: Prisma.TenantWhereInput = { OR: or };
+
+  console.log(JSON.stringify(searchQuery, null, 2));
   const allTenancyIds = await prisma.tenancy.findMany({
     where: {
       unit: { property: { organizationId } },
@@ -137,7 +209,10 @@ async function fetchTenantsWithCaching({
       take: limit,
       skip: (page - 1) * limit,
       orderBy: { id: "desc" },
-      where: whereClause,
+      where: {
+        ...(searchQuery ? whereSearchClause : {}),
+        AND: mandatoryWhereClause,
+      },
       include: {
         tenancies: {
           where: { removedAt: null },
@@ -159,7 +234,7 @@ async function fetchTenantsWithCaching({
         },
       },
     }),
-    prisma.tenant.count({ where: whereClause }),
+    prisma.tenant.count({ where: mandatoryWhereClause }),
   ]);
 
   // Collect tenancy IDs for batching

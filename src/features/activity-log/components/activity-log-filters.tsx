@@ -1,11 +1,6 @@
-"use client";
-
-import {
-  DynamicFilters,
-  FilterConfig,
-} from "@/shared/components/dynamic-filters";
-import { useRouter, useSearchParams } from "next/navigation";
-import { useCallback } from "react";
+import { FilterBar, FilterConfig } from "@/shared/components/filter-bar";
+import { isNonEmptyArray } from "@/types/utils";
+import { ActivityStatus } from "@prisma/client";
 
 interface ActivityLogFiltersProps {
   uniqueEntityTypes: string[];
@@ -14,72 +9,40 @@ interface ActivityLogFiltersProps {
 export function ActivityLogFilters({
   uniqueEntityTypes,
 }: ActivityLogFiltersProps) {
-  const router = useRouter();
-  const searchParams = useSearchParams();
+  const entityTypeOptions = uniqueEntityTypes.map((type) => ({
+    value: type,
+    label: type,
+  }));
 
-  const statusFilter = searchParams.get("status") || "all";
-  const entityTypeFilter = searchParams.get("entityType") || "all";
+  const statusOptions: FilterConfig<"status", ActivityStatus>["options"] = [
+    { value: "SUCCEEDED", label: "Succeeded" },
+    { value: "FAILED", label: "Failed" },
+    { value: "UNAUTHORIZED", label: "Unauthorized" },
+  ];
 
-  const createQueryString = useCallback(
-    (params: Record<string, string | null>) => {
-      const newSearchParams = new URLSearchParams(searchParams.toString());
+  if (statusOptions.length !== Object.values(ActivityStatus).length) {
+    throw new Error(
+      "Not all ActivityStatus values are covered in statusOptions. In activity log filters"
+    );
+  }
 
-      Object.entries(params).forEach(([key, value]) => {
-        if (value === null || value === "" || value === "all") {
-          newSearchParams.delete(key);
-        } else {
-          newSearchParams.set(key, value);
-        }
-      });
-
-      // Reset to page 1 when filters change
-      newSearchParams.delete("page");
-
-      return newSearchParams.toString();
-    },
-    [searchParams]
-  );
-
-  const handleStatusChange = (value: string) => {
-    const actualValue = value === "all" ? "" : value;
-    const queryString = createQueryString({ status: actualValue });
-    router.push(`?${queryString}`);
-  };
-
-  const handleEntityTypeChange = (value: string) => {
-    const actualValue = value === "all" ? "" : value;
-    const queryString = createQueryString({ entityType: actualValue });
-    router.push(`?${queryString}`);
-  };
-
-
-
-  // Configure filters for DynamicFilters component
-  const filterConfigs: FilterConfig[] = [
+  // Configure filters for FilterBar component
+  const filterConfigs: FilterConfig<"status" | "entity", string>[] = [
     {
-      label: "Status",
-      key: "status",
-      value: statusFilter,
-      options: [
-        { value: "SUCCEEDED", label: "Succeeded" },
-        { value: "FAILED", label: "Failed" },
-        { value: "UNAUTHORIZED", label: "Unauthorized" },
-      ],
-      onValueChange: handleStatusChange,
-      placeholder: "Filter by status",
+      searchParam: "status",
+      placeholder: "Status",
+      options: statusOptions,
     },
     {
-      label: "Entity Type",
-      key: "entityType",
-      value: entityTypeFilter,
-      options: uniqueEntityTypes.map((type) => ({
-        value: type,
-        label: type,
-      })),
-      onValueChange: handleEntityTypeChange,
-      placeholder: "Filter by entity type",
+      searchParam: "entity",
+      placeholder: isNonEmptyArray(entityTypeOptions)
+        ? "Select Entity"
+        : "No Entities",
+      options: isNonEmptyArray(entityTypeOptions)
+        ? entityTypeOptions
+        : ([{ value: "none", label: "No options" }] as const), // Fallback to ensure non-empty
     },
   ];
 
-  return <DynamicFilters filters={filterConfigs} variant="inline" />;
+  return <FilterBar filters={filterConfigs} />;
 }

@@ -325,7 +325,7 @@ export default async function UnitsPage({ searchParams }: PageProps<"/units">) {
                             <div className="flex flex-col w-min items-start">
                               <Button className="px-0" asChild variant={"link"}>
                                 <Link
-                                  href={`/tenants?search=${encodeURIComponent(
+                                  href={`/tenants?q=${encodeURIComponent(
                                     unit.tenantName
                                   )}`}
                                   className="block underline decoration-dotted underline-offset-4 text-foreground hover:text-primary transition-colors"

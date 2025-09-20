@@ -3,26 +3,31 @@
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import useBack from "@/hooks/use-back";
+import { cn } from "@/lib/utils";
 import { ArrowLeft } from "lucide-react";
 import { useRouter } from "nextjs-toploader/app";
 import { ComponentProps } from "react";
 
 type Props = Exclude<ComponentProps<typeof Button>, "onClick">;
 export default function BackOrHomeBtn(props: Props) {
+  const {className, ...rest} = props;
+
   const { canGoBack, goBack } = useBack();
   const router = useRouter();
   return (
     <Button
       variant={"ghost"}
       onClick={() => (canGoBack ? goBack() : router.push("/"))}
-      {...props}
+      {...rest}
+      className={cn("p-2 py-0!", className)}
+    
     >
       {
         <span className="mr-2 h-4 w-4">
           <ArrowLeft className="h-4 w-4" />
         </span>
       }
-      {canGoBack ? "Go Back" : "Go Home"}
+      {canGoBack ? "Back" : "Dashboard"}
     </Button>
   );
 }

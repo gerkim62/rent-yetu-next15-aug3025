@@ -21,7 +21,6 @@ Rent Yetu - Property Management System
 ✔ Design units table schema @database @high @done(25-09-02 14:20)
 ✔ Design tenants table schema @database @high @done(25-09-04 14:10)
 ✔ Design payments table schema @database @high @done(25-09-13 08:19)
-☐ Design invoices table schema @database @high
 ☐ Design maintenance requests table schema @database @medium
 ☐ Design expenses table schema @database @medium
 ☐ Design SMS history table schema @database @medium

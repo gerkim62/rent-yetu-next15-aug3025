@@ -22,6 +22,7 @@ import TenantsFilters from "@/features/tenants/components/filters";
 import { UpsertTenantModal } from "@/features/tenants/components/upsert";
 import { getTenants } from "@/features/tenants/server/get-tenants";
 import { formatCurrency } from "@/lib/format";
+import { loadSearchQuerySearchParams } from "@/shared/search-params/search-query";
 import {
   Calendar,
   CheckCircle,
@@ -35,8 +36,11 @@ import {
   Users,
 } from "lucide-react";
 
-export default async function TenantsPage() {
-  const tenantsRes = await getTenants({ page: 1, limit: 100 });
+export default async function TenantsPage({
+  searchParams,
+}: PageProps<"/tenants">) {
+  const { q } = loadSearchQuerySearchParams(await searchParams);
+  const tenantsRes = await getTenants({ page: 1, limit: 100, q });
 
   if (!tenantsRes?.data?.success || !tenantsRes?.data?.payload) {
     return (
@@ -56,10 +60,8 @@ export default async function TenantsPage() {
   const tenants = tenantsRes.data.payload; // enriched shape from server
   const unitOptions = tenantsRes.data.unitOptions || [];
 
-  const total = tenants.length;
-  const activeCount = tenants.filter((t) =>
-    t.tenancies?.[0] ? true : false
-  ).length;
+  const activeCount = tenantsRes.data.pagination.total || 0;
+
   const totalArrears = tenantsRes.data.totalArrears || 0;
   const totalOverpaid = tenantsRes.data.totalAdvancePayments || 0;
 
@@ -68,7 +70,7 @@ export default async function TenantsPage() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">Tenants</h1>
+          <h1 className="text-3xl font-bold tracking-tight">Tenants ({q})</h1>
           <p className="text-muted-foreground mt-1">
             Manage your tenants and rental information
           </p>
@@ -88,7 +90,7 @@ export default async function TenantsPage() {
             <Users className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{total}</div>
+            <div className="text-2xl font-bold">{activeCount}</div>
             <p className="text-xs text-muted-foreground">
               {activeCount} active
             </p>
@@ -152,7 +154,7 @@ export default async function TenantsPage() {
           {/* Results Count */}
           <div className="flex items-center justify-between mb-4">
             <p className="text-sm text-muted-foreground">
-              Showing {tenants.length} of {total} tenants
+              Showing {tenants.length} of {activeCount} tenants
             </p>
           </div>
 
@@ -279,9 +281,7 @@ export default async function TenantsPage() {
                                   <div className="flex flex-col gap-2">
                                     <div className={`font-semibold ${cls}`}>
                                       {formatCurrency(Math.abs(bal), "Ksh")}
-                                      {bal < 0
-                                        ? " Unpaid"
-                                        : " Advance"}
+                                      {bal < 0 ? " Unpaid" : " Advance"}
                                     </div>
                                     <UpsertPaymentModal
                                       tenancies={[

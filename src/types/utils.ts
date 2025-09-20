@@ -28,3 +28,9 @@ export function toMutable<T extends Record<string, readonly unknown[]>>(obj: T):
     Object.entries(obj).map(([k, v]) => [k, Array.from(v)])
   );
 }
+
+export function isNonEmptyArray<T>(
+  arr: readonly T[] | undefined
+): arr is [T, ...T[]] {
+  return Array.isArray(arr) && arr.length > 0;
+}

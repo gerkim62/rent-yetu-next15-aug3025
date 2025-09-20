@@ -89,10 +89,13 @@ function DrawerFooter({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="drawer-footer"
-      className={cn("mt-auto flex flex-col gap-2 p-4", className)}
+      className={cn(
+        "w-full flex flex-wrap justify-end items-center gap-2 p-4",
+        className
+      )}
       {...props}
     />
-  )
+  );
 }
 
 function DrawerTitle({

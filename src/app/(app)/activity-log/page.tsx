@@ -251,7 +251,10 @@ export default async function ActivityLogPage({
 
           {pagination && (
             <div className="mt-6 border-t pt-4">
-              <Pagination {...pagination} />
+              <Pagination
+                {...pagination}
+                existingSearchParams={await searchParams}
+              />
             </div>
           )}
         </CardContent>

@@ -11,10 +11,12 @@ import { enrollToCaching } from "@/services/caching/utils";
 import { getAccountBalances } from "./get-account-balance";
 import { SearchQuerySchema } from "@/shared/schemas/search";
 import z from "zod";
+import { tenantFiltersSchema } from "../schemas/filters";
 
 const Schema = z.object({
   ...PaginationInputSchema.in.shape,
   ...SearchQuerySchema.shape,
+  ...tenantFiltersSchema.shape,
 });
 
 export const getTenants = actionClient
@@ -24,7 +26,7 @@ export const getTenants = actionClient
       property: ["read"],
     })
   )
-  .action(async ({ parsedInput: { page, limit, q }, ctx }) => {
+  .action(async ({ parsedInput: { page, limit, q, withArrears }, ctx }) => {
     if (!ctx.permitted || !ctx.organization?.organizationId) {
       after(async () => {
         await logActivity({
@@ -64,11 +66,20 @@ export const getTenants = actionClient
         label: `${u.name} - ${u.property.name}`,
       }));
 
+      console.log("withArrears", withArrears);
+
+      const filteredTenants =
+        withArrears === "unspecified"
+          ? tenants
+          : withArrears === "true"
+          ? tenants.filter((t) => t.balance < 0)
+          : tenants.filter((t) => t.balance >= 0);
+
       return {
         success: true as const,
         message: "Tenants fetched successfully",
         logged: false as const,
-        payload: tenants,
+        payload: filteredTenants,
         unitOptions,
         pagination: createPaginationMeta({ page, limit, total: count }),
         totalAdvancePayments,

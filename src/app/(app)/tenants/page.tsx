@@ -35,12 +35,20 @@ import {
   UserMinus,
   Users,
 } from "lucide-react";
+import { loadPaginationSearchParams } from "@/shared/search-params/pagination";
+import Pagination from "@/shared/components/pagination";
+import { loadTenantsFiltersSearchParams } from "@/features/tenants/search-params/filters";
+import Link from "next/link";
 
 export default async function TenantsPage({
   searchParams,
 }: PageProps<"/tenants">) {
-  const { q } = loadSearchQuerySearchParams(await searchParams);
-  const tenantsRes = await getTenants({ page: 1, limit: 100, q });
+  const awaitedSearchParams = await searchParams;
+  const { q } = loadSearchQuerySearchParams(awaitedSearchParams);
+  const { page, limit } = loadPaginationSearchParams(awaitedSearchParams);
+  const { withArrears } = loadTenantsFiltersSearchParams(awaitedSearchParams);
+
+  const tenantsRes = await getTenants({ page, limit, q, withArrears });
 
   if (!tenantsRes?.data?.success || !tenantsRes?.data?.payload) {
     return (
@@ -64,6 +72,8 @@ export default async function TenantsPage({
 
   const totalArrears = tenantsRes.data.totalArrears || 0;
   const totalOverpaid = tenantsRes.data.totalAdvancePayments || 0;
+
+  const pagination = tenantsRes.data.pagination;
 
   return (
     <div className="space-y-8">
@@ -152,8 +162,12 @@ export default async function TenantsPage({
                         <div className="flex flex-col items-center gap-2">
                           <Users className="h-8 w-8 text-muted-foreground" />
                           <p className="text-muted-foreground">
-                            No tenants found
+                            No tenants found. Try adjusting your search or
+                            filters.
                           </p>
+                          <Button asChild variant="link" size="sm">
+                            <Link href={"/tenants"}>Clear Filters</Link>
+                          </Button>
                         </div>
                       </TableCell>
                     </TableRow>
@@ -334,6 +348,15 @@ export default async function TenantsPage({
               </Table>
             </div>
           </div>
+
+          {pagination && (
+            <div className="mt-6 border-t pt-4">
+              <Pagination
+                {...pagination}
+                existingSearchParams={awaitedSearchParams}
+              />
+            </div>
+          )}
         </CardContent>
       </Card>
     </div>

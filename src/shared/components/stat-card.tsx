@@ -43,7 +43,10 @@ export function StatCard({
           {Icon && <Icon className={iconClassName + " self-start"} />}
         </CardHeader>
         <CardContent className="px-4 sm:px-6 flex-1 flex flex-col justify-end">
-          <div className={valueClassName + " truncate leading-tight"}>
+          <div
+            title={String(value)}
+            className={valueClassName + " truncate leading-tight"}
+          >
             {value}
           </div>
           {description && (
@@ -67,9 +70,7 @@ export function StatCard({
             {value}
           </span>
           {description && (
-            <span className="block mt-2 text-sm">
-              {description}
-            </span>
+            <span className="block mt-2 text-sm">{description}</span>
           )}
         </DialogDescription>
       </DialogContent>

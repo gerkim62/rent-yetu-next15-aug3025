@@ -8,10 +8,10 @@ import {
   Pagination as ShadcnPagination,
 } from "@/components/ui/pagination";
 import { PaginationMeta } from "../schemas/pagination";
-import { serializePaginationSearchParams } from "../search-params/pagination";
 
 type Props = PaginationMeta & {
   className?: string;
+  existingSearchParams:Record<string, string | string[] | undefined>
 };
 
 const Pagination = ({
@@ -20,6 +20,7 @@ const Pagination = ({
   hasNext,
   hasPrev,
   className,
+  existingSearchParams,
 }: Props) => {
   // Don't render if there's only one page or no pages
   if (totalPages <= 1) {
@@ -77,6 +78,21 @@ const Pagination = ({
 
   const pageNumbers = getPageNumbers();
 
+  const createSearchParams = (newPage: number) => {
+    const params = new URLSearchParams()
+    Object.entries(existingSearchParams).forEach(([key, value]) => {
+      if (value !== undefined) {
+        if (Array.isArray(value)) {
+          value.forEach((v) => params.append(key, v));
+        } else {
+          params.set(key, value);
+        }
+      }
+    });
+    params.set("page", newPage.toString());
+    return params.toString();
+  };
+
   return (
     <ShadcnPagination className={className}>
       <PaginationContent>
@@ -84,11 +100,7 @@ const Pagination = ({
         <PaginationItem>
           <PaginationPrevious
             href={{
-              search: hasPrev
-                ? serializePaginationSearchParams({
-                    page: page - 1,
-                  })
-                : undefined,
+              search: hasPrev ? createSearchParams(page - 1) : undefined,
             }}
             className={!hasPrev ? "pointer-events-none opacity-50" : ""}
           />
@@ -102,9 +114,7 @@ const Pagination = ({
             ) : (
               <PaginationLink
                 href={{
-                  search: serializePaginationSearchParams({
-                    page: pageNum,
-                  }),
+                  search: createSearchParams(pageNum),
                 }}
                 isActive={pageNum === page}
               >
@@ -118,11 +128,7 @@ const Pagination = ({
         <PaginationItem>
           <PaginationNext
             href={{
-              search: hasNext
-                ? serializePaginationSearchParams({
-                    page: page + 1,
-                  })
-                : undefined,
+              search: hasNext ? createSearchParams(page + 1) : undefined,
             }}
             className={!hasNext ? "pointer-events-none opacity-50" : ""}
           />

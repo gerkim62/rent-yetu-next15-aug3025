@@ -7,7 +7,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { parseAsString, useQueryStates } from "nuqs";
+import { parseAsString, useQueryState, useQueryStates } from "nuqs";
 import { useTransition } from "react";
 
 export type FilterOption<OptionValue extends string = string> = {
@@ -34,10 +34,9 @@ type FilterBarProps<FilterOptions extends readonly FilterConfig[]> = {
  *   [K in T[number]['searchParam']]: ReturnType<typeof parseAsString.withDefault>
  * }
  */
-export function FilterBar<const FilterConfigArray extends readonly FilterConfig[]>({
-  filters,
-}: FilterBarProps<FilterConfigArray>) {
-
+export function FilterBar<
+  const FilterConfigArray extends readonly FilterConfig[]
+>({ filters }: FilterBarProps<FilterConfigArray>) {
   const parsers = Object.fromEntries(
     filters.map((f) => [f.searchParam, parseAsString])
   );
@@ -52,17 +51,23 @@ export function FilterBar<const FilterConfigArray extends readonly FilterConfig[
     startTransition: startTransition,
   });
 
+  const [, setPage] = useQueryState("page", {
+    history: "replace",
+    shallow: false,
+  });
+
   return (
     <div className="flex flex-wrap gap-3">
       {filters.map((filter) => (
         <Select
           key={filter.searchParam}
           value={query[filter.searchParam] || undefined}
-          onValueChange={(val) =>
+          onValueChange={(val) => {
             setQuery({
               [filter.searchParam]: val,
-            })
-          }
+            });
+            setPage(null); // reset to first page on filter change
+          }}
         >
           <SelectTrigger className="w-full sm:w-min">
             <SelectValue placeholder={filter.placeholder} />

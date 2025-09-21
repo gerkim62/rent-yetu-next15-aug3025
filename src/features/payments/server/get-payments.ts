@@ -7,15 +7,22 @@ import { logActivity } from "@/shared/server/logging";
 import { prisma } from "@/lib/prisma";
 import { startOfMonth, endOfMonth } from "date-fns";
 import { enrollToCaching } from "@/services/caching/utils";
+import z from "zod";
+import { TransactionType, Prisma } from "@prisma/client";
 
 export const getPayments = actionClient
-  .inputSchema(PaginationInputSchema)
+  .inputSchema(
+    z.object({
+      ...PaginationInputSchema.in.shape,
+      search: z.string().catch(""),
+    })
+  )
   .use(
     authorize({
       property: ["read"],
     })
   )
-  .action(async ({ parsedInput: { page, limit }, ctx }) => {
+  .action(async ({ parsedInput: { page, limit, search }, ctx }) => {
     if (!ctx.permitted || !ctx.organization?.organizationId) {
       after(async () => {
         await logActivity({
@@ -53,6 +60,7 @@ export const getPayments = actionClient
         limit,
         monthStart,
         monthEnd,
+        search: search.trim(),
       });
 
       // Compute totals for the current page (not all time)
@@ -63,7 +71,7 @@ export const getPayments = actionClient
 
       const stats = {
         thisMonthAmount: monthAggregate._sum.amount || 0,
-        thisMonthCount: monthAggregate._count._all || 0,
+        thisMonthCount: monthAggregate._count || 0,
         totalPaymentsAllTime,
         totalAmountAllTime: totalAmountAllTimeAgg._sum.amount || 0,
         pageAmount: totalAmountReceivedOnPage,
@@ -114,18 +122,53 @@ async function fetchPaymentsWithCaching({
   limit,
   monthStart,
   monthEnd,
+  search,
 }: {
   organizationId: string;
   page: number;
   limit: number;
   monthStart: Date;
   monthEnd: Date;
+  search: string;
 }) {
   "use cache";
   enrollToCaching({
     model: "Transaction",
     orgId: organizationId,
   });
+
+  const searchConditions: Prisma.TransactionWhereInput[] = [];
+  if (search) {
+    searchConditions.push(
+      { description: { contains: search, mode: "insensitive" } },
+      {
+        tenancy: {
+          tenant: { name: { contains: search, mode: "insensitive" } },
+        },
+      },
+      {
+        tenancy: { unit: { name: { contains: search, mode: "insensitive" } } },
+      },
+      {
+        tenancy: {
+          unit: {
+            property: { name: { contains: search, mode: "insensitive" } },
+          },
+        },
+      }
+    );
+  }
+  if (search && !isNaN(parseFloat(search))) {
+    searchConditions.push({ amount: { equals: parseFloat(search) } });
+  }
+  const baseWhere = {
+    tenancy: {
+      unit: {
+        property: { organizationId },
+      },
+    },
+    type: TransactionType.REAL,
+  };
 
   const [
     payments,
@@ -139,12 +182,8 @@ async function fetchPaymentsWithCaching({
       skip: (page - 1) * limit,
       orderBy: { paidAt: "desc" },
       where: {
-        tenancy: {
-          unit: {
-            property: { organizationId },
-          },
-        },
-        type: "REAL",
+        ...baseWhere,
+        ...(searchConditions.length > 0 && { OR: searchConditions }),
       },
       include: {
         tenancy: {
@@ -172,27 +211,12 @@ async function fetchPaymentsWithCaching({
       },
     }),
     prisma.transaction.count({
-      where: {
-        tenancy: {
-          unit: {
-            property: { organizationId },
-          },
-        },
-        type: "REAL",
-      },
+      where: baseWhere,
     }),
     prisma.transaction.aggregate({
       _sum: { amount: true },
-      _count: { _all: true },
-      where: {
-        tenancy: {
-          unit: {
-            property: { organizationId },
-          },
-        },
-        type: "REAL",
-        paidAt: { gte: monthStart, lte: monthEnd },
-      },
+      _count: true,
+      where: { ...baseWhere, paidAt: { gte: monthStart, lte: monthEnd } },
     }),
     prisma.tenancy.findMany({
       where: {
@@ -215,14 +239,7 @@ async function fetchPaymentsWithCaching({
     }),
     prisma.transaction.aggregate({
       _sum: { amount: true },
-      where: {
-        tenancy: {
-          unit: {
-            property: { organizationId },
-          },
-        },
-        type: "REAL",
-      },
+      where: baseWhere,
     }),
   ]);
 

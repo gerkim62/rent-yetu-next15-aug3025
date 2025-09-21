@@ -7,14 +7,6 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import {
   Table,
   TableBody,
@@ -23,28 +15,32 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { UpsertPaymentModal } from "@/features/payments/components/upsert";
 import { deletePayment } from "@/features/payments/actions/delete-payment";
+import { UpsertPaymentModal } from "@/features/payments/components/upsert";
 import { getPayments } from "@/features/payments/server/get-payments";
 import { formatCurrency } from "@/lib/format";
+import { StatCard, StatsGrid } from "@/shared/components";
+import Pagination from "@/shared/components/pagination";
+import SearchInput from "@/shared/components/search-input";
+import { loadPaginationSearchParams } from "@/shared/search-params/pagination";
+import { loadSearchQuerySearchParams } from "@/shared/search-params/search-query";
 import { TransactionMethod } from "@prisma/client";
-import { StatsGrid, StatCard } from "@/shared/components";
 import {
   Building2,
   Calendar,
   CheckCircle,
   DollarSign,
-  Filter,
   Pencil,
   PlusCircle,
-  Search,
   Trash2,
 } from "lucide-react";
 import Link from "next/link";
 
-export const dynamic = 'force-dynamic';
+export const dynamic = "force-dynamic";
 
-export default async function PaymentsPage() {
+export default async function PaymentsPage({
+  searchParams,
+}: PageProps<"/payments">) {
   type PaymentRow = {
     id: number;
     amount: number;
@@ -68,8 +64,16 @@ export default async function PaymentsPage() {
   const toTransactionMethod = (v: string): keyof typeof TransactionMethod =>
     isTransactionMethodKey(v) ? v : "CASH";
 
-  // Fetch payments (includes tenancies + stats now) TODO: hook up pagination UI
-  const paymentsResult = await getPayments({ page: 1, limit: 100 });
+  // Fetch payments (includes tenancies + stats now) 
+  const awaitedSearchParams = await searchParams;
+
+  const { page, limit } = loadPaginationSearchParams(awaitedSearchParams);
+
+  const { q: search } = loadSearchQuerySearchParams(awaitedSearchParams);
+
+  const paymentsResult = await getPayments({ page, limit, search });
+
+  const pagination = paymentsResult.data?.pagination;
 
   if (!paymentsResult?.data?.success || !paymentsResult?.data?.payload) {
     return (
@@ -200,40 +204,7 @@ export default async function PaymentsPage() {
         <CardContent>
           <div className="flex flex-col gap-4 md:flex-row md:items-center md:gap-4">
             <div className="flex-1">
-              <div className="relative">
-                <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
-                <Input
-                  placeholder="Search by tenant, property, or unit..."
-                  className="pl-8"
-                />
-              </div>
-            </div>
-            <div className="flex gap-2">
-              <Select>
-                <SelectTrigger className="w-[130px]">
-                  <Filter className="mr-2 h-4 w-4" />
-                  <SelectValue placeholder="Status" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">All Status</SelectItem>
-                  <SelectItem value="received">Received</SelectItem>
-                  <SelectItem value="pending">Pending</SelectItem>
-                  <SelectItem value="overdue">Overdue</SelectItem>
-                  <SelectItem value="partial">Partial</SelectItem>
-                </SelectContent>
-              </Select>
-              <Select>
-                <SelectTrigger className="w-[120px]">
-                  <SelectValue placeholder="Type" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">All Types</SelectItem>
-                  <SelectItem value="rent">Rent</SelectItem>
-                  <SelectItem value="deposit">Deposit</SelectItem>
-                  <SelectItem value="utility">Utility</SelectItem>
-                  <SelectItem value="fee">Fee</SelectItem>
-                </SelectContent>
-              </Select>
+              <SearchInput placeholder="Search by tenant, unit, property, reference..." />
             </div>
           </div>
         </CardContent>
@@ -242,6 +213,11 @@ export default async function PaymentsPage() {
       {/* Payments Table */}
       <Card>
         <CardContent>
+          <div className="flex items-center justify-between mt-4">
+            <p className="text-sm text-muted-foreground">
+              Showing {payments.length} payments
+            </p>
+          </div>
           <Table>
             <TableHeader>
               <TableRow>
@@ -388,12 +364,12 @@ export default async function PaymentsPage() {
               )}
             </TableBody>
           </Table>
-          {/* Results Count */}
-          <div className="flex items-center justify-between mt-4">
-            <p className="text-sm text-muted-foreground">
-              Showing {payments.length} payments
-            </p>
-          </div>
+          {pagination && (
+            <Pagination
+              existingSearchParams={awaitedSearchParams}
+              {...pagination}
+            />
+          )}
         </CardContent>
       </Card>
     </div>

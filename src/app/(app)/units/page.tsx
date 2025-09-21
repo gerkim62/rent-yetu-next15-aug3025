@@ -257,8 +257,15 @@ export default async function UnitsPage({ searchParams }: PageProps<"/units">) {
                         <div className="flex flex-col items-center gap-2">
                           <Building2 className="h-8 w-8 text-muted-foreground" />
                           <p className="text-muted-foreground">
-                            No units found
+                            No units found. Try adjusting your search or
+                            filters.
                           </p>
+
+                          <Button asChild variant="link" size="sm">
+                            <Link scroll={false} href={"/units"}>
+                              Clear Filters
+                            </Link>
+                          </Button>
                         </div>
                       </TableCell>
                     </TableRow>

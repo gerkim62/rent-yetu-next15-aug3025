@@ -22,6 +22,10 @@ export default function SearchInput({ ...props }: Props) {
     },
     startTransition: startTransition,
   });
+  const [, setPage] = useQueryState("page", {
+    history: "replace",
+    shallow: false,
+  });
   return (
     <div className="relative flex-1">
       {isPending && (
@@ -39,7 +43,10 @@ export default function SearchInput({ ...props }: Props) {
         aria-label="Search units"
         {...props}
         value={searchTerm || ""}
-        onChange={(e) => setSearchTerm(e.target.value)}
+        onChange={(e) => {
+          setSearchTerm(e.target.value);
+          setPage(null); // reset to first page on search
+        }}
       />
     </div>
   );

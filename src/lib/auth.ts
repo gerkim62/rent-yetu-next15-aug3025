@@ -9,7 +9,11 @@ export const auth = betterAuth({
   database: prismaAdapter(prisma, {
     provider: "postgresql",
   }),
-
+  trustedOrigins: [
+    "http://10.141.79.18:3000",
+    "http://localhost:3000",
+    "https://rentyetu.vercel.app",
+  ],
   socialProviders: {
     google: {
       clientId: env.GOOGLE_CLIENT_ID,

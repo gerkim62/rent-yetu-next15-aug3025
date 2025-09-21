@@ -17,9 +17,11 @@ import {
 } from "@/components/ui/table";
 import { deletePayment } from "@/features/payments/actions/delete-payment";
 import { UpsertPaymentModal } from "@/features/payments/components/upsert";
+import { loadPaymentMethodSearchParams } from "@/features/payments/search-params/payment-method";
 import { getPayments } from "@/features/payments/server/get-payments";
 import { formatCurrency } from "@/lib/format";
 import { StatCard, StatsGrid } from "@/shared/components";
+import { FilterBar } from "@/shared/components/filter-bar";
 import Pagination from "@/shared/components/pagination";
 import SearchInput from "@/shared/components/search-input";
 import { loadPaginationSearchParams } from "@/shared/search-params/pagination";
@@ -64,14 +66,18 @@ export default async function PaymentsPage({
   const toTransactionMethod = (v: string): keyof typeof TransactionMethod =>
     isTransactionMethodKey(v) ? v : "CASH";
 
-  // Fetch payments (includes tenancies + stats now) 
+  // Fetch payments (includes tenancies + stats now)
   const awaitedSearchParams = await searchParams;
 
   const { page, limit } = loadPaginationSearchParams(awaitedSearchParams);
 
   const { q: search } = loadSearchQuerySearchParams(awaitedSearchParams);
 
-  const paymentsResult = await getPayments({ page, limit, search });
+  const { method } = loadPaymentMethodSearchParams(awaitedSearchParams);
+
+  console.log(`payment method param:`, method);
+
+  const paymentsResult = await getPayments({ page, limit, search, method });
 
   const pagination = paymentsResult.data?.pagination;
 
@@ -206,6 +212,25 @@ export default async function PaymentsPage({
             <div className="flex-1">
               <SearchInput placeholder="Search by tenant, unit, property, reference..." />
             </div>
+            <FilterBar
+              filters={[
+                {
+                  searchParam: "method",
+                  placeholder: "Payment Method",
+
+                  options: [
+                    {
+                      label: "All Methods",
+                      value: "ALL",
+                    },
+                    ...Object.values(TransactionMethod).map((m) => ({
+                      label: m.replaceAll("_", " "),
+                      value: m,
+                    })),
+                  ],
+                },
+              ]}
+            />
           </div>
         </CardContent>
       </Card>
@@ -237,7 +262,15 @@ export default async function PaymentsPage({
                   <TableCell colSpan={8} className="text-center py-8">
                     <div className="flex flex-col items-center gap-2">
                       <DollarSign className="h-8 w-8 text-muted-foreground" />
-                      <p className="text-muted-foreground">No payments found</p>
+                      <p className="text-muted-foreground">
+                        No payments found. Try adjusting your search or filters.
+                      </p>
+
+                      <Button asChild variant="link" size="sm">
+                        <Link scroll={false} href={"/payments"}>
+                          Clear Filters
+                        </Link>
+                      </Button>
                     </div>
                   </TableCell>
                 </TableRow>

@@ -8,13 +8,14 @@ import { prisma } from "@/lib/prisma";
 import { startOfMonth, endOfMonth } from "date-fns";
 import { enrollToCaching } from "@/services/caching/utils";
 import z from "zod";
-import { TransactionType, Prisma } from "@prisma/client";
+import { TransactionType, Prisma, TransactionMethod } from "@prisma/client";
 
 export const getPayments = actionClient
   .inputSchema(
     z.object({
       ...PaginationInputSchema.in.shape,
       search: z.string().catch(""),
+      method: z.enum(TransactionMethod).nullable(),
     })
   )
   .use(
@@ -22,7 +23,7 @@ export const getPayments = actionClient
       property: ["read"],
     })
   )
-  .action(async ({ parsedInput: { page, limit, search }, ctx }) => {
+  .action(async ({ parsedInput: { page, limit, search, method }, ctx }) => {
     if (!ctx.permitted || !ctx.organization?.organizationId) {
       after(async () => {
         await logActivity({
@@ -61,6 +62,7 @@ export const getPayments = actionClient
         monthStart,
         monthEnd,
         search: search.trim(),
+        method,
       });
 
       // Compute totals for the current page (not all time)
@@ -123,6 +125,7 @@ async function fetchPaymentsWithCaching({
   monthStart,
   monthEnd,
   search,
+  method,
 }: {
   organizationId: string;
   page: number;
@@ -130,6 +133,7 @@ async function fetchPaymentsWithCaching({
   monthStart: Date;
   monthEnd: Date;
   search: string;
+  method: TransactionMethod | null;
 }) {
   "use cache";
   enrollToCaching({
@@ -161,6 +165,7 @@ async function fetchPaymentsWithCaching({
   if (search && !isNaN(parseFloat(search))) {
     searchConditions.push({ amount: { equals: parseFloat(search) } });
   }
+
   const baseWhere = {
     tenancy: {
       unit: {
@@ -183,6 +188,13 @@ async function fetchPaymentsWithCaching({
       orderBy: { paidAt: "desc" },
       where: {
         ...baseWhere,
+        ...(method
+          ? {
+              method: {
+                equals: method,
+              },
+            }
+          : {}),
         ...(searchConditions.length > 0 && { OR: searchConditions }),
       },
       include: {

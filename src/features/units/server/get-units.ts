@@ -41,6 +41,10 @@ export const getUnits = actionClient
       const trimmedSearch = (search || "").trim();
       const andFilters: Prisma.UnitWhereInput[] = [];
 
+      console.log(
+        `Filters - Property: ${property}, Status: ${status}, Search: ${trimmedSearch}`
+      ); // Debug log
+
       // Always scope to organization and optional property
       andFilters.push({
         property: {
@@ -58,42 +62,92 @@ export const getUnits = actionClient
         }
       }
 
-      // Search across unit name, property name/location, tenant name
+      // Search across unit name, property name/location, tenant name, attributes, transactions
       if (trimmedSearch) {
-        andFilters.push({
-          OR: [
-            { name: { contains: trimmedSearch, mode: "insensitive" } },
-            {
-              property: {
-                name: { contains: trimmedSearch, mode: "insensitive" },
+        const or: Prisma.UnitWhereInput[] = [
+          { name: { contains: trimmedSearch, mode: "insensitive" } },
+          {
+            property: {
+              name: { contains: trimmedSearch, mode: "insensitive" },
+            },
+          },
+          {
+            property: {
+              location: { contains: trimmedSearch, mode: "insensitive" },
+            },
+          },
+          {
+            tenancies: {
+              some: {
+                tenant: {
+                  name: { contains: trimmedSearch, mode: "insensitive" },
+                },
               },
             },
-            {
-              property: {
-                location: { contains: trimmedSearch, mode: "insensitive" },
-              },
-            },
-            {
-              tenancies: {
-                some: {
-                  tenant: {
-                    name: { contains: trimmedSearch, mode: "insensitive" },
+          },
+          {
+            tenancies: {
+              some: {
+                transactions: {
+                  some: {
+                    OR: [
+                      {
+                        reference: {
+                          contains: trimmedSearch,
+                          mode: "insensitive",
+                        },
+                      },
+                      {
+                        description: {
+                          contains: trimmedSearch,
+                          mode: "insensitive",
+                        },
+                      },
+                    ],
                   },
                 },
               },
             },
-          ],
-        });
+          },
+        ];
+
+        if (!isNaN(Number(trimmedSearch))) {
+          or.push({ id: Number(trimmedSearch) });
+        }
+
+        andFilters.push({ OR: or });
       }
 
       const where: Prisma.UnitWhereInput = andFilters.length
         ? { AND: andFilters }
         : {};
 
+      // Build separate where for stats (exclude search and status filters)
+      const statsAndFilters: Prisma.UnitWhereInput[] = [
+        {
+          property: {
+            organizationId: ctx.organization.organizationId,
+            ...(property !== "all" ? { id: property } : {}),
+          },
+        },
+      ];
+
+      const statsWhere: Prisma.UnitWhereInput = statsAndFilters.length
+        ? { AND: statsAndFilters }
+        : {};
+
       try {
         // Fetch units and related count plus property options for filters/UI
-        const { units, unitsCount, properties } = await fetchUnitsWithCaching({
+        const {
+          units,
+          unitsCount,
+          properties,
+          statsUnitsCount,
+          occupiedUnitsCount,
+          totalRentAmount,
+        } = await fetchUnitsWithCaching({
           where,
+          statsWhere,
           organizationId: ctx.organization.organizationId,
           limit,
           page,
@@ -110,6 +164,12 @@ export const getUnits = actionClient
             page,
             total: unitsCount,
           }),
+          stats: {
+            totalUnits: statsUnitsCount,
+            occupiedUnits: occupiedUnitsCount,
+            vacantUnits: statsUnitsCount - occupiedUnitsCount,
+            totalRent: totalRentAmount,
+          },
         };
       } catch (error) {
         console.error("Error fetching units:", error);
@@ -139,11 +199,13 @@ export default getUnits;
 
 async function fetchUnitsWithCaching({
   where,
+  statsWhere,
   organizationId,
   limit,
   page,
 }: {
   where: Prisma.UnitWhereInput;
+  statsWhere: Prisma.UnitWhereInput;
   organizationId: string;
   limit: number;
   page: number;
@@ -154,7 +216,14 @@ async function fetchUnitsWithCaching({
     orgId: organizationId,
   });
 
-  const [units, unitsCount, properties] = await Promise.all([
+  const [
+    units,
+    unitsCount,
+    properties,
+    statsUnitsCount,
+    occupiedUnitsCount,
+    totalRentAmount,
+  ] = await Promise.all([
     prisma.unit.findMany({
       take: limit,
       skip: (page - 1) * limit,
@@ -183,11 +252,37 @@ async function fetchUnitsWithCaching({
       select: { id: true, name: true, location: true },
       orderBy: { name: "asc" },
     }),
+    // Total units for stats
+    prisma.unit.count({ where: statsWhere }),
+    // Count occupied units (units with active tenancies)
+    prisma.unit.count({
+      where: {
+        ...statsWhere,
+        tenancies: { some: { removedAt: null } },
+      },
+    }),
+    // Sum rent amounts for occupied units
+    prisma.rent.aggregate({
+      where: {
+        unit: {
+          ...statsWhere,
+          tenancies: { some: { removedAt: null } },
+        },
+        validFrom: { lte: new Date() },
+        OR: [{ validUntil: null }, { validUntil: { gt: new Date() } }],
+      },
+      _sum: {
+        amount: true,
+      },
+    }),
   ]);
 
   return {
     units,
     unitsCount,
     properties,
+    statsUnitsCount,
+    occupiedUnitsCount,
+    totalRentAmount: totalRentAmount._sum.amount || 0,
   };
 }

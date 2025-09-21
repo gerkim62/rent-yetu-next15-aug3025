@@ -1,5 +1,4 @@
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import {
   Table,
   TableBody,
@@ -25,14 +24,17 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { UpsertTenantModal } from "@/features/tenants/components/upsert";
 import { EndTenancyModal } from "@/features/tenants/components/end-tenancy-modal";
+import { UpsertTenantModal } from "@/features/tenants/components/upsert";
 import { deleteUnit } from "@/features/units/actions/delete-unit";
 import { UpsertUnitModal } from "@/features/units/components/upsert";
 import { loadUnitsSearchParams } from "@/features/units/search-params";
 import { getUnits } from "@/features/units/server/get-units";
 import { formatCurrency } from "@/lib/format";
-import { StatsGrid, StatCard } from "@/shared/components";
+import { StatCard, StatsGrid } from "@/shared/components";
+import Pagination from "@/shared/components/pagination";
+import SearchInput from "@/shared/components/search-input";
+import { loadPaginationSearchParams } from "@/shared/search-params/pagination";
 import {
   Building2,
   CheckCircle,
@@ -40,21 +42,25 @@ import {
   Home,
   Pencil,
   PlusCircle,
-  Search,
   Trash2,
   Upload,
   UserMinus,
-  Users,
+  Users
 } from "lucide-react";
+import { loadSearchQuerySearchParams } from "@/shared/search-params/search-query";
 
 // TODO: implement pagination, anr rent editing, and proper filtering
 export default async function UnitsPage({ searchParams }: PageProps<"/units">) {
+  const awaitedSearchParams = await searchParams;
+  const { page, limit } = loadPaginationSearchParams(awaitedSearchParams);
   // Parse search params like properties page does
-  const filters = loadUnitsSearchParams(await searchParams);
+  const filters = loadUnitsSearchParams(awaitedSearchParams);
+  const {q} = loadSearchQuerySearchParams(awaitedSearchParams);
+
+  console.log(q)
 
   // Fetch units and property options
-  // TODO: implement pagination
-  const unitsResult = await getUnits({ ...filters, page: 1, limit: 100 });
+  const unitsResult = await getUnits({ ...filters, page, limit, search:q });
   const propertyOptions = unitsResult?.data?.success
     ? unitsResult.data.properties.map((p) => ({
         id: p.id,
@@ -62,6 +68,8 @@ export default async function UnitsPage({ searchParams }: PageProps<"/units">) {
         location: p.location ?? undefined,
       }))
     : [];
+
+  const { pagination } = unitsResult?.data || {};
 
   if (!unitsResult?.data?.success || !unitsResult?.data?.payload) {
     return (
@@ -119,12 +127,8 @@ export default async function UnitsPage({ searchParams }: PageProps<"/units">) {
   });
 
   // Calculate statistics from real data
-  const totalUnits = units.length;
-  const occupiedUnits = units.filter((u) => u.tenantId).length;
-  const vacantUnits = totalUnits - occupiedUnits;
-  const totalRent = units
-    .filter((u) => u.tenantId)
-    .reduce((sum, u) => sum + (u.rentAmount || 0), 0);
+  const { totalUnits, occupiedUnits, vacantUnits, totalRent } =
+    unitsResult.data.stats;
 
   return (
     <div className="space-y-8">
@@ -193,14 +197,7 @@ export default async function UnitsPage({ searchParams }: PageProps<"/units">) {
         <CardContent>
           {/* Search & Filters (presentational only) */}
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between mb-4">
-            <div className="relative flex-1">
-              <Search className="absolute left-2 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-              <Input
-                className="pl-8 flex-1"
-                placeholder="Search units, tenants, properties..."
-                aria-label="Search units"
-              />
-            </div>
+            <SearchInput placeholder="Search units, tenants, properties..." />
             <div className="flex items-center gap-2">
               <Select>
                 <SelectTrigger className="w-[180px]">
@@ -316,16 +313,10 @@ export default async function UnitsPage({ searchParams }: PageProps<"/units">) {
                                   href={`/tenants?q=${encodeURIComponent(
                                     unit.tenantName
                                   )}`}
-                                 
                                 >
                                   {unit.tenantName}
-
-
-                                 
                                 </Link>
                               </Button>
-
-                          
 
                               <EndTenancyModal
                                 tenancyId={unit.tenancyId}
@@ -402,6 +393,14 @@ export default async function UnitsPage({ searchParams }: PageProps<"/units">) {
               </Table>
             </div>
           </div>
+          {pagination && (
+            <div className="mt-6 border-t pt-4">
+              <Pagination
+                {...pagination}
+                existingSearchParams={awaitedSearchParams}
+              />
+            </div>
+          )}
         </CardContent>
       </Card>
     </div>

@@ -37,6 +37,8 @@ import { formatCurrency } from "@/lib/format";
 import { UpsertUnitModal } from "@/features/units/components/upsert";
 import { StatsGrid, StatCard } from "@/shared/components";
 
+export const dynamic = 'force-dynamic';
+
 export default async function PropertiesPage() {
   const now = new Date();
   const currentMonthName = format(now, "LLLL"); // Full month name, e.g., "September"

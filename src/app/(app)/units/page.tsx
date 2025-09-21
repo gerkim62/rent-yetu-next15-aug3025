@@ -316,11 +316,16 @@ export default async function UnitsPage({ searchParams }: PageProps<"/units">) {
                                   href={`/tenants?q=${encodeURIComponent(
                                     unit.tenantName
                                   )}`}
-                                  className="block underline decoration-dotted underline-offset-4 text-foreground hover:text-primary transition-colors"
+                                 
                                 >
                                   {unit.tenantName}
+
+
+                                 
                                 </Link>
                               </Button>
+
+                          
 
                               <EndTenancyModal
                                 tenancyId={unit.tenancyId}

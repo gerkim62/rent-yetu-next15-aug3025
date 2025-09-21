@@ -17,13 +17,6 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { EndTenancyModal } from "@/features/tenants/components/end-tenancy-modal";
 import { UpsertTenantModal } from "@/features/tenants/components/upsert";
 import { deleteUnit } from "@/features/units/actions/delete-unit";
@@ -32,9 +25,12 @@ import { loadUnitsSearchParams } from "@/features/units/search-params";
 import { getUnits } from "@/features/units/server/get-units";
 import { formatCurrency } from "@/lib/format";
 import { StatCard, StatsGrid } from "@/shared/components";
+import { FilterBar } from "@/shared/components/filter-bar";
 import Pagination from "@/shared/components/pagination";
 import SearchInput from "@/shared/components/search-input";
 import { loadPaginationSearchParams } from "@/shared/search-params/pagination";
+import { loadSearchQuerySearchParams } from "@/shared/search-params/search-query";
+import { isNonEmptyArray } from "@/types/utils";
 import {
   Building2,
   CheckCircle,
@@ -45,22 +41,21 @@ import {
   Trash2,
   Upload,
   UserMinus,
-  Users
+  Users,
 } from "lucide-react";
-import { loadSearchQuerySearchParams } from "@/shared/search-params/search-query";
 
-// TODO: implement pagination, anr rent editing, and proper filtering
+// TODO: impplement rent editing,
 export default async function UnitsPage({ searchParams }: PageProps<"/units">) {
   const awaitedSearchParams = await searchParams;
   const { page, limit } = loadPaginationSearchParams(awaitedSearchParams);
   // Parse search params like properties page does
   const filters = loadUnitsSearchParams(awaitedSearchParams);
-  const {q} = loadSearchQuerySearchParams(awaitedSearchParams);
+  const { q } = loadSearchQuerySearchParams(awaitedSearchParams);
 
-  console.log(q)
+  console.log(q);
 
   // Fetch units and property options
-  const unitsResult = await getUnits({ ...filters, page, limit, search:q });
+  const unitsResult = await getUnits({ ...filters, page, limit, search: q });
   const propertyOptions = unitsResult?.data?.success
     ? unitsResult.data.properties.map((p) => ({
         id: p.id,
@@ -68,6 +63,41 @@ export default async function UnitsPage({ searchParams }: PageProps<"/units">) {
         location: p.location ?? undefined,
       }))
     : [];
+
+  const propertyFilterOptions = [
+    { label: "All properties", value: "all" },
+    ...propertyOptions.map((p) => ({
+      label: p.name,
+      value: String(p.id),
+    })),
+  ];
+
+  if (!isNonEmptyArray(propertyFilterOptions)) {
+    throw new Error("Property filter options must be non-empty");
+  }
+
+  const statusFilterOptions = [
+    { label: "Any status", value: "all" },
+    { label: "Occupied", value: "occupied" },
+    { label: "Vacant", value: "vacant" },
+  ];
+
+  if (!isNonEmptyArray(statusFilterOptions)) {
+    throw new Error("Status filter options must be non-empty");
+  }
+
+  const filterConfigs = [
+    {
+      searchParam: "property",
+      placeholder: "All properties",
+      options: propertyFilterOptions,
+    },
+    {
+      searchParam: "status",
+      placeholder: "Any status",
+      options: statusFilterOptions,
+    },
+  ] as const;
 
   const { pagination } = unitsResult?.data || {};
 
@@ -198,31 +228,8 @@ export default async function UnitsPage({ searchParams }: PageProps<"/units">) {
           {/* Search & Filters (presentational only) */}
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between mb-4">
             <SearchInput placeholder="Search units, tenants, properties..." />
-            <div className="flex items-center gap-2">
-              <Select>
-                <SelectTrigger className="w-[180px]">
-                  <SelectValue placeholder="All properties" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">All properties</SelectItem>
-                  {propertyOptions.map((p) => (
-                    <SelectItem key={p.id} value={String(p.id)}>
-                      {p.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-              <Select>
-                <SelectTrigger className="w-[140px]">
-                  <SelectValue placeholder="Any status" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="any">Any status</SelectItem>
-                  <SelectItem value="occupied">Occupied</SelectItem>
-                  <SelectItem value="vacant">Vacant</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
+
+            <FilterBar filters={filterConfigs} />
           </div>
           {/* Results Count */}
           <div className="flex items-center justify-between mb-4">

@@ -127,7 +127,6 @@ export const getUnits = actionClient
         {
           property: {
             organizationId: ctx.organization.organizationId,
-            ...(property !== "all" ? { id: property } : {}),
           },
         },
       ];

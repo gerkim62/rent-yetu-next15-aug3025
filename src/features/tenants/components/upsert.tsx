@@ -37,7 +37,7 @@ import { toast } from "sonner";
 import { addTenant } from "../actions/add-tenant";
 import Link from "next/link";
 import { Loader2 } from "lucide-react";
-import { DatePicker } from "@/components/ui/date-picker";
+import { DatePicker } from "@/components/date-picker";
 import { startOfMonth } from "date-fns";
 const schema = z.object({
   name: z.string().min(1, "Required"),

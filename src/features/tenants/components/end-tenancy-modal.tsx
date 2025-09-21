@@ -28,7 +28,7 @@ import {
 import { toast } from "sonner";
 import { endTenancy } from "../actions/end-tenancy";
 import { Loader2 } from "lucide-react";
-import { DatePicker } from "@/components/ui/date-picker";
+import { DatePicker } from "@/components/date-picker";
 import { endOfMonth } from "date-fns";
 
 const schema = z.object({

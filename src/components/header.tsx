@@ -21,7 +21,7 @@ const AppHeader = () => {
       <div className="flex items-center gap-2 px-2 sm:px-4 flex-1 min-w-0">
         <SidebarTrigger className="-ml-1" />
         <Separator orientation="vertical" className="mx-1 h-5" />
-        <Breadcrumbs />
+        <Breadcrumbs className="hidden xs:block" />
       </div>
 
       <div className="flex items-center gap-3 pr-2 sm:pr-4">

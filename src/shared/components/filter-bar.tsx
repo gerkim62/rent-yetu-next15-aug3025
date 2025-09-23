@@ -9,6 +9,7 @@ import {
 } from "@/components/ui/select";
 import { parseAsString, useQueryState, useQueryStates } from "nuqs";
 import { useTransition } from "react";
+import { Loader2 } from "lucide-react";
 
 export type FilterOption<OptionValue extends string = string> = {
   label: string;
@@ -68,6 +69,7 @@ export function FilterBar<
             });
             setPage(null); // reset to first page on filter change
           }}
+          disabled={isTransitioning}
         >
           <SelectTrigger className="w-full sm:w-min">
             <SelectValue placeholder={filter.placeholder} />
@@ -83,8 +85,9 @@ export function FilterBar<
       ))}
 
       {isTransitioning && (
-        <div className="self-center">
-          <div className="h-4 w-4 border-2 border-t-transparent border-primary rounded-full animate-spin" />
+        <div className="flex items-center justify-center ml-2">
+          <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
+          <span className="ml-2 text-sm text-muted-foreground">Filtering...</span>
         </div>
       )}
     </div>

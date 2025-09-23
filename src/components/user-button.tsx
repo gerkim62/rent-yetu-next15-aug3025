@@ -88,7 +88,7 @@ export default function UserButton({
   const anyError = error || orgError;
 
   if (loading) {
-    return <Skeleton className="h-9 w-28 flex items-center gap-2 px-2" />;
+    return <Skeleton className="h-8 w-8 rounded-full" />;
   }
 
   if (anyError) {
@@ -121,30 +121,18 @@ export default function UserButton({
         <Button
           variant="ghost"
           size="sm"
-          className={className}
+          className={`p-1 h-auto ${className}`}
           aria-label="User menu"
         >
-          <div className="flex items-center gap-2 max-w-[160px]">
-            <Avatar className="size-7">
-              {user.image && (
-                <AvatarImage
-                  src={user.image}
-                  alt={user.name || user.email || "User"}
-                />
-              )}
-              <AvatarFallback>{initials}</AvatarFallback>
-            </Avatar>
-            <div className="flex flex-col items-start leading-tight overflow-hidden text-left">
-              <span className="text-xs font-medium truncate w-full">
-                {user.name || user.email || "User"}
-              </span>
-              {showEmail && user.email && user.name && (
-                <span className="text-[10px] text-muted-foreground truncate w-full">
-                  {user.email}
-                </span>
-              )}
-            </div>
-          </div>
+          <Avatar className="size-8 hover:ring-2 hover:ring-primary/20 transition-all">
+            {user.image && (
+              <AvatarImage
+                src={user.image}
+                alt={user.name || user.email || "User"}
+              />
+            )}
+            <AvatarFallback>{initials}</AvatarFallback>
+          </Avatar>
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-64">

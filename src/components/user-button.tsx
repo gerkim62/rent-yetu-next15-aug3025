@@ -28,12 +28,10 @@ import { useCallback, useMemo } from "react";
 import { toast } from "sonner";
 
 interface UserButtonProps {
-  showEmail?: boolean;
   className?: string;
 }
 
 export default function UserButton({
-  showEmail = true,
   className,
 }: UserButtonProps) {
   const { data: session, isPending, error, refetch } = authClient.useSession();

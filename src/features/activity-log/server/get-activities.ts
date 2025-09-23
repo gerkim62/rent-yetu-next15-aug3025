@@ -67,11 +67,12 @@ export const getActivities = actionClient
 
       console.log(whereClause, "during where clause get activities");
 
-      const { activities, totalCount } = await fetchActivitiesWithCaching({
-        whereClause,
-        skip,
-        limit,
-      });
+      const { activities, totalCount, entities } =
+        await fetchActivitiesWithCaching({
+          whereClause,
+          skip,
+          limit,
+        });
 
       const pagination = createPaginationMeta({
         page,
@@ -85,6 +86,7 @@ export const getActivities = actionClient
         logged: false,
         payload: {
           activities,
+          entities,
         },
         pagination,
       };
@@ -130,7 +132,7 @@ async function fetchActivitiesWithCaching({
     orgId: orgId,
   });
 
-  const [activities, totalCount] = await Promise.all([
+  const [activities, totalCount, entities] = await Promise.all([
     prisma.activity.findMany({
       where: whereClause,
       include: {
@@ -152,7 +154,13 @@ async function fetchActivitiesWithCaching({
     prisma.activity.count({
       where: whereClause,
     }),
+    prisma.activity.groupBy({
+      by: ["entityType"],
+      where: {
+        organizationId: whereClause.organizationId,
+      },
+    }),
   ]);
 
-  return { activities, totalCount };
+  return { activities, totalCount, entities };
 }

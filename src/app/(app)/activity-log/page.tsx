@@ -63,13 +63,7 @@ export default async function ActivityLogPage({
   console.log(message);
 
   // Get unique entity types for filters
-  const uniqueEntityTypes = activities.reduce((acc: string[], activity) => {
-    if (activity.entityType && !acc.includes(activity.entityType)) {
-      acc.push(activity.entityType);
-    }
-    return acc;
-  }, []);
-
+  const uniqueEntityTypes = (result.data?.payload?.entities.map((e) => e.entityType) || []).filter(Boolean);
   return (
     <div className="max-w-full mx-auto space-y-4 sm:space-y-6">
       {/* Page Header */}

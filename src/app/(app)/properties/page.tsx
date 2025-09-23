@@ -1,5 +1,5 @@
-import { Button } from "@/components/ui/button";
 import { ActionButton } from "@/components/ui/action-button";
+import { Button } from "@/components/ui/button";
 
 import {
   Card,
@@ -16,8 +16,13 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { deleteProperty } from "@/features/properties/actions/delete-property";
 import { UpsertPropertyModal } from "@/features/properties/components/upsert";
 import { getProperties } from "@/features/properties/server/get-properties";
+import { UpsertUnitModal } from "@/features/units/components/upsert";
+import { formatCurrency } from "@/lib/format";
+import { StatCard, StatsGrid } from "@/shared/components";
+import { format } from "date-fns";
 import {
   Building,
   Building2,
@@ -30,11 +35,6 @@ import {
   Users,
 } from "lucide-react";
 import Link from "next/link";
-import { deleteProperty } from "@/features/properties/actions/delete-property";
-import { format } from "date-fns";
-import { formatCurrency } from "@/lib/format";
-import { UpsertUnitModal } from "@/features/units/components/upsert";
-import { StatsGrid, StatCard } from "@/shared/components";
 
 export const dynamic = "force-dynamic";
 
@@ -187,10 +187,10 @@ export default async function PropertiesPage() {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Property & Location</TableHead>
+                  <TableHead>Property</TableHead>
                   <TableHead>Units</TableHead>
                   <TableHead>Occupancy</TableHead>
-                  <TableHead className="hidden sm:table-cell">
+                  <TableHead>
                     {format(now, "LLL")}. Revenue
                   </TableHead>
                   <TableHead className="text-right">Actions</TableHead>
@@ -219,8 +219,8 @@ export default async function PropertiesPage() {
                             <MapPin className="mr-1 h-3 w-3" />
                             {property.location}
                           </div>
-                          <div className="flex items-center text-sm font-medium text-green-600 sm:hidden">
-                            <DollarSign className="mr-1 h-3 w-3" />
+                          <div className="hidden">
+                         
                             {formatCurrency(property.monthlyRevenue, "Ksh")}
                           </div>
                         </div>
@@ -257,7 +257,7 @@ export default async function PropertiesPage() {
                           </Link>
                         </Button>
                       </TableCell>
-                      <TableCell className="hidden sm:table-cell">
+                      <TableCell>
                         <div className="text-sm">
                           {formatCurrency(property.monthlyRevenue, "Ksh")}
                         </div>

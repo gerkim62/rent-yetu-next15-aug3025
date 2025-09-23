@@ -13,7 +13,7 @@ const AppHeader = () => {
   return (
     <header
       className={cn(
-        "border-b flex h-16 shrink-0 items-center gap-2 transition-[width,height] ease-linear group-has-[[data-collapsible=icon]]/sidebar-wrapper:h-12 container mx-auto sticky top-0 z-40 bg-background/80 backdrop-blur supports-[backdrop-filter]:bg-background/60",
+        "border-b flex h-16 shrink-0 items-center gap-2 transition-[width,height] ease-linear group-has-[[data-collapsible=icon]]/sidebar-wrapper:h-12 w-full sticky top-0 z-40 bg-background/80 backdrop-blur supports-[backdrop-filter]:bg-background/60",
         "transition-all duration-300 will-change-transform",
         showNav ? "top-0" : "-top-20"
       )}

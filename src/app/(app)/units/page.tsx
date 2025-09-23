@@ -39,9 +39,8 @@ import {
   Pencil,
   PlusCircle,
   Trash2,
-  Upload,
   UserMinus,
-  Users,
+  Users
 } from "lucide-react";
 
 // TODO: impplement rent editing,
@@ -167,10 +166,6 @@ export default async function UnitsPage({ searchParams }: PageProps<"/units">) {
         <div className="flex items-center justify-between gap-4 w-full">
           <h1 className="text-3xl font-bold tracking-tight">Units</h1>
           <div className="flex items-center gap-2">
-            <Button variant="outline" className="gap-2">
-              <Upload className="h-4 w-4" />
-              Export
-            </Button>
             <UpsertUnitModal properties={propertyOptions}>
               <Button className="gap-2">
                 <PlusCircle className="h-4 w-4" />

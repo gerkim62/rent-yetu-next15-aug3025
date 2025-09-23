@@ -33,7 +33,7 @@ import {
   CheckCircle,
   DollarSign,
   Pencil,
-  PlusCircle,
+  Plus,
   Trash2,
 } from "lucide-react";
 import Link from "next/link";
@@ -88,8 +88,8 @@ export default async function PaymentsPage({
           <div className="flex items-center justify-between gap-4 w-full">
             <h1 className="text-3xl font-bold tracking-tight">Payments</h1>
             <Button disabled>
-              <PlusCircle className="mr-2 h-4 w-4" />
-              Record Payment
+              <Plus className="" />
+              <span className="hidden xs:inline ">Record</span> Payment
             </Button>
           </div>
           <p className="text-muted-foreground mt-1 w-full">
@@ -159,8 +159,8 @@ export default async function PaymentsPage({
           <h1 className="text-3xl font-bold tracking-tight">Payments</h1>
           <UpsertPaymentModal tenancies={tenancyOptions}>
             <Button>
-              <PlusCircle className="mr-2 h-4 w-4" />
-              Record Payment
+              <Plus />
+              <span className="hidden -mr-1 xs:inline">Record</span> Payment
             </Button>
           </UpsertPaymentModal>
         </div>

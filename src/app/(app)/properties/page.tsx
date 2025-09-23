@@ -26,7 +26,6 @@ import {
   MapPin,
   Pencil,
   Plus,
-  PlusCircle,
   Trash2,
   Users,
 } from "lucide-react";
@@ -37,7 +36,7 @@ import { formatCurrency } from "@/lib/format";
 import { UpsertUnitModal } from "@/features/units/components/upsert";
 import { StatsGrid, StatCard } from "@/shared/components";
 
-export const dynamic = 'force-dynamic';
+export const dynamic = "force-dynamic";
 
 export default async function PropertiesPage() {
   const now = new Date();
@@ -53,13 +52,13 @@ export default async function PropertiesPage() {
           <div className="flex items-center justify-between gap-4 w-full">
             <h1 className="text-3xl font-bold tracking-tight">Properties</h1>
             <div className="flex items-center gap-2">
-              <Button variant="outline" className="w-full sm:w-auto">
-                <Plus className="mr-2 h-4 w-4" />
+              <Button variant="outline" className="hidden sm:flex">
+                <Plus className=" h-4 w-4" />
                 Add Unit
               </Button>
               <UpsertPropertyModal>
                 <Button className="w-full sm:w-auto">
-                  <PlusCircle className="mr-2 h-4 w-4" />
+                  <Plus className=" h-4 w-4" />
                   Add Property
                 </Button>
               </UpsertPropertyModal>
@@ -125,14 +124,16 @@ export default async function PropertiesPage() {
             <UpsertUnitModal
               properties={properties.map((p) => ({ id: p.id, name: p.name }))}
             >
-              <Button variant="outline">
-                <Plus className="mr-2 h-4 w-4" />
+              <Button
+              className="hidden sm:flex"
+              variant="outline">
+                <Plus className=" h-4 w-4" />
                 Add Unit
               </Button>
             </UpsertUnitModal>
             <UpsertPropertyModal>
               <Button>
-                <PlusCircle className="mr-2 h-4 w-4" />
+                <Plus className="h-4 w-4" />
                 Add Property
               </Button>
             </UpsertPropertyModal>

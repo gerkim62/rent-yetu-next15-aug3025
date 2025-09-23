@@ -43,7 +43,7 @@ import {
   Eye,
   Filter,
   MoreHorizontal,
-  PlusCircle,
+  Plus,
   Receipt,
   Search,
   Trash2,
@@ -252,7 +252,7 @@ export default function ExpensesPage() {
           <div className="flex items-center gap-2">
             <Button asChild>
               <Link href="/expenses">
-                <PlusCircle className="mr-2 h-4 w-4" />
+                <Plus className="mr-2 h-4 w-4" />
                 Add Expense
               </Link>
             </Button>

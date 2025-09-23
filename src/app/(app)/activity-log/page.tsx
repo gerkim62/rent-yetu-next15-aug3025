@@ -42,8 +42,7 @@ export default async function ActivityLogPage({
     page,
 
     // entity,
-    // status,
-    // userId
+    // status
   });
 
   const { message, success } = getReadableActionResult(result);

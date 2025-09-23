@@ -31,7 +31,6 @@ import {
   Pencil,
   Phone,
   Plus,
-  PlusCircle,
   UserMinus,
   Users,
 } from "lucide-react";
@@ -83,7 +82,7 @@ export default async function TenantsPage({
           <h1 className="text-3xl font-bold tracking-tight">Tenants</h1>
           <UpsertTenantModal units={unitOptions}>
             <Button>
-              <PlusCircle className="mr-2 h-4 w-4" />
+              <Plus className="mr-2 h-4 w-4" />
               Add Tenant
             </Button>
           </UpsertTenantModal>

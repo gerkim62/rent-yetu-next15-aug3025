@@ -37,10 +37,10 @@ import {
   DollarSign,
   Home,
   Pencil,
-  PlusCircle,
+  Plus,
   Trash2,
   UserMinus,
-  Users
+  Users,
 } from "lucide-react";
 
 // TODO: impplement rent editing,
@@ -109,7 +109,7 @@ export default async function UnitsPage({ searchParams }: PageProps<"/units">) {
             <div className="flex items-center gap-2">
               <UpsertUnitModal properties={propertyOptions}>
                 <Button>
-                  <PlusCircle className="mr-2 h-4 w-4" />
+                  <Plus className="mr-2 h-4 w-4" />
                   Add Unit
                 </Button>
               </UpsertUnitModal>
@@ -168,7 +168,7 @@ export default async function UnitsPage({ searchParams }: PageProps<"/units">) {
           <div className="flex items-center gap-2">
             <UpsertUnitModal properties={propertyOptions}>
               <Button className="gap-2">
-                <PlusCircle className="h-4 w-4" />
+                <Plus className="h-4 w-4" />
                 Add Unit
               </Button>
             </UpsertUnitModal>
@@ -362,7 +362,7 @@ export default async function UnitsPage({ searchParams }: PageProps<"/units">) {
                                   size="sm"
                                   className="text-xs"
                                 >
-                                  <PlusCircle className="h-3 w-3 mr-1" />
+                                  <Plus className="h-3 w-3 mr-1" />
                                   Add Tenant
                                 </Button>
                               </UpsertTenantModal>

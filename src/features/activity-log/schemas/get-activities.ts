@@ -5,7 +5,7 @@ import z from "zod";
 const getActivitiesSchema = z.object({
   ...PaginationInputSchema.in.shape,
   status: z.enum(ActivityStatus).optional(),
-  entity: z.string().optional(),
+  entityType: z.string().optional(),
   userId: z.string().optional(),
 });
 

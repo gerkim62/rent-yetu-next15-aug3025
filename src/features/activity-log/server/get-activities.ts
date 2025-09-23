@@ -54,14 +54,14 @@ export const getActivities = actionClient
       };
     }
 
-    const { page, limit, status, entity, userId } = parsedInput;
+    const { page, limit, status, entityType, userId } = parsedInput;
     const skip = (page - 1) * limit;
 
     try {
       const whereClause = {
         organizationId: ctx.organization.organizationId,
         ...(status && { status }),
-        ...(entity && { entity }),
+        ...(entityType && { entityType }),
         ...(userId && { userId }),
       } satisfies Prisma.ActivityWhereInput;
 

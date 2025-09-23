@@ -9,32 +9,39 @@ interface ActivityLogFiltersProps {
 export function ActivityLogFilters({
   uniqueEntityTypes,
 }: ActivityLogFiltersProps) {
-  const entityTypeOptions = uniqueEntityTypes.map((type) => ({
-    value: type,
-    label: type,
-  }));
+  const entityTypeOptions = [
+    { value: "unspecified", label: "All Entities" },
+    ...uniqueEntityTypes.map((type) => ({
+      value: type,
+      label: type,
+    })),
+  ];
 
-  const statusOptions: FilterConfig<"status", ActivityStatus>["options"] = [
+  const statusOptions: FilterConfig<
+    "status",
+    ActivityStatus | "unspecified"
+  >["options"] = [
+    { value: "unspecified", label: "All Statuses" },
     { value: "SUCCEEDED", label: "Succeeded" },
     { value: "FAILED", label: "Failed" },
     { value: "UNAUTHORIZED", label: "Unauthorized" },
   ];
 
-  if (statusOptions.length !== Object.values(ActivityStatus).length) {
+  if (statusOptions.length !== Object.values(ActivityStatus).length + 1) {
     throw new Error(
       "Not all ActivityStatus values are covered in statusOptions. In activity log filters"
     );
   }
 
   // Configure filters for FilterBar component
-  const filterConfigs: FilterConfig<"status" | "entity", string>[] = [
+  const filterConfigs: FilterConfig<"status" | "entityType", string>[] = [
     {
       searchParam: "status",
       placeholder: "Status",
       options: statusOptions,
     },
     {
-      searchParam: "entity",
+      searchParam: "entityType",
       placeholder: isNonEmptyArray(entityTypeOptions)
         ? "Select Entity"
         : "No Entities",

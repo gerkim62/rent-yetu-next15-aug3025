@@ -25,24 +25,26 @@ import {
 } from "@/components/ui/table";
 import { ActivityLogFilters } from "@/features/activity-log/components/activity-log-filters";
 import { getActivities } from "@/features/activity-log/server/get-activities";
+import { loadActivityLogFiltersSearchParams } from "@/features/activity-log/search-params/filters";
 import Pagination from "@/shared/components/pagination";
 import { loadPaginationSearchParams } from "@/shared/search-params/pagination";
 import { getReadableActionResult } from "@/lib/safe-action";
 import { formatDistanceToNow } from "date-fns";
 import { Database, History, User } from "lucide-react";
-import { ActivityStatus } from "@prisma/client";
 
 export default async function ActivityLogPage({
   searchParams,
 }: PageProps<"/activity-log">) {
   const { page, limit } = loadPaginationSearchParams(await searchParams);
+  const { status, entityType } = loadActivityLogFiltersSearchParams(
+    await searchParams
+  );
 
   const result = await getActivities({
     limit,
     page,
-
-    // entity,
-    // status
+    status: status === "unspecified" ? undefined : status,
+    entityType: entityType === "unspecified" ? undefined : entityType,
   });
 
   const { message, success } = getReadableActionResult(result);
@@ -66,10 +68,6 @@ export default async function ActivityLogPage({
     }
     return acc;
   }, []);
-
-  const search = "";
-  const entity = "";
-  const status: ActivityStatus = "FAILED";
 
   return (
     <div className="max-w-full mx-auto space-y-4 sm:space-y-6">
@@ -130,7 +128,8 @@ export default async function ActivityLogPage({
                         <div className="flex flex-col items-center gap-2 text-muted-foreground">
                           <History className="h-8 w-8" />
                           <p className="text-sm">
-                            {search || status || entity
+                            {status !== "unspecified" ||
+                            entityType !== "unspecified"
                               ? "No matching activities"
                               : "No activities yet"}
                           </p>

@@ -91,7 +91,7 @@ export function OrgSwitcherModal() {
     organizations.length > 0;
 
   return (
-    <AlertDialog open={!selectedStore && isClient}>
+    <AlertDialog open={!selectedStore && isClient && !isLoading}>
       <AlertDialogContent>
         <AlertDialogHeader>
           {isLoading && <LoadingHeader />}

@@ -31,6 +31,7 @@ import { loadPaginationSearchParams } from "@/shared/search-params/pagination";
 import { getReadableActionResult } from "@/lib/safe-action";
 import { formatDistanceToNow } from "date-fns";
 import { Database, History, User } from "lucide-react";
+import Link from "next/link";
 
 export default async function ActivityLogPage({
   searchParams,
@@ -80,7 +81,7 @@ export default async function ActivityLogPage({
               variant="outline"
               className="sm:inline-flex text-xs py-0.5 px-2"
             >
-              {totalActivities} total
+              Filtered {totalActivities} logs
             </Badge>
           </div>
         </div>
@@ -133,6 +134,13 @@ export default async function ActivityLogPage({
                               ? "No matching activities"
                               : "No activities yet"}
                           </p>
+
+                          {(status !== "unspecified" ||
+                            entityType !== "unspecified") && (
+                            <Button variant="link" size="sm" asChild>
+                              <Link href="/activity-log">Clear filters</Link>
+                            </Button>
+                          )}
                         </div>
                       </TableCell>
                     </TableRow>

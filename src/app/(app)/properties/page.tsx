@@ -257,7 +257,7 @@ export default async function PropertiesPage() {
                           </Link>
                         </Button>
                       </TableCell>
-                      <TableCell>
+                      <TableCell className="hidden sm:table-cell">
                         <div className="text-sm">
                           {formatCurrency(property.monthlyRevenue, "Ksh")}
                         </div>

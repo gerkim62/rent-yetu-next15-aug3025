@@ -1,0 +1,16 @@
+model Expense {
+    id          String    @id @default(cuid())
+
+    amount      Float
+    description String?
+    date        DateTime  @default(now())
+
+    addedBy     User      @relation(fields: [addedById], references: [id])
+    addedById   String
+
+    affectedProperties Property[]
+    affectedUnits      Unit[]
+
+    createdAt   DateTime  @default(now())
+    updatedAt   DateTime  @updatedAt
+    }

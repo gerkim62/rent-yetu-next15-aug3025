@@ -4,6 +4,8 @@ model Property {
   location String
   units Unit[]
 
+  expenses Expense[]
+
   organization   Organization @relation(fields: [organizationId], references: [id])
   organizationId String
 

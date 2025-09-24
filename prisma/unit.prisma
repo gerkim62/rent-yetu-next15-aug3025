@@ -7,6 +7,8 @@ model Unit {
 
   rentHistory Rent[]
 
+  expenses Expense[]
+
   property   Property @relation(fields: [propertyId], references: [id])
   propertyId Int
 

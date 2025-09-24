@@ -24,16 +24,15 @@ import {
     User
 } from "lucide-react";
 import Link from "next/link";
-import { useCallback, useMemo } from "react";
+import { useRouter } from "next/navigation";
+import { useCallback, useMemo, useState } from "react";
 import { toast } from "sonner";
 
 interface UserButtonProps {
   className?: string;
 }
 
-export default function UserButton({
-  className,
-}: UserButtonProps) {
+export default function UserButton({ className }: UserButtonProps) {
   const { data: session, isPending, error, refetch } = authClient.useSession();
   const { data: activeOrg, refetch: refetchActiveOrg } =
     authClient.useActiveOrganization();
@@ -46,6 +45,11 @@ export default function UserButton({
 
   const loading = isPending || isOrgsPending;
   const user = session?.user;
+
+  const [isSigningOut, setIsSigningOut] = useState(false);
+  const [dropdownOpen, setDropdownOpen] = useState(false);
+
+  const { push } = useRouter();
 
   const initials = useMemo(() => {
     if (!user) return "?";
@@ -61,13 +65,29 @@ export default function UserButton({
   }, [user]);
 
   const handleSignOut = useCallback(async () => {
-    const res = await authClient.signOut();
-    if (res.error) {
-      toast.error(res.error.message || "Failed to sign out");
-    } else {
-      toast.success("Signed out");
+    setIsSigningOut(true);
+    // Keep dropdown open during sign out
+    try {
+      const res = await authClient.signOut({});
+      if (res.error) {
+        toast.error(res.error.message || "Failed to sign out");
+      } else {
+        push("/auth");
+        toast.success("Signed out");
+      }
+    } finally {
+      setIsSigningOut(false);
+      setDropdownOpen(false); // Close dropdown after sign out
     }
-  }, []);
+  }, [push]);
+
+  const handleOpenChange = useCallback(
+    (open: boolean) => {
+      if (!open && isSigningOut) return; // Prevent closing during sign out
+      setDropdownOpen(open);
+    },
+    [isSigningOut]
+  );
 
   const handleSwitchOrg = useCallback(
     async (id: string) => {
@@ -114,7 +134,7 @@ export default function UserButton({
   }
 
   return (
-    <DropdownMenu>
+    <DropdownMenu open={dropdownOpen} onOpenChange={handleOpenChange}>
       <DropdownMenuTrigger asChild>
         <Button
           variant="ghost"
@@ -196,9 +216,11 @@ export default function UserButton({
         <DropdownMenuSeparator />
         <DropdownMenuItem
           onClick={handleSignOut}
+          disabled={isSigningOut}
           className="text-destructive focus:text-destructive"
         >
-          <LogOut className="size-4" /> Sign out
+          <LogOut className="size-4" />{" "}
+          {isSigningOut ? "Signing out..." : "Sign out"}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

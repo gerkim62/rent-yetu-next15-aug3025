@@ -72,7 +72,7 @@ export default function UserButton({ className }: UserButtonProps) {
       if (res.error) {
         toast.error(res.error.message || "Failed to sign out");
       } else {
-        push("/auth");
+        window.location.href = "/auth";
         toast.success("Signed out");
       }
     } finally {

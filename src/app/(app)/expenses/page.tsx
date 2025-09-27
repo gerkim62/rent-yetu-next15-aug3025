@@ -95,6 +95,8 @@ export default async function ExpensesPage({
   }
   const { totalExpenses, totalAmount, thisMonthAmount } = stats;
 
+  const averageExpense = totalExpenses > 0 ? totalAmount / totalExpenses : 0;
+
   return (
     <div className="flex-1 space-y-4">
       <div className="flex flex-col items-center justify-between">
@@ -133,6 +135,12 @@ export default async function ExpensesPage({
           value={formatCurrency(thisMonthAmount, "Ksh")}
           description="Expenses this month"
           icon={TrendingUp}
+        />
+        <StatCard
+          title="Average Expense"
+          value={formatCurrency(averageExpense, "Ksh")}
+          description="Average amount per expense"
+          icon={DollarSign}
         />
       </StatsGrid>
 

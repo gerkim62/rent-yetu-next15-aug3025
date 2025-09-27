@@ -108,6 +108,16 @@ export const editUnit = actionClient
         select: { id: true },
       });
       if (!targetProp) {
+        after(async () => {
+          await logActivity({
+            action: `Tried to edit unit with ID ${id} by changing property to ID ${propertyId} but target property not found`,
+            status: "FAILED",
+            entityType: "Unit",
+            metadata: { unitId: id, targetPropertyId: propertyId },
+            organizationId: ctx.organization?.organizationId || null,
+            userId: ctx.organization?.userId || null,
+          });
+        });
         return {
           success: false,
           message: "Selected property not found in your organization",

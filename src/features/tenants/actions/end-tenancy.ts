@@ -56,6 +56,16 @@ export const endTenancy = actionClient
     });
 
     if (!tenancy) {
+      after(async () => {
+        await logActivity({
+          action: `Tried to end tenancy with ID ${tenancyId} but tenancy not found`,
+          status: "FAILED",
+          entityType: "Tenancy",
+          metadata: { tenancyId },
+          organizationId: ctx.organization?.organizationId || null,
+          userId: ctx.organization?.userId || null,
+        });
+      });
       return {
         success: false,
         message: "This tenancy does not exist or has already been ended",

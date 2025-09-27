@@ -51,6 +51,16 @@ export const addTenant = actionClient
     });
 
     if (!unit) {
+      after(async () => {
+        await logActivity({
+          action: `Tried to add tenant '${parsedInput.name}' to unit with ID ${parsedInput.unitId} but unit not found`,
+          status: "FAILED",
+          entityType: "Tenant",
+          metadata: { unitId: parsedInput.unitId },
+          organizationId: ctx.organization?.organizationId || null,
+          userId: ctx.organization?.userId || null,
+        });
+      });
       return {
         success: false,
         message: "Unit not found or not accessible",
@@ -65,6 +75,19 @@ export const addTenant = actionClient
     });
 
     if (activeTenancy) {
+      after(async () => {
+        await logActivity({
+          action: `Tried to add tenant '${parsedInput.name}' to unit with ID ${parsedInput.unitId} but unit is already occupied (active tenancy ID ${activeTenancy.id})`,
+          status: "FAILED",
+          entityType: "Tenant",
+          metadata: {
+            unitId: parsedInput.unitId,
+            activeTenancyId: activeTenancy.id,
+          },
+          organizationId: ctx.organization?.organizationId || null,
+          userId: ctx.organization?.userId || null,
+        });
+      });
       return {
         success: false,
         message:

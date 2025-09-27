@@ -62,6 +62,16 @@ export const editExpense = actionClient
       });
 
       if (!existingExpense) {
+        after(() => {
+          logActivity({
+            action: `Tried to edit expense with ID ${parsedInput.id} (amount: ${parsedInput.amount}, description: '${parsedInput.description}') but expense not found`,
+            status: "FAILED",
+            entityType: "Expense",
+            metadata: { id: parsedInput.id },
+            organizationId: ctx.organization?.organizationId || null,
+            userId: ctx.organization?.userId || null,
+          });
+        });
         return {
           success: false,
           message: "Expense not found.",

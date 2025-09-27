@@ -19,6 +19,7 @@ import ExpensesFilters from "@/features/expenses/components/filters";
 import { UpsertExpenseModal } from "@/features/expenses/components/upsert";
 import { loadExpensesFiltersSearchParams } from "@/features/expenses/search-params/filters";
 import { getExpenses } from "@/features/expenses/server/get-expenses";
+import { getExpenseStats } from "@/features/expenses/server/get-expense-stats";
 import { formatCurrency } from "@/lib/format";
 import { StatCard, StatsGrid } from "@/shared/components";
 import { format } from "date-fns";
@@ -28,7 +29,7 @@ import {
   Plus,
   Receipt,
   TrendingUp,
-  User
+  User,
 } from "lucide-react";
 
 export const dynamic = "force-dynamic";
@@ -41,7 +42,10 @@ export default async function ExpensesPage({
   const awaitedSearchParams = await searchParams;
   const filters = loadExpensesFiltersSearchParams(awaitedSearchParams);
 
-  const result = await getExpenses(filters);
+  const [result, statsResult] = await Promise.all([
+    getExpenses(filters),
+    getExpenseStats(),
+  ]);
 
   if (!result?.data?.success || !result?.data?.payload) {
     return (
@@ -83,22 +87,11 @@ export default async function ExpensesPage({
 
   const expenses = result.data.payload;
 
-  // Calculate stats
-  const totalExpenses = expenses.length;
-  const totalAmount = expenses.reduce(
-    (sum, expense) => sum + expense.amount,
-    0
-  );
-  const thisMonthAmount = expenses
-    .filter((e) => {
-      const expenseDate = new Date(e.date);
-      const now = new Date();
-      return (
-        expenseDate.getMonth() === now.getMonth() &&
-        expenseDate.getFullYear() === now.getFullYear()
-      );
-    })
-    .reduce((sum, expense) => sum + expense.amount, 0);
+  let stats = { totalExpenses: 0, totalAmount: 0, thisMonthAmount: 0 };
+  if (statsResult?.data?.success && statsResult?.data?.payload) {
+    stats = statsResult.data.payload;
+  }
+  const { totalExpenses, totalAmount, thisMonthAmount } = stats;
 
   return (
     <div className="flex-1 space-y-4">
@@ -142,9 +135,7 @@ export default async function ExpensesPage({
       </StatsGrid>
 
       {/* Filters */}
-      <ExpensesFilters
-      orgMembers={[]}
-      />
+      <ExpensesFilters orgMembers={[]} />
 
       {/* Expenses Table */}
       <Card>

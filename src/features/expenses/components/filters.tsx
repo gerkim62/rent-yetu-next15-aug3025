@@ -2,7 +2,7 @@ import { FilterBar, FilterOption } from "@/shared/components/filter-bar";
 import SearchInput from "@/shared/components/search-input";
 
 type Props = {
-  orgMembers: { id: number; name: string }[];
+  orgMembers: { id: string; name: string }[];
 };
 
 export default function ExpensesFilters({ orgMembers }: Props) {
@@ -10,7 +10,7 @@ export default function ExpensesFilters({ orgMembers }: Props) {
     { label: "All Members", value: "unspecified" },
     ...orgMembers.map((member) => ({
       label: member.name,
-      value: member.id.toString(),
+      value: member.id,
     })),
   ] satisfies [FilterOption<string>, ...FilterOption<string>[]];
 

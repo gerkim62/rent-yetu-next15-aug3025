@@ -22,6 +22,7 @@ import { getExpenses } from "@/features/expenses/server/get-expenses";
 import { getExpenseStats } from "@/features/expenses/server/get-expense-stats";
 import { formatCurrency } from "@/lib/format";
 import { StatCard, StatsGrid } from "@/shared/components";
+import Pagination from "@/shared/components/pagination";
 import { format } from "date-fns";
 import {
   DollarSign,
@@ -85,7 +86,8 @@ export default async function ExpensesPage({
     );
   }
 
-  const expenses = result.data.payload;
+  const expenses = result.data.payload.expenses;
+  const orgMembers = result.data.payload.orgMembers;
 
   let stats = { totalExpenses: 0, totalAmount: 0, thisMonthAmount: 0 };
   if (statsResult?.data?.success && statsResult?.data?.payload) {
@@ -135,7 +137,7 @@ export default async function ExpensesPage({
       </StatsGrid>
 
       {/* Filters */}
-      <ExpensesFilters orgMembers={[]} />
+      <ExpensesFilters orgMembers={orgMembers} />
 
       {/* Expenses Table */}
       <Card>
@@ -225,6 +227,12 @@ export default async function ExpensesPage({
           )}
         </CardContent>
       </Card>
+
+      {/* Pagination */}
+      <Pagination
+        {...result.data.pagination}
+        existingSearchParams={awaitedSearchParams}
+      />
     </div>
   );
 }

@@ -42,6 +42,11 @@ type ExpenseWithRelations = Prisma.ExpenseGetPayload<{
   };
 }>;
 
+type OrgMember = {
+  id: string;
+  name: string;
+};
+
 export const getExpenses = actionClient
   .inputSchema(getExpensesSchema)
   .use(
@@ -87,15 +92,16 @@ export const getExpenses = actionClient
     }
 
     try {
-      const { expenses, count } = await fetchExpensesWithCaching({
-        organizationId: ctx.organization.organizationId,
-        filters: parsedInput,
-      });
+      const { expenses, count, orgMembers } =
+        await fetchExpensesAndMembersWithCaching({
+          organizationId: ctx.organization.organizationId,
+          filters: parsedInput,
+        });
 
       return {
         success: true,
         message: "Expenses fetched successfully.",
-        payload: expenses,
+        payload: { expenses, orgMembers },
         pagination: createPaginationMeta({
           page: parsedInput.page,
           limit: parsedInput.limit,
@@ -126,13 +132,17 @@ export const getExpenses = actionClient
     }
   });
 
-async function fetchExpensesWithCaching({
+async function fetchExpensesAndMembersWithCaching({
   organizationId,
   filters,
 }: {
   organizationId: string;
   filters: GetExpensesInput;
-}): Promise<{ expenses: ExpenseWithRelations[]; count: number }> {
+}): Promise<{
+  expenses: ExpenseWithRelations[];
+  count: number;
+  orgMembers: OrgMember[];
+}> {
   "use cache";
   enrollToCaching({
     model: "Expense",
@@ -154,7 +164,7 @@ async function fetchExpensesWithCaching({
     where.addedById = filters.addedById;
   }
 
-  const [expenses, count] = await Promise.all([
+  const [expenses, count, orgMembers] = await Promise.all([
     prisma.expense.findMany({
       where,
       take: filters.limit,
@@ -195,7 +205,44 @@ async function fetchExpensesWithCaching({
         organizationId: organizationId,
       },
     }),
+    fetchOrgMembersWithCaching({ organizationId }),
   ]);
 
-  return { expenses, count };
+  return { expenses, count, orgMembers };
+}
+
+async function fetchOrgMembersWithCaching({
+  organizationId,
+}: {
+  organizationId: string;
+}): Promise<OrgMember[]> {
+  "use cache";
+  enrollToCaching({
+    model: "User",
+    orgId: organizationId,
+  });
+
+  const members = await prisma.member.findMany({
+    where: {
+      organizationId,
+    },
+    include: {
+      user: {
+        select: {
+          id: true,
+          name: true,
+        },
+      },
+    },
+    orderBy: {
+      user: {
+        name: "asc",
+      },
+    },
+  });
+
+  return members.map((member) => ({
+    id: member.user.id,
+    name: member.user.name,
+  }));
 }

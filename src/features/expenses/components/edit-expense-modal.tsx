@@ -7,13 +7,13 @@ import { format, isDate } from "date-fns";
 import { z } from "zod";
 
 import {
-  Dialog,
-  DialogTrigger,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogFooter,
-} from "@/components/ui/dialog";
+  Credenza,
+  CredenzaTrigger,
+  CredenzaContent,
+  CredenzaHeader,
+  CredenzaTitle,
+  CredenzaFooter,
+} from "@/components/credenza";
 import { Button } from "@/components/ui/button";
 import {
   Form,
@@ -99,7 +99,7 @@ export function EditExpenseModal({ children, expense }: EditExpenseModalProps) {
   }
 
   return (
-    <Dialog
+    <Credenza
       open={open}
       onOpenChange={(newOpen) => {
         if (!isPending) {
@@ -107,13 +107,13 @@ export function EditExpenseModal({ children, expense }: EditExpenseModalProps) {
         }
       }}
     >
-      <DialogTrigger asChild onClick={() => setOpen(true)}>
+      <CredenzaTrigger asChild>
         {children}
-      </DialogTrigger>
-      <DialogContent className="max-w-lg">
-        <DialogHeader>
-          <DialogTitle>Edit Expense</DialogTitle>
-        </DialogHeader>
+      </CredenzaTrigger>
+      <CredenzaContent className="max-w-lg">
+        <CredenzaHeader>
+          <CredenzaTitle>Edit Expense</CredenzaTitle>
+        </CredenzaHeader>
 
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
@@ -313,14 +313,14 @@ export function EditExpenseModal({ children, expense }: EditExpenseModalProps) {
               }}
             />
 
-            <DialogFooter>
+            <CredenzaFooter>
               <Button type="submit" disabled={isPending}>
                 {isPending ? "Updating Expense..." : "Save Changes"}
               </Button>
-            </DialogFooter>
+            </CredenzaFooter>
           </form>
         </Form>
-      </DialogContent>
-    </Dialog>
+      </CredenzaContent>
+    </Credenza>
   );
 }

@@ -165,6 +165,7 @@ export default async function ExpensesPage({
                   <TableHead>Date</TableHead>
                   <TableHead>Added By</TableHead>
                   <TableHead>Affected Properties</TableHead>
+                  <TableHead>Affected Units</TableHead>
                   <TableHead className="text-right">Actions</TableHead>
                 </TableRow>
               </TableHeader>

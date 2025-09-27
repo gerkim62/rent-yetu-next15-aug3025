@@ -91,3 +91,6 @@ Every line of code must be **type-safe, validated, consistent, and compliant**.
 # Your vigilance keeps our codebase safe and robust!
 
 after changing code, run `pnpm lint for the changed files` to ensure compliance. and if it passes run lint for the whole codebase to ensure nothing else is broken. and if it passes, build the codebase to ensure nothing else is broken. and if it passes, git commit -m "your message" after git add . and then git push.
+
+
+before writing any code, you must briefly acknowledge the rules above

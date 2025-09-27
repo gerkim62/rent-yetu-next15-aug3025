@@ -210,6 +210,8 @@ export function EditExpenseModal({ children, expense }: EditExpenseModalProps) {
               render={({ field }) => {
                 const currentOptions: Option[] = field.value.map((idNum) => ({
                   value: String(idNum),
+
+                // TODO: LET LABEL BE THE UNIT NAME;
                   label: String(idNum),
                 }));
 
@@ -242,6 +244,7 @@ export function EditExpenseModal({ children, expense }: EditExpenseModalProps) {
                         loadingIndicator={<div>Loading...</div>}
                         emptyIndicator={<div>No matches</div>}
                         triggerSearchOnFocus={true}
+
                       />
                     </FormControl>
                     <FormMessage />

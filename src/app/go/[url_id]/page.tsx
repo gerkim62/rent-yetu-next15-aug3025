@@ -21,6 +21,6 @@ export default async function Page({ params }: Props) {
     notFound();
   }
 
-  // @ts-expect-error if url is invalid, it will show 404 anyway
+  
   redirect(data.url);
 }

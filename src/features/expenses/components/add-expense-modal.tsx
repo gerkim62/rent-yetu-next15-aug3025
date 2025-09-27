@@ -1,6 +1,6 @@
 "use client";
 
-import * as React from "react";
+import React, { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { format } from "date-fns";
@@ -41,12 +41,14 @@ import { getReadableActionResult } from "@/lib/safe-action";
 import { toast } from "sonner";
 import { NumberInput } from "@/components/ui/number-input";
 import { isNumber } from "@/types/utils";
+import { useAction } from "next-safe-action/hooks";
 
 interface AddExpenseModalProps {
   children: React.ReactNode;
 }
 
 export function AddExpenseModal({ children }: AddExpenseModalProps) {
+  const [open, setOpen] = useState(false);
   const form = useForm({
     resolver: zodResolver(addExpenseSchema),
     defaultValues: {
@@ -58,14 +60,45 @@ export function AddExpenseModal({ children }: AddExpenseModalProps) {
     },
   });
 
+  const [selectedProperties, setSelectedProperties] = useState(
+    new Map<number, string>()
+  );
+  const [selectedUnits, setSelectedUnits] = useState(new Map<number, string>());
+
+  const { execute, isPending } = useAction(addExpense, {
+    onSuccess: (data) => {
+      const { message, success } = getReadableActionResult(data);
+      if (success) {
+        toast.success(message || "Expense added successfully");
+        form.reset();
+        setOpen(false);
+      } else {
+        toast.error(message || "Failed to add expense");
+      }
+    },
+    onError: (error) => {
+      console.error(error);
+      toast.error("Failed to add expense");
+    },
+  });
+
   async function onSubmit(values: z.infer<typeof addExpenseSchema>) {
     console.log("Submit values:", values);
-    await addExpense(values);
+    execute(values);
   }
 
   return (
-    <Dialog>
-      <DialogTrigger asChild>{children}</DialogTrigger>
+    <Dialog
+      open={open}
+      onOpenChange={(newOpen) => {
+        if (!isPending) {
+          setOpen(newOpen);
+        }
+      }}
+    >
+      <DialogTrigger asChild onClick={() => setOpen(true)}>
+        {children}
+      </DialogTrigger>
       <DialogContent className="max-w-lg">
         <DialogHeader>
           <DialogTitle>Add Expense</DialogTitle>
@@ -136,7 +169,7 @@ export function AddExpenseModal({ children }: AddExpenseModalProps) {
                         mode="single"
                         selected={field.value}
                         onSelect={field.onChange}
-                        initialFocus
+                        autoFocus
                       />
                     </PopoverContent>
                   </Popover>
@@ -154,7 +187,7 @@ export function AddExpenseModal({ children }: AddExpenseModalProps) {
                 // We'll convert back and forth.
                 const currentOptions: Option[] = field.value.map((idNum) => ({
                   value: String(idNum),
-                  label: String(idNum), // you might prefer to store also a label map so it shows nice names
+                  label: selectedProperties.get(idNum) || String(idNum),
                 }));
 
                 return (
@@ -182,6 +215,11 @@ export function AddExpenseModal({ children }: AddExpenseModalProps) {
                             parseInt(opt.value, 10)
                           );
                           field.onChange(ids);
+                          const newMap = new Map<number, string>();
+                          opts.forEach((opt) =>
+                            newMap.set(parseInt(opt.value), opt.label)
+                          );
+                          setSelectedProperties(newMap);
                         }}
                         loadingIndicator={<div>Loading...</div>}
                         emptyIndicator={<div>No matches</div>}
@@ -201,7 +239,7 @@ export function AddExpenseModal({ children }: AddExpenseModalProps) {
               render={({ field }) => {
                 const currentOptions: Option[] = field.value.map((idNum) => ({
                   value: String(idNum),
-                  label: String(idNum),
+                  label: selectedUnits.get(idNum) || String(idNum),
                 }));
 
                 return (
@@ -229,6 +267,11 @@ export function AddExpenseModal({ children }: AddExpenseModalProps) {
                             parseInt(opt.value, 10)
                           );
                           field.onChange(ids);
+                          const newMap = new Map<number, string>();
+                          opts.forEach((opt) =>
+                            newMap.set(parseInt(opt.value), opt.label)
+                          );
+                          setSelectedUnits(newMap);
                         }}
                         loadingIndicator={<div>Loading...</div>}
                         emptyIndicator={<div>No matches</div>}
@@ -242,7 +285,9 @@ export function AddExpenseModal({ children }: AddExpenseModalProps) {
             />
 
             <DialogFooter>
-              <Button type="submit">Add Expense</Button>
+              <Button type="submit" disabled={isPending}>
+                {isPending ? "Adding Expense..." : "Add Expense"}
+              </Button>
             </DialogFooter>
           </form>
         </Form>

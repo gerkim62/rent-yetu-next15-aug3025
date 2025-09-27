@@ -67,6 +67,28 @@ export function EditExpenseModal({ children, expense }: EditExpenseModalProps) {
     },
   });
 
+    const [selectedProperties, setSelectedProperties] = useState(
+      new Map<number, string>()
+    );
+    const [selectedUnits, setSelectedUnits] = useState(new Map<number, string>());
+  
+    const { execute, isPending } = useAction(addExpense, {
+      onSuccess: (data) => {
+        const { message, success } = getReadableActionResult(data);
+        if (success) {
+          toast.success(message || "Expense added successfully");
+          form.reset();
+          setOpen(false);
+        } else {
+          toast.error(message || "Failed to add expense");
+        }
+      },
+      onError: (error) => {
+        console.error(error);
+        toast.error("Failed to add expense");
+      },
+    });
+
   async function onSubmit(values: z.infer<typeof editExpenseSchema>) {
     console.log("Submit values:", values);
     await editExpense(values);

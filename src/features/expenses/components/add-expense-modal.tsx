@@ -35,32 +35,12 @@ import { cn } from "@/lib/utils";
 import MultipleSelector, { Option } from "@/components/ui/multiple-selector";
 import { addExpense } from "../actions/add-expense";
 import { addExpenseSchema } from "../schemas/add-expense";
+import { searchProperties } from "../actions/search-properties";
+import { searchUnits } from "../actions/search-units";
+import { getReadableActionResult } from "@/lib/safe-action";
+import { toast } from "sonner";
 import { NumberInput } from "@/components/ui/number-input";
 import { isNumber } from "@/types/utils";
-
-// Fake search (replace with your real fetch)
-async function searchProperties({
-  query,
-}: {
-  query: string;
-}): Promise<Option[]> {
-  await new Promise((r) => setTimeout(r, 300));
-  // Option: { value: string, label: string }
-  return [
-    { value: "1", label: "Property One" },
-    { value: "2", label: "Property Two" },
-    { value: "3", label: "Another Property" },
-  ].filter((opt) => opt.label.toLowerCase().includes(query.toLowerCase()));
-}
-
-async function searchUnits({ query }: { query: string }): Promise<Option[]> {
-  await new Promise((r) => setTimeout(r, 300));
-  return [
-    { value: "10", label: "Unit A" },
-    { value: "11", label: "Unit B" },
-    { value: "12", label: "Unit C" },
-  ].filter((opt) => opt.label.toLowerCase().includes(query.toLowerCase()));
-}
 
 interface AddExpenseModalProps {
   children: React.ReactNode;
@@ -186,8 +166,16 @@ export function AddExpenseModal({ children }: AddExpenseModalProps) {
                         placeholder="Search properties…"
                         delay={500} // debounce time
                         onSearch={async (q) => {
-                          const opts = await searchProperties({ query: q });
-                          return opts;
+                          const res = await searchProperties({ query: q });
+                          const { message, success } =
+                            getReadableActionResult(res);
+
+                          if (!success) toast.error(message);
+
+                          return (res.data?.payload || []).map((prop) => ({
+                            label: prop.name,
+                            value: prop.id.toString(),
+                          }));
                         }}
                         onChange={(opts) => {
                           const ids = opts.map((opt) =>
@@ -225,8 +213,16 @@ export function AddExpenseModal({ children }: AddExpenseModalProps) {
                         placeholder="Search units…"
                         delay={500}
                         onSearch={async (q) => {
-                          const opts = await searchUnits({ query: q });
-                          return opts;
+                          const res = await searchUnits({ query: q });
+                          const { message, success } =
+                            getReadableActionResult(res);
+
+                          if (!success) toast.error(message);
+
+                          return (res.data?.payload || []).map((unit) => ({
+                            label: unit.name,
+                            value: unit.id.toString(),
+                          }));
                         }}
                         onChange={(opts) => {
                           const ids = opts.map((opt) =>

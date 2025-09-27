@@ -8,7 +8,9 @@ const searchUnits = actionClient
   .use(authorize({ property: ["read"] }))
   .inputSchema(
     z.object({
-      query: z.string().min(1, "Query must be at least 1 character long"),
+      query: z.string({
+        error: "Invalid search term",
+      }),
     })
   )
   .action(async ({ parsedInput }) => {

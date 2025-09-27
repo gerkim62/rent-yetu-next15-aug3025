@@ -161,10 +161,12 @@ export function EditExpenseModal({ children, expense }: EditExpenseModalProps) {
               render={({ field }) => {
                 // field.value is number[], but MultipleSelector works with Option[].
                 // We'll convert back and forth.
-                const currentOptions: Option[] = field.value.map((idNum) => ({
-                  value: String(idNum),
-                  label: String(idNum), // you might prefer to store also a label map so it shows nice names
-                }));
+                const currentOptions: Option[] = expense.affectedProperties
+                  .filter((p) => field.value.includes(p.id))
+                  .map((p) => ({
+                    value: String(p.id),
+                    label: p.name,
+                  }));
 
                 return (
                   <FormItem>
@@ -208,12 +210,12 @@ export function EditExpenseModal({ children, expense }: EditExpenseModalProps) {
               control={form.control}
               name="affectedUnitIds"
               render={({ field }) => {
-                const currentOptions: Option[] = field.value.map((idNum) => ({
-                  value: String(idNum),
-
-                // TODO: LET LABEL BE THE UNIT NAME;
-                  label: String(idNum),
-                }));
+                const currentOptions: Option[] = expense.affectedUnits
+                  .filter((u) => field.value.includes(u.id))
+                  .map((u) => ({
+                    value: String(u.id),
+                    label: u.name,
+                  }));
 
                 return (
                   <FormItem>
@@ -230,9 +232,9 @@ export function EditExpenseModal({ children, expense }: EditExpenseModalProps) {
 
                           if (!success) toast.error(message);
 
-                          return (res.data?.payload || []).map((prop) => ({
-                            label: prop.name,
-                            value: prop.id.toString(),
+                          return (res.data?.payload || []).map((unit) => ({
+                            label: unit.name,
+                            value: unit.id.toString(),
                           }));
                         }}
                         onChange={(opts) => {

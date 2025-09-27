@@ -7,6 +7,7 @@ import { authorize } from "@/lib/safe-action/middlewares";
 import { after } from "next/server";
 import { editExpenseSchema } from "../schemas/edit-expense";
 import { diffObjects } from "@/lib/diff";
+import { purgeCache } from "@/services/caching/utils";
 
 export const editExpense = actionClient
   .inputSchema(editExpenseSchema)
@@ -124,6 +125,14 @@ export const editExpense = actionClient
           userId: ctx.organization?.userId || null,
         });
       });
+
+      purgeCache([
+        {
+          model: "Expense",
+          orgId: ctx.organization.organizationId,
+          id: expense.id,
+        },
+      ]);
 
       return {
         success: true,

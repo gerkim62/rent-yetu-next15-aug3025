@@ -30,7 +30,7 @@ import {
   PopoverContent,
 } from "@/components/ui/popover";
 import { Calendar } from "@/components/ui/calendar";
-import { CalendarIcon } from "lucide-react";
+import { CalendarIcon, Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import MultipleSelector, { Option } from "@/components/ui/multiple-selector";
 import { Expense } from "@prisma/client";
@@ -70,10 +70,10 @@ export function EditExpenseModal({ children, expense }: EditExpenseModalProps) {
   });
 
   const [selectedProperties, setSelectedProperties] = React.useState(
-    new Map(expense.affectedProperties.map(p => [p.id, p.name]))
+    new Map(expense.affectedProperties.map((p) => [p.id, p.name]))
   );
   const [selectedUnits, setSelectedUnits] = React.useState(
-    new Map(expense.affectedUnits.map(u => [u.id, u.name]))
+    new Map(expense.affectedUnits.map((u) => [u.id, u.name]))
   );
 
   const { execute, isPending } = useAction(editExpense, {
@@ -99,12 +99,17 @@ export function EditExpenseModal({ children, expense }: EditExpenseModalProps) {
   }
 
   return (
-    <Dialog open={open} onOpenChange={(newOpen) => {
-      if (!isPending) {
-        setOpen(newOpen);
-      }
-    }}>
-      <DialogTrigger asChild onClick={() => setOpen(true)}>{children}</DialogTrigger>
+    <Dialog
+      open={open}
+      onOpenChange={(newOpen) => {
+        if (!isPending) {
+          setOpen(newOpen);
+        }
+      }}
+    >
+      <DialogTrigger asChild onClick={() => setOpen(true)}>
+        {children}
+      </DialogTrigger>
       <DialogContent className="max-w-lg">
         <DialogHeader>
           <DialogTitle>Edit Expense</DialogTitle>
@@ -227,8 +232,17 @@ export function EditExpenseModal({ children, expense }: EditExpenseModalProps) {
                           );
                           setSelectedProperties(newMap);
                         }}
-                        loadingIndicator={<div>Loading...</div>}
-                        emptyIndicator={<div>No matches</div>}
+                        loadingIndicator={
+                          <div className="flex items-center">
+                            <Loader2 className="h-4 w-4 animate-spin mr-2" />{" "}
+                            Searching...
+                          </div>
+                        }
+                        emptyIndicator={
+                          <div className="text-muted-foreground">
+                            No matches
+                          </div>
+                        }
                         triggerSearchOnFocus={true}
                       />
                     </FormControl>
@@ -279,10 +293,18 @@ export function EditExpenseModal({ children, expense }: EditExpenseModalProps) {
                           );
                           setSelectedUnits(newMap);
                         }}
-                        loadingIndicator={<div>Loading...</div>}
-                        emptyIndicator={<div>No matches</div>}
+                        loadingIndicator={
+                          <div className="flex items-center">
+                            <Loader2 className="h-4 w-4 animate-spin mr-2" />{" "}
+                            Searching...
+                          </div>
+                        }
+                        emptyIndicator={
+                          <div className="text-muted-foreground">
+                            No matches
+                          </div>
+                        }
                         triggerSearchOnFocus={true}
-
                       />
                     </FormControl>
                     <FormMessage />

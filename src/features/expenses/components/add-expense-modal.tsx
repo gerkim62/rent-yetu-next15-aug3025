@@ -30,7 +30,7 @@ import {
   PopoverContent,
 } from "@/components/ui/popover";
 import { Calendar } from "@/components/ui/calendar";
-import { CalendarIcon } from "lucide-react";
+import { CalendarIcon, Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import MultipleSelector, { Option } from "@/components/ui/multiple-selector";
 import { addExpense } from "../actions/add-expense";
@@ -221,8 +221,17 @@ export function AddExpenseModal({ children }: AddExpenseModalProps) {
                           );
                           setSelectedProperties(newMap);
                         }}
-                        loadingIndicator={<div>Loading...</div>}
-                        emptyIndicator={<div>No matches</div>}
+                        loadingIndicator={
+                          <div className="flex items-center">
+                            <Loader2 className="h-4 w-4 animate-spin mr-2" />{" "}
+                            Searching...
+                          </div>
+                        }
+                        emptyIndicator={
+                          <div className="text-muted-foreground">
+                            No matches
+                          </div>
+                        }
                         triggerSearchOnFocus={true}
                       />
                     </FormControl>
@@ -273,8 +282,17 @@ export function AddExpenseModal({ children }: AddExpenseModalProps) {
                           );
                           setSelectedUnits(newMap);
                         }}
-                        loadingIndicator={<div>Loading...</div>}
-                        emptyIndicator={<div>No matches</div>}
+                        loadingIndicator={
+                          <div className="flex items-center">
+                            <Loader2 className="h-4 w-4 animate-spin mr-2" />{" "}
+                            Searching...
+                          </div>
+                        }
+                        emptyIndicator={
+                          <div className="text-muted-foreground">
+                            No matches
+                          </div>
+                        }
                         triggerSearchOnFocus={true}
                       />
                     </FormControl>

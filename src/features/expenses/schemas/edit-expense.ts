@@ -5,8 +5,8 @@ export const editExpenseSchema = z.object({
   amount: z.coerce.number().positive("Amount must be positive"),
   description: z.string().optional(),
   date: z.coerce.date().optional(),
-  affectedPropertyIds: z.array(z.coerce.number()),
-  affectedUnitIds: z.array(z.coerce.number()),
+  affectedPropertyIds: z.array(z.number()),
+  affectedUnitIds: z.array(z.number()),
 });
 
 export type EditExpenseInput = z.input<typeof editExpenseSchema>;

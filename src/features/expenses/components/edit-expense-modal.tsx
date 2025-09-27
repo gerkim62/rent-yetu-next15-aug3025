@@ -42,6 +42,7 @@ import { getReadableActionResult } from "@/lib/safe-action";
 import { toast } from "sonner";
 import { NumberInput } from "@/components/ui/number-input";
 import { isNumber } from "@/types/utils";
+import { useAction } from "next-safe-action/hooks";
 
 // Types for your expense with relations
 type ExpenseWithRelations = Expense & {
@@ -55,6 +56,7 @@ interface EditExpenseModalProps {
 }
 
 export function EditExpenseModal({ children, expense }: EditExpenseModalProps) {
+  const [open, setOpen] = React.useState(false);
   const form = useForm({
     resolver: zodResolver(editExpenseSchema),
     defaultValues: {
@@ -67,36 +69,42 @@ export function EditExpenseModal({ children, expense }: EditExpenseModalProps) {
     },
   });
 
-    const [selectedProperties, setSelectedProperties] = useState(
-      new Map<number, string>()
-    );
-    const [selectedUnits, setSelectedUnits] = useState(new Map<number, string>());
-  
-    const { execute, isPending } = useAction(addExpense, {
-      onSuccess: (data) => {
-        const { message, success } = getReadableActionResult(data);
-        if (success) {
-          toast.success(message || "Expense added successfully");
-          form.reset();
-          setOpen(false);
-        } else {
-          toast.error(message || "Failed to add expense");
-        }
-      },
-      onError: (error) => {
-        console.error(error);
-        toast.error("Failed to add expense");
-      },
-    });
+  const [selectedProperties, setSelectedProperties] = React.useState(
+    new Map(expense.affectedProperties.map(p => [p.id, p.name]))
+  );
+  const [selectedUnits, setSelectedUnits] = React.useState(
+    new Map(expense.affectedUnits.map(u => [u.id, u.name]))
+  );
+
+  const { execute, isPending } = useAction(editExpense, {
+    onSuccess: (data) => {
+      const { message, success } = getReadableActionResult(data);
+      if (success) {
+        toast.success(message || "Expense updated successfully");
+        form.reset();
+        setOpen(false);
+      } else {
+        toast.error(message || "Failed to update expense");
+      }
+    },
+    onError: (error) => {
+      console.error(error);
+      toast.error("Failed to update expense");
+    },
+  });
 
   async function onSubmit(values: z.infer<typeof editExpenseSchema>) {
     console.log("Submit values:", values);
-    await editExpense(values);
+    execute(values);
   }
 
   return (
-    <Dialog>
-      <DialogTrigger asChild>{children}</DialogTrigger>
+    <Dialog open={open} onOpenChange={(newOpen) => {
+      if (!isPending) {
+        setOpen(newOpen);
+      }
+    }}>
+      <DialogTrigger asChild onClick={() => setOpen(true)}>{children}</DialogTrigger>
       <DialogContent className="max-w-lg">
         <DialogHeader>
           <DialogTitle>Edit Expense</DialogTitle>
@@ -183,12 +191,10 @@ export function EditExpenseModal({ children, expense }: EditExpenseModalProps) {
               render={({ field }) => {
                 // field.value is number[], but MultipleSelector works with Option[].
                 // We'll convert back and forth.
-                const currentOptions: Option[] = expense.affectedProperties
-                  .filter((p) => field.value.includes(p.id))
-                  .map((p) => ({
-                    value: String(p.id),
-                    label: p.name,
-                  }));
+                const currentOptions: Option[] = field.value.map((idNum) => ({
+                  value: String(idNum),
+                  label: selectedProperties.get(idNum) || String(idNum),
+                }));
 
                 return (
                   <FormItem>
@@ -215,6 +221,11 @@ export function EditExpenseModal({ children, expense }: EditExpenseModalProps) {
                             parseInt(opt.value, 10)
                           );
                           field.onChange(ids);
+                          const newMap = new Map<number, string>();
+                          opts.forEach((opt) =>
+                            newMap.set(parseInt(opt.value), opt.label)
+                          );
+                          setSelectedProperties(newMap);
                         }}
                         loadingIndicator={<div>Loading...</div>}
                         emptyIndicator={<div>No matches</div>}
@@ -232,12 +243,10 @@ export function EditExpenseModal({ children, expense }: EditExpenseModalProps) {
               control={form.control}
               name="affectedUnitIds"
               render={({ field }) => {
-                const currentOptions: Option[] = expense.affectedUnits
-                  .filter((u) => field.value.includes(u.id))
-                  .map((u) => ({
-                    value: String(u.id),
-                    label: u.name,
-                  }));
+                const currentOptions: Option[] = field.value.map((idNum) => ({
+                  value: String(idNum),
+                  label: selectedUnits.get(idNum) || String(idNum),
+                }));
 
                 return (
                   <FormItem>
@@ -264,6 +273,11 @@ export function EditExpenseModal({ children, expense }: EditExpenseModalProps) {
                             parseInt(opt.value, 10)
                           );
                           field.onChange(ids);
+                          const newMap = new Map<number, string>();
+                          opts.forEach((opt) =>
+                            newMap.set(parseInt(opt.value), opt.label)
+                          );
+                          setSelectedUnits(newMap);
                         }}
                         loadingIndicator={<div>Loading...</div>}
                         emptyIndicator={<div>No matches</div>}
@@ -278,7 +292,9 @@ export function EditExpenseModal({ children, expense }: EditExpenseModalProps) {
             />
 
             <DialogFooter>
-              <Button type="submit">Save Changes</Button>
+              <Button type="submit" disabled={isPending}>
+                {isPending ? "Updating Expense..." : "Save Changes"}
+              </Button>
             </DialogFooter>
           </form>
         </Form>

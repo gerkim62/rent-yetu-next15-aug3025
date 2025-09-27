@@ -1,5 +1,6 @@
 import type { ParserBuilder, SearchParams } from "nuqs/server";
 import { createLoader, createSerializer, parseAsString } from "nuqs/server";
+import { paginationSearchParams } from "@/shared/search-params/pagination";
 import { GetExpensesInput, getExpensesSchema } from "../schemas/get-expenses";
 
 type ExpensesFiltersSearchParams = {
@@ -10,7 +11,8 @@ type ExpensesFiltersSearchParams = {
 
 export const expensesFiltersSearchParams = {
   q: parseAsString.withDefault(""),
-  addedBy: parseAsString.withDefault(""),
+  addedById: parseAsString.withDefault(""),
+  ...paginationSearchParams,
 } satisfies ExpensesFiltersSearchParams;
 
 const load = createLoader(expensesFiltersSearchParams);

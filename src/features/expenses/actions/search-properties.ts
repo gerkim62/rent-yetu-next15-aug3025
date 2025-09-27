@@ -2,6 +2,7 @@
 
 import actionClient from "@/lib/safe-action";
 import { authorize } from "@/lib/safe-action/middlewares";
+import { prisma } from "@/lib/prisma";
 import z from "zod";
 
 const searchProperties = actionClient
@@ -9,25 +10,41 @@ const searchProperties = actionClient
   .inputSchema(
     z.object({
       query: z.string({
-        error:"Invalid search term"
+        error: "Invalid search term",
       }),
     })
   )
-  .action(async ({ parsedInput }) => {
+  .action(async ({ parsedInput, ctx }) => {
     const { query } = parsedInput;
-    // Simulate a search operation (replace with actual search logic)
-    const results = [
-      { id: 1, name: "Property A" },
-      { id: 2, name: "Property B" },
-    ].filter((property) =>
-      property.name.toLowerCase().includes(query.toLowerCase())
-    );
+    const organizationId = ctx.organization?.organizationId;
+
+    if (!ctx.permitted || !organizationId) {
+      return {
+        success: false,
+        logged: false,
+        message: "You do not have permission to view properties.",
+        pagination: false,
+        payload: [],
+      };
+    }
+
+    const properties = await prisma.property.findMany({
+      where: {
+        organizationId,
+        OR: [
+          { name: { contains: query, mode: "insensitive" } },
+          { location: { contains: query, mode: "insensitive" } },
+        ],
+      },
+      include: { units: true },
+    });
+
     return {
       success: true,
       logged: false,
       message: "Search completed",
       pagination: false,
-      payload: results,
+      payload: properties,
     };
   });
 

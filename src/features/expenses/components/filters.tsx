@@ -20,7 +20,7 @@ export default function ExpensesFilters({ orgMembers }: Props) {
       <FilterBar
         filters={[
           {
-            searchParam: "addedBy",
+            searchParam: "addedById",
             placeholder: "Filter by member",
             options: orgMembersOptions,
           },

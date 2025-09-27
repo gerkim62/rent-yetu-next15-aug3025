@@ -55,6 +55,7 @@ export const addExpense = actionClient
     try {
       const expense = await prisma.expense.create({
         data: {
+          organizationId: ctx.organization.organizationId,
           amount: parsedInput.amount,
           description: parsedInput.description,
           date: parsedInput.date || new Date(),

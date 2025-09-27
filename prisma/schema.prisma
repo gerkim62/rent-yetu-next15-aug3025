@@ -89,6 +89,7 @@ model Organization {
   properties           Property[]
   activities           Activity[]
   attributeDefinitions AttributeDefinition[]
+  expenses             Expense[]
   // my_fields_end
 
   @@unique([slug])

@@ -16,22 +16,7 @@ interface UpsertExpenseModalProps {
   expense?: ExpenseWithRelations | null;
 }
 
-export function UpsertExpenseModal({
-  children,
-  expense 
-  ={
-    id: 0,
-    amount: 0,
-    description: "",
-    addedById: "0",
-    affectedProperties: [],
-    affectedUnits: [],
-    createdAt: new Date(),
-    updatedAt: new Date(),
-    date: new Date(),
-  }
-   ,
-}: UpsertExpenseModalProps) {
+export function UpsertExpenseModal({ children, expense }: UpsertExpenseModalProps) {
   const isEdit = expense != null;
 
   if (isEdit) {

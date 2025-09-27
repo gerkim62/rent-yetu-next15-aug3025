@@ -5,13 +5,45 @@ import { authorize } from "@/lib/safe-action/middlewares";
 import { enrollToCaching } from "@/services/caching/utils";
 import { after } from "next/server";
 import "server-only";
+import { Prisma } from "@prisma/client";
+import { createPaginationMeta } from "@/shared/utils/pagination";
 import {
   getExpensesSchema,
   type GetExpensesInput,
 } from "../schemas/get-expenses";
 
+type ExpenseWithRelations = Prisma.ExpenseGetPayload<{
+  include: {
+    addedBy: {
+      select: {
+        id: true;
+        name: true;
+        email: true;
+      };
+    };
+    affectedProperties: {
+      select: {
+        id: true;
+        name: true;
+      };
+    };
+    affectedUnits: {
+      select: {
+        id: true;
+        name: true;
+        property: {
+          select: {
+            id: true;
+            name: true;
+          };
+        };
+      };
+    };
+  };
+}>;
+
 export const getExpenses = actionClient
-  .schema(getExpensesSchema)
+  .inputSchema(getExpensesSchema)
   .use(
     authorize({
       expense: ["read"],
@@ -55,7 +87,7 @@ export const getExpenses = actionClient
     }
 
     try {
-      const expenses = await fetchExpensesWithCaching({
+      const { expenses, count } = await fetchExpensesWithCaching({
         organizationId: ctx.organization.organizationId,
         filters: parsedInput,
       });
@@ -64,7 +96,11 @@ export const getExpenses = actionClient
         success: true,
         message: "Expenses fetched successfully.",
         payload: expenses,
-        pagination: false,
+        pagination: createPaginationMeta({
+          page: parsedInput.page,
+          limit: parsedInput.limit,
+          total: count,
+        }),
         logged: false,
       };
     } catch (error) {
@@ -96,22 +132,15 @@ async function fetchExpensesWithCaching({
 }: {
   organizationId: string;
   filters: GetExpensesInput;
-}) {
+}): Promise<{ expenses: ExpenseWithRelations[]; count: number }> {
   "use cache";
   enrollToCaching({
     model: "Expense",
     orgId: organizationId,
   });
 
-  const where: any = {
-    // Assuming expenses are linked to organization via properties or units
-    // Since Expense has affectedProperties and affectedUnits, we need to filter by org
-    // But Expense model doesn't have direct org relation, so we filter via affectedProperties
-    affectedProperties: {
-      some: {
-        organizationId,
-      },
-    },
+  const where: Prisma.ExpenseWhereInput = {
+    organizationId,
   };
 
   if (filters.q) {
@@ -121,46 +150,52 @@ async function fetchExpensesWithCaching({
     };
   }
 
-  if (filters.addedBy) {
-    where.addedBy = {
-      OR: [
-        { name: { contains: filters.addedBy, mode: "insensitive" } },
-        { email: { contains: filters.addedBy, mode: "insensitive" } },
-      ],
-    };
+  if (filters.addedById) {
+    where.addedById = filters.addedById;
   }
 
-  return await prisma.expense.findMany({
-    where,
-    include: {
-      addedBy: {
-        select: {
-          id: true,
-          name: true,
-          email: true,
+  const [expenses, count] = await Promise.all([
+    prisma.expense.findMany({
+      where,
+      take: filters.limit,
+      skip: (filters.page - 1) * filters.limit,
+      include: {
+        addedBy: {
+          select: {
+            id: true,
+            name: true,
+            email: true,
+          },
         },
-      },
-      affectedProperties: {
-        select: {
-          id: true,
-          name: true,
+        affectedProperties: {
+          select: {
+            id: true,
+            name: true,
+          },
         },
-      },
-      affectedUnits: {
-        select: {
-          id: true,
-          name: true,
-          property: {
-            select: {
-              id: true,
-              name: true,
+        affectedUnits: {
+          select: {
+            id: true,
+            name: true,
+            property: {
+              select: {
+                id: true,
+                name: true,
+              },
             },
           },
         },
       },
-    },
-    orderBy: {
-      date: "desc",
-    },
-  });
+      orderBy: {
+        date: "desc",
+      },
+    }),
+    prisma.expense.count({
+      where: {
+        organizationId: organizationId,
+      },
+    }),
+  ]);
+
+  return { expenses, count };
 }

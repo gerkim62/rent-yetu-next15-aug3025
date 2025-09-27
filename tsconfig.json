@@ -38,7 +38,9 @@
   ],
   "exclude": [
     "node_modules",
-    "src/prisma.gen/**/*"
+    "src/prisma.gen/**/*",
+    ".next",
+    
   ],
   "noImplicitAny": true,
   "extends": "@tsconfig/strictest/tsconfig.json"

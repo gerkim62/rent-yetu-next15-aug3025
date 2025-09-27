@@ -2,6 +2,7 @@
 
 import actionClient from "@/lib/safe-action";
 import { authorize } from "@/lib/safe-action/middlewares";
+import { prisma } from "@/lib/prisma";
 import z from "zod";
 
 const searchUnits = actionClient
@@ -13,19 +14,34 @@ const searchUnits = actionClient
       }),
     })
   )
-  .action(async ({ parsedInput }) => {
+  .action(async ({ parsedInput, ctx }) => {
     const { query } = parsedInput;
-    // Simulate a search operation (replace with actual search logic)
-    const results = [
-      { id: 1, name: "Unit A" },
-      { id: 2, name: "Unit B" },
-    ].filter((unit) => unit.name.toLowerCase().includes(query.toLowerCase()));
+    const organizationId = ctx.organization?.organizationId;
+
+    if (!ctx.permitted || !organizationId) {
+      return {
+        success: false,
+        logged: false,
+        message: "You do not have permission to view units.",
+        pagination: false,
+        payload: [],
+      };
+    }
+
+    const units = await prisma.unit.findMany({
+      where: {
+        property: { organizationId },
+        name: { contains: query, mode: "insensitive" },
+      },
+      include: { property: true },
+    });
+
     return {
       success: true,
       logged: false,
       message: "Search completed",
       pagination: false,
-      payload: results,
+      payload: units,
     };
   });
 

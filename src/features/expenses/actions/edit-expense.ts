@@ -1,4 +1,4 @@
-"use server"
+"use server";
 
 import { logActivity } from "@/shared/server/logging";
 import { prisma } from "@/lib/prisma";
@@ -6,6 +6,7 @@ import actionClient from "@/lib/safe-action";
 import { authorize } from "@/lib/safe-action/middlewares";
 import { after } from "next/server";
 import { editExpenseSchema } from "../schemas/edit-expense";
+import { diffObjects } from "@/lib/diff";
 
 export const editExpense = actionClient
   .inputSchema(editExpenseSchema)
@@ -52,6 +53,22 @@ export const editExpense = actionClient
     }
 
     try {
+      const existingExpense = await prisma.expense.findUnique({
+        where: { id: parsedInput.id },
+        include: {
+          affectedProperties: true,
+          affectedUnits: true,
+        },
+      });
+
+      if (!existingExpense) {
+        return {
+          success: false,
+          message: "Expense not found.",
+          logged: true,
+        };
+      }
+
       const expense = await prisma.expense.update({
         where: {
           id: parsedInput.id,
@@ -67,19 +84,31 @@ export const editExpense = actionClient
             set: parsedInput.affectedUnitIds.map((id) => ({ id })),
           },
         },
+        include: {
+          affectedProperties: true,
+          affectedUnits: true,
+        },
       });
+
+      const diffText = diffObjects(existingExpense, expense) || "no changes";
+      const actionDescription = `Edited expense (#${expense.id}) changes => ${diffText}`;
 
       after(() => {
         logActivity({
-          action: "Edited expense",
+          action: actionDescription,
           status: "SUCCEEDED",
           entityType: "Expense",
           entityId: expense.id.toString(),
           metadata: {
-            amount: parsedInput.amount,
-            description: parsedInput.description,
-            affectedProperties: parsedInput.affectedPropertyIds.length,
-            affectedUnits: parsedInput.affectedUnitIds.length,
+            before: existingExpense,
+            after: expense,
+            changes: {
+              amount: parsedInput.amount,
+              description: parsedInput.description,
+              date: parsedInput.date,
+              affectedPropertyIds: parsedInput.affectedPropertyIds,
+              affectedUnitIds: parsedInput.affectedUnitIds,
+            },
           },
           organizationId: ctx.organization?.organizationId || null,
           userId: ctx.organization?.userId || null,
@@ -91,7 +120,7 @@ export const editExpense = actionClient
         message: "Expense updated successfully.",
         payload: expense,
         logged: false,
-        pagination:false
+        pagination: false,
       };
     } catch (error) {
       console.error("Error editing expense:", error);

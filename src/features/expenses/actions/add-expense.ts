@@ -71,7 +71,7 @@ export const addExpense = actionClient
 
       after(() => {
         logActivity({
-          action: "Added new expense",
+          action: `Added expense (#${expense.id}) amount ${parsedInput.amount} description '${parsedInput.description}' affecting ${parsedInput.affectedPropertyIds.length} properties and ${parsedInput.affectedUnitIds.length} units`,
           status: "SUCCEEDED",
           entityType: "Expense",
           entityId: expense.id.toString(),

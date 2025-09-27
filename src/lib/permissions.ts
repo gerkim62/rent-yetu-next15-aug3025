@@ -6,6 +6,7 @@ import { createAccessControl } from "better-auth/plugins/access";
 const statement = {
   property: ["write", "read"],
   activity: ["read"],
+  expense: ["write", "read"],
 } as const;
 
 // how to accept sth like { activity: ["view"] }

@@ -1,22 +1,93 @@
-usage of as, any, operator!, is banned.
+<!-- IMPORTANT, IGNORING WILL THROW ERRORS -->
 
-each feature in the codebase is in a features/ folder
-each feature may have
-    compponents
-    schemas -zod schema, may export infered types
-    server - functions that run on the server. not server actions. these can only be called from server code, unlike actions which are called from client.. these are mostly for fetching data
-    actions - they are called from client components to update or create resources
-    search-params folder = responsive for loading and serializing search params using nuqs.
+🚨 STRICT CODING RULES — NON-NEGOTIABLE 🚨
+
+❌ as IS BANNED (unsafe casting)
+❌ any IS BANNED (type safety killer)
+❌ ! (non-null assertion) IS BANNED (dangerous assumptions)
+❌ // @ts-ignore IS BANNED (silencing the compiler = silencing safety)
+❌ // @ts-expect-error IS BANNED (lazy excuse for broken code)
+❌ Function TYPE IS BANNED (too vague — define proper signatures)
+❌ eval() IS BANNED (security risk, unnecessary)
+❌ MAGIC NUMBERS ARE BANNED (use well-named constants instead)
+
+⚠️ RULE: If you feel the urge to bypass the type system → you’re probably doing something wrong. Stop. Rethink. Refactor.
 
 
-there is a services folder for any service which is not a feature
-there is shared folder for shared features 
+# 🚨 CODEBASE STRUCTURE & RULES 🚨
 
-each action is created and called using the safe-action-client from /lib/safe-action
-server-functions are created using safe action but not called using it since only called from server
+## 📂 Project Structure
 
-safe-action is due to the need for validation using zod and auth middlewares
+* **`features/`** — each feature lives here
 
-always write code that obeys /eslint.config.mjs
+  * **`components/`** → React components for this feature
+  * **`schemas/`** → Zod schemas (+ inferred types when needed)
+  * **`server/`** → server-only functions (not actions)
 
-use shadcn components mostly when needed, not custom ones. do not use arbitrary tailwind, just shadcn color classnames instead
+    * 🔒 only callable from server code
+    * usually for fetching data
+  * **`actions/`** → safe client-callable actions
+
+    * update or create resources from client components
+  * **`search-params/`** → manages URL search params with `nuqs`
+
+* **`services/`** → for services that are **not tied to a specific feature**
+
+* **`shared/`** → reusable, shared features across the app
+
+---
+
+## ⚡ Actions vs Server Functions
+
+* ✅ **Actions**
+
+  * live in `features/<name>/actions`
+  * created + called using `safe-action-client` from `/lib/safe-action`
+  * called from **client**
+
+* ✅ **Server Functions**
+
+  * live in `features/<name>/server`
+  * created using safe action (for validation & auth)
+  * ❌ NOT called via `safe-action-client`
+  * only used in **server code**
+
+---
+
+## 🔒 Safe Action Rules
+
+* All **actions** and **server functions** must use **Zod validation**
+* Must pass through **auth middleware** when required
+* No bypassing validation or type safety
+
+---
+
+## 🎨 UI Rules
+
+* ✅ Prefer **ShadCN components** over custom ones
+* ✅ Use only **ShadCN color classnames**
+* ❌ No arbitrary Tailwind classes
+
+---
+
+## 📏 General Coding Rules
+
+* 🚫 **`as` is banned**
+* 🚫 **`any` is banned**
+* 🚫 **`!` (non-null assertion) is banned**
+* 🚫 **`@ts-ignore` / `@ts-expect-error` are banned**
+* 🚫 **Function** type is banned (define proper signatures)
+* 🚫 **Magic numbers** are banned (use named constants)
+* 🚫 **Eval** is banned
+* ✅ Always follow `/eslint.config.mjs`
+
+---
+
+⚠️ **Bottom Line:**
+Every line of code must be **type-safe, validated, consistent, and compliant**.
+
+# If you see a violation of these rules, call it out immediately.
+# No exceptions. No excuses.
+# Your vigilance keeps our codebase safe and robust!
+
+after changing code, run `pnpm lint for the changed files` to ensure compliance. and if it passes run lint for the whole codebase to ensure nothing else is broken. and if it passes, build the codebase to ensure nothing else is broken. and if it passes, git commit -m "your message" after git add . and then git push.

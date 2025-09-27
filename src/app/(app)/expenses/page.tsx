@@ -1,5 +1,3 @@
-"use client";
-
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -10,22 +8,6 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import { Input } from "@/components/ui/input";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import {
   Table,
   TableBody,
   TableCell,
@@ -33,214 +15,88 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import ExpensesFilters from "@/features/expenses/components/filters";
+import { UpsertExpenseModal } from "@/features/expenses/components/upsert";
+import { loadExpensesFiltersSearchParams } from "@/features/expenses/search-params/filters";
+import { getExpenses } from "@/features/expenses/server/get-expenses";
+import { formatCurrency } from "@/lib/format";
+import { StatCard, StatsGrid } from "@/shared/components";
+import { format } from "date-fns";
 import {
-  AlertCircle,
-  Building2,
-  Calendar,
   DollarSign,
-  Download,
-  Edit,
-  Eye,
-  Filter,
-  MoreHorizontal,
+  Pencil,
   Plus,
   Receipt,
-  Search,
-  Trash2,
   TrendingUp,
-  Upload,
+  User
 } from "lucide-react";
-import Link from "next/link";
-import { useState } from "react";
-import { StatsGrid, StatCard } from "@/shared/components";
 
-// Enhanced dummy data for expenses - replace with your actual data fetching logic
-const expenses = [
-  {
-    id: "exp_1",
-    description: "Plumbing repair - Unit 101",
-    category: "Maintenance",
-    property: "Greenwood Heights",
-    unit: "APT 101",
-    amount: 350.0,
-    date: "2024-08-25",
-    vendor: "ABC Plumbing Co.",
-    status: "paid",
-    receipt: "receipt_001.pdf",
-    paymentMethod: "Bank Transfer",
-    approvedBy: "John Manager",
-  },
-  {
-    id: "exp_2",
-    description: "Monthly utilities - Building",
-    category: "Utilities",
-    property: "Lakeside Manor",
-    unit: null,
-    amount: 1250.75,
-    date: "2024-08-20",
-    vendor: "City Electric & Water",
-    status: "paid",
-    receipt: "receipt_002.pdf",
-    paymentMethod: "Auto-Pay",
-    approvedBy: "System",
-  },
-  {
-    id: "exp_3",
-    description: "Property management software subscription",
-    category: "Software",
-    property: null,
-    unit: null,
-    amount: 99.99,
-    date: "2024-08-15",
-    vendor: "PropTech Solutions",
-    status: "paid",
-    receipt: "receipt_003.pdf",
-    paymentMethod: "Credit Card",
-    approvedBy: "John Manager",
-  },
-  {
-    id: "exp_4",
-    description: "HVAC maintenance contract",
-    category: "Maintenance",
-    property: "Downtown Lofts",
-    unit: null,
-    amount: 2500.0,
-    date: "2024-08-10",
-    vendor: "Cool Air HVAC",
-    status: "pending",
-    receipt: null,
-    paymentMethod: "Check",
-    approvedBy: "John Manager",
-  },
-  {
-    id: "exp_5",
-    description: "Carpet cleaning - Unit 2B",
-    category: "Cleaning",
-    property: "Lakeside Manor",
-    unit: "UNIT 2B",
-    amount: 180.0,
-    date: "2024-08-05",
-    vendor: "Fresh Clean Services",
-    status: "paid",
-    receipt: "receipt_005.pdf",
-    paymentMethod: "Credit Card",
-    approvedBy: "Jane Assistant",
-  },
-  {
-    id: "exp_6",
-    description: "Property insurance premium",
-    category: "Insurance",
-    property: "All Properties",
-    unit: null,
-    amount: 4500.0,
-    date: "2024-08-01",
-    vendor: "SafeGuard Insurance",
-    status: "paid",
-    receipt: "receipt_006.pdf",
-    paymentMethod: "Bank Transfer",
-    approvedBy: "John Manager",
-  },
-  {
-    id: "exp_7",
-    description: "Landscaping services",
-    category: "Maintenance",
-    property: "Sunset Plaza",
-    unit: null,
-    amount: 320.0,
-    date: "2024-07-30",
-    vendor: "Green Thumb Landscaping",
-    status: "paid",
-    receipt: "receipt_007.pdf",
-    paymentMethod: "Check",
-    approvedBy: "John Manager",
-  },
-  {
-    id: "exp_8",
-    description: "Emergency locksmith - Unit 205",
-    category: "Maintenance",
-    property: "Greenwood Heights",
-    unit: "APT 205",
-    amount: 120.0,
-    date: "2024-08-28",
-    vendor: "24/7 Locksmith",
-    status: "pending",
-    receipt: null,
-    paymentMethod: "Credit Card",
-    approvedBy: "Jane Assistant",
-  },
-];
+export const dynamic = "force-dynamic";
 
-// Status color mapping
-const getStatusColor = (status: string) => {
-  switch (status) {
-    case "paid":
-      return "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300";
-    case "pending":
-      return "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300";
-    case "overdue":
-      return "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300";
-    default:
-      return "bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-300";
+export default async function ExpensesPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[]>>;
+}) {
+  const awaitedSearchParams = await searchParams;
+  const filters = loadExpensesFiltersSearchParams(awaitedSearchParams);
+
+  const result = await getExpenses(filters);
+
+  if (!result?.data?.success || !result?.data?.payload) {
+    return (
+      <div className="flex-1 space-y-4">
+        <div className="flex flex-col items-center justify-between">
+          <div className="flex items-center justify-between gap-4 w-full">
+            <h1 className="text-3xl font-bold tracking-tight">Expenses</h1>
+            <div className="flex items-center gap-2">
+              <Button>
+                <Plus className="mr-2 h-4 w-4" />
+                Add Expense
+              </Button>
+            </div>
+          </div>
+          <p className="text-muted-foreground mt-1 w-full">
+            {result?.data?.success
+              ? "Manage your expenses"
+              : result?.data?.message || "Failed to load expenses"}
+          </p>
+        </div>
+        <Card>
+          <CardContent className="flex flex-col items-center justify-center py-8">
+            <Receipt className="mb-4 h-12 w-12 text-muted-foreground" />
+            <h3 className="mb-2 text-lg font-semibold">
+              {result?.data?.success
+                ? "No expenses found"
+                : "Error loading expenses"}
+            </h3>
+            <p className="text-muted-foreground">
+              {result?.data?.success
+                ? "Get started by adding your first expense."
+                : result?.data?.message || "Failed to load expenses"}
+            </p>
+          </CardContent>
+        </Card>
+      </div>
+    );
   }
-};
 
-// Category color mapping
-const getCategoryColor = (category: string) => {
-  switch (category) {
-    case "Maintenance":
-      return "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300";
-    case "Utilities":
-      return "bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-300";
-    case "Insurance":
-      return "bg-indigo-100 text-indigo-800 dark:bg-indigo-900 dark:text-indigo-300";
-    case "Software":
-      return "bg-cyan-100 text-cyan-800 dark:bg-cyan-900 dark:text-cyan-300";
-    case "Cleaning":
-      return "bg-pink-100 text-pink-800 dark:bg-pink-900 dark:text-pink-300";
-    default:
-      return "bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-300";
-  }
-};
+  const expenses = result.data.payload;
 
-export default function ExpensesPage() {
-  const [searchTerm, setSearchTerm] = useState("");
-  const [statusFilter, setStatusFilter] = useState("all");
-  const [categoryFilter, setCategoryFilter] = useState("all");
-
-  // Filter expenses based on search and filters
-  const filteredExpenses = expenses.filter((expense) => {
-    const matchesSearch =
-      expense.description.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      expense.vendor.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      (expense.property &&
-        expense.property.toLowerCase().includes(searchTerm.toLowerCase())) ||
-      (expense.unit &&
-        expense.unit.toLowerCase().includes(searchTerm.toLowerCase()));
-
-    const matchesStatus =
-      statusFilter === "all" || expense.status === statusFilter;
-    const matchesCategory =
-      categoryFilter === "all" || expense.category === categoryFilter;
-
-    return matchesSearch && matchesStatus && matchesCategory;
-  });
-
-  // Calculate summary statistics
-  const totalExpenses = expenses.reduce(
+  // Calculate stats
+  const totalExpenses = expenses.length;
+  const totalAmount = expenses.reduce(
     (sum, expense) => sum + expense.amount,
     0
   );
-  const paidExpenses = expenses
-    .filter((e) => e.status === "paid")
-    .reduce((sum, expense) => sum + expense.amount, 0);
-  const pendingExpenses = expenses
-    .filter((e) => e.status === "pending")
-    .reduce((sum, expense) => sum + expense.amount, 0);
-  const monthlyExpenses = expenses
+  const thisMonthAmount = expenses
     .filter((e) => {
       const expenseDate = new Date(e.date);
-      const currentMonth = new Date().getMonth();
-      return expenseDate.getMonth() === currentMonth;
+      const now = new Date();
+      return (
+        expenseDate.getMonth() === now.getMonth() &&
+        expenseDate.getFullYear() === now.getFullYear()
+      );
     })
     .reduce((sum, expense) => sum + expense.amount, 0);
 
@@ -250,16 +106,12 @@ export default function ExpensesPage() {
         <div className="flex items-center justify-between gap-4 w-full">
           <h1 className="text-3xl font-bold tracking-tight">Expenses</h1>
           <div className="flex items-center gap-2">
-            <Button asChild>
-              <Link href="/expenses">
+            <UpsertExpenseModal>
+              <Button>
                 <Plus className="mr-2 h-4 w-4" />
                 Add Expense
-              </Link>
-            </Button>
-            <Button variant="outline">
-              <Upload className="mr-2 h-4 w-4" />
-              Import
-            </Button>
+              </Button>
+            </UpsertExpenseModal>
           </div>
         </div>
         <p className="text-muted-foreground mt-1 w-full">
@@ -271,219 +123,112 @@ export default function ExpensesPage() {
       <StatsGrid>
         <StatCard
           title="Total Expenses"
-          value={`$${totalExpenses.toLocaleString()}`}
-          description="+12.1% from last month"
-          icon={DollarSign}
-        />
-        <StatCard
-          title="Paid This Month"
-          value={`$${paidExpenses.toLocaleString()}`}
-          description={`${
-            expenses.filter((e) => e.status === "paid").length
-          } transactions`}
+          value={totalExpenses.toString()}
+          description="All recorded expenses"
           icon={Receipt}
         />
         <StatCard
-          title="Pending Payments"
-          value={`$${pendingExpenses.toLocaleString()}`}
-          description={`${
-            expenses.filter((e) => e.status === "pending").length
-          } pending`}
-          icon={AlertCircle}
+          title="Total Amount"
+          value={formatCurrency(totalAmount, "Ksh")}
+          description="Sum of all expenses"
+          icon={DollarSign}
         />
         <StatCard
-          title="This Month"
-          value={`$${monthlyExpenses.toLocaleString()}`}
-          description="Current month total"
+          title={`${format(new Date(), "MMMM")} Amount`}
+          value={formatCurrency(thisMonthAmount, "Ksh")}
+          description="Expenses this month"
           icon={TrendingUp}
         />
       </StatsGrid>
 
       {/* Filters */}
+      <ExpensesFilters
+      orgMembers={[]}
+      />
+
+      {/* Expenses Table */}
       <Card>
         <CardHeader>
-          <CardTitle>Expense Management</CardTitle>
+          <CardTitle>Expense Records</CardTitle>
           <CardDescription>
             Track and manage all property-related expenses
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <div className="flex flex-col gap-4 md:flex-row md:items-center md:gap-4">
-            <div className="flex-1">
-              <div className="relative">
-                <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
-                <Input
-                  placeholder="Search expenses..."
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                  className="pl-8"
-                />
-              </div>
-            </div>
-            <div className="flex gap-2">
-              <Select value={statusFilter} onValueChange={setStatusFilter}>
-                <SelectTrigger className="w-[130px]">
-                  <Filter className="mr-2 h-4 w-4" />
-                  <SelectValue placeholder="Status" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">All Status</SelectItem>
-                  <SelectItem value="paid">Paid</SelectItem>
-                  <SelectItem value="pending">Pending</SelectItem>
-                  <SelectItem value="overdue">Overdue</SelectItem>
-                </SelectContent>
-              </Select>
-              <Select value={categoryFilter} onValueChange={setCategoryFilter}>
-                <SelectTrigger className="w-[140px]">
-                  <SelectValue placeholder="Category" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">All Categories</SelectItem>
-                  <SelectItem value="Maintenance">Maintenance</SelectItem>
-                  <SelectItem value="Utilities">Utilities</SelectItem>
-                  <SelectItem value="Insurance">Insurance</SelectItem>
-                  <SelectItem value="Software">Software</SelectItem>
-                  <SelectItem value="Cleaning">Cleaning</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* Expenses Table */}
-      <Card>
-        <CardContent>
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Description</TableHead>
-                <TableHead>Category</TableHead>
-                <TableHead>Property/Unit</TableHead>
-                <TableHead>Vendor</TableHead>
-                <TableHead>Amount</TableHead>
-                <TableHead>Date</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead className="text-right">Actions</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {filteredExpenses.map((expense) => (
-                <TableRow key={expense.id}>
-                  <TableCell className="font-medium">
-                    <div className="max-w-[200px]">
-                      <p className="font-semibold truncate">
-                        {expense.description}
-                      </p>
-                      <p className="text-sm text-muted-foreground">
-                        ID: {expense.id}
-                      </p>
-                    </div>
-                  </TableCell>
-                  <TableCell>
-                    <Badge
-                      variant="secondary"
-                      className={getCategoryColor(expense.category)}
-                    >
-                      {expense.category}
-                    </Badge>
-                  </TableCell>
-                  <TableCell>
-                    <div className="space-y-1">
-                      {expense.property && (
-                        <div className="flex items-center text-sm">
-                          <Building2 className="mr-1 h-3 w-3" />
-                          {expense.property}
-                        </div>
-                      )}
-                      {expense.unit && (
-                        <div className="flex items-center text-sm text-muted-foreground">
-                          <span className="mr-1">Unit:</span>
-                          {expense.unit}
-                        </div>
-                      )}
-                      {!expense.property && !expense.unit && (
-                        <span className="text-sm text-muted-foreground">
-                          General
-                        </span>
-                      )}
-                    </div>
-                  </TableCell>
-                  <TableCell>
-                    <div>
-                      <p className="font-medium">{expense.vendor}</p>
-                      <p className="text-sm text-muted-foreground">
-                        {expense.paymentMethod}
-                      </p>
-                    </div>
-                  </TableCell>
-                  <TableCell>
-                    <div className="font-mono font-semibold">
-                      ${expense.amount.toFixed(2)}
-                    </div>
-                  </TableCell>
-                  <TableCell>
-                    <div className="flex items-center">
-                      <Calendar className="mr-1 h-3 w-3" />
-                      {new Date(expense.date).toLocaleDateString()}
-                    </div>
-                  </TableCell>
-                  <TableCell>
-                    <Badge
-                      variant="secondary"
-                      className={getStatusColor(expense.status)}
-                    >
-                      {expense.status}
-                    </Badge>
-                  </TableCell>
-                  <TableCell className="text-right">
-                    <DropdownMenu>
-                      <DropdownMenuTrigger asChild>
-                        <Button variant="ghost" className="h-8 w-8 p-0">
-                          <span className="sr-only">Open menu</span>
-                          <MoreHorizontal className="h-4 w-4" />
-                        </Button>
-                      </DropdownMenuTrigger>
-                      <DropdownMenuContent align="end">
-                        <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                        <DropdownMenuItem asChild>
-                          <Link href={`/expenses`}>
-                            <Eye className="mr-2 h-4 w-4" />
-                            View Details
-                          </Link>
-                        </DropdownMenuItem>
-                        <DropdownMenuItem>
-                          <Edit className="mr-2 h-4 w-4" />
-                          Edit Expense
-                        </DropdownMenuItem>
-                        {expense.receipt && (
-                          <DropdownMenuItem>
-                            <Download className="mr-2 h-4 w-4" />
-                            Download Receipt
-                          </DropdownMenuItem>
-                        )}
-                        <DropdownMenuSeparator />
-                        <DropdownMenuItem className="text-red-600">
-                          <Trash2 className="mr-2 h-4 w-4" />
-                          Delete
-                        </DropdownMenuItem>
-                      </DropdownMenuContent>
-                    </DropdownMenu>
-                  </TableCell>
+          <div className="overflow-x-auto">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Description</TableHead>
+                  <TableHead>Amount</TableHead>
+                  <TableHead>Date</TableHead>
+                  <TableHead>Added By</TableHead>
+                  <TableHead>Affected Properties</TableHead>
+                  <TableHead className="text-right">Actions</TableHead>
                 </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-          {filteredExpenses.length === 0 && (
+              </TableHeader>
+              <TableBody>
+                {expenses.map((expense) => (
+                  <TableRow key={expense.id}>
+                    <TableCell className="font-medium">
+                      {expense.description || "No description"}
+                    </TableCell>
+                    <TableCell>
+                      {formatCurrency(expense.amount, "Ksh")}
+                    </TableCell>
+                    <TableCell>
+                      {format(new Date(expense.date), "PPP")}
+                    </TableCell>
+                    <TableCell>
+                      <div className="flex items-center gap-2">
+                        <User className="h-4 w-4" />
+                        {expense.addedBy.name || expense.addedBy.email}
+                      </div>
+                    </TableCell>
+                    <TableCell>
+                      {expense.affectedProperties.length > 0 ? (
+                        <div className="flex flex-wrap gap-1">
+                          {expense.affectedProperties.map((prop) => (
+                            <Badge key={prop.id} variant="secondary">
+                              {prop.name}
+                            </Badge>
+                          ))}
+                        </div>
+                      ) : (
+                        <span className="text-muted-foreground">None</span>
+                      )}
+                    </TableCell>
+                    <TableCell>
+                      {expense.affectedUnits.length > 0 ? (
+                        <div className="flex flex-wrap gap-1">
+                          {expense.affectedUnits.map((unit) => (
+                            <Badge key={unit.id} variant="outline">
+                              {unit.property.name} - {unit.name}
+                            </Badge>
+                          ))}
+                        </div>
+                      ) : (
+                        <span className="text-muted-foreground">None</span>
+                      )}
+                    </TableCell>
+                    <TableCell className="text-right">
+                      <UpsertExpenseModal expense={expense}>
+                        <Button variant="ghost" size="sm">
+                          <Pencil className="h-4 w-4" />
+                        </Button>
+                      </UpsertExpenseModal>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
+          {expenses.length === 0 && (
             <div className="flex flex-col items-center justify-center py-8">
               <Receipt className="mb-4 h-12 w-12 text-muted-foreground" />
               <h3 className="mb-2 text-lg font-semibold">No expenses found</h3>
               <p className="text-muted-foreground">
-                {searchTerm ||
-                statusFilter !== "all" ||
-                categoryFilter !== "all"
-                  ? "No expenses match your current filters."
-                  : "Get started by adding your first expense."}
+                No expenses match your current filters.
               </p>
             </div>
           )}

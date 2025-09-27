@@ -1,0 +1,256 @@
+"use client";
+
+import * as React from "react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { format } from "date-fns";
+import { z } from "zod";
+
+import {
+  Dialog,
+  DialogTrigger,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+import {
+  Form,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormControl,
+  FormMessage,
+} from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+import {
+  Popover,
+  PopoverTrigger,
+  PopoverContent,
+} from "@/components/ui/popover";
+import { Calendar } from "@/components/ui/calendar";
+import { CalendarIcon } from "lucide-react";
+import { cn } from "@/lib/utils";
+import MultipleSelector, { Option } from "@/components/ui/multiple-selector";
+import { addExpense } from "../actions/add-expense";
+import { addExpenseSchema } from "../schemas/add-expense";
+import { NumberInput } from "@/components/ui/number-input";
+import { isNumber } from "@/types/utils";
+
+// Fake search (replace with your real fetch)
+async function searchProperties({
+  query,
+}: {
+  query: string;
+}): Promise<Option[]> {
+  await new Promise((r) => setTimeout(r, 300));
+  // Option: { value: string, label: string }
+  return [
+    { value: "1", label: "Property One" },
+    { value: "2", label: "Property Two" },
+    { value: "3", label: "Another Property" },
+  ].filter((opt) => opt.label.toLowerCase().includes(query.toLowerCase()));
+}
+
+async function searchUnits({ query }: { query: string }): Promise<Option[]> {
+  await new Promise((r) => setTimeout(r, 300));
+  return [
+    { value: "10", label: "Unit A" },
+    { value: "11", label: "Unit B" },
+    { value: "12", label: "Unit C" },
+  ].filter((opt) => opt.label.toLowerCase().includes(query.toLowerCase()));
+}
+
+interface AddExpenseModalProps {
+  children: React.ReactNode;
+}
+
+export function AddExpenseModal({ children }: AddExpenseModalProps) {
+  const form = useForm({
+    resolver: zodResolver(addExpenseSchema),
+    defaultValues: {
+      amount: 0,
+      description: "",
+      date: undefined,
+      affectedPropertyIds: [],
+      affectedUnitIds: [],
+    },
+  });
+
+  async function onSubmit(values: z.infer<typeof addExpenseSchema>) {
+    console.log("Submit values:", values);
+    await addExpense(values);
+  }
+
+  return (
+    <Dialog>
+      <DialogTrigger asChild>{children}</DialogTrigger>
+      <DialogContent className="max-w-lg">
+        <DialogHeader>
+          <DialogTitle>Add Expense</DialogTitle>
+        </DialogHeader>
+
+        <Form {...form}>
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+            {/* Amount */}
+            <FormField
+              control={form.control}
+              name="amount"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Amount</FormLabel>
+                  <FormControl>
+                    <NumberInput
+                      step="0.01"
+                      {...field}
+                      value={isNumber(field.value) ? field.value : undefined}
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            {/* Description */}
+            <FormField
+              control={form.control}
+              name="description"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Description</FormLabel>
+                  <FormControl>
+                    <Input placeholder="Optional description" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            {/* Date */}
+            <FormField
+              control={form.control}
+              name="date"
+              render={({ field }) => (
+                <FormItem className="flex flex-col">
+                  <FormLabel>Date</FormLabel>
+                  <Popover>
+                    <PopoverTrigger asChild>
+                      <FormControl>
+                        <Button
+                          variant="outline"
+                          className={cn(
+                            "pl-3 text-left font-normal",
+                            !field.value && "text-muted-foreground"
+                          )}
+                        >
+                          {field.value
+                            ? format(field.value, "PPP")
+                            : "Pick a date"}
+                          <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
+                        </Button>
+                      </FormControl>
+                    </PopoverTrigger>
+                    <PopoverContent align="start" className="p-0">
+                      <Calendar
+                        mode="single"
+                        selected={field.value}
+                        onSelect={field.onChange}
+                        initialFocus
+                      />
+                    </PopoverContent>
+                  </Popover>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            {/* Affected Properties (MultipleSelector) */}
+            <FormField
+              control={form.control}
+              name="affectedPropertyIds"
+              render={({ field }) => {
+                // field.value is number[], but MultipleSelector works with Option[].
+                // We'll convert back and forth.
+                const currentOptions: Option[] = field.value.map((idNum) => ({
+                  value: String(idNum),
+                  label: String(idNum), // you might prefer to store also a label map so it shows nice names
+                }));
+
+                return (
+                  <FormItem>
+                    <FormLabel>Affected Properties</FormLabel>
+                    <FormControl>
+                      <MultipleSelector
+                        value={currentOptions}
+                        placeholder="Search properties…"
+                        delay={500} // debounce time
+                        onSearch={async (q) => {
+                          const opts = await searchProperties({ query: q });
+                          return opts;
+                        }}
+                        onChange={(opts) => {
+                          const ids = opts.map((opt) =>
+                            parseInt(opt.value, 10)
+                          );
+                          field.onChange(ids);
+                        }}
+                        loadingIndicator={<div>Loading...</div>}
+                        emptyIndicator={<div>No matches</div>}
+                        triggerSearchOnFocus={true}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                );
+              }}
+            />
+
+            {/* Affected Units (MultipleSelector) */}
+            <FormField
+              control={form.control}
+              name="affectedUnitIds"
+              render={({ field }) => {
+                const currentOptions: Option[] = field.value.map((idNum) => ({
+                  value: String(idNum),
+                  label: String(idNum),
+                }));
+
+                return (
+                  <FormItem>
+                    <FormLabel>Affected Units</FormLabel>
+                    <FormControl>
+                      <MultipleSelector
+                        value={currentOptions}
+                        placeholder="Search units…"
+                        delay={500}
+                        onSearch={async (q) => {
+                          const opts = await searchUnits({ query: q });
+                          return opts;
+                        }}
+                        onChange={(opts) => {
+                          const ids = opts.map((opt) =>
+                            parseInt(opt.value, 10)
+                          );
+                          field.onChange(ids);
+                        }}
+                        loadingIndicator={<div>Loading...</div>}
+                        emptyIndicator={<div>No matches</div>}
+                        triggerSearchOnFocus={true}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                );
+              }}
+            />
+
+            <DialogFooter>
+              <Button type="submit">Add Expense</Button>
+            </DialogFooter>
+          </form>
+        </Form>
+      </DialogContent>
+    </Dialog>
+  );
+}

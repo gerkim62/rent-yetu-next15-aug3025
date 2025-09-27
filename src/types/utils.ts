@@ -34,3 +34,7 @@ export function isNonEmptyArray<T>(
 ): arr is [T, ...T[]] {
   return Array.isArray(arr) && arr.length > 0;
 }
+
+export function isNumber(val: unknown): val is number {
+  return typeof val === "number" && !isNaN(val);
+}

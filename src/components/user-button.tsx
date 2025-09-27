@@ -3,30 +3,29 @@
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import {
-    DropdownMenu,
-    DropdownMenuContent,
-    DropdownMenuGroup,
-    DropdownMenuItem,
-    DropdownMenuLabel,
-    DropdownMenuSeparator,
-    DropdownMenuSub,
-    DropdownMenuSubContent,
-    DropdownMenuSubTrigger,
-    DropdownMenuTrigger,
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
+  DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useIsMobile } from "@/hooks/use-mobile";
 import { authClient } from "@/lib/auth-client";
 import {
-    ArrowRight,
-    Building2,
-    LogOut,
-    RefreshCw,
-    User
+  ArrowRight,
+  Building2,
+  LogOut,
+  RefreshCw,
+  User
 } from "lucide-react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useCallback, useMemo, useState } from "react";
-import { useIsMobile } from "@/hooks/use-mobile";
 import { toast } from "sonner";
 
 interface UserButtonProps {
@@ -50,7 +49,6 @@ export default function UserButton({ className }: UserButtonProps) {
   const [isSigningOut, setIsSigningOut] = useState(false);
   const [dropdownOpen, setDropdownOpen] = useState(false);
 
-  const { push } = useRouter();
   const isMobile = useIsMobile();
 
   const initials = useMemo(() => {
@@ -82,7 +80,7 @@ export default function UserButton({ className }: UserButtonProps) {
       setIsSigningOut(false);
       setDropdownOpen(false); // Close dropdown after sign out
     }
-  }, [push]);
+  }, []);
 
   const handleOpenChange = useCallback(
     (open: boolean) => {

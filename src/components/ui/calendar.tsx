@@ -304,44 +304,60 @@ function Nav({
   })()
 
   const handlePreviousClick = React.useCallback(() => {
-    if (!previousMonth) return
+    if (!previousMonth) return;
     if (navView === "years") {
       setDisplayYears((prev) => ({
         from: prev.from - (prev.to - prev.from + 1),
         to: prev.to - (prev.to - prev.from + 1),
-      }))
+      }));
       onPrevClick?.(
         new Date(
           displayYears.from - (displayYears.to - displayYears.from),
           0,
           1
         )
-      )
-      return
+      );
+      return;
     }
-    goToMonth(previousMonth)
-    onPrevClick?.(previousMonth)
-  }, [previousMonth, goToMonth])
+    goToMonth(previousMonth);
+    onPrevClick?.(previousMonth);
+  }, [
+    previousMonth,
+    goToMonth,
+    displayYears.from,
+    displayYears.to,
+    navView,
+    onPrevClick,
+    setDisplayYears,
+  ]);
 
   const handleNextClick = React.useCallback(() => {
-    if (!nextMonth) return
+    if (!nextMonth) return;
     if (navView === "years") {
       setDisplayYears((prev) => ({
         from: prev.from + (prev.to - prev.from + 1),
         to: prev.to + (prev.to - prev.from + 1),
-      }))
+      }));
       onNextClick?.(
         new Date(
           displayYears.from + (displayYears.to - displayYears.from),
           0,
           1
         )
-      )
-      return
+      );
+      return;
     }
-    goToMonth(nextMonth)
-    onNextClick?.(nextMonth)
-  }, [goToMonth, nextMonth])
+    goToMonth(nextMonth);
+    onNextClick?.(nextMonth);
+  }, [
+    goToMonth,
+    nextMonth,
+    displayYears.from,
+    displayYears.to,
+    navView,
+    onNextClick,
+    setDisplayYears,
+  ]);
   return (
     <nav className={cn("flex items-center", className)}>
       <Button

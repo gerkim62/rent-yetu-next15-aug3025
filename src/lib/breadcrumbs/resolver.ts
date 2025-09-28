@@ -49,7 +49,6 @@ async function resolveBreadcrumbs(
 
         return {
           label,
-          // @ts-expect-error since we have constructed the Route dynamically, it will be typed as string but we know it's a Route
           path: finalPath,
         };
       })();

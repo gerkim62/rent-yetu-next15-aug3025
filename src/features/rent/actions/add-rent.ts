@@ -1,16 +1,15 @@
 "use server";
 
+import { prisma } from "@/lib/prisma";
 import actionClient from "@/lib/safe-action";
 import { authorize } from "@/lib/safe-action/middlewares";
-import { prisma } from "@/lib/prisma";
-import { after } from "next/server";
-import { logActivity } from "@/shared/server/logging";
 import { purgeCache } from "@/services/caching/utils";
-import { addRentSchema } from "../schemas/rent";
+import { logActivity } from "@/shared/server/logging";
 import {
-  getActiveRentWhereClause,
-  getConflictingRentWhereClause,
+  getConflictingRentWhereClause
 } from "@/shared/utils/db";
+import { after } from "next/server";
+import { addRentSchema } from "../schemas/rent";
 
 export const addRent = actionClient
   .use(
@@ -104,7 +103,9 @@ export const addRent = actionClient
       await tx.rent.updateMany({
         where: {
           unitId,
-          ...getActiveRentWhereClause(),
+          // does not already have an end date
+            // NOTE: Do not use ...getActiveRentWhereClause() since we want to close only rents that are not closed yet, not necessarily active today
+          validUntil: null,
         },
         data: { validUntil: previousEndDate },
       });

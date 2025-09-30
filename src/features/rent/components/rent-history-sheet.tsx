@@ -174,7 +174,7 @@ export function RentHistorySheet({ children, unit }: RentHistorySheetProps) {
                         <TableCell>{formatDate(rent.validFrom)}</TableCell>
                         <TableCell>
                           {rent.validUntil === null
-                            ? "Ongoing"
+                            ? "Unspecifed"
                             : formatDate(rent.validUntil)}
                         </TableCell>
                         <TableCell className="text-muted-foreground">

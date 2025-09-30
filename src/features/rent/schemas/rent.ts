@@ -10,7 +10,7 @@ const EffectiveDateSchema = z.coerce
       return date.getDate() === 1 && date > now;
     },
     {
-      message: "Must be the 1st of a future month",
+      message: "Must be date 1 of a future month",
     }
   );
 
@@ -19,7 +19,7 @@ const EffectiveDateSchema = z.coerce
    error: "Amount is required and must be a number",
   })
   .positive({
-    error: "Invalid. Amount must be more than zero",
+    error: "Amount must be more than zero",
   });
 
 export const addRentSchema = z.object({

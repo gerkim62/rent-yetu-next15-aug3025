@@ -22,6 +22,7 @@ import { toast } from "sonner";
 import { editRent } from "../actions/edit-rent";
 import { editRentSchema} from "../schemas/rent";
 import { Rent } from "@prisma/client";
+import { formatDate } from "@/lib/format";
 
 type InputType = z.input<typeof editRentSchema>;
 
@@ -55,15 +56,6 @@ export function EditRentModal({ children, rent }: EditRentModalProps) {
 
   const onSubmit = (values: InputType) => execute(values);
 
-  const formatDate = (date: Date | null) => {
-    if (!date) return "Ongoing";
-    return new Date(date).toLocaleDateString("en-US", {
-      year: "numeric",
-      month: "short",
-      day: "numeric",
-    });
-  };
-
   return (
     <Dialog open={open} onOpenChange={(v) => !isPending && setOpen(v)}>
       <DialogTrigger asChild>{children}</DialogTrigger>
@@ -83,13 +75,19 @@ export function EditRentModal({ children, rent }: EditRentModalProps) {
           </Alert>
 
           <div className="space-y-2">
-            <Label>Effective From (Immutable)</Label>
+            <Label>Effective From</Label>
             <Input type="text" value={formatDate(rent.validFrom)} disabled />
           </div>
 
           <div className="space-y-2">
-            <Label>Effective Until (Immutable)</Label>
-            <Input type="text" value={formatDate(rent.validUntil)} disabled />
+            <Label>Effective Until</Label>
+            <Input
+              type="text"
+              value={
+                rent.validUntil ? formatDate(rent.validUntil) : "Unspecified"
+              }
+              disabled
+            />
           </div>
 
           <div className="space-y-2">

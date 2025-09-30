@@ -86,12 +86,12 @@ export function AddRentModal({ children, unit }: AddRentModalProps) {
             <AlertCircle className="h-4 w-4" />
             <AlertDescription className="tex-sm">
               Previous months' rent amounts will remain unchanged for historical
-              records, and the new amount will apply starting from the effective
-              date.
+              records, and the new amount will apply starting from the
+              effective date.
             </AlertDescription>
           </Alert>
 
-          <Card className="bg-muted">
+          <Card className="bg-muted py-3">
             <CardContent className="">
               <p className="text-sm font-medium mb-2">Current Active Rent</p>
               <div className="flex items-center justify-between">
@@ -105,41 +105,42 @@ export function AddRentModal({ children, unit }: AddRentModalProps) {
             </CardContent>
           </Card>
 
-          <div className="space-y-2">
-            <Label>New Rent Amount</Label>
-            <Input
-              type="number"
-              step="0.01"
-              {...form.register("amount")}
-              placeholder="0.00"
-              disabled={isPending}
-            />
-            {form.formState.errors.amount && (
-              <p className="text-sm text-destructive">
-                {form.formState.errors.amount.message}
-              </p>
-            )}
-          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <div className="space-y-1.5">
+              <Label>New Rent Amount</Label>
+              <Input
+                type="number"
+                step="0.01"
+                {...form.register("amount")}
+                placeholder="0.00"
+                disabled={isPending}
+              />
+              {form.formState.errors.amount && (
+                <p className="text-sm text-destructive">
+                  {form.formState.errors.amount.message}
+                </p>
+              )}
+            </div>
 
-          <div className="space-y-2">
-            <Label>Effective Date</Label>
-            <DatePicker
-              date={isDate(effectiveDate) ? effectiveDate : undefined}
-              onDateChange={(date) => form.setValue("effectiveDate", date,{
-                shouldValidate: true,
+            <div className="space-y-1.5">
+              <Label>Effective Date</Label>
+              <DatePicker
+                date={isDate(effectiveDate) ? effectiveDate : undefined}
+                onDateChange={(date) =>
+                  form.setValue("effectiveDate", date, {
+                    shouldValidate: true,
+                  })
+                }
+                disabled={isPending}
+                placeholder="Pick a date"
+              />
 
-              })}
-              disabled={isPending}
-              placeholder="Pick a date"
-            />
-            <p className="text-sm text-muted-foreground">
-              The date when this new rent amount becomes effective
-            </p>
-            {form.formState.errors.effectiveDate && (
-              <p className="text-sm text-destructive">
-                {form.formState.errors.effectiveDate.message}
-              </p>
-            )}
+              {form.formState.errors.effectiveDate && (
+                <p className="text-sm text-destructive">
+                  {form.formState.errors.effectiveDate.message}
+                </p>
+              )}
+            </div>
           </div>
 
           <DialogFooter>

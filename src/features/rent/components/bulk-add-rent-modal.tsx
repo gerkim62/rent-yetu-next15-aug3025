@@ -15,8 +15,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { formatCurrency } from "@/lib/format";
-import { zodResolver } from "@hookform/resolvers/zod";
+import { DatePicker } from "@/components/date-picker";
 import { AlertCircle, Loader2, Plus } from "lucide-react";
 import { useAction } from "next-safe-action/hooks";
 import * as React from "react";
@@ -26,6 +25,9 @@ import { z } from "zod";
 import { bulkAddRent } from "../actions/bulk-add-rent";
 import { getUnitsForProperty } from "../actions/get-units-for-property";
 import { bulkAddRentSchema } from "../schemas/rent";
+import { formatCurrency } from "@/lib/format";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { isDate } from "date-fns";
 
 type InputType = z.input<typeof bulkAddRentSchema>;
 
@@ -56,6 +58,8 @@ export function BulkAddRentModal({
       effectiveDate: "",
     },
   });
+
+  const effectiveDate = form.watch("effectiveDate");
 
   React.useEffect(() => {
     if (open) {
@@ -231,13 +235,18 @@ export function BulkAddRentModal({
 
             <div className="space-y-1.5">
               <Label>Effective Date</Label>
-              <Input
-                type="date"
-                {...form.register("effectiveDate")}
+              <DatePicker
+                date={isDate(effectiveDate) ? effectiveDate : undefined}
+                onDateChange={(date) =>
+                  form.setValue("effectiveDate", date, {
+                    shouldValidate: true,
+                  })
+                }
                 disabled={isPending}
+                placeholder="Pick a date"
               />
               {form.formState.errors.effectiveDate && (
-                <p className="text-xs text-red-600">
+                <p className="text-xs text-destructive">
                   {form.formState.errors.effectiveDate.message}
                 </p>
               )}

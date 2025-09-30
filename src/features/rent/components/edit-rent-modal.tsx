@@ -69,15 +69,16 @@ export function EditRentModal({ children, rent }: EditRentModalProps) {
       <DialogTrigger asChild>{children}</DialogTrigger>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Edit Rent Amount</DialogTitle>
+          <DialogTitle>Adjust Historical Rent</DialogTitle>
         </DialogHeader>
 
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
           <Alert variant="destructive">
             <AlertCircle className="h-4 w-4" />
             <AlertDescription>
-              Modifying rent amounts can affect reporting. Only the amount can
-              be changed; dates remain immutable.
+              This will modify the rent amount for the historical period shown
+              above, affecting past reporting and records. Future rent amounts
+              will not be changed by this adjustment.
             </AlertDescription>
           </Alert>
 

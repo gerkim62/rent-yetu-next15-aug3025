@@ -73,7 +73,7 @@ export function AddRentModal({ children, unit }: AddRentModalProps) {
       <DialogTrigger asChild>{children}</DialogTrigger>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Add New Rent</DialogTitle>
+          <DialogTitle>Schedule Rent Change</DialogTitle>
           <DialogDescription>{unit.name}</DialogDescription>
         </DialogHeader>
 
@@ -81,8 +81,9 @@ export function AddRentModal({ children, unit }: AddRentModalProps) {
           <Alert>
             <AlertCircle className="h-4 w-4" />
             <AlertDescription className="tex-sm">
-              Existing rent will automatically end on the effective date you
-              specify, and the new rent will begin.
+              This will schedule a rent change for this unit. Previous months'
+              rent amounts will remain unchanged for historical records, and the
+              new amount will apply starting from the effective date.
             </AlertDescription>
           </Alert>
 
@@ -148,7 +149,7 @@ export function AddRentModal({ children, unit }: AddRentModalProps) {
               ) : (
                 <Plus className="w-4 h-4 mr-2" />
               )}
-              Add Rent
+              Schedule Change
             </Button>
           </DialogFooter>
         </form>

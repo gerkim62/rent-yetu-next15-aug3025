@@ -94,3 +94,5 @@ after changing code, run `pnpm lint for the changed files` to ensure compliance.
 
 
 before writing any code, you must briefly acknowledge the rules above
+
+it is not possible to import anything in /server and with "import server-only" in a client component "one with "use client" " at the top. this will throw errors

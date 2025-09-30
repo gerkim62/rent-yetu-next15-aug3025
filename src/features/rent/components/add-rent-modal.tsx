@@ -1,0 +1,158 @@
+"use client";
+
+import * as React from "react";
+import { useForm } from "react-hook-form";
+import { z } from "zod";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useAction } from "next-safe-action/hooks";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Card, CardContent } from "@/components/ui/card";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import { AlertCircle, Loader2, Plus } from "lucide-react";
+import { toast } from "sonner";
+import { addRent } from "../actions/add-rent";
+import { addRentSchema } from "../schemas/rent";
+import { formatCurrency, formatDate } from "@/lib/format";
+import { Rent } from "@prisma/client";
+
+type UnitWithProperty = {
+  id: number;
+  name: string;
+  property: { id: number; name: string };
+};
+
+type UnitWithPropertyAndCurrentRent = UnitWithProperty & {
+  currentRent: Pick<Rent, "amount" | "id" | "validFrom">;
+};
+
+type InputType = z.infer<typeof addRentSchema>;
+
+interface AddRentModalProps {
+  children: React.ReactNode;
+  unit: UnitWithPropertyAndCurrentRent;
+}
+
+export function AddRentModal({ children, unit }: AddRentModalProps) {
+  const [open, setOpen] = React.useState(false);
+  const form = useForm<InputType>({
+    resolver: zodResolver(addRentSchema),
+    defaultValues: {
+      unitId: unit.id,
+    },
+  });
+
+  const { execute, isPending } = useAction(addRent, {
+    onSuccess: ({ data }) => {
+      if (data?.success) {
+        toast.success("Rent added successfully");
+        form.reset();
+        setOpen(false);
+      } else {
+        toast.error(data?.message || "Failed to add rent");
+      }
+    },
+    onError: ({ error }) =>
+      toast.error(error.serverError || "Unexpected error"),
+  });
+
+  const onSubmit = (values: InputType) => execute(values);
+
+  return (
+    <Dialog open={open} onOpenChange={(v) => !isPending && setOpen(v)}>
+      <DialogTrigger asChild>{children}</DialogTrigger>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>Add New Rent</DialogTitle>
+          <DialogDescription>{unit.name}</DialogDescription>
+        </DialogHeader>
+
+        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+          <Alert>
+            <AlertCircle className="h-4 w-4" />
+            <AlertDescription className="tex-sm">
+              Existing rent will automatically end on the effective date you
+              specify, and the new rent will begin.
+            </AlertDescription>
+          </Alert>
+
+          <Card className="bg-muted">
+            <CardContent className="">
+              <p className="text-sm font-medium mb-2">Current Active Rent</p>
+              <div className="flex items-center justify-between">
+                <span className="text-lg font-bold">
+                  {formatCurrency(unit.currentRent.amount, "Ksh")}
+                </span>
+                <span className="text-sm text-muted-foreground">
+                  Since {formatDate(unit.currentRent.validFrom)}
+                </span>
+              </div>
+            </CardContent>
+          </Card>
+
+          <div className="space-y-2">
+            <Label>New Rent Amount</Label>
+            <Input
+              type="number"
+              step="0.01"
+              {...form.register("amount")}
+              placeholder="0.00"
+              disabled={isPending}
+            />
+            {form.formState.errors.amount && (
+              <p className="text-sm text-destructive">
+                {form.formState.errors.amount.message}
+              </p>
+            )}
+          </div>
+
+          <div className="space-y-2">
+            <Label>Effective Date</Label>
+            <Input
+              type="date"
+              {...form.register("effectiveDate")}
+              disabled={isPending}
+            />
+            <p className="text-sm text-muted-foreground">
+              The date when this new rent amount becomes effective
+            </p>
+            {form.formState.errors.effectiveDate && (
+              <p className="text-sm text-red-600">
+                {form.formState.errors.effectiveDate.message}
+              </p>
+            )}
+          </div>
+
+          <DialogFooter>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setOpen(false)}
+              disabled={isPending}
+            >
+              Cancel
+            </Button>
+            <Button type="submit" disabled={isPending}>
+              {isPending ? (
+                <Loader2 className="w-4 h-4 mr-2 animate animate-spin" />
+              ) : (
+                <Plus className="w-4 h-4 mr-2" />
+              )}
+              Add Rent
+            </Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+}

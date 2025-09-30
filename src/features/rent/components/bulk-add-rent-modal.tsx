@@ -20,7 +20,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { AlertCircle, Plus } from "lucide-react";
+import { AlertCircle, Plus, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { bulkAddRent } from "../actions/bulk-add-rent";
 import { bulkAddRentSchema } from "../schemas/rent";
@@ -49,6 +49,7 @@ export function BulkAddRentModal({
   const [open, setOpen] = React.useState(false);
   const [units, setUnits] = React.useState<UnitWithProperty[]>([]);
   const [selectedUnits, setSelectedUnits] = React.useState<number[]>([]);
+  const [isLoadingUnits, setIsLoadingUnits] = React.useState(false);
   const form = useForm<InputType>({
     resolver: zodResolver(bulkAddRentSchema),
     defaultValues: {
@@ -59,11 +60,16 @@ export function BulkAddRentModal({
 
   React.useEffect(() => {
     if (open) {
-      getUnitsForProperty({ propertyId }).then((result) => {
-        if (result.data?.success) {
-          setUnits(result.data.payload);
-        }
-      });
+      setIsLoadingUnits(true);
+      getUnitsForProperty({ propertyId })
+        .then((result) => {
+          if (result.data?.success) {
+            setUnits(result.data.payload);
+          }
+        })
+        .finally(() => {
+          setIsLoadingUnits(false);
+        });
     } else {
       setUnits([]);
       setSelectedUnits([]);
@@ -126,6 +132,7 @@ export function BulkAddRentModal({
                 size="sm"
                 onClick={toggleAllUnits}
                 className="h-auto py-0"
+                disabled={isLoadingUnits || units.length === 0}
               >
                 {selectedUnits.length === units.length
                   ? "Deselect All"
@@ -141,44 +148,57 @@ export function BulkAddRentModal({
                 }
               >
                 <div className="p-3 space-y-1.5">
-                  {units.map((unit) => {
-                    const isSelected = selectedUnits.includes(unit.id);
-                    return (
-                      <div
-                        key={unit.id}
-                        className={`flex items-center gap-3 p-2.5 rounded-md border transition-colors ${
-                          isSelected
-                            ? "bg-accent border-accent-foreground/20"
-                            : "border-border"
-                        }`}
-                      >
-                        <Checkbox
-                          checked={isSelected}
-                          onCheckedChange={() => toggleUnitSelection(unit.id)}
-                          disabled={isPending}
-                        />
-                        <div className="flex-1 min-w-0">
-                          <div className="flex items-baseline gap-2">
-                            <span className="font-medium">{unit.name}</span>
-                            {unit.property && (
-                              <span className="text-xs text-muted-foreground truncate">
-                                {unit.property.name}
-                              </span>
-                            )}
-                          </div>
-                          <div className="text-xs text-muted-foreground mt-0.5">
-                            Current:{" "}
-                            {unit.rentHistory.length > 0
-                              ? formatCurrency(
-                                  unit.rentHistory[0]?.amount || 0,
-                                  "Ksh"
-                                )
-                              : "N/A"}
+                  {isLoadingUnits ? (
+                    <div className="flex items-center justify-center py-8">
+                      <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+                      <span className="ml-2 text-sm text-muted-foreground">
+                        Loading units...
+                      </span>
+                    </div>
+                  ) : units.length === 0 ? (
+                    <div className="text-center py-8 text-sm text-muted-foreground">
+                      No units found for this property
+                    </div>
+                  ) : (
+                    units.map((unit) => {
+                      const isSelected = selectedUnits.includes(unit.id);
+                      return (
+                        <div
+                          key={unit.id}
+                          className={`flex items-center gap-3 p-2.5 rounded-md border transition-colors ${
+                            isSelected
+                              ? "bg-accent border-accent-foreground/20"
+                              : "border-border"
+                          }`}
+                        >
+                          <Checkbox
+                            checked={isSelected}
+                            onCheckedChange={() => toggleUnitSelection(unit.id)}
+                            disabled={isPending}
+                          />
+                          <div className="flex-1 min-w-0">
+                            <div className="flex items-baseline gap-2">
+                              <span className="font-medium">{unit.name}</span>
+                              {unit.property && (
+                                <span className="text-xs text-muted-foreground truncate">
+                                  {unit.property.name}
+                                </span>
+                              )}
+                            </div>
+                            <div className="text-xs text-muted-foreground mt-0.5">
+                              Current:{" "}
+                              {unit.rentHistory.length > 0
+                                ? formatCurrency(
+                                    unit.rentHistory[0]?.amount || 0,
+                                    "Ksh"
+                                  )
+                                : "N/A"}
+                            </div>
                           </div>
                         </div>
-                      </div>
-                    );
-                  })}
+                      );
+                    })
+                  )}
                 </div>
               </ScrollArea>
             </div>

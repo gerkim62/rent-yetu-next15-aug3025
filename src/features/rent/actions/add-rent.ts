@@ -7,7 +7,10 @@ import { after } from "next/server";
 import { logActivity } from "@/shared/server/logging";
 import { purgeCache } from "@/services/caching/utils";
 import { addRentSchema } from "../schemas/rent";
-import { getActiveRentWhereClause } from "@/shared/utils/db";
+import {
+  getActiveRentWhereClause,
+  getConflictingRentWhereClause,
+} from "@/shared/utils/db";
 
 export const addRent = actionClient
   .use(
@@ -42,7 +45,7 @@ export const addRent = actionClient
     const conflictingRent = await prisma.rent.findFirst({
       where: {
         unitId,
-        validFrom: effectiveDateObj,
+        ...getConflictingRentWhereClause(effectiveDateObj),
       },
     });
     if (conflictingRent) {

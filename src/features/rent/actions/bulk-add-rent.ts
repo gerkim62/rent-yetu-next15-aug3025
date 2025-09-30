@@ -1,13 +1,14 @@
 "use server";
 
+import { prisma } from "@/lib/prisma";
 import actionClient from "@/lib/safe-action";
 import { authorize } from "@/lib/safe-action/middlewares";
-import { prisma } from "@/lib/prisma";
-import { after } from "next/server";
-import { logActivity } from "@/shared/server/logging";
 import { purgeCache } from "@/services/caching/utils";
+import { logActivity } from "@/shared/server/logging";
+import { subDays } from "date-fns";
+import { after } from "next/server";
 import { bulkAddRentSchema } from "../schemas/rent";
-import { getActiveRentWhereClause } from "@/shared/utils/db";
+import { getConflictingRentWhereClause } from "@/shared/utils/db";
 
 export const bulkAddRent = actionClient
   .use(
@@ -66,12 +67,49 @@ export const bulkAddRent = actionClient
       } as const;
     }
 
+    // check if any of the units have a conflicting rent for the effective date
+    const effectiveDateObj = new Date(effectiveDate);
+    const conflictingRents = await prisma.rent.count({
+      where: {
+        unitId: { in: unitIds },
+        ...getConflictingRentWhereClause(effectiveDateObj),
+      },
+    });
+    if (conflictingRents > 0) {
+      after(async () => {
+        await logActivity({
+          action: `Tried to bulk add rent but conflicting rents exist for units ${unitIds.join(", ")} on ${effectiveDateObj.toISOString().split("T")[0]}`,
+          status: "FAILED",
+          entityType: "Rent",
+          metadata: {
+            unitIds,
+            effectiveDate,
+          },
+          organizationId: ctx.organization?.organizationId || null,
+          userId: ctx.organization?.userId || null,
+        });
+      });
+      return {
+        success: false,
+        message:
+          "A rent already exists for one or more selected units starting on the specified effective date",
+        logged: true,
+      } as const;
+    }
+
+    // previous day in date-fns
+    const previousDay = subDays(new Date(effectiveDate), 1);
     // Use transaction to update previous rents and create new ones
     const result = await prisma.$transaction(async (tx) => {
       // End previous active rents for these units
       await tx.rent.updateMany({
-        where: { unitId: { in: unitIds }, ...getActiveRentWhereClause() },
-        data: { validUntil: new Date(effectiveDate) },
+        where: {
+          unitId: { in: unitIds },
+
+          // NOTE: Do not use ...getActiveRentWhereClause() since we want to close only rents that are not closed yet, not necessarily active today
+          validUntil: null,
+        },
+        data: { validUntil: previousDay },
       });
 
       // Create new rents
@@ -82,6 +120,8 @@ export const bulkAddRent = actionClient
           validFrom: new Date(effectiveDate),
         })),
       });
+
+      console.log("New rents created:", newRents);
 
       return newRents;
     });

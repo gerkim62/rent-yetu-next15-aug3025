@@ -26,6 +26,7 @@ import { getUnitRentHistory } from "../actions/get-unit-rent-history";
 import { EditRentModal } from "./edit-rent-modal";
 import { formatCurrency, formatDate } from "@/lib/format";
 import { Rent } from "@prisma/client";
+import { endOfDay, isAfter, isBefore, startOfDay } from "date-fns";
 
 type UnitWithProperty = {
   id: number;
@@ -131,8 +132,21 @@ export function RentHistorySheet({ children, unit }: RentHistorySheetProps) {
                   </TableRow>
                 ) : (
                   paginatedRents.map((rent) => {
-                    const isFuture = new Date(rent.validFrom) > new Date();
-                    const isExpired = rent.validUntil  && new Date(rent.validUntil) < new Date();
+                    const now = new Date();
+
+                    // Normalize now to within the day if you want day-level precision
+                    const todayStart = startOfDay(now);
+                    const todayEnd = endOfDay(now);
+
+                    const validFrom = new Date(rent.validFrom);
+                    const validUntil = rent.validUntil
+                      ? new Date(rent.validUntil)
+                      : null;
+
+                    const isFuture = isAfter(validFrom, todayEnd); // starts after today
+                    const isExpired = validUntil
+                      ? isBefore(validUntil, todayStart)
+                      : false; // ended before today
                     const isActive = !isFuture && !isExpired;
 
                     return (
@@ -152,8 +166,8 @@ export function RentHistorySheet({ children, unit }: RentHistorySheetProps) {
                             </Badge>
                           )}
                           {!isActive && !isFuture && (
-                            <span className="text-muted-foreground text-sm">
-                              Expired
+                            <span className="text-muted-foreground text-sm bg-muted px-2 py-1 rounded">
+                              Past
                             </span>
                           )}
                         </TableCell>
@@ -184,8 +198,8 @@ export function RentHistorySheet({ children, unit }: RentHistorySheetProps) {
           {!isPending && rents.length > 0 && (
             <div className="flex items-center justify-between mt-4 px-2">
               <div className="text-sm text-muted-foreground">
-                Showing {startIndex + 1} to {Math.min(endIndex, rents.length)} of{" "}
-                {rents.length} entries
+                Showing {startIndex + 1} to {Math.min(endIndex, rents.length)}{" "}
+                of {rents.length} entries
               </div>
               <div className="flex items-center gap-2">
                 <Button

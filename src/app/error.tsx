@@ -5,7 +5,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { BackOrHomeBtnSkeleton } from "@/shared/components/back-or-home-btn";
 import { AlertTriangle } from "lucide-react";
 import dynamic from "next/dynamic";
-import { useEffect } from "react";
+import { useRouter } from 'nextjs-toploader/app';
+import { startTransition } from "react";
 
 const BackOrHomeBtn = dynamic(
   () => import("@/shared/components/back-or-home-btn"),
@@ -23,10 +24,17 @@ interface ErrorPageProps {
 }
 
 export default function ErrorPage({ error, reset }: ErrorPageProps) {
-  useEffect(() => {
-    // Log the error to an error reporting service
-    console.error('Application error:', error);
-  }, [error]);
+
+    const router = useRouter();
+    function handleReset()
+    {
+        startTransition(() =>
+        {
+            // calling order does not matter
+            reset();
+            router.refresh();
+        });
+    }
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-background">
@@ -55,9 +63,9 @@ export default function ErrorPage({ error, reset }: ErrorPageProps) {
               </pre>
             </details>
           )}
-          <div className="flex flex-col sm:flex-row gap-2">
+          <div className="flex flex-col sm:flex-row gap-2 space-y-2 sm:space-y-0">
             <Button 
-              onClick={reset}
+              onClick={handleReset}
               variant="outline" 
               className="flex-1"
             >

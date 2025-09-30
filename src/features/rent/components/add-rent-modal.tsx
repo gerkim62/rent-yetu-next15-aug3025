@@ -23,8 +23,10 @@ import { AlertCircle, Loader2, Plus } from "lucide-react";
 import { toast } from "sonner";
 import { addRent } from "../actions/add-rent";
 import { addRentSchema } from "../schemas/rent";
-import { formatCurrency, formatDate } from "@/lib/format";
+import { DatePicker } from "@/components/date-picker";
 import { Rent } from "@prisma/client";
+import { formatCurrency, formatDate } from "@/lib/format";
+import { isDate } from "date-fns";
 
 type UnitWithProperty = {
   id: number;
@@ -51,6 +53,8 @@ export function AddRentModal({ children, unit }: AddRentModalProps) {
       unitId: unit.id,
     },
   });
+
+  const effectiveDate = form.watch("effectiveDate");
 
   const { execute, isPending } = useAction(addRent, {
     onSuccess: ({ data }) => {
@@ -81,9 +85,9 @@ export function AddRentModal({ children, unit }: AddRentModalProps) {
           <Alert>
             <AlertCircle className="h-4 w-4" />
             <AlertDescription className="tex-sm">
-              Previous months'
-              rent amounts will remain unchanged for historical records, and the
-              new amount will apply starting from the effective date.
+              Previous months' rent amounts will remain unchanged for historical
+              records, and the new amount will apply starting from the effective
+              date.
             </AlertDescription>
           </Alert>
 
@@ -119,16 +123,20 @@ export function AddRentModal({ children, unit }: AddRentModalProps) {
 
           <div className="space-y-2">
             <Label>Effective Date</Label>
-            <Input
-              type="date"
-              {...form.register("effectiveDate")}
+            <DatePicker
+              date={isDate(effectiveDate) ? effectiveDate : undefined}
+              onDateChange={(date) => form.setValue("effectiveDate", date,{
+                shouldValidate: true,
+
+              })}
               disabled={isPending}
+              placeholder="Pick a date"
             />
             <p className="text-sm text-muted-foreground">
               The date when this new rent amount becomes effective
             </p>
             {form.formState.errors.effectiveDate && (
-              <p className="text-sm text-red-600">
+              <p className="text-sm text-destructive">
                 {form.formState.errors.effectiveDate.message}
               </p>
             )}

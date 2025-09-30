@@ -14,7 +14,6 @@ import { ActiveRentsTable } from "@/features/rent/components/active-rents-table"
 import { BulkAddRentModal } from "@/features/rent/components/bulk-add-rent-modal";
 import { FilterBar } from "@/shared/components/filter-bar";
 import Pagination from "@/shared/components/pagination";
-import { getProperties } from "@/features/properties/server/get-properties";
 
 export default async function RentPage({
   searchParams,
@@ -25,21 +24,10 @@ export default async function RentPage({
   const filters = loadRentFiltersSearchParams(awaitedSearchParams);
   const { page, limit } = loadPaginationSearchParams(awaitedSearchParams);
 
-  // Fetch properties for filter options
-  const propertiesResult = await getProperties();
-  const propertyOptions = propertiesResult?.data?.success
-    ? propertiesResult.data.payload.map((p) => ({
-        value: String(p.id),
-        label: p.name,
-      }))
-    : [];
-
   // Fetch rents data
   const rentsResult = await getRents({ ...filters, page, limit });
 
-
   console.log("Rents Result:", rentsResult);
-
 
   if (!rentsResult?.data?.success) {
     return (
@@ -52,7 +40,15 @@ export default async function RentPage({
     );
   }
 
-  const { payload: activeRents, pagination } = rentsResult.data;
+  const {
+    payload: { rents: activeRents, properties },
+    pagination,
+  } = rentsResult.data;
+
+  const propertyOptions = properties.map((property) => ({
+    value: property.id.toString(),
+    label: property.name,
+  }));
 
   return (
     <div className="flex-1 space-y-4">

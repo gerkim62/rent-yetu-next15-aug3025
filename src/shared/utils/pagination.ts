@@ -17,3 +17,4 @@ export const createPaginationMeta = ({
   hasNext: page < Math.ceil(total / limit),
   hasPrev: page > 1,
 });
+

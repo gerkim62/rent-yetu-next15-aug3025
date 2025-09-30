@@ -20,9 +20,10 @@ import {
 import { AlertCircle } from "lucide-react";
 import { toast } from "sonner";
 import { editRent } from "../actions/edit-rent";
-import { editRentSchema, Rent } from "../schemas/rent";
+import { editRentSchema} from "../schemas/rent";
+import { Rent } from "@prisma/client";
 
-type InputType = z.infer<typeof editRentSchema>;
+type InputType = z.input<typeof editRentSchema>;
 
 interface EditRentModalProps {
   children: React.ReactNode;
@@ -35,7 +36,7 @@ export function EditRentModal({ children, rent }: EditRentModalProps) {
     resolver: zodResolver(editRentSchema),
     defaultValues: {
       id: rent.id,
-      amount: rent.amount.toString(),
+      amount: rent.amount,
     },
   });
 

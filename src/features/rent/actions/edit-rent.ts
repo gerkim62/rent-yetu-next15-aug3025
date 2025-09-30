@@ -95,6 +95,7 @@ export const editRent = actionClient
       message: "Rent updated successfully",
       logged: true,
       payload: updatedRent,
+      pagination: false,
     } as const;
   });
 

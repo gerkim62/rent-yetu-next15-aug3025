@@ -6,6 +6,7 @@ import { logActivity } from "@/shared/server/logging";
 import { prisma } from "@/lib/prisma";
 import { createPaginationMeta } from "@/shared/utils/pagination";
 import z from "zod";
+import { getActiveRentWhereClause } from "@/shared/utils/db";
 
 const Schema = z
   .object({
@@ -53,35 +54,52 @@ export const getRents = actionClient
       const where =
         property !== "all"
           ? {
-              unit: {
-                property: {
-                  id: Number(property),
-                  organizationId: ctx.organization.organizationId,
-                },
+              property: {
+                id: Number(property),
+                organizationId: ctx.organization.organizationId,
               },
             }
           : {
-              unit: {
-                property: { organizationId: ctx.organization.organizationId },
-              },
+              property: { organizationId: ctx.organization.organizationId },
             };
 
-      const [rents, count] = await Promise.all([
-        prisma.rent.findMany({
-          where: { ...where, validUntil: null },
-          include: { unit: { include: { property: true } } },
+      const [units, count, properties] = await Promise.all([
+        prisma.unit.findMany({
+          where: { ...where },
+          include: {
+            property: true,
+            rentHistory: {
+              where: {
+                ...getActiveRentWhereClause(),
+              },
+              take: 1,
+              orderBy: { validFrom: "desc" },
+            },
+          },
           take: limit,
           skip: offset,
           orderBy: { createdAt: "desc" },
         }),
         prisma.rent.count({ where: { ...where, validUntil: null } }),
+        prisma.property.findMany({
+          where: { organizationId: ctx.organization.organizationId },
+          orderBy: { name: "asc" },
+          select: { id: true, name: true },
+        }),
       ]);
+
+      const rents = units.map((unit) => ({
+        unitId: unit.id,
+        unitName: unit.name,
+        property: unit.property,
+        currentRent: unit.rentHistory[0] || null,
+      }));
 
       return {
         success: true as const,
         message: "Rents fetched successfully",
         logged: false as const,
-        payload: rents,
+        payload: { rents, properties },
         pagination: createPaginationMeta({ page, limit, total: count }),
       };
     } catch (error) {

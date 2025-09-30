@@ -36,7 +36,7 @@ type UnitWithPropertyAndCurrentRent = UnitWithProperty & {
   currentRent: Pick<Rent, "amount" | "id" | "validFrom">;
 };
 
-type InputType = z.infer<typeof addRentSchema>;
+type InputType = z.input<typeof addRentSchema>;
 
 interface AddRentModalProps {
   children: React.ReactNode;

@@ -7,6 +7,7 @@ import { after } from "next/server";
 import { logActivity } from "@/shared/server/logging";
 import { purgeCache } from "@/services/caching/utils";
 import { addRentSchema } from "../schemas/rent";
+import { getActiveRentWhereClause } from "@/shared/utils/db";
 
 export const addRent = actionClient
   .use(
@@ -98,7 +99,10 @@ export const addRent = actionClient
       const previousEndDate = new Date(effectiveDate);
       previousEndDate.setDate(previousEndDate.getDate() - 1);
       await tx.rent.updateMany({
-        where: { unitId, validUntil: null },
+        where: {
+          unitId,
+          ...getActiveRentWhereClause(),
+        },
         data: { validUntil: previousEndDate },
       });
 

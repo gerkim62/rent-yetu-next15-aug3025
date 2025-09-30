@@ -25,8 +25,9 @@ import { toast } from "sonner";
 import { bulkAddRent } from "../actions/bulk-add-rent";
 import { bulkAddRentSchema } from "../schemas/rent";
 import { getUnitsForProperty } from "../actions/get-units-for-property";
+import { formatCurrency } from "@/lib/format";
 
-type InputType = z.infer<typeof bulkAddRentSchema>;
+type InputType = z.input<typeof bulkAddRentSchema>;
 
 interface BulkAddRentModalProps {
   children: React.ReactNode;
@@ -37,6 +38,7 @@ type UnitWithProperty = {
   id: number;
   name: string;
   property: { id: number; name: string };
+  rentHistory: { amount: number }[];
 };
 
 export function BulkAddRentModal({
@@ -50,7 +52,6 @@ export function BulkAddRentModal({
     resolver: zodResolver(bulkAddRentSchema),
     defaultValues: {
       unitIds: [],
-      amount: "",
       effectiveDate: "",
     },
   });
@@ -143,10 +144,19 @@ export function BulkAddRentModal({
                         disabled={isPending}
                       />
                       <div className="flex-1 flex items-center justify-between">
-                        <span className="font-medium">{unit.name}</span>
+                        <span className="font-medium">
+                          {unit.name}
+                          {unit.property && ` - ${unit.property.name}`}
+                        </span>
                         {/* TODO: Show current rent */}
                         <span className="text-sm text-muted-foreground">
-                          Current: $0.00
+                          Current:{" "}
+                          {unit.rentHistory.length > 0
+                            ? formatCurrency(
+                                unit.rentHistory[0]?.amount || 0,
+                                "Ksh"
+                              )
+                            : "N/A"}
                         </span>
                       </div>
                     </div>

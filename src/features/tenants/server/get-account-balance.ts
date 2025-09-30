@@ -1,19 +1,19 @@
 import { prisma } from "@/lib/prisma";
 import { enrollToCaching } from "@/services/caching/utils";
+import { getActiveRentWhereClause } from "@/shared/utils/db";
 import { Rent } from "@prisma/client";
 import {
-  startOfMonth,
-  isBefore,
-  isAfter,
-  differenceInMonths,
-  differenceInCalendarDays,
-  endOfMonth,
   addMonths,
+  differenceInCalendarDays,
+  differenceInMonths,
+  endOfMonth,
+  isAfter,
+  isBefore,
   max,
   min,
+  startOfMonth,
 } from "date-fns";
 import { cache } from "react";
-
 
 export const getAccountBalance = cache(
   async ({
@@ -106,8 +106,7 @@ export const getAccountBalances = cache(
       const rents = await prisma.rent.findMany({
         where: {
           unitId,
-          validFrom: { lte: stayEnd },
-          OR: [{ validUntil: null }, { validUntil: { gte: stayStart } }],
+          ...getActiveRentWhereClause(stayStart, stayEnd),
         },
         orderBy: { validFrom: "asc" },
       });

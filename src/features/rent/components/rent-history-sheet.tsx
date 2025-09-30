@@ -3,7 +3,6 @@
 import * as React from "react";
 import { useAction } from "next-safe-action/hooks";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import {
   Sheet,
@@ -13,11 +12,20 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
-import { History, Calendar, Clock, ChevronRight, Pencil } from "lucide-react";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { History, Pencil, ChevronLeft, ChevronRight } from "lucide-react";
+import { Skeleton } from "@/components/ui/skeleton";
 import { getUnitRentHistory } from "../actions/get-unit-rent-history";
 import { EditRentModal } from "./edit-rent-modal";
-import { Rent } from "../schemas/rent";
-import { formatCurrency } from "@/lib/format";
+import { formatCurrency, formatDate } from "@/lib/format";
+import { Rent } from "@prisma/client";
 
 type UnitWithProperty = {
   id: number;
@@ -30,14 +38,18 @@ interface RentHistorySheetProps {
   unit: UnitWithProperty;
 }
 
+const ITEMS_PER_PAGE = 10;
+
 export function RentHistorySheet({ children, unit }: RentHistorySheetProps) {
   const [open, setOpen] = React.useState(false);
   const [rents, setRents] = React.useState<Rent[]>([]);
+  const [currentPage, setCurrentPage] = React.useState(1);
 
-  const { execute } = useAction(getUnitRentHistory, {
+  const { execute, isPending } = useAction(getUnitRentHistory, {
     onSuccess: ({ data }) => {
       if (data?.success) {
         setRents(data.payload);
+        setCurrentPage(1);
       }
     },
   });
@@ -48,22 +60,19 @@ export function RentHistorySheet({ children, unit }: RentHistorySheetProps) {
     }
   }, [open, unit.id, execute]);
 
-  const formatDate = (date: Date | null) => {
-    if (!date) return "Ongoing";
-    return new Date(date).toLocaleDateString("en-US", {
-      year: "numeric",
-      month: "short",
-      day: "numeric",
-    });
-  };
+  const totalPages = Math.ceil(rents.length / ITEMS_PER_PAGE);
+  const startIndex = (currentPage - 1) * ITEMS_PER_PAGE;
+  const endIndex = startIndex + ITEMS_PER_PAGE;
+  const paginatedRents = rents.slice(startIndex, endIndex);
 
-
+  const canGoToPrevious = currentPage > 1;
+  const canGoToNext = currentPage < totalPages;
 
   return (
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger asChild>{children}</SheetTrigger>
-      <SheetContent className="w-full sm:max-w-2xl overflow-y-auto">
-        <SheetHeader>
+      <SheetContent className="w-full sm:max-w-3xl overflow-y-auto px-2">
+        <SheetHeader className="px-1">
           <SheetTitle className="flex items-center gap-2">
             <History className="w-5 h-5" />
             Rent History - {unit.name}
@@ -73,76 +82,136 @@ export function RentHistorySheet({ children, unit }: RentHistorySheetProps) {
           </SheetDescription>
         </SheetHeader>
 
-        <div className="mt-6 space-y-6">
-          {rents.map((rent, index) => {
-            const isActive =
-              !rent.validUntil && new Date(rent.validFrom) <= new Date();
-            const isFuture = new Date(rent.validFrom) > new Date();
+        <div className="mt-6 pb-6">
+          <div className="border rounded-lg">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead className="w-[140px]">Amount</TableHead>
+                  <TableHead>Status</TableHead>
+                  <TableHead>Valid From</TableHead>
+                  <TableHead>Valid Until</TableHead>
+                  <TableHead>Created</TableHead>
+                  <TableHead className="text-right">Actions</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {isPending ? (
+                  // Loading skeleton
+                  Array.from({ length: 3 }).map((_, index) => (
+                    <TableRow key={index}>
+                      <TableCell>
+                        <Skeleton className="h-4 w-24" />
+                      </TableCell>
+                      <TableCell>
+                        <Skeleton className="h-6 w-16" />
+                      </TableCell>
+                      <TableCell>
+                        <Skeleton className="h-4 w-28" />
+                      </TableCell>
+                      <TableCell>
+                        <Skeleton className="h-4 w-28" />
+                      </TableCell>
+                      <TableCell>
+                        <Skeleton className="h-4 w-28" />
+                      </TableCell>
+                      <TableCell className="text-right">
+                        <Skeleton className="h-8 w-10 ml-auto" />
+                      </TableCell>
+                    </TableRow>
+                  ))
+                ) : rents.length === 0 ? (
+                  <TableRow>
+                    <TableCell
+                      colSpan={6}
+                      className="text-center text-muted-foreground py-8"
+                    >
+                      No rent history found
+                    </TableCell>
+                  </TableRow>
+                ) : (
+                  paginatedRents.map((rent) => {
+                    const isFuture = new Date(rent.validFrom) > new Date();
+                    const isExpired = rent.validUntil  && new Date(rent.validUntil) < new Date();
+                    const isActive = !isFuture && !isExpired;
 
-            return (
-              <Card
-                key={rent.id}
-                className={`${
-                  isActive
-                    ? "border-green-500"
-                    : isFuture
-                    ? "border-blue-500"
-                    : ""
-                }`}
-              >
-                <CardContent className="p-6">
-                  <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
-                    <div className="flex-1 space-y-3">
-                      <div className="flex flex-col sm:flex-row sm:items-center gap-2">
-                        <span className="text-2xl font-bold">
+                    return (
+                      <TableRow key={rent.id}>
+                        <TableCell className="font-semibold">
                           {formatCurrency(rent.amount, "Ksh")}
-                        </span>
-                        <div className="flex gap-2">
+                        </TableCell>
+                        <TableCell>
                           {isActive && (
-                            <Badge className="bg-green-500 text-white">Active</Badge>
+                            <Badge className="bg-green-500 text-white">
+                              Active
+                            </Badge>
                           )}
                           {isFuture && (
-                            <Badge className="bg-blue-500 text-white">Scheduled</Badge>
+                            <Badge className="bg-blue-500 text-white">
+                              Scheduled
+                            </Badge>
                           )}
-                        </div>
-                      </div>
-                      <div className="space-y-2 text-sm text-muted-foreground">
-                        <div className="flex items-center gap-2">
-                          <Calendar className="w-4 h-4" />
-                          <span>
-                            From: <strong>{formatDate(rent.validFrom)}</strong>
-                          </span>
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <Calendar className="w-4 h-4" />
-                          <span>
-                            Until:{" "}
-                            <strong>{formatDate(rent.validUntil)}</strong>
-                          </span>
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <Clock className="w-4 h-4" />
-                          <span>Created: {formatDate(rent.createdAt)}</span>
-                        </div>
-                      </div>
-                    </div>
-                    <EditRentModal rent={rent}>
-                      <Button variant="ghost" size="sm" className="self-start sm:self-center">
-                        <Pencil className="w-4 h-4 mr-1" />
-                        Edit
-                      </Button>
-                    </EditRentModal>
-                  </div>
+                          {!isActive && !isFuture && (
+                            <span className="text-muted-foreground text-sm">
+                              Expired
+                            </span>
+                          )}
+                        </TableCell>
+                        <TableCell>{formatDate(rent.validFrom)}</TableCell>
+                        <TableCell>
+                          {rent.validUntil === null
+                            ? "Ongoing"
+                            : formatDate(rent.validUntil)}
+                        </TableCell>
+                        <TableCell className="text-muted-foreground">
+                          {formatDate(rent.createdAt)}
+                        </TableCell>
+                        <TableCell className="text-right">
+                          <EditRentModal rent={rent}>
+                            <Button variant="ghost" size="sm">
+                              <Pencil className="w-4 h-4" />
+                            </Button>
+                          </EditRentModal>
+                        </TableCell>
+                      </TableRow>
+                    );
+                  })
+                )}
+              </TableBody>
+            </Table>
+          </div>
 
-                  {index < rents.length - 1 && (
-                    <div className="flex items-center justify-center mt-6">
-                      <ChevronRight className="w-5 h-5 text-muted-foreground transform rotate-90" />
-                    </div>
-                  )}
-                </CardContent>
-              </Card>
-            );
-          })}
+          {!isPending && rents.length > 0 && (
+            <div className="flex items-center justify-between mt-4 px-2">
+              <div className="text-sm text-muted-foreground">
+                Showing {startIndex + 1} to {Math.min(endIndex, rents.length)} of{" "}
+                {rents.length} entries
+              </div>
+              <div className="flex items-center gap-2">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setCurrentPage((prev) => prev - 1)}
+                  disabled={!canGoToPrevious}
+                >
+                  <ChevronLeft className="w-4 h-4 mr-1" />
+                  Previous
+                </Button>
+                <div className="text-sm font-medium">
+                  Page {currentPage} of {totalPages}
+                </div>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setCurrentPage((prev) => prev + 1)}
+                  disabled={!canGoToNext}
+                >
+                  Next
+                  <ChevronRight className="w-4 h-4 ml-1" />
+                </Button>
+              </div>
+            </div>
+          )}
         </div>
       </SheetContent>
     </Sheet>

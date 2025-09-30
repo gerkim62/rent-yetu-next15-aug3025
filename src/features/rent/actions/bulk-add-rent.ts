@@ -101,12 +101,12 @@ export const bulkAddRent = actionClient
     const cacheKeys = [
       ...result.map((rent) => ({
         model: "Rent" as const,
-        orgId: ctx.organization.organizationId,
+        orgId: ctx.organization?.organizationId || "",
         id: rent.id,
       })),
       ...unitIds.map((unitId) => ({
         model: "Unit" as const,
-        orgId: ctx.organization.organizationId,
+        orgId: ctx.organization?.organizationId || "",
         id: unitId,
       })),
     ];
@@ -117,6 +117,7 @@ export const bulkAddRent = actionClient
       message: "Rents added successfully",
       logged: true,
       payload: result,
+      pagination: false,
     } as const;
   });
 

@@ -8,11 +8,11 @@ import {
 } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
 import { Home, History, Plus } from "lucide-react";
-import { Rent } from "../schemas/rent";
 import { AddRentModal } from "./add-rent-modal";
 import { RentHistorySheet } from "./rent-history-sheet";
 import { Card, CardContent } from "@/components/ui/card";
 import { formatCurrency, formatDate } from "@/lib/format";
+import { Rent } from "@prisma/client";
 
 type UnitWithProperty = {
   id: number;
@@ -92,7 +92,7 @@ export function ActiveRentsTable({ rents }: ActiveRentsTableProps) {
                     className="text-green-600 hover:text-green-700"
                   >
                     <Plus className="w-4 h-4 mr-1" />
-                    Add New Rent
+                    Update Rent
                   </Button>
                 </AddRentModal>
               </div>

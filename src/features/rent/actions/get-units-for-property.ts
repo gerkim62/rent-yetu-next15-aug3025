@@ -5,6 +5,7 @@ import { authorize } from "@/lib/safe-action/middlewares";
 import { logActivity } from "@/shared/server/logging";
 import { prisma } from "@/lib/prisma";
 import z from "zod";
+import { getActiveRentWhereClause } from "@/shared/utils/db";
 
 const Schema = z.object({
   propertyId: z.string(),
@@ -47,7 +48,14 @@ export const getUnitsForProperty = actionClient
 
       const units = await prisma.unit.findMany({
         where,
-        include: { property: true },
+        include: {
+          property: true,
+          rentHistory: {
+            where: {
+              ...getActiveRentWhereClause(),
+            },
+          },
+        },
         orderBy: { name: "asc" },
       });
 
@@ -56,6 +64,7 @@ export const getUnitsForProperty = actionClient
         message: "Units fetched successfully",
         logged: false as const,
         payload: units,
+        pagination: false as const,
       };
     } catch (error) {
       console.error("Error fetching units:", error);

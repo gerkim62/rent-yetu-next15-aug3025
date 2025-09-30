@@ -24,6 +24,12 @@ import {
 } from "lucide-react";
 
 const PropertyDashboard = () => {
+
+  if (Math.random() < 0.5) {
+    console.error("Simulated error for testing purposes");
+    throw new Error("Simulated error for testing purposes");
+  }
+
   return (
     <div className="space-y-6">
       {/* Header with Property Chooser */}

@@ -9,6 +9,7 @@ import { startOfMonth, endOfMonth } from "date-fns";
 import { enrollToCaching } from "@/services/caching/utils";
 import z from "zod";
 import { TransactionType, Prisma, TransactionMethod } from "@prisma/client";
+import { getActiveRentWhereClause } from "@/shared/utils/db";
 
 export const getPayments = actionClient
   .inputSchema(
@@ -211,7 +212,7 @@ async function fetchPaymentsWithCaching({
                 rentHistory: {
                   take: 1,
                   orderBy: { createdAt: "desc" },
-                  where: { validUntil: null },
+                  where: {...getActiveRentWhereClause() },
                 },
                 property: {
                   select: { id: true, name: true, location: true },

@@ -7,6 +7,7 @@ import { after } from "next/server";
 import { logActivity } from "@/shared/server/logging";
 import { purgeCache } from "@/services/caching/utils";
 import { bulkAddRentSchema } from "../schemas/rent";
+import { getActiveRentWhereClause } from "@/shared/utils/db";
 
 export const bulkAddRent = actionClient
   .use(
@@ -69,7 +70,7 @@ export const bulkAddRent = actionClient
     const result = await prisma.$transaction(async (tx) => {
       // End previous active rents for these units
       await tx.rent.updateMany({
-        where: { unitId: { in: unitIds }, validUntil: null },
+        where: { unitId: { in: unitIds }, ...getActiveRentWhereClause() },
         data: { validUntil: new Date(effectiveDate) },
       });
 

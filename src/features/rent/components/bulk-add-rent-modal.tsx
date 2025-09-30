@@ -8,9 +8,9 @@ import { useAction } from "next-safe-action/hooks";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Card, CardContent } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { ScrollArea } from "@/components/ui/scroll-area";
 import {
   Dialog,
   DialogContent,
@@ -26,6 +26,7 @@ import { bulkAddRent } from "../actions/bulk-add-rent";
 import { bulkAddRentSchema } from "../schemas/rent";
 import { getUnitsForProperty } from "../actions/get-units-for-property";
 import { formatCurrency } from "@/lib/format";
+import { cn } from "@/lib/utils";
 
 type InputType = z.input<typeof bulkAddRentSchema>;
 
@@ -63,6 +64,10 @@ export function BulkAddRentModal({
           setUnits(result.data.payload);
         }
       });
+    } else {
+      setUnits([]);
+      setSelectedUnits([]);
+      form.reset();
     }
   }, [open, propertyId]);
 
@@ -103,7 +108,7 @@ export function BulkAddRentModal({
   return (
     <Dialog open={open} onOpenChange={(v) => !isPending && setOpen(v)}>
       <DialogTrigger asChild>{children}</DialogTrigger>
-      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+      <DialogContent className="max-w-2xl max-h-[90vh] overflow-hidden">
         <DialogHeader>
           <DialogTitle>Add Rent to Multiple Units</DialogTitle>
           <DialogDescription>
@@ -111,7 +116,7 @@ export function BulkAddRentModal({
           </DialogDescription>
         </DialogHeader>
 
-        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-3">
           <div className="space-y-2">
             <div className="flex items-center justify-between">
               <Label>Select Units</Label>
@@ -120,6 +125,7 @@ export function BulkAddRentModal({
                 variant="link"
                 size="sm"
                 onClick={toggleAllUnits}
+                className="h-auto py-0"
               >
                 {selectedUnits.length === units.length
                   ? "Deselect All"
@@ -127,46 +133,58 @@ export function BulkAddRentModal({
               </Button>
             </div>
 
-            <Card>
-              <CardContent className="pt-6 max-h-64 overflow-y-auto space-y-2">
-                {units.map((unit) => {
-                  const isSelected = selectedUnits.includes(unit.id);
-                  return (
-                    <div
-                      key={unit.id}
-                      className={`flex items-center gap-3 p-3 rounded-md border ${
-                        isSelected ? "bg-accent" : ""
-                      }`}
-                    >
-                      <Checkbox
-                        checked={isSelected}
-                        onCheckedChange={() => toggleUnitSelection(unit.id)}
-                        disabled={isPending}
-                      />
-                      <div className="flex-1 flex items-center justify-between">
-                        <span className="font-medium">
-                          {unit.name}
-                          {unit.property && ` - ${unit.property.name}`}
-                        </span>
-                        {/* TODO: Show current rent */}
-                        <span className="text-sm text-muted-foreground">
-                          Current:{" "}
-                          {unit.rentHistory.length > 0
-                            ? formatCurrency(
-                                unit.rentHistory[0]?.amount || 0,
-                                "Ksh"
-                              )
-                            : "N/A"}
-                        </span>
+            <div className="border rounded-md">
+              <ScrollArea
+                className={
+                  // if greater than 3, set height to 300px
+                  cn(units.length > 3 ? "h-44" : "h-auto")
+                }
+              >
+                <div className="p-3 space-y-1.5">
+                  {units.map((unit) => {
+                    const isSelected = selectedUnits.includes(unit.id);
+                    return (
+                      <div
+                        key={unit.id}
+                        className={`flex items-center gap-3 p-2.5 rounded-md border transition-colors ${
+                          isSelected
+                            ? "bg-accent border-accent-foreground/20"
+                            : "border-border"
+                        }`}
+                      >
+                        <Checkbox
+                          checked={isSelected}
+                          onCheckedChange={() => toggleUnitSelection(unit.id)}
+                          disabled={isPending}
+                        />
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-baseline gap-2">
+                            <span className="font-medium">{unit.name}</span>
+                            {unit.property && (
+                              <span className="text-xs text-muted-foreground truncate">
+                                {unit.property.name}
+                              </span>
+                            )}
+                          </div>
+                          <div className="text-xs text-muted-foreground mt-0.5">
+                            Current:{" "}
+                            {unit.rentHistory.length > 0
+                              ? formatCurrency(
+                                  unit.rentHistory[0]?.amount || 0,
+                                  "Ksh"
+                                )
+                              : "N/A"}
+                          </div>
+                        </div>
                       </div>
-                    </div>
-                  );
-                })}
-              </CardContent>
-            </Card>
+                    );
+                  })}
+                </div>
+              </ScrollArea>
+            </div>
 
             {selectedUnits.length > 0 && (
-              <p className="text-sm text-muted-foreground">
+              <p className="text-xs text-muted-foreground">
                 {selectedUnits.length} unit(s) selected
               </p>
             )}
@@ -174,43 +192,42 @@ export function BulkAddRentModal({
 
           <Alert>
             <AlertCircle className="h-4 w-4" />
-            <AlertDescription>
+            <AlertDescription className="text-sm">
               Current active rents for selected units will automatically end on
               the effective date, and the new rent will begin.
             </AlertDescription>
           </Alert>
 
-          <div className="space-y-2">
-            <Label>New Rent Amount</Label>
-            <Input
-              type="number"
-              step="0.01"
-              {...form.register("amount")}
-              placeholder="0.00"
-              disabled={isPending}
-            />
-            {form.formState.errors.amount && (
-              <p className="text-sm text-red-600">
-                {form.formState.errors.amount.message}
-              </p>
-            )}
-          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <div className="space-y-1.5">
+              <Label>New Rent Amount</Label>
+              <Input
+                type="number"
+                step="0.01"
+                {...form.register("amount")}
+                placeholder="0.00"
+                disabled={isPending}
+              />
+              {form.formState.errors.amount && (
+                <p className="text-xs text-red-600">
+                  {form.formState.errors.amount.message}
+                </p>
+              )}
+            </div>
 
-          <div className="space-y-2">
-            <Label>Effective Date</Label>
-            <Input
-              type="date"
-              {...form.register("effectiveDate")}
-              disabled={isPending}
-            />
-            <p className="text-sm text-muted-foreground">
-              The date when this new rent amount becomes effective
-            </p>
-            {form.formState.errors.effectiveDate && (
-              <p className="text-sm text-red-600">
-                {form.formState.errors.effectiveDate.message}
-              </p>
-            )}
+            <div className="space-y-1.5">
+              <Label>Effective Date</Label>
+              <Input
+                type="date"
+                {...form.register("effectiveDate")}
+                disabled={isPending}
+              />
+              {form.formState.errors.effectiveDate && (
+                <p className="text-xs text-red-600">
+                  {form.formState.errors.effectiveDate.message}
+                </p>
+              )}
+            </div>
           </div>
 
           <DialogFooter>

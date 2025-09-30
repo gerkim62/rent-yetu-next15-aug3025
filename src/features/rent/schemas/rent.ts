@@ -14,22 +14,28 @@ const EffectiveDateSchema = z.coerce
     }
   );
 
+  const RentAmountSchema = z.coerce
+  .number({
+   error: "Amount is required and must be a number",
+  })
+  .positive({
+    error: "Invalid. Amount must be more than zero",
+  });
+
 export const addRentSchema = z.object({
   unitId: z.number(),
-  amount: z.coerce.number().positive({
-    error: "Invald. Amount must be more than zero",
-  }),
+  amount: RentAmountSchema,
   effectiveDate: EffectiveDateSchema,
 });
 
 export const editRentSchema = z.object({
   id: z.number(),
-  amount: z.number().positive(),
+  amount: RentAmountSchema,
 });
 
 export const bulkAddRentSchema = z.object({
   unitIds: z.array(z.number()),
-  amount: z.coerce.number().positive(),
+  amount: RentAmountSchema,
   effectiveDate: EffectiveDateSchema,
 });
 

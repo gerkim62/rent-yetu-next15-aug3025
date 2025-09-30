@@ -7,6 +7,7 @@ import { prisma } from "@/lib/prisma";
 import { createPaginationMeta } from "@/shared/utils/pagination";
 import z from "zod";
 import { getActiveRentWhereClause } from "@/shared/utils/db";
+import { Prisma } from "@prisma/client";
 
 const Schema = z
   .object({
@@ -51,7 +52,7 @@ export const getRents = actionClient
     }
 
     try {
-      const where =
+      const unitWhere: Prisma.UnitWhereInput =
         property !== "all"
           ? {
               property: {
@@ -65,7 +66,7 @@ export const getRents = actionClient
 
       const [units, count, properties] = await Promise.all([
         prisma.unit.findMany({
-          where: { ...where },
+          where: { ...unitWhere },
           include: {
             property: true,
             rentHistory: {
@@ -80,7 +81,9 @@ export const getRents = actionClient
           skip: offset,
           orderBy: { createdAt: "desc" },
         }),
-        prisma.rent.count({ where: { ...where, validUntil: null } }),
+        prisma.unit.count({
+          where: { ...unitWhere },
+        }),
         prisma.property.findMany({
           where: { organizationId: ctx.organization.organizationId },
           orderBy: { name: "asc" },
@@ -88,12 +91,20 @@ export const getRents = actionClient
         }),
       ]);
 
-      const rents = units.map((unit) => ({
-        unitId: unit.id,
-        unitName: unit.name,
-        property: unit.property,
-        currentRent: unit.rentHistory[0] || null,
-      }));
+      const rents = units
+        .map((unit) => {
+          const currentRent = unit.rentHistory[0];
+          if (!currentRent) return null;
+          return {
+            ...currentRent,
+            unit: {
+              id: unit.id,
+              name: unit.name,
+              property: unit.property,
+            },
+          };
+        })
+        .filter(Boolean);
 
       return {
         success: true as const,

@@ -9,6 +9,7 @@ import { prisma } from "@/lib/prisma";
 import { createPaginationMeta } from "@/shared/utils/pagination";
 import { enrollToCaching } from "@/services/caching/utils";
 import { Prisma } from "@prisma/client";
+import { getActiveRentWhereClause } from "@/shared/utils/db";
 
 export const getUnits = actionClient
   .inputSchema(unitsFilterSchema.extend(PaginationInputSchema.in.shape))
@@ -238,7 +239,7 @@ async function fetchUnitsWithCaching({
           },
         },
         rentHistory: {
-          where: { validUntil: null },
+          where: { ...getActiveRentWhereClause() },
           take: 1,
           orderBy: { validFrom: "desc" },
           select: { id: true, amount: true, validFrom: true },
@@ -267,8 +268,7 @@ async function fetchUnitsWithCaching({
           ...statsWhere,
           tenancies: { some: { removedAt: null } },
         },
-        validFrom: { lte: new Date() },
-        OR: [{ validUntil: null }, { validUntil: { gt: new Date() } }],
+        ...getActiveRentWhereClause(),
       },
       _sum: {
         amount: true,

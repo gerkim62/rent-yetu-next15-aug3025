@@ -81,7 +81,7 @@ export function AddRentModal({ children, unit }: AddRentModalProps) {
           <Alert>
             <AlertCircle className="h-4 w-4" />
             <AlertDescription className="tex-sm">
-              This will schedule a rent change for this unit. Previous months'
+              Previous months'
               rent amounts will remain unchanged for historical records, and the
               new amount will apply starting from the effective date.
             </AlertDescription>

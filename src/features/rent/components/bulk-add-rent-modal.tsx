@@ -1,16 +1,8 @@
 "use client";
 
-import * as React from "react";
-import { useForm } from "react-hook-form";
-import { z } from "zod";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { useAction } from "next-safe-action/hooks";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Checkbox } from "@/components/ui/checkbox";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { ScrollArea } from "@/components/ui/scroll-area";
+import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import {
   Dialog,
   DialogContent,
@@ -20,13 +12,20 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { AlertCircle, Plus, Loader2 } from "lucide-react";
-import { toast } from "sonner";
-import { bulkAddRent } from "../actions/bulk-add-rent";
-import { bulkAddRentSchema } from "../schemas/rent";
-import { getUnitsForProperty } from "../actions/get-units-for-property";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { ScrollArea } from "@/components/ui/scroll-area";
 import { formatCurrency } from "@/lib/format";
-import { cn } from "@/lib/utils";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { AlertCircle, Loader2, Plus } from "lucide-react";
+import { useAction } from "next-safe-action/hooks";
+import * as React from "react";
+import { useForm } from "react-hook-form";
+import { toast } from "sonner";
+import { z } from "zod";
+import { bulkAddRent } from "../actions/bulk-add-rent";
+import { getUnitsForProperty } from "../actions/get-units-for-property";
+import { bulkAddRentSchema } from "../schemas/rent";
 
 type InputType = z.input<typeof bulkAddRentSchema>;
 
@@ -114,11 +113,12 @@ export function BulkAddRentModal({
   return (
     <Dialog open={open} onOpenChange={(v) => !isPending && setOpen(v)}>
       <DialogTrigger asChild>{children}</DialogTrigger>
-      <DialogContent className="max-w-2xl max-h-[90vh] overflow-hidden">
+      <DialogContent className="max-w-2xl">
         <DialogHeader>
-          <DialogTitle>Add Rent to Multiple Units</DialogTitle>
+          <DialogTitle>Schedule Rent Changes for Multiple Units</DialogTitle>
           <DialogDescription>
-            Select units and set new rent amount
+            {" "}
+            Previous months' rent records will remain unchanged.
           </DialogDescription>
         </DialogHeader>
 
@@ -140,13 +140,8 @@ export function BulkAddRentModal({
               </Button>
             </div>
 
-            <div className="border rounded-md">
-              <ScrollArea
-                className={
-                  // if greater than 3, set height to 300px
-                  cn(units.length > 3 ? "h-44" : "h-auto")
-                }
-              >
+            <div className="border rounded-md max-h-64 overflow-hidden">
+              <ScrollArea className="h-full">
                 <div className="p-3 space-y-1.5">
                   {isLoadingUnits ? (
                     <div className="flex items-center justify-center py-8">
@@ -213,8 +208,7 @@ export function BulkAddRentModal({
           <Alert>
             <AlertCircle className="h-4 w-4" />
             <AlertDescription className="text-sm">
-              Current active rents for selected units will automatically end on
-              the effective date, and the new rent will begin.
+              New amounts will apply starting from the effective date.
             </AlertDescription>
           </Alert>
 
@@ -264,7 +258,7 @@ export function BulkAddRentModal({
               disabled={selectedUnits.length === 0 || isPending}
             >
               <Plus className="w-4 h-4 mr-2" />
-              Add Rent to {selectedUnits.length} Unit
+              Schedule Changes for {selectedUnits.length} Unit
               {selectedUnits.length !== 1 ? "s" : ""}
             </Button>
           </DialogFooter>

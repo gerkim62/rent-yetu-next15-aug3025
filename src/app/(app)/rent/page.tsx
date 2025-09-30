@@ -1,7 +1,18 @@
+"use client";
 
-"use client"
-import React, { useState, useMemo } from 'react';
-import { Calendar, Plus, Pencil, AlertCircle, Building2, Home, DollarSign, Clock, History, X, ChevronRight } from 'lucide-react';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { AlertCircle, Building2, Calendar, ChevronRight, Clock, DollarSign, History, Home, Pencil, Plus } from 'lucide-react';
+import { useMemo, useState } from 'react';
 
 // Mock data generator
 const generateMockData = () => {
@@ -39,7 +50,7 @@ const generateMockData = () => {
 
 const RentManagementSystem = () => {
   const { properties, units, rentHistory: initialRentHistory } = generateMockData();
-  const [selectedProperty, setSelectedProperty] = useState(properties[0].id);
+  const [selectedProperty, setSelectedProperty] = useState(properties[0].id.toString());
   const [rentHistory, setRentHistory] = useState(initialRentHistory);
   const [showHistoryDrawer, setShowHistoryDrawer] = useState(false);
   const [showAddRentDrawer, setShowAddRentDrawer] = useState(false);
@@ -59,7 +70,7 @@ const RentManagementSystem = () => {
   });
 
   const propertyUnits = useMemo(() => 
-    units.filter(u => u.propertyId === selectedProperty),
+    units.filter(u => u.propertyId === parseInt(selectedProperty)),
     [selectedProperty]
   );
 
@@ -126,7 +137,6 @@ const RentManagementSystem = () => {
     const effectiveDate = new Date(newRentForm.effectiveDate);
     const newRentId = Math.max(...rentHistory.map(r => r.id)) + 1;
 
-    // Create new rent record
     const newRent = {
       id: newRentId,
       unitId: selectedUnit.id,
@@ -136,7 +146,6 @@ const RentManagementSystem = () => {
       createdAt: new Date()
     };
 
-    // Update the current active rent's validUntil to the new effective date
     const currentActiveRent = getActiveRent(selectedUnit.id);
     if (currentActiveRent) {
       setRentHistory(prev => prev.map(r => 
@@ -144,7 +153,6 @@ const RentManagementSystem = () => {
       ));
     }
 
-    // Add the new rent
     setRentHistory(prev => [...prev, newRent]);
     
     setShowAddRentDrawer(false);
@@ -169,7 +177,6 @@ const RentManagementSystem = () => {
         createdAt: new Date()
       };
 
-      // Update the current active rent's validUntil to the new effective date
       const currentActiveRent = getActiveRent(unitId);
       if (currentActiveRent) {
         setRentHistory(prev => prev.map(r => 
@@ -177,7 +184,6 @@ const RentManagementSystem = () => {
         ));
       }
 
-      // Add the new rent
       setRentHistory(prev => [...prev, newRent]);
     });
 
@@ -203,480 +209,421 @@ const RentManagementSystem = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 p-6">
-      <div className="max-w-7xl mx-auto">
+    <div className="min-h-screen bg-background p-6">
+      <div className="max-w-7xl mx-auto space-y-6">
         {/* Header */}
-        <div className="bg-white rounded-lg shadow-sm p-6 mb-6">
-          <div className="flex items-center justify-between">
-            <div>
-              <h1 className="text-3xl font-bold text-gray-900 flex items-center gap-2">
-                <Building2 className="w-8 h-8 text-blue-600" />
-                Rent Management
-              </h1>
-              <p className="text-gray-600 mt-1">View active rent and manage changes per unit</p>
+        <Card>
+          <CardHeader>
+            <div className="flex items-center justify-between">
+              <div>
+                <CardTitle className="text-3xl flex items-center gap-2">
+                  <Building2 className="w-8 h-8 text-primary" />
+                  Rent Management
+                </CardTitle>
+                <CardDescription className="mt-2">
+                  View active rent and manage changes per unit
+                </CardDescription>
+              </div>
+              <Button onClick={() => setShowBulkAddDrawer(true)}>
+                <Plus className="w-4 h-4 mr-2" />
+                Add Rent
+              </Button>
             </div>
-            <button
-              onClick={() => setShowBulkAddDrawer(true)}
-              className="bg-blue-600 text-white px-4 py-2 rounded-lg flex items-center gap-2 hover:bg-blue-700 transition"
-            >
-              <Plus className="w-5 h-5" />
-              Add Rent
-            </button>
-          </div>
-
-          {/* Property Selector */}
-          <div className="mt-6">
-            <label className="block text-sm font-medium text-gray-700 mb-2">Select Property</label>
-            <select
-              value={selectedProperty}
-              onChange={(e) => setSelectedProperty(parseInt(e.target.value))}
-              className="w-full md:w-64 px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-            >
-              {properties.map(p => (
-                <option key={p.id} value={p.id}>{p.name}</option>
-              ))}
-            </select>
-          </div>
-        </div>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-2">
+              <Label>Select Property</Label>
+              <Select value={selectedProperty} onValueChange={setSelectedProperty}>
+                <SelectTrigger className="w-full md:w-64">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {properties.map(p => (
+                    <SelectItem key={p.id} value={p.id.toString()}>{p.name}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          </CardContent>
+        </Card>
 
         {/* Active Rents Table */}
-        <div className="bg-white rounded-lg shadow-sm overflow-hidden">
-          <div className="px-6 py-4 border-b border-gray-200">
-            <h2 className="text-lg font-semibold text-gray-900">Active Rents</h2>
-            <p className="text-sm text-gray-600 mt-1">Current rent amount for each unit</p>
-          </div>
-          
-          <div className="overflow-x-auto">
-            <table className="w-full">
-              <thead className="bg-gray-50 border-b border-gray-200">
-                <tr>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Unit</th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Current Rent</th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Effective Since</th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="bg-white divide-y divide-gray-200">
+        <Card>
+          <CardHeader>
+            <CardTitle>Active Rents</CardTitle>
+            <CardDescription>Current rent amount for each unit</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Unit</TableHead>
+                  <TableHead>Current Rent</TableHead>
+                  <TableHead>Effective Since</TableHead>
+                  <TableHead>Actions</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {activeRents.map(({ unit, activeRent }) => (
-                  <tr key={unit.id} className="hover:bg-gray-50">
-                    <td className="px-6 py-4 whitespace-nowrap">
-                      <div className="flex items-center">
-                        <Home className="w-4 h-4 text-gray-400 mr-2" />
-                        <span className="text-sm font-medium text-gray-900">{unit.name}</span>
+                  <TableRow key={unit.id}>
+                    <TableCell>
+                      <div className="flex items-center gap-2">
+                        <Home className="w-4 h-4 text-muted-foreground" />
+                        <span className="font-medium">{unit.name}</span>
                       </div>
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap">
+                    </TableCell>
+                    <TableCell>
                       {activeRent ? (
-                        <div className="flex items-center">
-                          <DollarSign className="w-4 h-4 text-green-600 mr-1" />
-                          <span className="text-sm font-semibold text-gray-900">{formatCurrency(activeRent.amount)}</span>
+                        <div className="flex items-center gap-1">
+                          <DollarSign className="w-4 h-4 text-green-600" />
+                          <span className="font-semibold">{formatCurrency(activeRent.amount)}</span>
                         </div>
                       ) : (
-                        <span className="text-sm text-gray-500">No active rent</span>
+                        <span className="text-muted-foreground">No active rent</span>
                       )}
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-700">
+                    </TableCell>
+                    <TableCell>
                       {activeRent ? formatDate(activeRent.validFrom) : '-'}
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm">
+                    </TableCell>
+                    <TableCell>
                       <div className="flex items-center gap-3">
-                        <button
+                        <Button
+                          variant="ghost"
+                          size="sm"
                           onClick={() => handleViewHistory(unit)}
-                          className="text-blue-600 hover:text-blue-800 flex items-center gap-1 font-medium"
                         >
-                          <History className="w-4 h-4" />
+                          <History className="w-4 h-4 mr-1" />
                           View History
-                        </button>
-                        <button
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="sm"
                           onClick={() => handleAddRent(unit)}
-                          className="text-green-600 hover:text-green-800 flex items-center gap-1 font-medium"
+                          className="text-green-600 hover:text-green-700"
                         >
-                          <Plus className="w-4 h-4" />
+                          <Plus className="w-4 h-4 mr-1" />
                           Add New Rent
-                        </button>
+                        </Button>
                       </div>
-                    </td>
-                  </tr>
+                    </TableCell>
+                  </TableRow>
                 ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
+              </TableBody>
+            </Table>
+          </CardContent>
+        </Card>
 
-        {/* History Drawer */}
-        {showHistoryDrawer && selectedUnit && (
-          <div className="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-end justify-end">
-            <div className="bg-white h-full w-full md:w-2/3 lg:w-1/2 shadow-2xl flex flex-col animate-slide-in">
-              {/* Header */}
-              <div className="p-6 border-b border-gray-200 flex items-center justify-between">
-                <div>
-                  <h2 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
-                    <History className="w-6 h-6 text-blue-600" />
-                    Rent History - {selectedUnit.name}
-                  </h2>
-                  <p className="text-gray-600 mt-1">Complete rent change history for this unit</p>
-                </div>
-                <button
-                  onClick={() => {
-                    setShowHistoryDrawer(false);
-                    setSelectedUnit(null);
-                  }}
-                  className="text-gray-400 hover:text-gray-600"
-                >
-                  <X className="w-6 h-6" />
-                </button>
-              </div>
-
-              {/* History List */}
-              <div className="flex-1 overflow-y-auto p-6">
-                <div className="space-y-4">
-                  {getUnitHistory(selectedUnit.id).map((rent, index) => {
-                    const isActive = !rent.validUntil && new Date(rent.validFrom) <= new Date();
-                    const isFuture = new Date(rent.validFrom) > new Date();
-                    
-                    return (
-                      <div 
-                        key={rent.id} 
-                        className={`border rounded-lg p-4 ${isActive ? 'border-green-500 bg-green-50' : isFuture ? 'border-blue-500 bg-blue-50' : 'border-gray-200 bg-white'}`}
-                      >
-                        <div className="flex items-start justify-between mb-3">
-                          <div className="flex-1">
-                            <div className="flex items-center gap-2 mb-2">
-                              <span className="text-2xl font-bold text-gray-900">{formatCurrency(rent.amount)}</span>
-                              {isActive && (
-                                <span className="px-2 py-1 text-xs font-medium bg-green-600 text-white rounded-full">
-                                  Active
-                                </span>
-                              )}
-                              {isFuture && (
-                                <span className="px-2 py-1 text-xs font-medium bg-blue-600 text-white rounded-full">
-                                  Scheduled
-                                </span>
-                              )}
+        {/* History Sheet */}
+        <Sheet open={showHistoryDrawer} onOpenChange={setShowHistoryDrawer}>
+          <SheetContent className="w-full sm:max-w-2xl overflow-y-auto">
+            <SheetHeader>
+              <SheetTitle className="flex items-center gap-2">
+                <History className="w-5 h-5" />
+                Rent History - {selectedUnit?.name}
+              </SheetTitle>
+              <SheetDescription>
+                Complete rent change history for this unit
+              </SheetDescription>
+            </SheetHeader>
+            
+            <div className="mt-6 space-y-4">
+              {selectedUnit && getUnitHistory(selectedUnit.id).map((rent, index) => {
+                const isActive = !rent.validUntil && new Date(rent.validFrom) <= new Date();
+                const isFuture = new Date(rent.validFrom) > new Date();
+                
+                return (
+                  <Card key={rent.id} className={isActive ? 'border-green-500' : isFuture ? 'border-blue-500' : ''}>
+                    <CardContent className="pt-6">
+                      <div className="flex items-start justify-between mb-3">
+                        <div className="flex-1">
+                          <div className="flex items-center gap-2 mb-2">
+                            <span className="text-2xl font-bold">{formatCurrency(rent.amount)}</span>
+                            {isActive && <Badge className="bg-green-600">Active</Badge>}
+                            {isFuture && <Badge className="bg-blue-600">Scheduled</Badge>}
+                          </div>
+                          <div className="space-y-1 text-sm text-muted-foreground">
+                            <div className="flex items-center gap-2">
+                              <Calendar className="w-4 h-4" />
+                              <span>From: <strong>{formatDate(rent.validFrom)}</strong></span>
                             </div>
-                            <div className="space-y-1 text-sm text-gray-600">
-                              <div className="flex items-center gap-2">
-                                <Calendar className="w-4 h-4" />
-                                <span>From: <strong>{formatDate(rent.validFrom)}</strong></span>
-                              </div>
-                              <div className="flex items-center gap-2">
-                                <Calendar className="w-4 h-4" />
-                                <span>Until: <strong>{formatDate(rent.validUntil)}</strong></span>
-                              </div>
-                              <div className="flex items-center gap-2">
-                                <Clock className="w-4 h-4" />
-                                <span>Created: {formatDate(rent.createdAt)}</span>
-                              </div>
+                            <div className="flex items-center gap-2">
+                              <Calendar className="w-4 h-4" />
+                              <span>Until: <strong>{formatDate(rent.validUntil)}</strong></span>
+                            </div>
+                            <div className="flex items-center gap-2">
+                              <Clock className="w-4 h-4" />
+                              <span>Created: {formatDate(rent.createdAt)}</span>
                             </div>
                           </div>
-                          <button
-                            onClick={() => handleEditHistoryItem(rent)}
-                            className="text-blue-600 hover:text-blue-800 flex items-center gap-1 ml-4"
-                          >
-                            <Pencil className="w-4 h-4" />
-                            Edit
-                          </button>
                         </div>
-                        
-                        {/* Timeline connector */}
-                        {index < getUnitHistory(selectedUnit.id).length - 1 && (
-                          <div className="flex items-center justify-center mt-4">
-                            <ChevronRight className="w-5 h-5 text-gray-400 transform rotate-90" />
-                          </div>
-                        )}
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => handleEditHistoryItem(rent)}
+                        >
+                          <Pencil className="w-4 h-4 mr-1" />
+                          Edit
+                        </Button>
                       </div>
-                    );
-                  })}
-                </div>
-              </div>
+                      
+                      {index < getUnitHistory(selectedUnit.id).length - 1 && (
+                        <div className="flex items-center justify-center mt-4">
+                          <ChevronRight className="w-5 h-5 text-muted-foreground transform rotate-90" />
+                        </div>
+                      )}
+                    </CardContent>
+                  </Card>
+                );
+              })}
             </div>
-          </div>
-        )}
+          </SheetContent>
+        </Sheet>
 
-        {/* Add New Rent Drawer */}
-        {showAddRentDrawer && selectedUnit && (
-          <div className="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4">
-            <div className="bg-white rounded-lg shadow-xl max-w-md w-full">
-              <div className="p-6 border-b border-gray-200">
-                <h2 className="text-2xl font-bold text-gray-900">Add New Rent</h2>
-                <p className="text-gray-600 mt-1">{selectedUnit.name}</p>
-              </div>
+        {/* Add New Rent Dialog */}
+        <Dialog open={showAddRentDrawer} onOpenChange={setShowAddRentDrawer}>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>Add New Rent</DialogTitle>
+              <DialogDescription>{selectedUnit?.name}</DialogDescription>
+            </DialogHeader>
 
-              <div className="p-6">
-                <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-6 flex gap-2">
-                  <AlertCircle className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" />
-                  <div>
-                    <p className="text-sm font-medium text-blue-800">Automatic Period Closure</p>
-                    <p className="text-xs text-blue-700 mt-1">
-                      The current rent will automatically end on the effective date you specify, and the new rent will begin.
-                    </p>
-                  </div>
-                </div>
+            <div className="space-y-4">
+              <Alert>
+                <AlertCircle className="h-4 w-4" />
+                <AlertDescription>
+                  The current rent will automatically end on the effective date you specify, and the new rent will begin.
+                </AlertDescription>
+              </Alert>
 
-                {/* Show current active rent */}
-                {getActiveRent(selectedUnit.id) && (
-                  <div className="bg-gray-50 rounded-lg p-4 mb-6">
-                    <p className="text-sm font-medium text-gray-700 mb-2">Current Active Rent</p>
+              {selectedUnit && getActiveRent(selectedUnit.id) && (
+                <Card className="bg-muted">
+                  <CardContent className="pt-6">
+                    <p className="text-sm font-medium mb-2">Current Active Rent</p>
                     <div className="flex items-center justify-between">
-                      <span className="text-lg font-bold text-gray-900">
+                      <span className="text-lg font-bold">
                         {formatCurrency(getActiveRent(selectedUnit.id).amount)}
                       </span>
-                      <span className="text-sm text-gray-600">
+                      <span className="text-sm text-muted-foreground">
                         Since {formatDate(getActiveRent(selectedUnit.id).validFrom)}
                       </span>
                     </div>
-                  </div>
-                )}
+                  </CardContent>
+                </Card>
+              )}
 
-                <div className="space-y-4">
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">New Rent Amount</label>
-                    <input
-                      type="number"
-                      step="0.01"
-                      value={newRentForm.amount}
-                      onChange={(e) => setNewRentForm({...newRentForm, amount: e.target.value})}
-                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                      placeholder="0.00"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">Effective Date</label>
-                    <input
-                      type="date"
-                      value={newRentForm.effectiveDate}
-                      onChange={(e) => setNewRentForm({...newRentForm, effectiveDate: e.target.value})}
-                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                    />
-                    <p className="mt-1 text-sm text-gray-500">
-                      The date when this new rent amount becomes effective
-                    </p>
-                  </div>
-                </div>
+              <div className="space-y-2">
+                <Label>New Rent Amount</Label>
+                <Input
+                  type="number"
+                  step="0.01"
+                  value={newRentForm.amount}
+                  onChange={(e) => setNewRentForm({...newRentForm, amount: e.target.value})}
+                  placeholder="0.00"
+                />
               </div>
 
-              <div className="p-6 border-t border-gray-200 flex justify-end gap-3">
-                <button
-                  onClick={() => {
-                    setShowAddRentDrawer(false);
-                    setNewRentForm({ amount: '', effectiveDate: '' });
-                    setSelectedUnit(null);
-                  }}
-                  className="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50"
-                >
-                  Cancel
-                </button>
-                <button
-                  onClick={handleAddRentSubmit}
-                  className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 flex items-center gap-2"
-                >
-                  <Plus className="w-4 h-4" />
-                  Add Rent
-                </button>
+              <div className="space-y-2">
+                <Label>Effective Date</Label>
+                <Input
+                  type="date"
+                  value={newRentForm.effectiveDate}
+                  onChange={(e) => setNewRentForm({...newRentForm, effectiveDate: e.target.value})}
+                />
+                <p className="text-sm text-muted-foreground">
+                  The date when this new rent amount becomes effective
+                </p>
               </div>
             </div>
-          </div>
-        )}
+
+            <DialogFooter>
+              <Button
+                variant="outline"
+                onClick={() => {
+                  setShowAddRentDrawer(false);
+                  setNewRentForm({ amount: '', effectiveDate: '' });
+                  setSelectedUnit(null);
+                }}
+              >
+                Cancel
+              </Button>
+              <Button onClick={handleAddRentSubmit} className="bg-green-600 hover:bg-green-700">
+                <Plus className="w-4 h-4 mr-2" />
+                Add Rent
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
 
         {/* Edit Amount Dialog */}
-        {showEditDialog && editingRent && (
-          <div className="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4">
-            <div className="bg-white rounded-lg shadow-xl max-w-md w-full">
-              <div className="p-6 border-b border-gray-200">
-                <h2 className="text-xl font-bold text-gray-900">Edit Rent Amount</h2>
+        <Dialog open={showEditDialog} onOpenChange={setShowEditDialog}>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>Edit Rent Amount</DialogTitle>
+            </DialogHeader>
+
+            <div className="space-y-4">
+              <Alert variant="destructive">
+                <AlertCircle className="h-4 w-4" />
+                <AlertDescription>
+                  Modifying rent amounts can affect reporting. Only the amount can be changed; dates remain immutable.
+                </AlertDescription>
+              </Alert>
+
+              <div className="space-y-2">
+                <Label>Effective From (Immutable)</Label>
+                <Input
+                  type="text"
+                  value={editingRent ? formatDate(editingRent.validFrom) : ''}
+                  disabled
+                />
               </div>
 
-              <div className="p-6">
-                <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4 mb-4 flex gap-2">
-                  <AlertCircle className="w-5 h-5 text-yellow-600 flex-shrink-0 mt-0.5" />
-                  <div>
-                    <p className="text-sm font-medium text-yellow-800">Warning: Editing Historical Data</p>
-                    <p className="text-xs text-yellow-700 mt-1">
-                      Modifying rent amounts can affect reporting. Only the amount can be changed; dates remain immutable.
-                    </p>
-                  </div>
-                </div>
-
-                <div className="space-y-4">
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">Effective From (Immutable)</label>
-                    <input
-                      type="text"
-                      value={formatDate(editingRent.validFrom)}
-                      disabled
-                      className="w-full px-4 py-2 border border-gray-300 rounded-lg bg-gray-50 text-gray-600"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">Effective Until (Immutable)</label>
-                    <input
-                      type="text"
-                      value={formatDate(editingRent.validUntil)}
-                      disabled
-                      className="w-full px-4 py-2 border border-gray-300 rounded-lg bg-gray-50 text-gray-600"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">Amount</label>
-                    <input
-                      type="number"
-                      step="0.01"
-                      value={editAmount}
-                      onChange={(e) => setEditAmount(e.target.value)}
-                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                      autoFocus
-                    />
-                  </div>
-                </div>
+              <div className="space-y-2">
+                <Label>Effective Until (Immutable)</Label>
+                <Input
+                  type="text"
+                  value={editingRent ? formatDate(editingRent.validUntil) : ''}
+                  disabled
+                />
               </div>
 
-              <div className="p-6 border-t border-gray-200 flex justify-end gap-3">
-                <button
-                  onClick={() => {
-                    setShowEditDialog(false);
-                    setEditingRent(null);
-                    setEditAmount('');
-                  }}
-                  className="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50"
-                >
-                  Cancel
-                </button>
-                <button
-                  onClick={handleEditSubmit}
-                  className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
-                >
-                  Save Changes
-                </button>
+              <div className="space-y-2">
+                <Label>Amount</Label>
+                <Input
+                  type="number"
+                  step="0.01"
+                  value={editAmount}
+                  onChange={(e) => setEditAmount(e.target.value)}
+                  autoFocus
+                />
               </div>
             </div>
-          </div>
-        )}
 
-        {/* Bulk Add Rent Drawer */}
-        {showBulkAddDrawer && (
-          <div className="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4">
-            <div className="bg-white rounded-lg shadow-xl max-w-2xl w-full max-h-[90vh] overflow-hidden flex flex-col">
-              <div className="p-6 border-b border-gray-200">
-                <h2 className="text-2xl font-bold text-gray-900">Add Rent to Multiple Units</h2>
-                <p className="text-gray-600 mt-1">Select units and set new rent amount</p>
-              </div>
+            <DialogFooter>
+              <Button
+                variant="outline"
+                onClick={() => {
+                  setShowEditDialog(false);
+                  setEditingRent(null);
+                  setEditAmount('');
+                }}
+              >
+                Cancel
+              </Button>
+              <Button onClick={handleEditSubmit}>Save Changes</Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
 
-              <div className="flex-1 overflow-y-auto p-6">
-                {/* Unit Selection */}
-                <div className="mb-6">
-                  <div className="flex items-center justify-between mb-3">
-                    <label className="block text-sm font-medium text-gray-700">Select Units</label>
-                    <button
-                      onClick={toggleAllUnits}
-                      className="text-sm font-medium text-blue-600 hover:text-blue-800"
-                    >
-                      {selectedUnitsForBulk.length === propertyUnits.length ? 'Deselect All' : 'Select All'}
-                    </button>
-                  </div>
-                  
-                  <div className="border border-gray-200 rounded-lg divide-y divide-gray-200 max-h-64 overflow-y-auto">
+        {/* Bulk Add Rent Dialog */}
+        <Dialog open={showBulkAddDrawer} onOpenChange={setShowBulkAddDrawer}>
+          <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+            <DialogHeader>
+              <DialogTitle>Add Rent to Multiple Units</DialogTitle>
+              <DialogDescription>Select units and set new rent amount</DialogDescription>
+            </DialogHeader>
+
+            <div className="space-y-4">
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <Label>Select Units</Label>
+                  <Button
+                    variant="link"
+                    size="sm"
+                    onClick={toggleAllUnits}
+                  >
+                    {selectedUnitsForBulk.length === propertyUnits.length ? 'Deselect All' : 'Select All'}
+                  </Button>
+                </div>
+                
+                <Card>
+                  <CardContent className="pt-6 max-h-64 overflow-y-auto space-y-2">
                     {propertyUnits.map(unit => {
                       const activeRent = getActiveRent(unit.id);
                       const isSelected = selectedUnitsForBulk.includes(unit.id);
                       
                       return (
-                        <label 
+                        <div 
                           key={unit.id} 
-                          className={`flex items-center gap-3 p-4 cursor-pointer hover:bg-gray-50 transition ${isSelected ? 'bg-blue-50' : ''}`}
+                          className={`flex items-center gap-3 p-3 rounded-md border ${isSelected ? 'bg-accent' : ''}`}
                         >
-                          <input
-                            type="checkbox"
+                          <Checkbox
                             checked={isSelected}
-                            onChange={() => toggleUnitSelection(unit.id)}
-                            className="w-5 h-5 text-blue-600 rounded focus:ring-2 focus:ring-blue-500"
+                            onCheckedChange={() => toggleUnitSelection(unit.id)}
                           />
-                          <div className="flex-1">
-                            <div className="flex items-center justify-between">
-                              <span className="font-medium text-gray-900">{unit.name}</span>
-                              {activeRent && (
-                                <span className="text-sm text-gray-600">
-                                  Current: {formatCurrency(activeRent.amount)}
-                                </span>
-                              )}
-                            </div>
+                          <div className="flex-1 flex items-center justify-between">
+                            <span className="font-medium">{unit.name}</span>
+                            {activeRent && (
+                              <span className="text-sm text-muted-foreground">
+                                Current: {formatCurrency(activeRent.amount)}
+                              </span>
+                            )}
                           </div>
-                        </label>
+                        </div>
                       );
                     })}
-                  </div>
-                  
-                  {selectedUnitsForBulk.length > 0 && (
-                    <p className="mt-2 text-sm text-gray-600">
-                      {selectedUnitsForBulk.length} unit(s) selected
-                    </p>
-                  )}
-                </div>
-
-                {/* Form Fields */}
-                <div className="space-y-4">
-                  <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 flex gap-2">
-                    <AlertCircle className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" />
-                    <div>
-                      <p className="text-sm font-medium text-blue-800">Automatic Period Closure</p>
-                      <p className="text-xs text-blue-700 mt-1">
-                        Current active rents for selected units will automatically end on the effective date, and the new rent will begin.
-                      </p>
-                    </div>
-                  </div>
-
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">New Rent Amount</label>
-                    <input
-                      type="number"
-                      step="0.01"
-                      value={bulkRentForm.amount}
-                      onChange={(e) => setBulkRentForm({...bulkRentForm, amount: e.target.value})}
-                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                      placeholder="0.00"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">Effective Date</label>
-                    <input
-                      type="date"
-                      value={bulkRentForm.effectiveDate}
-                      onChange={(e) => setBulkRentForm({...bulkRentForm, effectiveDate: e.target.value})}
-                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                    />
-                    <p className="mt-1 text-sm text-gray-500">
-                      The date when this new rent amount becomes effective
-                    </p>
-                  </div>
-                </div>
+                  </CardContent>
+                </Card>
+                
+                {selectedUnitsForBulk.length > 0 && (
+                  <p className="text-sm text-muted-foreground">
+                    {selectedUnitsForBulk.length} unit(s) selected
+                  </p>
+                )}
               </div>
 
-              <div className="p-6 border-t border-gray-200 flex justify-end gap-3">
-                <button
-                  onClick={() => {
-                    setShowBulkAddDrawer(false);
-                    setBulkRentForm({ amount: '', effectiveDate: '' });
-                    setSelectedUnitsForBulk([]);
-                  }}
-                  className="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50"
-                >
-                  Cancel
-                </button>
-                <button
-                  onClick={handleBulkAddSubmit}
-                  disabled={selectedUnitsForBulk.length === 0}
-                  className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:bg-gray-300 disabled:cursor-not-allowed flex items-center gap-2"
-                >
-                  <Plus className="w-4 h-4" />
-                  Add Rent to {selectedUnitsForBulk.length} Unit{selectedUnitsForBulk.length !== 1 ? 's' : ''}
-                </button>
+              <Alert>
+                <AlertCircle className="h-4 w-4" />
+                <AlertDescription>
+                  Current active rents for selected units will automatically end on the effective date, and the new rent will begin.
+                </AlertDescription>
+              </Alert>
+
+              <div className="space-y-2">
+                <Label>New Rent Amount</Label>
+                <Input
+                  type="number"
+                  step="0.01"
+                  value={bulkRentForm.amount}
+                  onChange={(e) => setBulkRentForm({...bulkRentForm, amount: e.target.value})}
+                  placeholder="0.00"
+                />
+              </div>
+
+              <div className="space-y-2">
+                <Label>Effective Date</Label>
+                <Input
+                  type="date"
+                  value={bulkRentForm.effectiveDate}
+                  onChange={(e) => setBulkRentForm({...bulkRentForm, effectiveDate: e.target.value})}
+                />
+                <p className="text-sm text-muted-foreground">
+                  The date when this new rent amount becomes effective
+                </p>
               </div>
             </div>
-          </div>
-        )}
+
+            <DialogFooter>
+              <Button
+                variant="outline"
+                onClick={() => {
+                  setShowBulkAddDrawer(false);
+                  setBulkRentForm({ amount: '', effectiveDate: '' });
+                  setSelectedUnitsForBulk([]);
+                }}
+              >
+                Cancel
+              </Button>
+              <Button 
+                onClick={handleBulkAddSubmit}
+                disabled={selectedUnitsForBulk.length === 0}
+              >
+                <Plus className="w-4 h-4 mr-2" />
+                Add Rent to {selectedUnitsForBulk.length} Unit{selectedUnitsForBulk.length !== 1 ? 's' : ''}
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
       </div>
     </div>
   );

@@ -8,6 +8,7 @@ import { createPaginationMeta } from "@/shared/utils/pagination";
 import z from "zod";
 import { getActiveRentWhereClause } from "@/shared/utils/db";
 import { Prisma } from "@prisma/client";
+import { enrollToCaching } from "@/services/caching/utils";
 
 const Schema = z
   .object({
@@ -64,32 +65,12 @@ export const getRents = actionClient
               property: { organizationId: ctx.organization.organizationId },
             };
 
-      const [units, count, properties] = await Promise.all([
-        prisma.unit.findMany({
-          where: { ...unitWhere },
-          include: {
-            property: true,
-            rentHistory: {
-              where: {
-                ...getActiveRentWhereClause(),
-              },
-              take: 1,
-              orderBy: { validFrom: "desc" },
-            },
-          },
-          take: limit,
-          skip: offset,
-          orderBy: { createdAt: "desc" },
-        }),
-        prisma.unit.count({
-          where: { ...unitWhere },
-        }),
-        prisma.property.findMany({
-          where: { organizationId: ctx.organization.organizationId },
-          orderBy: { name: "asc" },
-          select: { id: true, name: true },
-        }),
-      ]);
+      const { units, count, properties } = await fetchRentsWithCaching({
+        unitWhere,
+        organizationId: ctx.organization.organizationId,
+        limit,
+        offset,
+      });
 
       const rents = units
         .map((unit) => {
@@ -135,5 +116,60 @@ export const getRents = actionClient
       };
     }
   });
+
+async function fetchRentsWithCaching({
+  unitWhere,
+  organizationId,
+  limit,
+  offset,
+}: {
+  unitWhere: Prisma.UnitWhereInput;
+  organizationId: string;
+  limit: number;
+  offset: number;
+}) {
+  "use cache";
+  enrollToCaching({
+    model: "Rent",
+    orgId: organizationId,
+  });
+  enrollToCaching({
+    model: "Unit",
+    orgId: organizationId,
+  });
+  enrollToCaching({
+    model: "Property",
+    orgId: organizationId,
+  });
+
+  const [units, count, properties] = await Promise.all([
+    prisma.unit.findMany({
+      where: { ...unitWhere },
+      include: {
+        property: true,
+        rentHistory: {
+          where: {
+            ...getActiveRentWhereClause(),
+          },
+          take: 1,
+          orderBy: { validFrom: "desc" },
+        },
+      },
+      take: limit,
+      skip: offset,
+      orderBy: { createdAt: "desc" },
+    }),
+    prisma.unit.count({
+      where: { ...unitWhere },
+    }),
+    prisma.property.findMany({
+      where: { organizationId },
+      orderBy: { name: "asc" },
+      select: { id: true, name: true },
+    }),
+  ]);
+
+  return { units, count, properties };
+}
 
 export default getRents;

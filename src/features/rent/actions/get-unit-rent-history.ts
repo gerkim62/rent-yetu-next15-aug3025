@@ -5,6 +5,7 @@ import { authorize } from "@/lib/safe-action/middlewares";
 import { logActivity } from "@/shared/server/logging";
 import { prisma } from "@/lib/prisma";
 import z from "zod";
+import { enrollToCaching } from "@/services/caching/utils";
 
 const Schema = z.object({
   unitId: z.number(),
@@ -35,14 +36,9 @@ export const getUnitRentHistory = actionClient
     }
 
     try {
-      const rents = await prisma.rent.findMany({
-        where: {
-          unitId,
-          unit: {
-            property: { organizationId: ctx.organization.organizationId },
-          },
-        },
-        orderBy: { validFrom: "desc" },
+      const rents = await fetchUnitRentHistoryWithCaching({
+        unitId,
+        organizationId: ctx.organization.organizationId,
       });
 
       return {
@@ -73,5 +69,31 @@ export const getUnitRentHistory = actionClient
       };
     }
   });
+
+async function fetchUnitRentHistoryWithCaching({
+  unitId,
+  organizationId,
+}: {
+  unitId: number;
+  organizationId: string;
+}) {
+  "use cache";
+  enrollToCaching({
+    model: "Rent",
+    orgId: organizationId,
+  });
+
+  const rents = await prisma.rent.findMany({
+    where: {
+      unitId,
+      unit: {
+        property: { organizationId },
+      },
+    },
+    orderBy: { validFrom: "desc" },
+  });
+
+  return rents;
+}
 
 export default getUnitRentHistory;

@@ -140,6 +140,11 @@ export const bulkAddRent = actionClient
 
     // Purge cache for all affected units and rents
     const cacheKeys = [
+      // Purge all rents for the organization since we modified existing rents too
+      {
+        model: "Rent" as const,
+        orgId: ctx.organization?.organizationId || "",
+      },
       ...result.map((rent) => ({
         model: "Rent" as const,
         orgId: ctx.organization?.organizationId || "",

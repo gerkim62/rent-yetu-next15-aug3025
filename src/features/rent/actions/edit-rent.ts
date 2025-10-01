@@ -86,6 +86,10 @@ export const editRent = actionClient
       {
         model: "Rent",
         orgId: ctx.organization.organizationId,
+      },
+      {
+        model: "Rent",
+        orgId: ctx.organization.organizationId,
         id,
       },
     ]);

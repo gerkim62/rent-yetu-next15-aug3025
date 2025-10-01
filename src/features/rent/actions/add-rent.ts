@@ -140,6 +140,10 @@ export const addRent = actionClient
       {
         model: "Rent",
         orgId: ctx.organization.organizationId,
+      },
+      {
+        model: "Rent",
+        orgId: ctx.organization.organizationId,
         id: result.id,
       },
       {

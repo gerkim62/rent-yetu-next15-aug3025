@@ -110,7 +110,7 @@ export function RentHistorySheet({ children, unit }: RentHistorySheetProps) {
                       <TableCell>
                         <Skeleton className="h-4 w-28" />
                       </TableCell>
-                    
+
                       <TableCell>
                         <Skeleton className="h-4 w-28" />
                       </TableCell>
@@ -192,7 +192,7 @@ export function RentHistorySheet({ children, unit }: RentHistorySheetProps) {
           </div>
 
           {!isPending && rents.length > 0 && (
-            <div className="flex items-center justify-between mt-4 px-2">
+            <div className="flex flex-col sm:flex-row items-center justify-between mt-4 px-2 gap-2">
               <div className="text-sm text-muted-foreground">
                 Showing {startIndex + 1} to {Math.min(endIndex, rents.length)}{" "}
                 of {rents.length} entries

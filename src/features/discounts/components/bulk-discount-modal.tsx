@@ -5,7 +5,6 @@ import { Loader2, CalendarIcon } from "lucide-react";
 import { useAction } from "next-safe-action/hooks";
 import * as React from "react";
 import { useForm } from "react-hook-form";
-import { z } from "zod";
 
 import {
   Credenza,
@@ -48,6 +47,10 @@ import { formatDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 import { addBulkDiscount } from "../actions/add-bulk-discount";
+import {
+  bulkDiscountFormSchema,
+  type BulkDiscountFormInput,
+} from "../schemas/bulk-discount-form";
 
 interface TenancyOption {
   id: number;
@@ -64,19 +67,6 @@ interface BulkDiscountModalProps {
   tenancies: TenancyOption[];
   properties: PropertyOption[];
 }
-
-const bulkDiscountSchema = z.object({
-  scope: z.enum(["single", "property", "selected"]),
-  tenancyIds: z
-    .array(z.number().int().positive())
-    .min(1, "Select at least one tenant"),
-  propertyId: z.number().int().positive().optional(),
-  amount: z.number().positive("Amount must be greater than 0"),
-  paidAt: z.date(),
-  description: z.string().min(1, "Description is required"),
-});
-
-type BulkDiscountInput = z.input<typeof bulkDiscountSchema>;
 
 export function BulkDiscountModal({
   children,
@@ -107,8 +97,8 @@ export function BulkDiscountModal({
     return next;
   };
 
-  const form = useForm<BulkDiscountInput>({
-    resolver: zodResolver(bulkDiscountSchema),
+  const form = useForm<BulkDiscountFormInput>({
+    resolver: zodResolver(bulkDiscountFormSchema),
     defaultValues: {
       scope: "single",
       tenancyIds: [],
@@ -146,7 +136,7 @@ export function BulkDiscountModal({
     }
   }, [open, form]);
 
-  const onSubmit = (data: BulkDiscountInput) => {
+  const onSubmit = (data: BulkDiscountFormInput) => {
     // Add method as CASH by default
     execute({ ...data, method: "CASH" });
   };

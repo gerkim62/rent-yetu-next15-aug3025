@@ -48,6 +48,10 @@ import { TransactionMethod } from "@prisma/client";
 import { toast } from "sonner";
 import { addDiscount } from "../actions/add-discount";
 import { editDiscount } from "../actions/edit-discount";
+import {
+  upsertDiscountSchema,
+  type UpsertDiscountInput,
+} from "../schemas/upsert-discount";
 
 interface TenancyOption {
   id: number;
@@ -70,15 +74,6 @@ interface UpsertDiscountModalProps {
   tenancies: TenancyOption[];
 }
 
-const upsertDiscountSchema = z.object({
-  id: z.number().int().positive().optional(),
-  amount: z.number().positive("Amount must be greater than 0"),
-  paidAt: z.date(),
-  description: z.string().min(1, "Description is required"),
-  tenancyId: z.number().int().positive("Select a valid tenant"),
-});
-
-export type UpsertDiscountInput = z.input<typeof upsertDiscountSchema>;
 type UpsertDiscountOutput = z.output<typeof addDiscount> &
   z.output<typeof editDiscount>;
 

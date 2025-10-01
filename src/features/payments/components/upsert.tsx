@@ -5,7 +5,6 @@ import { Loader2 } from "lucide-react";
 import { useAction } from "next-safe-action/hooks";
 import * as React from "react";
 import { useForm } from "react-hook-form";
-import { z } from "zod";
 
 import {
   Credenza,
@@ -49,6 +48,10 @@ import { CalendarIcon } from "lucide-react";
 import { toast } from "sonner";
 import { addPayment } from "../actions/add-payment";
 import { editPayment } from "../actions/edit-payment";
+import {
+  upsertPaymentSchema,
+  type UpsertPaymentInput,
+} from "../schemas/upsert-payment";
 
 interface TenancyOption {
   id: number;
@@ -70,39 +73,6 @@ interface UpsertPaymentModalProps {
   payment?: PaymentShape | null;
   tenancies: TenancyOption[];
 }
-
-const upsertPaymentSchema = z.object({
-  id: z
-    .number({
-      error: "Invalid payment ID",
-    })
-    .int()
-    .positive("Invalid payment ID")
-    .optional(),
-  amount: z
-    .number({
-      error: "Amount is required",
-    })
-    .positive("Amount must be greater than 0"),
-  // Keep paidAt as a strict Date to align RHF resolver types
-  paidAt: z.date({
-    error: "Payment date is required",
-  }),
-  method: z.enum(TransactionMethod),
-  description: z.string().optional(),
-  reference: z.string().optional(),
-  tenancyId: z
-    .number({
-      error: "Select a tenant",
-    })
-    .int()
-    .positive("Select a valid tenant"),
-});
-
-export type UpsertPaymentInput = z.input<typeof upsertPaymentSchema>;
-
-type UpsertPaymentOutput = z.output<typeof addPayment> &
-  z.output<typeof editPayment>;
 
 export function UpsertPaymentModal({
   children,
@@ -141,7 +111,7 @@ export function UpsertPaymentModal({
     return next;
   };
 
-  const form = useForm<UpsertPaymentInput, UpsertPaymentOutput>({
+  const form = useForm<UpsertPaymentInput>({
     resolver: zodResolver(upsertPaymentSchema),
     defaultValues: {
       id: payment?.id,
@@ -155,7 +125,7 @@ export function UpsertPaymentModal({
 
   const isEditing = !!payment;
 
-  const { execute: execAdd, isPending: adding,} = useAction(addPayment, {
+  const { execute: execAdd, isPending: adding } = useAction(addPayment, {
     onSuccess: ({ data }) => {
       if (data?.success) {
         toast.success("Payment recorded");

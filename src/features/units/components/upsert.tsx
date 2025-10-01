@@ -5,7 +5,6 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Loader2 } from "lucide-react";
 import { useAction } from "next-safe-action/hooks";
-import { z } from "zod";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -39,6 +38,11 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { NumberInput } from "@/components/ui/number-input";
+import {
+  upsertUnitSchema,
+  type UpsertUnitInput,
+  type UpsertUnitOutput,
+} from "../schemas/upsert-unit";
 
 interface UnitShape {
   id: number;
@@ -58,16 +62,6 @@ interface UpsertUnitModalProps {
   unit?: UnitShape | null;
   properties: PropertyOption[];
 }
-
-const upsertUnitSchema = z.object({
-  id: z.number().int().positive().optional(),
-  name: z.string().min(1, "Unit name is required").max(100),
-  rentAmount: z.number().positive("Rent must be greater than 0"),
-  propertyId: z.number().int().positive(),
-});
-
-export type UpsertUnitInput = z.input<typeof upsertUnitSchema>;
-export type UpsertUnitOutput = z.output<typeof upsertUnitSchema>;
 
 export function UpsertUnitModal({
   children,

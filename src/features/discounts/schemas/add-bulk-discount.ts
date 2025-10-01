@@ -10,7 +10,6 @@ export const addBulkDiscountSchema = z.object({
   paidAt: z.coerce.date().optional(),
   method: z.nativeEnum(TransactionMethod).default("CASH"),
   description: z.string().min(1, "Description is required").optional(),
-  reference: z.string().optional(),
   propertyId: z.number().int().positive().optional(), // For property-wide scope
 });
 

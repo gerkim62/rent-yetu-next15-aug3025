@@ -46,7 +46,6 @@ import {
 } from "@/components/ui/select";
 import { formatDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import { TransactionMethod } from "@prisma/client";
 import { toast } from "sonner";
 import { addBulkDiscount } from "../actions/add-bulk-discount";
 
@@ -74,9 +73,7 @@ const bulkDiscountSchema = z.object({
   propertyId: z.number().int().positive().optional(),
   amount: z.number().positive("Amount must be greater than 0"),
   paidAt: z.date(),
-  method: z.enum(["CASH", "ONLINE", "MOBILE_MONEY", "CHEQUE", "BANK_TRANSFER"]),
   description: z.string().optional(),
-  reference: z.string().optional(),
 });
 
 type BulkDiscountInput = z.input<typeof bulkDiscountSchema>;
@@ -116,9 +113,7 @@ export function BulkDiscountModal({
       scope: "single",
       tenancyIds: [],
       paidAt: new Date(),
-      method: "CASH",
       description: "",
-      reference: "",
     },
   });
 
@@ -146,25 +141,18 @@ export function BulkDiscountModal({
         propertyId: undefined,
         amount: undefined,
         paidAt: new Date(),
-        method: "CASH",
         description: "",
-        reference: "",
       });
     }
   }, [open, form]);
 
   const onSubmit = (data: BulkDiscountInput) => {
-    execute(data);
+    // Add method as CASH by default
+    execute({ ...data, method: "CASH" });
   };
 
   const handleOpenChange = (next: boolean) => {
     if (!isPending) setOpen(next);
-  };
-
-  const isTransactionMethod = (
-    v: string
-  ): v is keyof typeof TransactionMethod => {
-    return Object.prototype.hasOwnProperty.call(TransactionMethod, v);
   };
 
   return (
@@ -299,39 +287,41 @@ export function BulkDiscountModal({
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel>Select Tenants</FormLabel>
-                        <div className="border rounded-lg p-3 max-h-48 overflow-y-auto space-y-2 mt-2">
-                          {tenancies.length === 0 && (
-                            <p className="text-sm text-muted-foreground">
-                              No tenants available
-                            </p>
-                          )}
-                          {tenancies.map((t) => (
-                            <div
-                              key={t.id}
-                              className="flex items-center space-x-2"
-                            >
-                              <Checkbox
-                                id={`tenant-${t.id}`}
-                                checked={field.value.includes(t.id)}
-                                onCheckedChange={(checked) => {
-                                  if (checked) {
-                                    field.onChange([...field.value, t.id]);
-                                  } else {
-                                    field.onChange(
-                                      field.value.filter((id) => id !== t.id)
-                                    );
-                                  }
-                                }}
-                              />
-                              <Label
-                                htmlFor={`tenant-${t.id}`}
-                                className="text-sm font-normal cursor-pointer"
+                        <FormControl>
+                          <div className="border rounded-lg p-3 max-h-48 overflow-y-auto space-y-2">
+                            {tenancies.length === 0 && (
+                              <p className="text-sm text-muted-foreground">
+                                No tenants available
+                              </p>
+                            )}
+                            {tenancies.map((t) => (
+                              <div
+                                key={t.id}
+                                className="flex items-center space-x-2"
                               >
-                                {t.label}
-                              </Label>
-                            </div>
-                          ))}
-                        </div>
+                                <Checkbox
+                                  id={`tenant-${t.id}`}
+                                  checked={field.value.includes(t.id)}
+                                  onCheckedChange={(checked) => {
+                                    if (checked) {
+                                      field.onChange([...field.value, t.id]);
+                                    } else {
+                                      field.onChange(
+                                        field.value.filter((id) => id !== t.id)
+                                      );
+                                    }
+                                  }}
+                                />
+                                <Label
+                                  htmlFor={`tenant-${t.id}`}
+                                  className="text-sm font-normal cursor-pointer"
+                                >
+                                  {t.label}
+                                </Label>
+                              </div>
+                            ))}
+                          </div>
+                        </FormControl>
                         <FormMessage />
                       </FormItem>
                     )}
@@ -434,55 +424,6 @@ export function BulkDiscountModal({
                           </div>
                         </FormControl>
                       </div>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-                <FormField
-                  control={form.control}
-                  name="method"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Method</FormLabel>
-                      <FormControl>
-                        <Select
-                          disabled={isPending}
-                          value={String(field.value)}
-                          onValueChange={(v) => {
-                            if (isTransactionMethod(v)) field.onChange(v);
-                          }}
-                        >
-                          <SelectTrigger className="w-full">
-                            <SelectValue placeholder="Select a method" />
-                          </SelectTrigger>
-                          <SelectContent>
-                            {Object.keys(TransactionMethod).map((m) => (
-                              <SelectItem key={m} value={m}>
-                                {m.replaceAll("_", " ")}
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-                <FormField
-                  control={form.control}
-                  name="reference"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Reference</FormLabel>
-                      <FormControl>
-                        <Input
-                          placeholder="Optional"
-                          disabled={isPending}
-                          {...field}
-                        />
-                      </FormControl>
                       <FormMessage />
                     </FormItem>
                   )}

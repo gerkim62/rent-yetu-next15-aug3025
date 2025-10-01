@@ -43,7 +43,6 @@ export const addBulkDiscount = actionClient
       paidAt,
       method,
       description,
-      reference,
     } = parsedInput;
 
     // Determine which tenancies to apply discount to
@@ -106,7 +105,6 @@ export const addBulkDiscount = actionClient
             paidAt: discountDate,
             method,
             description,
-            reference,
             tenancyId: tenancy.id,
             type: TransactionType.VIRTUAL,
           },

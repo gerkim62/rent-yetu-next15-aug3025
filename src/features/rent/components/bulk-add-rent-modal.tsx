@@ -78,7 +78,7 @@ export function BulkAddRentModal({
       setSelectedUnits([]);
       form.reset();
     }
-  }, [open, propertyId]);
+  }, [open, propertyId, form]);
 
   const { execute, isPending } = useAction(bulkAddRent, {
     onSuccess: ({ data }) => {
@@ -122,7 +122,7 @@ export function BulkAddRentModal({
           <DialogTitle>Schedule Rent Changes for Multiple Units</DialogTitle>
           <DialogDescription>
             {" "}
-            Previous months' rent records will remain unchanged.
+            Previous months&apos; rent records will remain unchanged.
           </DialogDescription>
         </DialogHeader>
 

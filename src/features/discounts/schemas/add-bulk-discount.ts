@@ -8,8 +8,8 @@ export const addBulkDiscountSchema = z.object({
     .min(1, "At least one tenant is required"),
   amount: z.coerce.number().positive("Discount amount must be positive"),
   paidAt: z.coerce.date().optional(),
-  method: z.nativeEnum(TransactionMethod).default("CASH"),
-  description: z.string().min(1, "Description is required").optional(),
+  method: z.enum(TransactionMethod).default("CASH"),
+  description: z.string().min(1, "Description is required"),
   propertyId: z.number().int().positive().optional(), // For property-wide scope
 });
 

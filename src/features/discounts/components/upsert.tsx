@@ -74,7 +74,7 @@ const upsertDiscountSchema = z.object({
   id: z.number().int().positive().optional(),
   amount: z.number().positive("Amount must be greater than 0"),
   paidAt: z.date(),
-  description: z.string().optional(),
+  description: z.string().min(1, "Description is required"),
   tenancyId: z.number().int().positive("Select a valid tenant"),
 });
 

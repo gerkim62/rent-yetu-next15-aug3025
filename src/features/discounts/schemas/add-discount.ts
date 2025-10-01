@@ -4,8 +4,8 @@ import { z } from "zod";
 export const addDiscountSchema = z.object({
   amount: z.coerce.number().positive("Discount amount must be positive"),
   paidAt: z.coerce.date().optional(),
-  method: z.nativeEnum(TransactionMethod).default("CASH"),
-  description: z.string().min(1, "Description is required").optional(),
+  method: z.enum(TransactionMethod).default("CASH"),
+  description: z.string().min(1, "Description is required"),
   reference: z.string().optional(),
   tenancyId: z.number().int().positive("Tenancy is required"),
 });

@@ -96,3 +96,8 @@ after changing code, run `pnpm lint for the changed files` to ensure compliance.
 before writing any code, you must briefly acknowledge the rules above
 
 it is not possible to import anything in /server and with "import server-only" in a client component "one with "use client" " at the top. this will throw errors
+
+page.tsx must always be a server component. it cannot have "use client" at the top. if you need client functionality, create a separate component in components/ and import it into page.tsx
+
+do not change database schema without approval. if you need to change it, ask first before doing so.
+

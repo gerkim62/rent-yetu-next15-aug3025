@@ -92,7 +92,7 @@ export function RentHistorySheet({ children, unit }: RentHistorySheetProps) {
                   <TableHead>Status</TableHead>
                   <TableHead>Valid From</TableHead>
                   <TableHead>Valid Until</TableHead>
-                  <TableHead>Created</TableHead>
+
                   <TableHead className="text-right">Actions</TableHead>
                 </TableRow>
               </TableHeader>
@@ -110,9 +110,7 @@ export function RentHistorySheet({ children, unit }: RentHistorySheetProps) {
                       <TableCell>
                         <Skeleton className="h-4 w-28" />
                       </TableCell>
-                      <TableCell>
-                        <Skeleton className="h-4 w-28" />
-                      </TableCell>
+                    
                       <TableCell>
                         <Skeleton className="h-4 w-28" />
                       </TableCell>
@@ -177,9 +175,7 @@ export function RentHistorySheet({ children, unit }: RentHistorySheetProps) {
                             ? "Unspecifed"
                             : formatDate(rent.validUntil)}
                         </TableCell>
-                        <TableCell className="text-muted-foreground">
-                          {formatDate(rent.createdAt)}
-                        </TableCell>
+
                         <TableCell className="text-right">
                           <EditRentModal rent={rent}>
                             <Button variant="ghost" size="sm">

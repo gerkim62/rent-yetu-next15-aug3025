@@ -97,7 +97,7 @@ async function fetchGroupedDiscountsWithCaching({
   search: string;
   propertyId: number | undefined;
 }) {
-  "use cache";
+  ("use cache");
   enrollToCaching({
     model: "Transaction",
     orgId: organizationId,
@@ -122,14 +122,9 @@ async function fetchGroupedDiscountsWithCaching({
         ...(propertyId ? { id: propertyId } : {}),
       },
     },
-    transactions: {
-      some: {
-        type: TransactionType.VIRTUAL,
-      },
-    },
   };
 
-  // Get tenancies with discounts
+  // Get all tenancies (including those without discounts)
   const [tenancies, totalTenants] = await Promise.all([
     prisma.tenancy.findMany({
       take: limit,

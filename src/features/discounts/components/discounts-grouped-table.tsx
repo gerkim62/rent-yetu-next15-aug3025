@@ -12,7 +12,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { ChevronDown, ChevronRight, Pencil, Trash2 } from "lucide-react";
+import { ChevronDown, ChevronRight, Pencil, Plus, Trash2 } from "lucide-react";
 import { format } from "date-fns";
 import { formatCurrency } from "@/lib/format";
 import { UpsertDiscountModal } from "./upsert";
@@ -20,13 +20,13 @@ import { deleteDiscount } from "../actions/delete-discount";
 import { TransactionMethod } from "@prisma/client";
 
 interface Discount {
-  id: number;
+  id?: number;
   amount: number;
   paidAt: Date | string;
-  method: keyof typeof TransactionMethod;
-  description: string | null;
-  reference: string | null;
-  type: string;
+  method?: keyof typeof TransactionMethod;
+  description?: string | null;
+  type?: string;
+  tenancyId?: number;
 }
 
 interface GroupedDiscount {
@@ -137,77 +137,110 @@ export function DiscountsGroupedTable({
               <TableRow>
                 <TableCell colSpan={6} className="bg-muted/30">
                   <div className="space-y-2 py-2">
-                    {group.discounts.map((discount) => (
-                      <div
-                        key={discount.id}
-                        className="flex items-center justify-between p-3 bg-background rounded border"
-                      >
-                        <div className="flex-1 space-y-1">
-                          <div className="flex items-center gap-3">
-                            <span className="font-semibold text-primary">
-                              {formatCurrency(discount.amount, "Ksh")}
-                            </span>
-                            <Badge variant="secondary">
-                              {String(discount.method).replaceAll("_", " ")}
-                            </Badge>
-                            <span className="text-sm text-muted-foreground">
-                              {format(new Date(discount.paidAt), "PPP")}
-                            </span>
+                    {group.discounts.length === 0 ? (
+                      <div className="flex flex-col items-center justify-center p-6 bg-background rounded border border-dashed">
+                        <p className="text-sm text-muted-foreground mb-3">
+                          No discounts for this tenant yet
+                        </p>
+                        <UpsertDiscountModal
+                          tenancies={tenancies}
+                          discount={null}
+                        >
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={(e) => e.stopPropagation()}
+                          >
+                            <Plus className="h-4 w-4 mr-2" />
+                            Add Discount
+                          </Button>
+                        </UpsertDiscountModal>
+                      </div>
+                    ) : (
+                      <>
+                        {group.discounts.map((discount) => (
+                          <div
+                            key={discount.id}
+                            className="flex items-center justify-between p-3 bg-background rounded border"
+                          >
+                            <div className="flex-1 space-y-1">
+                              <div className="flex items-center gap-3">
+                                <span className="font-semibold text-primary">
+                                  {formatCurrency(discount.amount, "Ksh")}
+                                </span>
+                                <span className="text-sm text-muted-foreground">
+                                  {format(new Date(discount.paidAt), "PPP")}
+                                </span>
+                              </div>
+                              {discount.description && (
+                                <p className="text-sm text-muted-foreground">
+                                  {discount.description}
+                                </p>
+                              )}
+                            </div>
+                            <div className="flex gap-2">
+                              <UpsertDiscountModal
+                                tenancies={tenancies}
+                                discount={{
+                                  id: discount.id,
+                                  amount: discount.amount,
+                                  paidAt: discount.paidAt,
+                                  description:
+                                    discount.description ?? undefined,
+                                  tenancyId: group.tenancyId,
+                                }}
+                              >
+                                <Button
+                                  variant="ghost"
+                                  size="sm"
+                                  className="h-8 w-8 p-0"
+                                  onClick={(e) => e.stopPropagation()}
+                                >
+                                  <Pencil className="h-4 w-4" />
+                                  <span className="sr-only">Edit discount</span>
+                                </Button>
+                              </UpsertDiscountModal>
+                              <ActionButton
+                                action={deleteDiscount.bind(null, {
+                                  id: Number(discount.id),
+                                })}
+                                requireAreYouSure
+                                areYouSureDescription="This will permanently delete this discount."
+                                yesText="Yes, delete"
+                                variant="ghost"
+                                size="sm"
+                                className="h-8 w-8 p-0 text-destructive hover:text-destructive"
+                                onClick={(e) => {
+                                  e?.stopPropagation();
+                                }}
+                              >
+                                <Trash2 className="h-4 w-4" />
+                                <span className="sr-only">Delete discount</span>
+                              </ActionButton>
+                            </div>
                           </div>
-                          {discount.description && (
-                            <p className="text-sm text-muted-foreground">
-                              {discount.description}
-                            </p>
-                          )}
-                          {discount.reference && (
-                            <p className="text-xs text-muted-foreground">
-                              Ref: {discount.reference}
-                            </p>
-                          )}
-                        </div>
-                        <div className="flex gap-2">
+                        ))}
+                        <div className="flex justify-end pt-2">
                           <UpsertDiscountModal
                             tenancies={tenancies}
                             discount={{
-                              id: discount.id,
-                              amount: discount.amount,
-                              paidAt: discount.paidAt,
-                              method: discount.method,
-                              description: discount.description ?? undefined,
-                              reference: discount.reference ?? undefined,
                               tenancyId: group.tenancyId,
+                              amount: 0,
+                              paidAt: new Date(),
                             }}
                           >
                             <Button
-                              variant="ghost"
+                              variant="outline"
                               size="sm"
-                              className="h-8 w-8 p-0"
                               onClick={(e) => e.stopPropagation()}
                             >
-                              <Pencil className="h-4 w-4" />
-                              <span className="sr-only">Edit discount</span>
+                              <Plus className="h-4 w-4 mr-2" />
+                              Add Another Discount
                             </Button>
                           </UpsertDiscountModal>
-                          <ActionButton
-                            action={deleteDiscount.bind(null, {
-                              id: Number(discount.id),
-                            })}
-                            requireAreYouSure
-                            areYouSureDescription="This will permanently delete this discount."
-                            yesText="Yes, delete"
-                            variant="ghost"
-                            size="sm"
-                            className="h-8 w-8 p-0 text-destructive hover:text-destructive"
-                            onClick={(e) => {
-                              e?.stopPropagation();
-                            }}
-                          >
-                            <Trash2 className="h-4 w-4" />
-                            <span className="sr-only">Delete discount</span>
-                          </ActionButton>
                         </div>
-                      </div>
-                    ))}
+                      </>
+                    )}
                   </div>
                 </TableCell>
               </TableRow>

@@ -55,10 +55,10 @@ interface TenancyOption {
 }
 
 interface DiscountShape {
-  id: number;
+  id?: number;
   amount: number;
   paidAt: Date | string;
-  method: keyof typeof TransactionMethod;
+  method?: keyof typeof TransactionMethod;
   description?: string | null;
   reference?: string | null;
   tenancyId: number;

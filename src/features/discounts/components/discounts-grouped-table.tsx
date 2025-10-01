@@ -223,11 +223,7 @@ export function DiscountsGroupedTable({
                         <div className="flex justify-end pt-2">
                           <UpsertDiscountModal
                             tenancies={tenancies}
-                            discount={{
-                              tenancyId: group.tenancyId,
-                              amount: 0,
-                              paidAt: new Date(),
-                            }}
+                            discount={null}
                           >
                             <Button
                               variant="outline"

@@ -166,11 +166,10 @@ export function UpsertDiscountModal({
   }, [open, discount, form, tenancies]);
 
   const onSubmit = (data: UpsertDiscountInput) => {
-    // Add sensible defaults for method and reference
+    // Add sensible defaults for method (omit reference entirely)
     const payload = {
       ...data,
       method: "CASH" as const,
-      reference: undefined,
     };
 
     if (isEditing && discount?.id) {

@@ -62,7 +62,9 @@ export const addDiscount = actionClient
         paidAt: parsedInput.paidAt ?? new Date(),
         method: parsedInput.method,
         description: parsedInput.description,
-        reference: parsedInput.reference,
+        ...(parsedInput.reference !== undefined && {
+          reference: parsedInput.reference,
+        }),
         tenancyId: parsedInput.tenancyId,
         type: TransactionType.VIRTUAL,
       },

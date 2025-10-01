@@ -97,7 +97,7 @@ async function fetchGroupedDiscountsWithCaching({
   search: string;
   propertyId: number | undefined;
 }) {
-  ("use cache");
+  "use cache";
   enrollToCaching({
     model: "Transaction",
     orgId: organizationId,

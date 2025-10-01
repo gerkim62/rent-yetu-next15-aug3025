@@ -37,6 +37,11 @@ export const editDiscount = actionClient
 
     const { id, ...updates } = parsedInput;
 
+    // Remove undefined values to avoid Prisma errors
+    const cleanUpdates = Object.fromEntries(
+      Object.entries(updates).filter(([, value]) => value !== undefined)
+    );
+
     // Ensure discount exists and belongs to the organization
     const existingDiscount = await prisma.transaction.findFirst({
       where: {
@@ -91,7 +96,7 @@ export const editDiscount = actionClient
 
     const updatedDiscount = await prisma.transaction.update({
       where: { id },
-      data: updates,
+      data: cleanUpdates,
     });
 
     const diff = diffObjects(existingDiscount, updatedDiscount);

@@ -74,9 +74,7 @@ const upsertDiscountSchema = z.object({
   id: z.number().int().positive().optional(),
   amount: z.number().positive("Amount must be greater than 0"),
   paidAt: z.date(),
-  method: z.enum(TransactionMethod),
   description: z.string().optional(),
-  reference: z.string().optional(),
   tenancyId: z.number().int().positive("Select a valid tenant"),
 });
 
@@ -90,12 +88,6 @@ export function UpsertDiscountModal({
   tenancies,
 }: UpsertDiscountModalProps) {
   const [open, setOpen] = React.useState(false);
-
-  const isTransactionMethod = (
-    v: string
-  ): v is keyof typeof TransactionMethod => {
-    return Object.prototype.hasOwnProperty.call(TransactionMethod, v);
-  };
 
   const setDateKeepTime = (base: Date, picked: Date) => {
     const withDate = new Date(base);
@@ -124,9 +116,7 @@ export function UpsertDiscountModal({
     defaultValues: {
       id: discount?.id,
       paidAt: discount?.paidAt ? new Date(discount.paidAt) : new Date(),
-      method: discount?.method ?? TransactionMethod.CASH,
       description: discount?.description ?? "",
-      reference: discount?.reference || "",
       tenancyId: discount?.tenancyId ?? tenancies?.[0]?.id,
     },
   });
@@ -169,19 +159,24 @@ export function UpsertDiscountModal({
         id: discount?.id,
         amount: discount?.amount,
         paidAt: discount?.paidAt ? new Date(discount.paidAt) : new Date(),
-        method: discount?.method ?? TransactionMethod.CASH,
         description: discount?.description ?? "",
-        reference: discount?.reference ?? "",
         tenancyId: discount?.tenancyId ?? tenancies?.[0]?.id,
       });
     }
   }, [open, discount, form, tenancies]);
 
   const onSubmit = (data: UpsertDiscountInput) => {
+    // Add sensible defaults for method and reference
+    const payload = {
+      ...data,
+      method: "CASH" as const,
+      reference: undefined,
+    };
+
     if (isEditing && discount?.id) {
-      execEdit({ id: discount.id, ...data });
+      execEdit({ id: discount.id, ...payload });
     } else {
-      execAdd(data);
+      execAdd(payload);
     }
   };
 
@@ -338,55 +333,6 @@ export function UpsertDiscountModal({
                           </div>
                         </FormControl>
                       </div>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-                <FormField
-                  control={form.control}
-                  name="method"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Method</FormLabel>
-                      <FormControl>
-                        <Select
-                          disabled={isLoading}
-                          value={String(field.value)}
-                          onValueChange={(v) => {
-                            if (isTransactionMethod(v)) field.onChange(v);
-                          }}
-                        >
-                          <SelectTrigger className="w-full">
-                            <SelectValue placeholder="Select a method" />
-                          </SelectTrigger>
-                          <SelectContent>
-                            {Object.keys(TransactionMethod).map((m) => (
-                              <SelectItem key={m} value={m}>
-                                {m.replaceAll("_", " ")}
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-                <FormField
-                  control={form.control}
-                  name="reference"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Reference</FormLabel>
-                      <FormControl>
-                        <Input
-                          placeholder="Optional"
-                          disabled={isLoading}
-                          {...field}
-                        />
-                      </FormControl>
                       <FormMessage />
                     </FormItem>
                   )}

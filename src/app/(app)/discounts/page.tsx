@@ -17,13 +17,7 @@ import { formatCurrency } from "@/lib/format";
 import { StatCard, StatsGrid } from "@/shared/components";
 import { format } from "date-fns";
 import { createLoader } from "nuqs/server";
-import {
-  DollarSign,
-  Plus,
-  Receipt,
-  TrendingUp,
-  Users,
-} from "lucide-react";
+import { DollarSign, Plus, Receipt, TrendingUp, Users } from "lucide-react";
 import { getProperties } from "@/shared/server/properties";
 import Pagination from "@/shared/components/pagination";
 

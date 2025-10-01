@@ -164,17 +164,22 @@ export function BulkAddRentModal({
                       return (
                         <div
                           key={unit.id}
-                          className={`flex items-center gap-3 p-2.5 rounded-md border transition-colors ${
+                          className={`flex items-center gap-3 p-2.5 rounded-md border transition-colors cursor-pointer ${
                             isSelected
                               ? "bg-accent border-accent-foreground/20"
                               : "border-border"
                           }`}
+                          onClick={() => toggleUnitSelection(unit.id)}
                         >
-                          <Checkbox
-                            checked={isSelected}
-                            onCheckedChange={() => toggleUnitSelection(unit.id)}
-                            disabled={isPending}
-                          />
+                          <div onClick={(e) => e.stopPropagation()}>
+                            <Checkbox
+                              checked={isSelected}
+                              onCheckedChange={() =>
+                                toggleUnitSelection(unit.id)
+                              }
+                              disabled={isPending}
+                            />
+                          </div>
                           <div className="flex-1 min-w-0">
                             <div className="flex items-baseline gap-2">
                               <span className="font-medium">{unit.name}</span>
@@ -202,11 +207,12 @@ export function BulkAddRentModal({
               </ScrollArea>
             </div>
 
-            {selectedUnits.length > 0 && (
+            {
               <p className="text-xs text-muted-foreground">
-                {selectedUnits.length} unit(s) selected
+                {selectedUnits.length || "No"} unit
+                {selectedUnits.length !== 1 ? "s" : ""} selected
               </p>
-            )}
+            }
           </div>
 
           <Alert>

@@ -143,7 +143,9 @@ export function DiscountsGroupedTable({
                           No discounts for this tenant yet
                         </p>
                         <UpsertDiscountModal
-                          tenancies={tenancies}
+                          tenancies={tenancies.filter(
+                            (t) => t.id === group.tenancyId
+                          )}
                           discount={null}
                         >
                           <Button

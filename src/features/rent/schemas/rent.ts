@@ -1,5 +1,5 @@
 import z from "zod";
-import { startOfDay } from "date-fns";
+import { startOfDay, startOfMonth, isSameDay } from "date-fns";
 import { formatDate } from "@/lib/format";
 
 const createEffectiveDateSchema = (minDate?: Date) => {
@@ -9,13 +9,10 @@ const createEffectiveDateSchema = (minDate?: Date) => {
     })
     .refine(
       (date) => {
-        // Use UTC date to avoid timezone issues
-        const utcDate = new Date(Date.UTC(
-          date.getFullYear(),
-          date.getMonth(),
-          date.getDate()
-        ));
-        return utcDate.getUTCDate() === 1;
+        // Check if the date is the first day of the month using date-fns
+        // This handles timezone issues consistently
+        const firstDayOfMonth = startOfMonth(date);
+        return isSameDay(date, firstDayOfMonth);
       },
       {
         message: "Must be date 1 of the month",

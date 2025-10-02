@@ -3,7 +3,7 @@ import { startOfDay } from "date-fns";
 import { formatDate } from "@/lib/format";
 
 const createEffectiveDateSchema = (minDate?: Date) => {
-  let schema = z
+  let schema = z.coerce
     .date({
       error: "Required and must be a valid date",
     })

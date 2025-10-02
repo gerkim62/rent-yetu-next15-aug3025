@@ -54,6 +54,10 @@ export const getUnitsForProperty = actionClient
             where: {
               ...getActiveRentWhereClause(),
             },
+            select: {
+              amount: true,
+              validFrom: true,
+            },
           },
         },
         orderBy: { name: "asc" },

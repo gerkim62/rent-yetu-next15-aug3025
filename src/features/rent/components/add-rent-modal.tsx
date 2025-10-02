@@ -22,11 +22,11 @@ import {
 import { AlertCircle, Loader2, Plus } from "lucide-react";
 import { toast } from "sonner";
 import { addRent } from "../actions/add-rent";
-import { addRentSchema } from "../schemas/rent";
+import { addRentSchema, createEffectiveDateSchema } from "../schemas/rent";
 import { DatePicker } from "@/components/date-picker";
 import { Rent } from "@prisma/client";
 import { formatCurrency, formatDate } from "@/lib/format";
-import { isDate } from "date-fns";
+import { isDate, differenceInMonths, startOfMonth } from "date-fns";
 import { RentEntryWarningModal } from "./rent-entry-warning-modal";
 
 type UnitWithProperty = {
@@ -52,8 +52,15 @@ export function AddRentModal({ children, unit }: AddRentModalProps) {
   const [pendingValues, setPendingValues] = React.useState<InputType | null>(
     null
   );
+
+  const addRentSchemaWithMinDate = React.useMemo(() => {
+    return addRentSchema.extend({
+      effectiveDate: createEffectiveDateSchema(unit.currentRent.validFrom),
+    });
+  }, [unit.currentRent.validFrom]);
+
   const form = useForm<InputType>({
-    resolver: zodResolver(addRentSchema),
+    resolver: zodResolver(addRentSchemaWithMinDate),
     defaultValues: {
       unitId: unit.id,
     },
@@ -76,8 +83,28 @@ export function AddRentModal({ children, unit }: AddRentModalProps) {
   });
 
   const onSubmit = (values: InputType) => {
-    setPendingValues(values);
-    setShowWarning(true);
+    const effectiveDate = values.effectiveDate;
+    const previousRentDate = unit.currentRent.validFrom;
+
+    // Ensure effectiveDate is a Date
+    if (!isDate(effectiveDate)) {
+      toast.error("Invalid effective date");
+      return;
+    }
+
+    // Calculate month difference
+    const monthsDiff = differenceInMonths(
+      startOfMonth(effectiveDate),
+      startOfMonth(previousRentDate)
+    );
+
+    // Only show warning if spans 2 or more months
+    if (monthsDiff >= 2) {
+      setPendingValues(values);
+      setShowWarning(true);
+    } else {
+      execute(values);
+    }
   };
 
   const handleConfirmWarning = () => {
@@ -99,6 +126,13 @@ export function AddRentModal({ children, unit }: AddRentModalProps) {
         open={showWarning}
         onCancel={handleCancelWarning}
         onConfirm={handleConfirmWarning}
+        range={{
+          start: unit.currentRent.validFrom,
+          end:
+            pendingValues?.effectiveDate && isDate(pendingValues.effectiveDate)
+              ? pendingValues.effectiveDate
+              : new Date(),
+        }}
       />
       <Dialog open={open} onOpenChange={(v) => !isPending && setOpen(v)}>
         <DialogTrigger asChild>{children}</DialogTrigger>

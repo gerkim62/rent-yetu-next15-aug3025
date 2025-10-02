@@ -1,21 +1,40 @@
 import z from "zod";
+import { startOfDay } from "date-fns";
+import { formatDate } from "@/lib/format";
 
-const EffectiveDateSchema = z.coerce
-  .date({
-    error: "Required and must be a valid date",
-  })
-  .refine(
-    (date) => {
-      return date.getDate() === 1;
-    },
-    {
-      message: "Must be date 1 of the month",
-    }
-  );
+const createEffectiveDateSchema = (minDate?: Date) => {
+  let schema = z.coerce
+    .date({
+      error: "Required and must be a valid date",
+    })
+    .refine(
+      (date) => {
+        return date.getDate() === 1;
+      },
+      {
+        message: "Must be date 1 of the month",
+      }
+    );
 
-  const RentAmountSchema = z.coerce
+  if (minDate) {
+    schema = schema.refine(
+      (date) => {
+        return startOfDay(date) > startOfDay(minDate);
+      },
+      {
+        message: `Must be after ${formatDate(minDate)}`,
+      }
+    );
+  }
+
+  return schema;
+};
+
+const EffectiveDateSchema = createEffectiveDateSchema();
+
+const RentAmountSchema = z.coerce
   .number({
-   error: "Amount is required and must be a number",
+    error: "Amount is required and must be a number",
   })
   .positive({
     error: "Amount must be more than zero",
@@ -41,3 +60,5 @@ export const bulkAddRentSchema = z.object({
 export type AddRentInput = z.infer<typeof addRentSchema>;
 export type EditRentInput = z.infer<typeof editRentSchema>;
 export type BulkAddRentInput = z.infer<typeof bulkAddRentSchema>;
+
+export { createEffectiveDateSchema };

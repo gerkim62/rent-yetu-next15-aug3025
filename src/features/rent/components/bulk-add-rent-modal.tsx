@@ -24,10 +24,10 @@ import { toast } from "sonner";
 import { z } from "zod";
 import { bulkAddRent } from "../actions/bulk-add-rent";
 import { getUnitsForProperty } from "../actions/get-units-for-property";
-import { bulkAddRentSchema } from "../schemas/rent";
+import { bulkAddRentSchema, createEffectiveDateSchema } from "../schemas/rent";
 import { formatCurrency } from "@/lib/format";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { isDate } from "date-fns";
+import { isDate, differenceInMonths, startOfMonth } from "date-fns";
 import { RentEntryWarningModal } from "./rent-entry-warning-modal";
 
 type InputType = z.input<typeof bulkAddRentSchema>;
@@ -41,7 +41,7 @@ type UnitWithProperty = {
   id: number;
   name: string;
   property: { id: number; name: string };
-  rentHistory: { amount: number }[];
+  rentHistory: { amount: number; validFrom: Date }[];
 };
 
 export function BulkAddRentModal({
@@ -56,8 +56,38 @@ export function BulkAddRentModal({
   const [units, setUnits] = React.useState<UnitWithProperty[]>([]);
   const [selectedUnits, setSelectedUnits] = React.useState<number[]>([]);
   const [isLoadingUnits, setIsLoadingUnits] = React.useState(false);
+
+  // Calculate the LATEST validFrom date from selected units (most recent rent change)
+  const latestValidFrom = React.useMemo(() => {
+    if (selectedUnits.length === 0) return undefined;
+
+    const selectedUnitsData = units.filter((u) => selectedUnits.includes(u.id));
+
+    const validFromDates: Date[] = [];
+    for (const unit of selectedUnitsData) {
+      if (unit.rentHistory.length > 0) {
+        const firstRent = unit.rentHistory[0];
+        if (firstRent) {
+          validFromDates.push(new Date(firstRent.validFrom));
+        }
+      }
+    }
+
+    if (validFromDates.length === 0) return undefined;
+
+    // Return the latest (maximum) date - can't go backwards from this
+    return new Date(Math.max(...validFromDates.map((d) => d.getTime())));
+  }, [units, selectedUnits]);
+
+  // Create dynamic schema based on latest validFrom
+  const bulkAddRentSchemaWithMinDate = React.useMemo(() => {
+    return bulkAddRentSchema.extend({
+      effectiveDate: createEffectiveDateSchema(latestValidFrom),
+    });
+  }, [latestValidFrom]);
+
   const form = useForm<InputType>({
-    resolver: zodResolver(bulkAddRentSchema),
+    resolver: zodResolver(bulkAddRentSchemaWithMinDate),
     defaultValues: {
       unitIds: [],
       effectiveDate: "",
@@ -102,8 +132,30 @@ export function BulkAddRentModal({
 
   const onSubmit = (values: InputType) => {
     const dataToSubmit = { ...values, unitIds: selectedUnits };
-    setPendingValues(dataToSubmit);
-    setShowWarning(true);
+
+    // Ensure effectiveDate is a Date
+    if (!isDate(values.effectiveDate)) {
+      toast.error("Invalid effective date");
+      return;
+    }
+
+    // Check if we need to show warning (2+ months span)
+    if (latestValidFrom) {
+      const monthsDiff = differenceInMonths(
+        startOfMonth(values.effectiveDate),
+        startOfMonth(latestValidFrom)
+      );
+
+      // Only show warning if spans 2 or more months
+      if (monthsDiff >= 2) {
+        setPendingValues(dataToSubmit);
+        setShowWarning(true);
+        return;
+      }
+    }
+
+    // No warning needed, submit directly
+    execute(dataToSubmit);
   };
 
   const handleConfirmWarning = () => {
@@ -141,171 +193,178 @@ export function BulkAddRentModal({
         open={showWarning}
         onCancel={handleCancelWarning}
         onConfirm={handleConfirmWarning}
+        range={{
+          start: latestValidFrom || new Date(),
+          end:
+            pendingValues?.effectiveDate && isDate(pendingValues.effectiveDate)
+              ? pendingValues.effectiveDate
+              : new Date(),
+        }}
       />
       <Dialog open={open} onOpenChange={(v) => !isPending && setOpen(v)}>
         <DialogTrigger asChild>{children}</DialogTrigger>
         <DialogContent className="max-w-2xl">
-        <DialogHeader>
-          <DialogTitle>Rent Changes for Multiple Units</DialogTitle>
-          <DialogDescription>
-            {" "}
-            Previous months&apos; rent records will remain unchanged.
-          </DialogDescription>
-        </DialogHeader>
+          <DialogHeader>
+            <DialogTitle>Rent Changes for Multiple Units</DialogTitle>
+            <DialogDescription>
+              {" "}
+              Previous months&apos; rent records will remain unchanged.
+            </DialogDescription>
+          </DialogHeader>
 
-        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-3">
-          <div className="space-y-2">
-            <div className="flex items-center justify-between">
-              <Label>Select Units</Label>
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-3">
+            <div className="space-y-2">
+              <div className="flex items-center justify-between">
+                <Label>Select Units</Label>
+                <Button
+                  type="button"
+                  variant="link"
+                  size="sm"
+                  onClick={toggleAllUnits}
+                  className="h-auto py-0"
+                  disabled={isLoadingUnits || units.length === 0}
+                >
+                  {selectedUnits.length === units.length
+                    ? "Deselect All"
+                    : "Select All"}
+                </Button>
+              </div>
+
+              <div className="border rounded-md max-h-64 overflow-hidden">
+                <ScrollArea className="h-full">
+                  <div className="p-3 space-y-1.5">
+                    {isLoadingUnits ? (
+                      <div className="flex items-center justify-center py-8">
+                        <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+                        <span className="ml-2 text-sm text-muted-foreground">
+                          Loading units...
+                        </span>
+                      </div>
+                    ) : units.length === 0 ? (
+                      <div className="text-center py-8 text-sm text-muted-foreground">
+                        No units found for this property
+                      </div>
+                    ) : (
+                      units.map((unit) => {
+                        const isSelected = selectedUnits.includes(unit.id);
+                        return (
+                          <div
+                            key={unit.id}
+                            className={`flex items-center gap-3 p-2.5 rounded-md border transition-colors cursor-pointer ${
+                              isSelected
+                                ? "bg-accent border-accent-foreground/20"
+                                : "border-border"
+                            }`}
+                            onClick={() => toggleUnitSelection(unit.id)}
+                          >
+                            <div onClick={(e) => e.stopPropagation()}>
+                              <Checkbox
+                                checked={isSelected}
+                                onCheckedChange={() =>
+                                  toggleUnitSelection(unit.id)
+                                }
+                                disabled={isPending}
+                              />
+                            </div>
+                            <div className="flex-1 min-w-0">
+                              <div className="flex items-baseline gap-2">
+                                <span className="font-medium">{unit.name}</span>
+                                {unit.property && (
+                                  <span className="text-xs text-muted-foreground truncate">
+                                    {unit.property.name}
+                                  </span>
+                                )}
+                              </div>
+                              <div className="text-xs text-muted-foreground mt-0.5">
+                                Current:{" "}
+                                {unit.rentHistory.length > 0
+                                  ? formatCurrency(
+                                      unit.rentHistory[0]?.amount || 0,
+                                      "Ksh"
+                                    )
+                                  : "N/A"}
+                              </div>
+                            </div>
+                          </div>
+                        );
+                      })
+                    )}
+                  </div>
+                </ScrollArea>
+              </div>
+
+              {
+                <p className="text-xs text-muted-foreground">
+                  {selectedUnits.length || "No"} unit
+                  {selectedUnits.length !== 1 ? "s" : ""} selected
+                </p>
+              }
+            </div>
+
+            <Alert>
+              <AlertCircle className="h-4 w-4" />
+              <AlertDescription className="text-sm">
+                New amounts will apply starting from the effective date.
+              </AlertDescription>
+            </Alert>
+
+            <div className="grid grid-cols-2 gap-3">
+              <div className="space-y-1.5">
+                <Label>New Rent Amount</Label>
+                <Input
+                  type="number"
+                  step="0.01"
+                  {...form.register("amount")}
+                  placeholder="0.00"
+                  disabled={isPending}
+                />
+                {form.formState.errors.amount && (
+                  <p className="text-xs text-red-600">
+                    {form.formState.errors.amount.message}
+                  </p>
+                )}
+              </div>
+
+              <div className="space-y-1.5">
+                <Label>Effective Date</Label>
+                <DatePicker
+                  date={isDate(effectiveDate) ? effectiveDate : undefined}
+                  onDateChange={(date) =>
+                    form.setValue("effectiveDate", date, {
+                      shouldValidate: true,
+                    })
+                  }
+                  disabled={isPending}
+                  placeholder="Pick a date"
+                />
+                {form.formState.errors.effectiveDate && (
+                  <p className="text-xs text-destructive">
+                    {form.formState.errors.effectiveDate.message}
+                  </p>
+                )}
+              </div>
+            </div>
+
+            <DialogFooter>
               <Button
                 type="button"
-                variant="link"
-                size="sm"
-                onClick={toggleAllUnits}
-                className="h-auto py-0"
-                disabled={isLoadingUnits || units.length === 0}
+                variant="outline"
+                onClick={() => setOpen(false)}
+                disabled={isPending}
               >
-                {selectedUnits.length === units.length
-                  ? "Deselect All"
-                  : "Select All"}
+                Cancel
               </Button>
-            </div>
-
-            <div className="border rounded-md max-h-64 overflow-hidden">
-              <ScrollArea className="h-full">
-                <div className="p-3 space-y-1.5">
-                  {isLoadingUnits ? (
-                    <div className="flex items-center justify-center py-8">
-                      <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
-                      <span className="ml-2 text-sm text-muted-foreground">
-                        Loading units...
-                      </span>
-                    </div>
-                  ) : units.length === 0 ? (
-                    <div className="text-center py-8 text-sm text-muted-foreground">
-                      No units found for this property
-                    </div>
-                  ) : (
-                    units.map((unit) => {
-                      const isSelected = selectedUnits.includes(unit.id);
-                      return (
-                        <div
-                          key={unit.id}
-                          className={`flex items-center gap-3 p-2.5 rounded-md border transition-colors cursor-pointer ${
-                            isSelected
-                              ? "bg-accent border-accent-foreground/20"
-                              : "border-border"
-                          }`}
-                          onClick={() => toggleUnitSelection(unit.id)}
-                        >
-                          <div onClick={(e) => e.stopPropagation()}>
-                            <Checkbox
-                              checked={isSelected}
-                              onCheckedChange={() =>
-                                toggleUnitSelection(unit.id)
-                              }
-                              disabled={isPending}
-                            />
-                          </div>
-                          <div className="flex-1 min-w-0">
-                            <div className="flex items-baseline gap-2">
-                              <span className="font-medium">{unit.name}</span>
-                              {unit.property && (
-                                <span className="text-xs text-muted-foreground truncate">
-                                  {unit.property.name}
-                                </span>
-                              )}
-                            </div>
-                            <div className="text-xs text-muted-foreground mt-0.5">
-                              Current:{" "}
-                              {unit.rentHistory.length > 0
-                                ? formatCurrency(
-                                    unit.rentHistory[0]?.amount || 0,
-                                    "Ksh"
-                                  )
-                                : "N/A"}
-                            </div>
-                          </div>
-                        </div>
-                      );
-                    })
-                  )}
-                </div>
-              </ScrollArea>
-            </div>
-
-            {
-              <p className="text-xs text-muted-foreground">
-                {selectedUnits.length || "No"} unit
-                {selectedUnits.length !== 1 ? "s" : ""} selected
-              </p>
-            }
-          </div>
-
-          <Alert>
-            <AlertCircle className="h-4 w-4" />
-            <AlertDescription className="text-sm">
-              New amounts will apply starting from the effective date.
-            </AlertDescription>
-          </Alert>
-
-          <div className="grid grid-cols-2 gap-3">
-            <div className="space-y-1.5">
-              <Label>New Rent Amount</Label>
-              <Input
-                type="number"
-                step="0.01"
-                {...form.register("amount")}
-                placeholder="0.00"
-                disabled={isPending}
-              />
-              {form.formState.errors.amount && (
-                <p className="text-xs text-red-600">
-                  {form.formState.errors.amount.message}
-                </p>
-              )}
-            </div>
-
-            <div className="space-y-1.5">
-              <Label>Effective Date</Label>
-              <DatePicker
-                date={isDate(effectiveDate) ? effectiveDate : undefined}
-                onDateChange={(date) =>
-                  form.setValue("effectiveDate", date, {
-                    shouldValidate: true,
-                  })
-                }
-                disabled={isPending}
-                placeholder="Pick a date"
-              />
-              {form.formState.errors.effectiveDate && (
-                <p className="text-xs text-destructive">
-                  {form.formState.errors.effectiveDate.message}
-                </p>
-              )}
-            </div>
-          </div>
-
-          <DialogFooter>
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => setOpen(false)}
-              disabled={isPending}
-            >
-              Cancel
-            </Button>
-            <Button
-              type="submit"
-              disabled={selectedUnits.length === 0 || isPending}
-            >
-              <Plus className="w-4 h-4 mr-2" />
-              Schedule Changes for {selectedUnits.length} Unit
-              {selectedUnits.length !== 1 ? "s" : ""}
-            </Button>
-          </DialogFooter>
-        </form>
-      </DialogContent>
+              <Button
+                type="submit"
+                disabled={selectedUnits.length === 0 || isPending}
+              >
+                <Plus className="w-4 h-4 mr-2" />
+                Schedule Changes for {selectedUnits.length} Unit
+                {selectedUnits.length !== 1 ? "s" : ""}
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
       </Dialog>
     </>
   );

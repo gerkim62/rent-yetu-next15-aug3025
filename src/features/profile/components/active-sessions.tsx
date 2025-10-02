@@ -9,7 +9,7 @@ import {
 import { LogoutAllDevicesButton } from "@/features/profile/components/logout-all-devices-button";
 import { RevokeSessionButton } from "@/features/profile/components/revoke-session-button";
 import { formatDate } from "@/lib/format";
-import { MapPin, Monitor, Smartphone } from "lucide-react";
+import { MapPin, Monitor, Smartphone, Tablet } from "lucide-react";
 
 interface Session {
   id: string;
@@ -17,43 +17,16 @@ interface Session {
   createdAt: Date;
   ipAddress?: string | null | undefined;
   userAgent?: string | null | undefined;
+  // Parsed user agent info from server
+  device: "desktop" | "mobile" | "tablet";
+  browser: string;
+  os: string;
+  deviceModel?: string;
 }
 
 interface ActiveSessionsProps {
   sessions: Session[];
   currentSessionId: string;
-}
-
-function parseUserAgent(userAgent: string | null): {
-  device: "desktop" | "mobile";
-  browser: string;
-  os: string;
-} {
-  if (!userAgent) {
-    return { device: "desktop", browser: "Unknown", os: "Unknown" };
-  }
-
-  const isMobile = /Mobile|Android|iPhone|iPad/i.test(userAgent);
-
-  let browser = "Unknown Browser";
-  if (userAgent.includes("Chrome")) browser = "Chrome";
-  else if (userAgent.includes("Firefox")) browser = "Firefox";
-  else if (userAgent.includes("Safari")) browser = "Safari";
-  else if (userAgent.includes("Edge")) browser = "Edge";
-
-  let os = "Unknown OS";
-  if (userAgent.includes("Windows")) os = "Windows";
-  else if (userAgent.includes("Mac")) os = "macOS";
-  else if (userAgent.includes("Linux")) os = "Linux";
-  else if (userAgent.includes("Android")) os = "Android";
-  else if (userAgent.includes("iOS") || userAgent.includes("iPhone"))
-    os = "iOS";
-
-  return {
-    device: isMobile ? "mobile" : "desktop",
-    browser,
-    os,
-  };
 }
 
 export function ActiveSessions({
@@ -90,10 +63,15 @@ export function ActiveSessions({
         ) : (
           sessions.map((session) => {
             const isCurrent = session.id === currentSessionId;
-            const { device, browser, os } = parseUserAgent(
-              session.userAgent || null
-            );
-            const Icon = device === "mobile" ? Smartphone : Monitor;
+            const { device, browser, os, deviceModel } = session;
+
+            // Select appropriate icon based on device type
+            const Icon =
+              device === "mobile"
+                ? Smartphone
+                : device === "tablet"
+                ? Tablet
+                : Monitor;
 
             return (
               <div
@@ -115,6 +93,7 @@ export function ActiveSessions({
                     )}
                   </div>
                   <div className="flex flex-col gap-0.5 text-xs text-muted-foreground">
+                    {deviceModel && <span>{deviceModel}</span>}
                     {session.ipAddress && (
                       <div className="flex items-center gap-1">
                         <MapPin className="size-3" />

@@ -123,7 +123,7 @@ export const addRent = actionClient
       return newRent;
     });
 
-    const actionDescription = `Added rent of $${amount} for unit '${unit.name}' (property '${unit.property.name}') effective ${effectiveDate}`;
+    const actionDescription = `Added rent of ${amount} for unit '${unit.name}' (property '${unit.property.name}') effective ${effectiveDate}`;
     after(async () => {
       await logActivity({
         action: actionDescription,

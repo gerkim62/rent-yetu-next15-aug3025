@@ -126,7 +126,7 @@ export const bulkAddRent = actionClient
       return newRents;
     });
 
-    const actionDescription = `Bulk added rent of $${amount} for ${unitIds.length} units effective ${effectiveDate}`;
+    const actionDescription = `Bulk added rent of ${amount} for ${unitIds.length} units effective ${effectiveDate}`;
     after(async () => {
       await logActivity({
         action: actionDescription,

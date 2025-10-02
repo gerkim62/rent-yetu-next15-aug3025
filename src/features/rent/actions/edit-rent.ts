@@ -69,7 +69,7 @@ export const editRent = actionClient
       data: { amount },
     });
 
-    const actionDescription = `Edited rent amount to $${amount} for unit '${rent.unit.name}' (property '${rent.unit.property.name}')`;
+    const actionDescription = `Edited rent amount to ${amount} for unit '${rent.unit.name}' (property '${rent.unit.property.name}')`;
     after(async () => {
       await logActivity({
         action: actionDescription,

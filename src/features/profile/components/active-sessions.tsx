@@ -105,7 +105,7 @@ export function ActiveSessions({
                     </div>
                   </div>
                 </div>
-                {!isCurrent && <RevokeSessionButton sessionId={session.id} />}
+                {isCurrent && <RevokeSessionButton sessionId={session.id} />}
               </div>
             );
           })

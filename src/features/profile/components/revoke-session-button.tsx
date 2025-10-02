@@ -48,6 +48,7 @@ export function RevokeSessionButton({
   return (
     <Button
       variant="outline"
+      className="border-destructive text-destructive hover:bg-destructive/10 hover:text-destructive"
       size="sm"
       onClick={handleRevoke}
       disabled={disabled || isLoading}

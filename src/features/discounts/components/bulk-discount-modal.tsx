@@ -244,7 +244,11 @@ export function BulkDiscountModal({
                         <FormControl>
                           <Select
                             disabled={isPending}
-                            value={field.value[0] ? String(field.value[0]) : ""}
+                            value={
+                              field.value && field.value[0]
+                                ? String(field.value[0])
+                                : ""
+                            }
                             onValueChange={(v) => field.onChange([Number(v)])}
                           >
                             <SelectTrigger className="w-full">
@@ -291,13 +295,16 @@ export function BulkDiscountModal({
                               >
                                 <Checkbox
                                   id={`tenant-${t.id}`}
-                                  checked={field.value.includes(t.id)}
+                                  checked={
+                                    field.value && field.value.includes(t.id)
+                                  }
                                   onCheckedChange={(checked) => {
+                                    const currentValue = field.value || [];
                                     if (checked) {
-                                      field.onChange([...field.value, t.id]);
+                                      field.onChange([...currentValue, t.id]);
                                     } else {
                                       field.onChange(
-                                        field.value.filter((id) => id !== t.id)
+                                        currentValue.filter((id) => id !== t.id)
                                       );
                                     }
                                   }}

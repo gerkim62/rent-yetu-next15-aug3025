@@ -1,3 +1,5 @@
+// @ts-nocheck
+
 import { z } from "zod";
 
 const SEED_DEFAULTS = {

@@ -1,3 +1,33 @@
-export default async function Page() {
-  return <div></div>;
+import { redirect } from "next/navigation";
+import { getProfile } from "@/features/profile/server/get-profile";
+import { ProfileInfo } from "@/features/profile/components/profile-info";
+import { ActiveSessions } from "@/features/profile/components/active-sessions";
+
+export default async function ProfilePage() {
+  const profile = await getProfile();
+
+  if (!profile) {
+    redirect("/auth");
+  }
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-col items-center justify-between">
+        <div className="flex items-center justify-between gap-4 w-full">
+          <h1 className="text-3xl font-bold tracking-tight">My Profile</h1>
+        </div>
+        <p className="text-muted-foreground mt-1 w-full">
+          View and manage your account information
+        </p>
+      </div>
+
+      <div className="grid grid-cols-1 gap-6">
+        <ProfileInfo user={profile.user} />
+        <ActiveSessions
+          sessions={profile.sessions}
+          currentSessionId={profile.currentSessionId}
+        />
+      </div>
+    </div>
+  );
 }

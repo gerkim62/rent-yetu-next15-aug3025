@@ -1,18 +1,15 @@
 import z from "zod";
-import { startOfDay, startOfMonth, isSameDay } from "date-fns";
+import { startOfDay } from "date-fns";
 import { formatDate } from "@/lib/format";
 
 const createEffectiveDateSchema = (minDate?: Date) => {
-  let schema = z.coerce
+  let schema = z
     .date({
       error: "Required and must be a valid date",
     })
     .refine(
       (date) => {
-        // Check if the date is the first day of the month using date-fns
-        // This handles timezone issues consistently
-        const firstDayOfMonth = startOfMonth(date);
-        return isSameDay(date, firstDayOfMonth);
+        return date.getDate() === 1;
       },
       {
         message: "Must be date 1 of the month",

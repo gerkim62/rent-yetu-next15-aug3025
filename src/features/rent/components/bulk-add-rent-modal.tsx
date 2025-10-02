@@ -28,6 +28,7 @@ import { bulkAddRentSchema } from "../schemas/rent";
 import { formatCurrency } from "@/lib/format";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { isDate } from "date-fns";
+import { RentEntryWarningModal } from "./rent-entry-warning-modal";
 
 type InputType = z.input<typeof bulkAddRentSchema>;
 
@@ -48,6 +49,10 @@ export function BulkAddRentModal({
   propertyId,
 }: BulkAddRentModalProps) {
   const [open, setOpen] = React.useState(false);
+  const [showWarning, setShowWarning] = React.useState(false);
+  const [pendingValues, setPendingValues] = React.useState<InputType | null>(
+    null
+  );
   const [units, setUnits] = React.useState<UnitWithProperty[]>([]);
   const [selectedUnits, setSelectedUnits] = React.useState<number[]>([]);
   const [isLoadingUnits, setIsLoadingUnits] = React.useState(false);
@@ -95,8 +100,24 @@ export function BulkAddRentModal({
       toast.error(error.serverError || "Unexpected error"),
   });
 
-  const onSubmit = (values: InputType) =>
-    execute({ ...values, unitIds: selectedUnits });
+  const onSubmit = (values: InputType) => {
+    const dataToSubmit = { ...values, unitIds: selectedUnits };
+    setPendingValues(dataToSubmit);
+    setShowWarning(true);
+  };
+
+  const handleConfirmWarning = () => {
+    if (pendingValues) {
+      execute(pendingValues);
+      setShowWarning(false);
+      setPendingValues(null);
+    }
+  };
+
+  const handleCancelWarning = () => {
+    setShowWarning(false);
+    setPendingValues(null);
+  };
 
   const toggleAllUnits = () => {
     if (selectedUnits.length === units.length) {
@@ -115,9 +136,15 @@ export function BulkAddRentModal({
   };
 
   return (
-    <Dialog open={open} onOpenChange={(v) => !isPending && setOpen(v)}>
-      <DialogTrigger asChild>{children}</DialogTrigger>
-      <DialogContent className="max-w-2xl">
+    <>
+      <RentEntryWarningModal
+        open={showWarning}
+        onCancel={handleCancelWarning}
+        onConfirm={handleConfirmWarning}
+      />
+      <Dialog open={open} onOpenChange={(v) => !isPending && setOpen(v)}>
+        <DialogTrigger asChild>{children}</DialogTrigger>
+        <DialogContent className="max-w-2xl">
         <DialogHeader>
           <DialogTitle>Rent Changes for Multiple Units</DialogTitle>
           <DialogDescription>
@@ -279,6 +306,7 @@ export function BulkAddRentModal({
           </DialogFooter>
         </form>
       </DialogContent>
-    </Dialog>
+      </Dialog>
+    </>
   );
 }

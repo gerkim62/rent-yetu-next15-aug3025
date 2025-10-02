@@ -27,6 +27,7 @@ import { DatePicker } from "@/components/date-picker";
 import { Rent } from "@prisma/client";
 import { formatCurrency, formatDate } from "@/lib/format";
 import { isDate } from "date-fns";
+import { RentEntryWarningModal } from "./rent-entry-warning-modal";
 
 type UnitWithProperty = {
   id: number;
@@ -47,6 +48,10 @@ interface AddRentModalProps {
 
 export function AddRentModal({ children, unit }: AddRentModalProps) {
   const [open, setOpen] = React.useState(false);
+  const [showWarning, setShowWarning] = React.useState(false);
+  const [pendingValues, setPendingValues] = React.useState<InputType | null>(
+    null
+  );
   const form = useForm<InputType>({
     resolver: zodResolver(addRentSchema),
     defaultValues: {
@@ -70,99 +75,122 @@ export function AddRentModal({ children, unit }: AddRentModalProps) {
       toast.error(error.serverError || "Unexpected error"),
   });
 
-  const onSubmit = (values: InputType) => execute(values);
+  const onSubmit = (values: InputType) => {
+    setPendingValues(values);
+    setShowWarning(true);
+  };
+
+  const handleConfirmWarning = () => {
+    if (pendingValues) {
+      execute(pendingValues);
+      setShowWarning(false);
+      setPendingValues(null);
+    }
+  };
+
+  const handleCancelWarning = () => {
+    setShowWarning(false);
+    setPendingValues(null);
+  };
 
   return (
-    <Dialog open={open} onOpenChange={(v) => !isPending && setOpen(v)}>
-      <DialogTrigger asChild>{children}</DialogTrigger>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>Rent Change</DialogTitle>
-          <DialogDescription>{unit.name}</DialogDescription>
-        </DialogHeader>
+    <>
+      <RentEntryWarningModal
+        open={showWarning}
+        onCancel={handleCancelWarning}
+        onConfirm={handleConfirmWarning}
+      />
+      <Dialog open={open} onOpenChange={(v) => !isPending && setOpen(v)}>
+        <DialogTrigger asChild>{children}</DialogTrigger>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Rent Change</DialogTitle>
+            <DialogDescription>{unit.name}</DialogDescription>
+          </DialogHeader>
 
-        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-          <Alert>
-            <AlertCircle className="h-4 w-4" />
-            <AlertDescription className="tex-sm">
-              Previous months&apos; rent amounts will remain unchanged for
-              historical records, and the new amount will apply starting from
-              the effective date.
-            </AlertDescription>
-          </Alert>
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+            <Alert>
+              <AlertCircle className="h-4 w-4" />
+              <AlertDescription className="tex-sm">
+                Previous months&apos; rent amounts will remain unchanged for
+                historical records, and the new amount will apply starting from
+                the effective date.
+              </AlertDescription>
+            </Alert>
 
-          <Card className="bg-muted py-3">
-            <CardContent className="">
-              <p className="text-sm font-medium mb-2">Current Active Rent</p>
-              <div className="flex items-center justify-between">
-                <span className="text-lg font-bold">
-                  {formatCurrency(unit.currentRent.amount, "Ksh")}
-                </span>
-                <span className="text-sm text-muted-foreground">
-                  Since {formatDate(unit.currentRent.validFrom)}
-                </span>
+            <Card className="bg-muted py-3">
+              <CardContent className="">
+                <p className="text-sm font-medium mb-2">Current Active Rent</p>
+                <div className="flex items-center justify-between">
+                  <span className="text-lg font-bold">
+                    {formatCurrency(unit.currentRent.amount, "Ksh")}
+                  </span>
+                  <span className="text-sm text-muted-foreground">
+                    Since {formatDate(unit.currentRent.validFrom)}
+                  </span>
+                </div>
+              </CardContent>
+            </Card>
+
+            <div className="grid grid-cols-2 gap-3">
+              <div className="space-y-1.5">
+                <Label>New Rent Amount</Label>
+                <Input
+                  type="number"
+                  step="0.01"
+                  {...form.register("amount")}
+                  placeholder="0.00"
+                  disabled={isPending}
+                />
+                {form.formState.errors.amount && (
+                  <p className="text-sm text-destructive">
+                    {form.formState.errors.amount.message}
+                  </p>
+                )}
               </div>
-            </CardContent>
-          </Card>
 
-          <div className="grid grid-cols-2 gap-3">
-            <div className="space-y-1.5">
-              <Label>New Rent Amount</Label>
-              <Input
-                type="number"
-                step="0.01"
-                {...form.register("amount")}
-                placeholder="0.00"
-                disabled={isPending}
-              />
-              {form.formState.errors.amount && (
-                <p className="text-sm text-destructive">
-                  {form.formState.errors.amount.message}
-                </p>
-              )}
+              <div className="space-y-1.5">
+                <Label>Effective Date</Label>
+                <DatePicker
+                  date={isDate(effectiveDate) ? effectiveDate : undefined}
+                  onDateChange={(date) =>
+                    form.setValue("effectiveDate", date, {
+                      shouldValidate: true,
+                    })
+                  }
+                  disabled={isPending}
+                  placeholder="Pick a date"
+                />
+
+                {form.formState.errors.effectiveDate && (
+                  <p className="text-sm text-destructive">
+                    {form.formState.errors.effectiveDate.message}
+                  </p>
+                )}
+              </div>
             </div>
 
-            <div className="space-y-1.5">
-              <Label>Effective Date</Label>
-              <DatePicker
-                date={isDate(effectiveDate) ? effectiveDate : undefined}
-                onDateChange={(date) =>
-                  form.setValue("effectiveDate", date, {
-                    shouldValidate: true,
-                  })
-                }
+            <DialogFooter>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setOpen(false)}
                 disabled={isPending}
-                placeholder="Pick a date"
-              />
-
-              {form.formState.errors.effectiveDate && (
-                <p className="text-sm text-destructive">
-                  {form.formState.errors.effectiveDate.message}
-                </p>
-              )}
-            </div>
-          </div>
-
-          <DialogFooter>
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => setOpen(false)}
-              disabled={isPending}
-            >
-              Cancel
-            </Button>
-            <Button type="submit" disabled={isPending}>
-              {isPending ? (
-                <Loader2 className="w-4 h-4 mr-2 animate animate-spin" />
-              ) : (
-                <Plus className="w-4 h-4 mr-2" />
-              )}
-              Schedule Change
-            </Button>
-          </DialogFooter>
-        </form>
-      </DialogContent>
-    </Dialog>
+              >
+                Cancel
+              </Button>
+              <Button type="submit" disabled={isPending}>
+                {isPending ? (
+                  <Loader2 className="w-4 h-4 mr-2 animate animate-spin" />
+                ) : (
+                  <Plus className="w-4 h-4 mr-2" />
+                )}
+                Schedule Change
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
+    </>
   );
 }

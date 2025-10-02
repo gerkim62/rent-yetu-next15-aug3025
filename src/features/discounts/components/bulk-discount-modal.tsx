@@ -280,7 +280,15 @@ export function BulkDiscountModal({
                     name="tenancyIds"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Select Tenants</FormLabel>
+                        <div className="flex items-center justify-between">
+                          <FormLabel>Select Tenants</FormLabel>
+                          {field.value && field.value.length > 0 && (
+                            <span className="text-sm text-muted-foreground">
+                              Selected {field.value.length}{" "}
+                              {field.value.length === 1 ? "tenant" : "tenants"}
+                            </span>
+                          )}
+                        </div>
                         <FormControl>
                           <div className="border rounded-lg p-3 max-h-26 overflow-y-auto space-y-2">
                             {tenancies.length === 0 && (

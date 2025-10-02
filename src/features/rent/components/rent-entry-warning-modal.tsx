@@ -11,7 +11,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { AlertTriangle } from "lucide-react";
-import { format, eachMonthOfInterval, startOfMonth } from "date-fns";
+import { format, eachMonthOfInterval, startOfMonth, subMonths } from "date-fns";
 
 interface RentEntryWarningModalProps {
   open: boolean;
@@ -31,7 +31,7 @@ export function RentEntryWarningModal({
 }: RentEntryWarningModalProps) {
   const months = eachMonthOfInterval({
     start: startOfMonth(range.start),
-    end: startOfMonth(range.end),
+    end: startOfMonth(subMonths(range.end, 1)),
   });
 
   return (

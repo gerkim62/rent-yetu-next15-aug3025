@@ -282,7 +282,7 @@ export function BulkDiscountModal({
                       <FormItem>
                         <FormLabel>Select Tenants</FormLabel>
                         <FormControl>
-                          <div className="border rounded-lg p-3 max-h-48 overflow-y-auto space-y-2">
+                          <div className="border rounded-lg p-3 max-h-26 overflow-y-auto space-y-2">
                             {tenancies.length === 0 && (
                               <p className="text-sm text-muted-foreground">
                                 No tenants available
@@ -349,7 +349,7 @@ export function BulkDiscountModal({
                   control={form.control}
                   name="paidAt"
                   render={({ field }) => (
-                    <FormItem>
+                    <FormItem hidden>
                       <FormLabel>Date</FormLabel>
                       <div className="flex gap-2">
                         <FormControl>

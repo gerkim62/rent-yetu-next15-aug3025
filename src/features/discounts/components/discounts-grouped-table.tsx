@@ -180,7 +180,9 @@ export function DiscountsGroupedTable({
                             </div>
                             <div className="flex gap-2">
                               <UpsertDiscountModal
-                                tenancies={tenancies}
+                                tenancies={tenancies.filter(
+                                  (t) => t.id === group.tenancyId
+                                )}
                                 discount={{
                                   id: discount.id,
                                   amount: discount.amount,
@@ -222,7 +224,9 @@ export function DiscountsGroupedTable({
                         ))}
                         <div className="flex justify-end pt-2">
                           <UpsertDiscountModal
-                            tenancies={tenancies}
+                            tenancies={tenancies.filter(
+                              (t) => t.id === group.tenancyId
+                            )}
                             discount={null}
                           >
                             <Button

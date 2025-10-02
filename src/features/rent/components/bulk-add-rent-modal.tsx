@@ -25,7 +25,7 @@ import { z } from "zod";
 import { bulkAddRent } from "../actions/bulk-add-rent";
 import { getUnitsForProperty } from "../actions/get-units-for-property";
 import { bulkAddRentSchema, createEffectiveDateSchema } from "../schemas/rent";
-import { formatCurrency } from "@/lib/format";
+import { formatCurrency, formatDate } from "@/lib/format";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { isDate, differenceInMonths, startOfMonth } from "date-fns";
 import { RentEntryWarningModal } from "./rent-entry-warning-modal";
@@ -230,7 +230,7 @@ export function BulkAddRentModal({
                 </Button>
               </div>
 
-              <div className="border rounded-md max-h-64 overflow-hidden">
+              <div className="border rounded-md max-h-40 overflow-y-auto">
                 <ScrollArea className="h-full">
                   <div className="p-3 space-y-1.5">
                     {isLoadingUnits ? (
@@ -250,7 +250,7 @@ export function BulkAddRentModal({
                         return (
                           <div
                             key={unit.id}
-                            className={`flex items-center gap-3 p-2.5 rounded-md border transition-colors cursor-pointer ${
+                            className={`flex items-center gap-3 p-1 px-2.5 rounded-md border transition-colors cursor-pointer ${
                               isSelected
                                 ? "bg-accent border-accent-foreground/20"
                                 : "border-border"
@@ -281,7 +281,14 @@ export function BulkAddRentModal({
                                   ? formatCurrency(
                                       unit.rentHistory[0]?.amount || 0,
                                       "Ksh"
-                                    )
+                                    ) +
+                                    ` since ${
+                                      unit.rentHistory[0]?.validFrom
+                                        ? formatDate(
+                                            unit.rentHistory[0]?.validFrom
+                                          )
+                                        : "N/A"
+                                    }`
                                   : "N/A"}
                               </div>
                             </div>

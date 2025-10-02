@@ -9,7 +9,8 @@ const createEffectiveDateSchema = (minDate?: Date) => {
     })
     .refine(
       (date) => {
-        return date.getDate() === 1;
+        // mismatch timezones can cause issues, so we check the day directly
+        return date.getUTCDay() === 1;
       },
       {
         message: "Must be date 1 of the month",

@@ -1,12 +1,8 @@
-function convertDateToUTC(date: Date): Date {
-  return new Date(
-    date.getUTCFullYear(),
-    date.getUTCMonth(),
-    date.getUTCDate(),
-    date.getUTCHours(),
-    date.getUTCMinutes(),
-    date.getUTCSeconds()
-  );
+import { toZonedTime } from "date-fns-tz";
+
+function isFirstOfMonthInZone(date: Date, tz: string): boolean {
+  const zoned = toZonedTime(date, tz);
+  return zoned.getDate() === 1;
 }
 
-export { convertDateToUTC };
+export { isFirstOfMonthInZone };

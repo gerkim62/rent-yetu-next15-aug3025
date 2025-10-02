@@ -26,7 +26,6 @@ import { addRentSchema, createEffectiveDateSchema } from "../schemas/rent";
 import { DatePicker } from "@/components/date-picker";
 import { Rent } from "@prisma/client";
 import { formatCurrency, formatDate } from "@/lib/format";
-import { convertDateToUTC } from "@/lib/date";
 import { isDate, differenceInMonths, startOfMonth } from "date-fns";
 import { RentEntryWarningModal } from "./rent-entry-warning-modal";
 
@@ -104,9 +103,13 @@ export function AddRentModal({ children, unit }: AddRentModalProps) {
       setPendingValues(values);
       setShowWarning(true);
     } else {
+      console.log(
+        `sending time ${
+          isDate(values.effectiveDate) && values.effectiveDate.valueOf()
+        }`
+      );
       execute({
         ...values,
-        effectiveDate: convertDateToUTC(effectiveDate),
       });
     }
   };
@@ -117,7 +120,6 @@ export function AddRentModal({ children, unit }: AddRentModalProps) {
       if (isDate(effectiveDate)) {
         execute({
           ...pendingValues,
-          effectiveDate: convertDateToUTC(effectiveDate),
         });
       }
       setShowWarning(false);

@@ -39,6 +39,8 @@ export const addRent = actionClient
 
     const { unitId, amount, effectiveDate } = parsedInput;
 
+    console.log(`received time ${new Date(effectiveDate).valueOf()}`);
+
     // there must not exist another rent for the effective date and unit
     const effectiveDateObj = new Date(effectiveDate);
     const conflictingRent = await prisma.rent.findFirst({

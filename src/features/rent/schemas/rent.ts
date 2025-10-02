@@ -1,6 +1,7 @@
 import z from "zod";
 import { startOfDay } from "date-fns";
 import { formatDate } from "@/lib/format";
+import { isFirstOfMonthInZone as isDate1OfMonthInZone } from "@/lib/date";
 
 const createEffectiveDateSchema = (minDate?: Date) => {
   let schema = z.coerce
@@ -9,7 +10,7 @@ const createEffectiveDateSchema = (minDate?: Date) => {
     })
     .refine(
       (date) => {
-        return date.getDate() === 1;
+        return isDate1OfMonthInZone(date, "Africa/Nairobi");
       },
       {
         message: "Must be date 1 of the month",

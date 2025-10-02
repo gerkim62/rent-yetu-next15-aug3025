@@ -19,6 +19,10 @@ const breadcrumbConfig: BreadcrumbConfig = [
   }),
   // Main application area (mirrors /(app) segments)
   staticRoute({
+    pathSegment: "access-control",
+    displayName: "Access Control",
+  }),
+  staticRoute({
     pathSegment: "properties",
     displayName: "Properties",
     // placeholder for future nested dynamic routes
@@ -35,8 +39,16 @@ const breadcrumbConfig: BreadcrumbConfig = [
     displayName: "Tenants",
   }),
   staticRoute({
+    pathSegment: "rent",
+    displayName: "Rent",
+  }),
+  staticRoute({
     pathSegment: "payments",
     displayName: "Payments",
+  }),
+  staticRoute({
+    pathSegment: "discounts",
+    displayName: "Discounts",
   }),
   staticRoute({
     pathSegment: "activity-log",
@@ -47,8 +59,16 @@ const breadcrumbConfig: BreadcrumbConfig = [
     displayName: "Expenses",
   }),
   staticRoute({
+    pathSegment: "profile",
+    displayName: "Profile",
+  }),
+  staticRoute({
     pathSegment: "settings",
     displayName: "Settings",
+  }),
+  staticRoute({
+    pathSegment: "seed",
+    displayName: "Seed Data",
   }),
 ];
 

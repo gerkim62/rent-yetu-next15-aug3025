@@ -77,7 +77,7 @@ export function AddRentModal({ children, unit }: AddRentModalProps) {
       <DialogTrigger asChild>{children}</DialogTrigger>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Schedule Rent Change</DialogTitle>
+          <DialogTitle>Rent Change</DialogTitle>
           <DialogDescription>{unit.name}</DialogDescription>
         </DialogHeader>
 

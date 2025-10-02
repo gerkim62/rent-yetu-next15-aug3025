@@ -6,11 +6,10 @@ const EffectiveDateSchema = z.coerce
   })
   .refine(
     (date) => {
-      const now = new Date();
-      return date.getDate() === 1 && date > now;
+      return date.getDate() === 1;
     },
     {
-      message: "Must be date 1 of a future month",
+      message: "Must be date 1 of the month",
     }
   );
 

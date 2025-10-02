@@ -119,7 +119,7 @@ export function BulkAddRentModal({
       <DialogTrigger asChild>{children}</DialogTrigger>
       <DialogContent className="max-w-2xl">
         <DialogHeader>
-          <DialogTitle>Schedule Rent Changes for Multiple Units</DialogTitle>
+          <DialogTitle>Rent Changes for Multiple Units</DialogTitle>
           <DialogDescription>
             {" "}
             Previous months&apos; rent records will remain unchanged.

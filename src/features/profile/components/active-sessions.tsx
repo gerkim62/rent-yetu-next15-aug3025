@@ -1,14 +1,14 @@
 import { Badge } from "@/components/ui/badge";
 import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
+    Card,
+    CardContent,
+    CardDescription,
+    CardHeader,
+    CardTitle,
 } from "@/components/ui/card";
 import { LogoutAllDevicesButton } from "@/features/profile/components/logout-all-devices-button";
 import { RevokeSessionButton } from "@/features/profile/components/revoke-session-button";
-import { formatDate } from "@/lib/format";
+import { formatDateTime } from "@/lib/format";
 import { MapPin, Monitor, Smartphone, Tablet } from "lucide-react";
 
 interface Session {
@@ -18,7 +18,7 @@ interface Session {
   ipAddress?: string | null | undefined;
   userAgent?: string | null | undefined;
   // Parsed user agent info from server
-  device: "desktop" | "mobile" | "tablet";
+  device: string;
   browser: string;
   os: string;
   deviceModel?: string;
@@ -101,7 +101,7 @@ export function ActiveSessions({
                       </div>
                     )}
                     <div className="flex items-center gap-1">
-                      <span>Last active: {formatDate(session.createdAt)}</span>
+                      <span>Since {formatDateTime(session.createdAt)}</span>
                     </div>
                   </div>
                 </div>

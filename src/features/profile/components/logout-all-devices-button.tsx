@@ -5,6 +5,8 @@ import { LogOut } from "lucide-react";
 import { useAction } from "next-safe-action/hooks";
 import { logoutAllDevices } from "@/features/profile/actions/logout-all-devices";
 import { toast } from "sonner";
+import { useRouter } from "next/navigation";
+import { useTransition } from "react";
 
 interface LogoutAllDevicesButtonProps {
   currentSessionId: string;
@@ -15,12 +17,17 @@ export function LogoutAllDevicesButton({
   currentSessionId,
   otherSessionsCount,
 }: LogoutAllDevicesButtonProps) {
+  const [isPending, startTransition] = useTransition();
+  const router = useRouter();
   const { execute: executeLogoutAll, isPending: isLoggingOut } = useAction(
     logoutAllDevices,
     {
       onSuccess: ({ data }) => {
         if (data?.success) {
           toast.success(data.message);
+          startTransition(() => {
+            router.refresh();
+          });
         } else {
           toast.error(data?.message || "Failed to logout from all devices");
         }
@@ -45,6 +52,8 @@ export function LogoutAllDevicesButton({
       <LogOut className="size-4 mr-2" />
       {isLoggingOut
         ? "Logging out..."
+        : isPending
+        ? "Refreshing..."
         : `Logout ${otherSessionsCount} Other ${
             otherSessionsCount === 1 ? "Device" : "Devices"
           }`}

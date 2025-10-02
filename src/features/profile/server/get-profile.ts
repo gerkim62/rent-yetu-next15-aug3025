@@ -25,7 +25,7 @@ export async function getProfile() {
     const result = parser.getResult();
 
     // Determine device type
-    let device = result.device.type || "Unknown device";
+    const device = result.device.type || "Unknown device";
 
     // Get browser info
     const browser = result.browser.name

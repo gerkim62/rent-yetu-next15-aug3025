@@ -68,7 +68,6 @@ const financialNavigation: NavigationItem[] = [
   { title: "Expenses", url: "/expenses", icon: Receipt },
   { title: "Discounts", url: "/discounts", icon: Percent },
   { title: "Manage Rent", url: "/rent", icon: DollarSign },
-  // { title: "Reports", url: "/reports", icon: BarChart3 },
 ];
 
 // Operations items
@@ -95,7 +94,7 @@ const operationsNavigation: NavigationItem[] = [
 
 // System items
 const systemNavigation: NavigationItem[] = [
-  { title: "Workspace Settings", url: "/settings/workspace", icon: Shield },
+  { title: "Workspace Settings", url: "/workspace-settings", icon: Shield },
   { title: "Activity Log", url: "/activity-log", icon: HistoryIcon },
 ];
 

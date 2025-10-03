@@ -45,6 +45,13 @@ export function InvitationsList({
     null
   );
 
+  // Filter to only show pending (non-expired) invitations
+  const pendingInvitations = invitations.filter(
+    (invitation) =>
+      invitation.status === "pending" &&
+      new Date(invitation.expiresAt) >= new Date()
+  );
+
   const handleCancelInvitation = async (invitationId: string) => {
     if (!confirm("Are you sure you want to cancel this invitation?")) {
       return;
@@ -90,7 +97,7 @@ export function InvitationsList({
             </TableRow>
           </TableHeader>
           <TableBody>
-            {invitations.length === 0 ? (
+            {pendingInvitations.length === 0 ? (
               <TableRow>
                 <TableCell
                   colSpan={6}
@@ -100,9 +107,8 @@ export function InvitationsList({
                 </TableCell>
               </TableRow>
             ) : (
-              invitations.map((invitation) => {
+              pendingInvitations.map((invitation) => {
                 const isLoading = loadingInvitationId === invitation.id;
-                const isExpired = new Date(invitation.expiresAt) < new Date();
 
                 return (
                   <TableRow key={invitation.id}>
@@ -119,17 +125,7 @@ export function InvitationsList({
                       </Badge>
                     </TableCell>
                     <TableCell>
-                      <Badge
-                        variant={
-                          isExpired
-                            ? "destructive"
-                            : invitation.status === "pending"
-                            ? "secondary"
-                            : "default"
-                        }
-                      >
-                        {isExpired ? "Expired" : invitation.status}
-                      </Badge>
+                      <Badge variant="secondary">pending</Badge>
                     </TableCell>
                     <TableCell>{invitation.inviterId}</TableCell>
                     <TableCell className="text-muted-foreground text-sm">

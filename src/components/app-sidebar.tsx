@@ -96,7 +96,8 @@ const operationsNavigation: NavigationItem[] = [
 
 // System items
 const systemNavigation: NavigationItem[] = [
-  { title: "Access Control", url: "/access-control", icon: Shield },
+  { title: "Access Control", url: "/settings/workspace",
+     icon: Shield },
   { title: "Activity Log", url: "/activity-log", icon: HistoryIcon },
   { title: "Settings", url: "/settings", icon: Settings },
 ];

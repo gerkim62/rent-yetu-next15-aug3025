@@ -116,7 +116,7 @@ export const deleteExpense = actionClient
       return {
         success: true,
         message: "Expense deleted successfully.",
-        logged: false,
+        logged: true,
         pagination: false,
         payload: deleted,
       };

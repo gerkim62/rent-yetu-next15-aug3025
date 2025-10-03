@@ -99,7 +99,7 @@ export const addExpense = actionClient
         success: true,
         message: "Expense added successfully.",
         payload: expense,
-        logged: false,
+        logged: true,
         pagination:false,
       };
     } catch (error) {

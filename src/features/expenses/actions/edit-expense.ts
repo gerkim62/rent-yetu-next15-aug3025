@@ -138,7 +138,7 @@ export const editExpense = actionClient
         success: true,
         message: "Expense updated successfully.",
         payload: expense,
-        logged: false,
+        logged: true,
         pagination: false,
       };
     } catch (error) {

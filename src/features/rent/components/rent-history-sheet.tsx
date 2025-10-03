@@ -72,7 +72,7 @@ export function RentHistorySheet({ children, unit }: RentHistorySheetProps) {
   return (
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger asChild>{children}</SheetTrigger>
-      <SheetContent className="w-full sm:max-w-3xl overflow-y-auto px-2">
+      <SheetContent className="w-[90%] sm:max-w-3xl overflow-y-auto px-2">
         <SheetHeader className="px-1">
           <SheetTitle className="flex items-center gap-2">
             <History className="w-5 h-5" />

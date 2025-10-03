@@ -39,7 +39,7 @@ export const cancelInvitation = actionClient
     try {
       // Fetch invitation details before cancelling, ensuring it belongs to the organization
       const invitation = await prisma.invitation.findFirst({
-        where: { 
+        where: {
           id: parsedInput.invitationId,
           organizationId: ctx.organization.organizationId,
         },

@@ -35,15 +35,16 @@ type UnitWithProperty = {
   property: { id: number; name: string };
 };
 
-type UnitWithPropertyAndCurrentRent = UnitWithProperty & {
+type UnitWithPropertyAndRent = UnitWithProperty & {
   currentRent: Pick<Rent, "amount" | "id" | "validFrom">;
+  earliestRent: Pick<Rent, "validFrom"> | null;
 };
 
 type InputType = z.input<typeof addRentSchema>;
 
 interface AddRentModalProps {
   children: React.ReactNode;
-  unit: UnitWithPropertyAndCurrentRent;
+  unit: UnitWithPropertyAndRent;
 }
 
 export function AddRentModal({ children, unit }: AddRentModalProps) {

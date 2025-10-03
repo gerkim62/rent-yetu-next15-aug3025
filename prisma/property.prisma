@@ -6,6 +6,8 @@ model Property {
 
   expenses Expense[]
 
+  maintenanceRequests MaintenanceRequest[]
+
   organization   Organization @relation(fields: [organizationId], references: [id])
   organizationId String
 

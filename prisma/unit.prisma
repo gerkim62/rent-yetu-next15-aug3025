@@ -9,6 +9,8 @@ model Unit {
 
   expenses Expense[]
 
+  maintenanceRequests MaintenanceRequest[]
+
   property   Property @relation(fields: [propertyId], references: [id])
   propertyId Int
 

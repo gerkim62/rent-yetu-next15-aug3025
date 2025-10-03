@@ -23,8 +23,7 @@ model User {
   invitations   Invitation[]
 
   activities    Activity[]
-  expensesAdded Expense[]  
-
+  expensesAdded Expense[]
 
   @@map("user")
 }
@@ -90,6 +89,7 @@ model Organization {
   activities           Activity[]
   attributeDefinitions AttributeDefinition[]
   expenses             Expense[]
+  maintenanceRequests  MaintenanceRequest[]
   // my_fields_end
 
   @@unique([slug])

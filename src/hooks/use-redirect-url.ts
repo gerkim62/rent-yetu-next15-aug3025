@@ -1,4 +1,4 @@
-const REDIRECT_URL_PARAM_NAME = "next";
+import { REDIRECT_URL_PARAM_NAME } from "@/shared/constants/utils";
 import { useRouter, useSearchParams } from "next/navigation";
 
 function useRedirectUrl() {

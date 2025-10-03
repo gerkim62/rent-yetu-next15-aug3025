@@ -37,9 +37,12 @@ export const cancelInvitation = actionClient
     }
 
     try {
-      // Fetch invitation details before cancelling
-      const invitation = await prisma.invitation.findUnique({
-        where: { id: parsedInput.invitationId },
+      // Fetch invitation details before cancelling, ensuring it belongs to the organization
+      const invitation = await prisma.invitation.findFirst({
+        where: { 
+          id: parsedInput.invitationId,
+          organizationId: ctx.organization.organizationId,
+        },
         select: {
           email: true,
           role: true,

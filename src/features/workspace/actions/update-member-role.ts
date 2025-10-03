@@ -36,9 +36,12 @@ export const updateMemberRole = actionClient
       } as const;
     }
 
-    // Fetch the member to get their userId and user details
-    const member = await prisma.member.findUnique({
-      where: { id: parsedInput.memberId },
+    // Fetch the member to get their userId and user details, ensuring they belong to the organization
+    const member = await prisma.member.findFirst({
+      where: { 
+        id: parsedInput.memberId,
+        organizationId: ctx.organization.organizationId,
+      },
       select: {
         userId: true,
         role: true,

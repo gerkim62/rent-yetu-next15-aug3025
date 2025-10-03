@@ -35,6 +35,26 @@ export const updateMemberRole = actionClient
       } as const;
     }
 
+    // Prevent users from changing their own role
+    if (parsedInput.memberId === ctx.organization.userId) {
+      after(async () => {
+        await logActivity({
+          action: "Tried to update own role",
+          status: "UNAUTHORIZED",
+          entityType: "Member",
+          metadata: parsedInput,
+          organizationId: ctx.organization?.organizationId || null,
+          userId: ctx.organization?.userId || null,
+        });
+      });
+
+      return {
+        success: false,
+        message: "You cannot change your own role",
+        logged: true,
+      } as const;
+    }
+
     try {
       const headersList = await headers();
       const result = await auth.api.updateMemberRole({

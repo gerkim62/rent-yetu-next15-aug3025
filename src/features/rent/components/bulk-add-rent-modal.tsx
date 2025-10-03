@@ -1,6 +1,6 @@
 "use client";
 
-import { Alert, AlertDescription } from "@/components/ui/alert";
+import { DatePicker } from "@/components/date-picker";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
@@ -15,8 +15,10 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { DatePicker } from "@/components/date-picker";
-import { AlertCircle, Loader2, Plus } from "lucide-react";
+import { formatCurrency, formatDate } from "@/lib/format";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { differenceInMonths, isDate, startOfMonth } from "date-fns";
+import { Loader2, Plus } from "lucide-react";
 import { useAction } from "next-safe-action/hooks";
 import * as React from "react";
 import { useForm } from "react-hook-form";
@@ -25,9 +27,6 @@ import { z } from "zod";
 import { bulkAddRent } from "../actions/bulk-add-rent";
 import { getUnitsForProperty } from "../actions/get-units-for-property";
 import { bulkAddRentSchema, createEffectiveDateSchema } from "../schemas/rent";
-import { formatCurrency, formatDate } from "@/lib/format";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { isDate, differenceInMonths, startOfMonth } from "date-fns";
 import { RentEntryWarningModal } from "./rent-entry-warning-modal";
 
 type InputType = z.input<typeof bulkAddRentSchema>;
@@ -63,26 +62,32 @@ export function BulkAddRentModal({
 
     const selectedUnitsData = units.filter((u) => selectedUnits.includes(u.id));
 
-    const validFromDates: Date[] = [];
+    let latestDate: Date | undefined = undefined;
+    let latestUnit: UnitWithProperty | undefined = undefined;
+
     for (const unit of selectedUnitsData) {
       if (unit.rentHistory.length > 0) {
         const firstRent = unit.rentHistory[0];
         if (firstRent) {
-          validFromDates.push(new Date(firstRent.validFrom));
+          const rentDate = new Date(firstRent.validFrom);
+          if (!latestDate || rentDate.getTime() > latestDate.getTime()) {
+            latestDate = rentDate;
+            latestUnit = unit;
+          }
         }
       }
     }
 
-    if (validFromDates.length === 0) return undefined;
+    if (!latestDate || !latestUnit) return undefined;
 
-    // Return the latest (maximum) date - can't go backwards from this
-    return new Date(Math.max(...validFromDates.map((d) => d.getTime())));
+    // Return the latest (maximum) date and the unit - can't go backwards from this
+    return { date: latestDate, unit: latestUnit };
   }, [units, selectedUnits]);
 
   // Create dynamic schema based on latest validFrom
   const bulkAddRentSchemaWithMinDate = React.useMemo(() => {
     return bulkAddRentSchema.extend({
-      effectiveDate: createEffectiveDateSchema(latestValidFrom),
+      effectiveDate: createEffectiveDateSchema(latestValidFrom?.date),
     });
   }, [latestValidFrom]);
 
@@ -143,7 +148,7 @@ export function BulkAddRentModal({
     if (latestValidFrom) {
       const monthsDiff = differenceInMonths(
         startOfMonth(values.effectiveDate),
-        startOfMonth(latestValidFrom)
+        startOfMonth(latestValidFrom.date)
       );
 
       // Only show warning if spans 2 or more months
@@ -194,7 +199,7 @@ export function BulkAddRentModal({
         onCancel={handleCancelWarning}
         onConfirm={handleConfirmWarning}
         range={{
-          start: latestValidFrom || new Date(),
+          start: latestValidFrom?.date || new Date(),
           end:
             pendingValues?.effectiveDate && isDate(pendingValues.effectiveDate)
               ? pendingValues.effectiveDate
@@ -308,12 +313,40 @@ export function BulkAddRentModal({
               }
             </div>
 
-            <Alert>
-              <AlertCircle className="h-4 w-4" />
-              <AlertDescription className="text-sm">
-                New amounts will apply starting from the effective date.
-              </AlertDescription>
-            </Alert>
+            {latestValidFrom && (
+              <div className="rounded-md bg-muted p-3 -mt-1">
+                <p className="text-xs text-muted-foreground">
+                  Last change across selected:{" "}
+                  <span className="font-semibold text-foreground">
+                    {formatDate(latestValidFrom.date)}
+                  </span>
+                  {" in "}
+                  <span className="font-semibold text-foreground">
+                    {latestValidFrom.unit.name}
+                    {
+                      // If multiple units have the same latest date, indicate that
+                      (() => {
+                        const matchingCount = units.filter((u) => {
+                          if (!selectedUnits.includes(u.id)) return false;
+                          const firstRent = u.rentHistory[0];
+                          if (!firstRent) return false;
+                          return (
+                            isDate(firstRent.validFrom) &&
+                            firstRent.validFrom.getTime() ===
+                              latestValidFrom.date.getTime()
+                          );
+                        }).length;
+                        return matchingCount > 1
+                          ? ` (and ${matchingCount - 1} other unit${
+                              matchingCount - 1 !== 1 ? "s" : ""
+                            })`
+                          : "";
+                      })()
+                    }
+                  </span>
+                </p>
+              </div>
+            )}
 
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1.5">

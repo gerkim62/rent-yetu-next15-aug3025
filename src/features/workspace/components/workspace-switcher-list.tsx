@@ -7,6 +7,7 @@ import { Building2, Check } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useCallback, useState } from "react";
 import { toast } from "sonner";
+import { RenameWorkspaceDialog } from "./rename-workspace-dialog";
 
 interface WorkspaceSwitcherListProps {
   organizations: Array<{
@@ -40,8 +41,6 @@ export function WorkspaceSwitcherList({
           toast.success("Workspace switched");
           router.push("/");
         }
-      } catch (error) {
-        toast.error("An error occurred while switching workspace");
       } finally {
         setSwitchingId(null);
       }
@@ -78,18 +77,25 @@ export function WorkspaceSwitcherList({
                 )}
               </div>
             </CardHeader>
-            {!isActive && (
-              <CardContent className="pt-0">
-                <Button
-                  onClick={() => handleSwitchOrg(org.id)}
-                  disabled={isSwitching}
-                  className="w-full"
-                  variant="outline"
-                >
-                  {isSwitching ? "Switching..." : "Switch to this workspace"}
-                </Button>
-              </CardContent>
-            )}
+            <CardContent className="pt-0">
+              <div className="flex gap-2">
+                <RenameWorkspaceDialog
+                  organizationId={org.id}
+                  currentName={org.name}
+                  onSuccess={() => router.refresh()}
+                />
+                {!isActive && (
+                  <Button
+                    onClick={() => handleSwitchOrg(org.id)}
+                    disabled={isSwitching}
+                    className="flex-1"
+                    variant="outline"
+                  >
+                    {isSwitching ? "Switching..." : "Switch to this workspace"}
+                  </Button>
+                )}
+              </div>
+            </CardContent>
           </Card>
         );
       })}

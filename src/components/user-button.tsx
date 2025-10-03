@@ -9,22 +9,12 @@ import {
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
-  DropdownMenuSub,
-  DropdownMenuSubContent,
-  DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Skeleton } from "@/components/ui/skeleton";
-import { useIsMobile } from "@/hooks/use-mobile";
 import { authClient } from "@/lib/auth-client";
 import { REDIRECT_URL_PARAM_NAME } from "@/shared/constants/utils";
-import {
-  ArrowRight,
-  Building2,
-  LogOut,
-  RefreshCw,
-  User
-} from "lucide-react";
+import { Building2, LogOut, RefreshCw, User } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useMemo, useState } from "react";
 import { toast } from "sonner";
@@ -36,8 +26,6 @@ interface UserButtonProps {
 
 export default function UserButton({ className }: UserButtonProps) {
   const { data: session, isPending, error, refetch } = authClient.useSession();
-  const { data: activeOrg, refetch: refetchActiveOrg } =
-    authClient.useActiveOrganization();
   const {
     data: orgs,
     isPending: isOrgsPending,
@@ -51,7 +39,6 @@ export default function UserButton({ className }: UserButtonProps) {
   const [isSigningOut, setIsSigningOut] = useState(false);
   const [dropdownOpen, setDropdownOpen] = useState(false);
 
-  const isMobile = useIsMobile();
   const pathname = usePathname();
   const searchParams = useSearchParams();
 
@@ -94,20 +81,6 @@ export default function UserButton({ className }: UserButtonProps) {
     [isSigningOut]
   );
 
-  const handleSwitchOrg = useCallback(
-    async (id: string) => {
-      if (!id) return;
-      const r = await authClient.organization.setActive({ organizationId: id });
-      if (r.error) {
-        toast.error(r.error.message || "Could not switch workspace");
-      } else {
-        toast.success("Workspace switched");
-        await Promise.all([refetchActiveOrg(), refetch()]);
-      }
-    },
-    [refetchActiveOrg, refetch]
-  );
-
   const anyError = error || orgError;
 
   if (loading) {
@@ -132,15 +105,16 @@ export default function UserButton({ className }: UserButtonProps) {
 
   if (!user) {
     // Build the current URL with query params for redirect after sign in
-    const currentUrl = searchParams.toString() 
+    const currentUrl = searchParams.toString()
       ? `${pathname}?${searchParams.toString()}`
       : pathname;
-    
+
     // Only add redirect if not already on /auth
-    const authUrl = pathname !== "/auth"
-      ? `/auth?${REDIRECT_URL_PARAM_NAME}=${encodeURIComponent(currentUrl)}`
-      : "/auth";
-      
+    const authUrl =
+      pathname !== "/auth"
+        ? `/auth?${REDIRECT_URL_PARAM_NAME}=${encodeURIComponent(currentUrl)}`
+        : "/auth";
+
     return (
       <Button asChild size="sm" variant="outline" className={className}>
         <Link href={authUrl}>Sign in</Link>

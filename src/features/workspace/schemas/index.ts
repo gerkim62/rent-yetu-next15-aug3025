@@ -25,7 +25,16 @@ export const removeMemberSchema = z.object({
   organizationId: z.string().optional(),
 });
 
+export const updateWorkspaceSchema = z.object({
+  name: z
+    .string()
+    .min(2, "Workspace name must be at least 2 characters")
+    .max(50, "Workspace name must be less than 50 characters"),
+  organizationId: z.string().optional(),
+});
+
 export type InviteMemberInput = z.infer<typeof inviteMemberSchema>;
 export type CancelInvitationInput = z.infer<typeof cancelInvitationSchema>;
 export type UpdateMemberRoleInput = z.infer<typeof updateMemberRoleSchema>;
 export type RemoveMemberInput = z.infer<typeof removeMemberSchema>;
+export type UpdateWorkspaceInput = z.infer<typeof updateWorkspaceSchema>;

@@ -5,7 +5,7 @@ import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { authClient } from "@/lib/auth-client";
 import { Building2, Check } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useCallback, useState } from "react";
+import { useCallback, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { RenameWorkspaceDialog } from "./rename-workspace-dialog";
 
@@ -24,6 +24,13 @@ export function WorkspaceSwitcherList({
 }: WorkspaceSwitcherListProps) {
   const router = useRouter();
   const [switchingId, setSwitchingId] = useState<string | null>(null);
+  const [isPending, startTransition] = useTransition();
+
+  const handleRefresh = useCallback(() => {
+    startTransition(() => {
+      router.refresh();
+    });
+  }, [router]);
 
   const handleSwitchOrg = useCallback(
     async (id: string) => {
@@ -39,13 +46,13 @@ export function WorkspaceSwitcherList({
           toast.error(result.error.message || "Could not switch workspace");
         } else {
           toast.success("Workspace switched");
-          router.push("/");
+          handleRefresh();
         }
       } finally {
         setSwitchingId(null);
       }
     },
-    [activeOrganizationId, router]
+    [activeOrganizationId, handleRefresh]
   );
 
   return (
@@ -78,23 +85,22 @@ export function WorkspaceSwitcherList({
               </div>
             </CardHeader>
             <CardContent className="pt-0">
-              <div className="flex gap-2">
+              {isActive ? (
                 <RenameWorkspaceDialog
                   organizationId={org.id}
                   currentName={org.name}
-                  onSuccess={() => router.refresh()}
+                  onSuccess={handleRefresh}
                 />
-                {!isActive && (
-                  <Button
-                    onClick={() => handleSwitchOrg(org.id)}
-                    disabled={isSwitching}
-                    className="flex-1"
-                    variant="outline"
-                  >
-                    {isSwitching ? "Switching..." : "Switch to this workspace"}
-                  </Button>
-                )}
-              </div>
+              ) : (
+                <Button
+                  onClick={() => handleSwitchOrg(org.id)}
+                  disabled={isSwitching || isPending}
+                  className="w-full"
+                  variant="outline"
+                >
+                  {isSwitching ? "Switching..." : "Switch to this workspace"}
+                </Button>
+              )}
             </CardContent>
           </Card>
         );

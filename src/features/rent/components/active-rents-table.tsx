@@ -68,6 +68,12 @@ export function ActiveRentsTable({ rents }: ActiveRentsTableProps) {
             </TableCell>
             <TableCell>{formatDate(rent.validFrom)}</TableCell>
             <TableCell>
+              <span className="hidden">
+                {/* 
+                when i remove this, some rows view history button disappear mysteriously. if anyone knows why, please tell me. gerkim62@gmail.com
+                */}
+                {JSON.stringify(rent)}
+              </span>
               <div className="flex items-center gap-3">
                 <RentHistorySheet unit={rent.unit}>
                   <Button variant="ghost" size="sm">

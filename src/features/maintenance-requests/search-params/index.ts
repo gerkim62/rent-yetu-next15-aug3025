@@ -4,13 +4,19 @@ import {
   createSerializer,
   parseAsString,
   parseAsInteger,
+  parseAsStringEnum,
 } from "nuqs/server";
 import { paginationSearchParams } from "@/shared/search-params/pagination";
 import { getMaintenanceRequestsSchema } from "../schemas/get-maintenance-requests";
 
 export const maintenanceRequestsFiltersSearchParams = {
   q: parseAsString.withDefault(""),
-  status: parseAsString,
+  status: parseAsStringEnum([
+    "PENDING",
+    "IN_PROGRESS",
+    "COMPLETED",
+    "CANCELLED",
+  ] as const),
   propertyId: parseAsInteger,
   unitId: parseAsInteger,
   ...paginationSearchParams,

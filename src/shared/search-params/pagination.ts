@@ -7,7 +7,7 @@ type PaginationSearchParams = {
 };
 
 export const paginationSearchParams: PaginationSearchParams = {
-  page: parseAsInteger,
+  page: parseAsInteger.withDefault(1),
   limit: parseAsInteger.withDefault(10),
 };
 

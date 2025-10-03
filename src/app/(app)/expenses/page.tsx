@@ -216,7 +216,7 @@ export default async function ExpensesPage({
                     <TableCell className="text-right">
                       <span className="hidden">
                         {/* 
-                when i remove this, some rows view history button disappear mysteriously. if anyone knows why, please tell me. gerkim62@gmail.com
+                when i remove this, some rows ACTION button disappear mysteriously. if anyone knows why, please tell me. gerkim62@gmail.com
                 */}
                         {JSON.stringify(expense)}
                       </span>

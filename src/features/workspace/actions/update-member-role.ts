@@ -7,6 +7,7 @@ import { updateMemberRoleSchema } from "../schemas";
 import { after } from "next/server";
 import { logActivity } from "@/shared/server/logging";
 import { headers } from "next/headers";
+import { prisma } from "@/lib/prisma";
 
 export const updateMemberRole = actionClient
   .use(
@@ -35,8 +36,22 @@ export const updateMemberRole = actionClient
       } as const;
     }
 
+    // Fetch the member to get their userId
+    const member = await prisma.member.findUnique({
+      where: { id: parsedInput.memberId },
+      select: { userId: true },
+    });
+
+    if (!member) {
+      return {
+        success: false,
+        message: "Member not found",
+        logged: false,
+      } as const;
+    }
+
     // Prevent users from changing their own role
-    if (parsedInput.memberId === ctx.organization.userId) {
+    if (member.userId === ctx.organization.userId) {
       after(async () => {
         await logActivity({
           action: "Tried to update own role",

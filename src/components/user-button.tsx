@@ -186,6 +186,16 @@ export default function UserButton({ className }: UserButtonProps) {
               <User className="size-4" /> Profile
             </Link>
           </DropdownMenuItem>
+          {isMobile && orgs && orgs.length > 1 && (
+            <DropdownMenuItem asChild>
+              <Link
+                href="/switch-workspace"
+                className="flex items-center gap-2"
+              >
+                <Building2 className="size-4" /> Switch Workspace
+              </Link>
+            </DropdownMenuItem>
+          )}
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
         {!isMobile && (

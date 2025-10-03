@@ -6,6 +6,7 @@ export const addMaintenanceRequestSchema = z.object({
   status: z
     .enum(["PENDING", "IN_PROGRESS", "COMPLETED", "CANCELLED"])
     .optional(),
+  cost: z.coerce.number().int().positive("Cost must be positive").optional(),
   affectedPropertyIds: z.array(z.number()).min(0),
   affectedUnitIds: z.array(z.number()).min(0),
 });

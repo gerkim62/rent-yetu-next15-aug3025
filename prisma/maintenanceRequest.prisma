@@ -4,6 +4,7 @@ model MaintenanceRequest {
   title       String
   description String
   status      MaintenanceStatus @default(PENDING)
+  cost        Float?
 
   affectedProperties Property[]
   affectedUnits      Unit[]

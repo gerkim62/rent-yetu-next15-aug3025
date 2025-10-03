@@ -74,6 +74,7 @@ export const editMaintenanceRequest = actionClient
         title?: string;
         description?: string;
         status?: "PENDING" | "IN_PROGRESS" | "COMPLETED" | "CANCELLED";
+        cost?: number | null;
         affectedProperties?: { set: { id: number }[] };
         affectedUnits?: { set: { id: number }[] };
       } = {};
@@ -88,6 +89,10 @@ export const editMaintenanceRequest = actionClient
 
       if (parsedInput.status !== undefined) {
         updateData.status = parsedInput.status;
+      }
+
+      if (parsedInput.cost !== undefined) {
+        updateData.cost = parsedInput.cost ?? null;
       }
 
       if (parsedInput.affectedPropertyIds !== undefined) {

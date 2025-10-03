@@ -56,6 +56,7 @@ export function AddMaintenanceRequestModal({
       title: "",
       description: "",
       status: "PENDING" as const,
+      cost: undefined,
       affectedPropertyIds: [],
       affectedUnitIds: [],
     },
@@ -99,7 +100,7 @@ export function AddMaintenanceRequestModal({
       <DialogTrigger asChild onClick={() => setOpen(true)}>
         {children}
       </DialogTrigger>
-      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+      <DialogContent className="max-w-lg max-h-[85vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>Add Maintenance Request</DialogTitle>
         </DialogHeader>
@@ -135,6 +136,32 @@ export function AddMaintenanceRequestModal({
                       {...field}
                     />
                   </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            {/* Cost */}
+            <FormField
+              control={form.control}
+              name="cost"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Cost (Optional)</FormLabel>
+                  <FormControl>
+                    <Input
+                      type="number"
+                      placeholder="Enter estimated cost"
+                      value={field.value !== undefined ? String(field.value) : ""}
+                      onChange={(e) => {
+                        const value = e.target.value;
+                        field.onChange(value === "" ? undefined : Number(value));
+                      }}
+                    />
+                  </FormControl>
+                  <FormDescription>
+                    Estimated cost for this maintenance request
+                  </FormDescription>
                   <FormMessage />
                 </FormItem>
               )}

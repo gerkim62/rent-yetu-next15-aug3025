@@ -25,6 +25,7 @@ import { deleteMaintenanceRequest } from "@/features/maintenance-requests/action
 import Pagination from "@/shared/components/pagination";
 import { format } from "date-fns";
 import { Wrench, Pencil, Plus, Trash2 } from "lucide-react";
+import Link from "next/link";
 
 export const dynamic = "force-dynamic";
 
@@ -207,9 +208,12 @@ export default async function MaintenanceRequestsPage({
               <h3 className="mb-2 text-lg font-semibold">
                 No maintenance requests found
               </h3>
-              <p className="text-muted-foreground">
+              <p className="text-muted-foreground mb-4">
                 No maintenance requests match your current filters.
               </p>
+              <Button asChild variant="link">
+                <Link href="/maintenance-requests">Clear filters</Link>
+              </Button>
             </div>
           )}
         </CardContent>

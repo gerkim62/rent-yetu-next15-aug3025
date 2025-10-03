@@ -65,6 +65,7 @@ export function EditMaintenanceRequestModal({
       title: maintenanceRequest.title,
       description: maintenanceRequest.description,
       status: maintenanceRequest.status,
+      cost: maintenanceRequest.cost ?? undefined,
       affectedPropertyIds: maintenanceRequest.affectedProperties.map(
         (p) => p.id
       ),
@@ -125,7 +126,7 @@ export function EditMaintenanceRequestModal({
         >
           {children}
         </CredenzaTrigger>
-        <CredenzaContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+        <CredenzaContent className="max-w-lg max-h-[85vh] overflow-y-auto">
           <CredenzaHeader>
             <CredenzaTitle>Edit Maintenance Request</CredenzaTitle>
           </CredenzaHeader>
@@ -161,6 +162,32 @@ export function EditMaintenanceRequestModal({
                         {...field}
                       />
                     </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              {/* Cost */}
+              <FormField
+                control={form.control}
+                name="cost"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Cost (Optional)</FormLabel>
+                    <FormControl>
+                      <Input
+                        type="number"
+                        placeholder="Enter estimated cost"
+                        value={field.value !== undefined ? String(field.value) : ""}
+                        onChange={(e) => {
+                          const value = e.target.value;
+                          field.onChange(value === "" ? undefined : Number(value));
+                        }}
+                      />
+                    </FormControl>
+                    <FormDescription>
+                      Estimated cost for this maintenance request
+                    </FormDescription>
                     <FormMessage />
                   </FormItem>
                 )}

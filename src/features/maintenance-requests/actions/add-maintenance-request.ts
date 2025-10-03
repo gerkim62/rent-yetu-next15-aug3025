@@ -61,6 +61,7 @@ export const addMaintenanceRequest = actionClient
           title: parsedInput.title,
           description: parsedInput.description,
           status: parsedInput.status || "PENDING",
+          cost: parsedInput.cost,
           affectedProperties: {
             connect: parsedInput.affectedPropertyIds.map((id) => ({ id })),
           },

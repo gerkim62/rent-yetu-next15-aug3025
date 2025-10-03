@@ -1,0 +1,89 @@
+"use server";
+
+import actionClient from "@/lib/safe-action";
+import { authorize } from "@/lib/safe-action/middlewares";
+import { auth } from "@/lib/auth";
+import { updateMemberRoleSchema } from "../schemas";
+import { after } from "next/server";
+import { logActivity } from "@/shared/server/logging";
+import { headers } from "next/headers";
+
+export const updateMemberRole = actionClient
+  .use(
+    authorize({
+      property: ["write"],
+    })
+  )
+  .inputSchema(updateMemberRoleSchema)
+  .action(async ({ parsedInput, ctx }) => {
+    if (!ctx.permitted || !ctx.organization?.organizationId) {
+      after(async () => {
+        await logActivity({
+          action: "Tried to update member role without permission",
+          status: "UNAUTHORIZED",
+          entityType: "Member",
+          metadata: parsedInput,
+          organizationId: ctx.organization?.organizationId || null,
+          userId: ctx.organization?.userId || null,
+        });
+      });
+
+      return {
+        success: false,
+        message: "You do not have permission to update member roles",
+        logged: true,
+      } as const;
+    }
+
+    try {
+      const headersList = await headers();
+      const result = await auth.api.updateMemberRole({
+        body: {
+          memberId: parsedInput.memberId,
+          role: parsedInput.role,
+          organizationId:
+            parsedInput.organizationId || ctx.organization.organizationId,
+        },
+        headers: headersList,
+      });
+
+      after(async () => {
+        await logActivity({
+          action: `Updated member role to ${parsedInput.role}`,
+          status: "SUCCEEDED",
+          entityType: "Member",
+          metadata: parsedInput,
+          organizationId: ctx.organization?.organizationId || null,
+          userId: ctx.organization?.userId || null,
+        });
+      });
+
+      return {
+        success: true,
+        message: "Member role updated successfully",
+        logged: true,
+        payload: result,
+        pagination: false,
+      } as const;
+    } catch (error) {
+      after(async () => {
+        await logActivity({
+          action: "Failed to update member role (exception)",
+          status: "FAILED",
+          entityType: "Member",
+          metadata: parsedInput,
+          organizationId: ctx.organization?.organizationId || null,
+          userId: ctx.organization?.userId || null,
+        });
+      });
+
+      return {
+        success: false,
+        message:
+          error instanceof Error
+            ? error.message
+            : "An unexpected error occurred",
+        logged: true,
+      } as const;
+    }
+  });

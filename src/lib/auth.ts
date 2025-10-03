@@ -4,6 +4,7 @@ import { prismaAdapter } from "better-auth/adapters/prisma";
 import { organization } from "better-auth/plugins";
 import { ac, roles } from "./permissions";
 import { prisma } from "./prisma";
+import { sendEmail } from "@/services/email/send-email";
 
 export const auth = betterAuth({
   database: prismaAdapter(prisma, {
@@ -26,6 +27,46 @@ export const auth = betterAuth({
       roles,
       allowUserToCreateOrganization: true,
       maxOrganizationsPerUser: 1,
+      async sendInvitationEmail(data) {
+        const inviteLink = `${
+          env.NEXT_PUBLIC_APP_URL || "http://localhost:3000"
+        }/accept-invitation/${data.id}`;
+
+        await sendEmail({
+          to: data.email,
+          subject: `You've been invited to join ${data.organization.name}`,
+          text: `Hello,
+
+${data.inviter.user.name} has invited you to join ${data.organization.name} on Rent Yetu.
+
+Click the link below to accept the invitation:
+${inviteLink}
+
+This invitation will expire in 48 hours.
+
+If you did not expect this invitation, you can safely ignore this email.
+
+Best regards,
+The Rent Yetu Team`,
+          html: `
+            <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+              <h2>You've been invited!</h2>
+              <p>Hello,</p>
+              <p><strong>${data.inviter.user.name}</strong> has invited you to join <strong>${data.organization.name}</strong> on Rent Yetu.</p>
+              <p>Click the button below to accept the invitation:</p>
+              <div style="text-align: center; margin: 30px 0;">
+                <a href="${inviteLink}" style="background-color: #0070f3; color: white; padding: 12px 24px; text-decoration: none; border-radius: 5px; display: inline-block;">Accept Invitation</a>
+              </div>
+              <p style="color: #666; font-size: 14px;">Or copy and paste this link into your browser:</p>
+              <p style="color: #666; font-size: 14px; word-break: break-all;">${inviteLink}</p>
+              <p style="color: #666; font-size: 12px; margin-top: 30px;">This invitation will expire in 48 hours.</p>
+              <p style="color: #666; font-size: 12px;">If you did not expect this invitation, you can safely ignore this email.</p>
+              <hr style="margin: 30px 0; border: none; border-top: 1px solid #eee;">
+              <p style="color: #999; font-size: 12px;">Best regards,<br>The Rent Yetu Team</p>
+            </div>
+          `,
+        });
+      },
     }),
   ],
 });

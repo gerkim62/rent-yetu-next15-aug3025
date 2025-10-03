@@ -1,0 +1,86 @@
+"use server";
+
+import actionClient from "@/lib/safe-action";
+import { authorize } from "@/lib/safe-action/middlewares";
+import { auth } from "@/lib/auth";
+import { cancelInvitationSchema } from "../schemas";
+import { after } from "next/server";
+import { logActivity } from "@/shared/server/logging";
+import { headers } from "next/headers";
+
+export const cancelInvitation = actionClient
+  .use(
+    authorize({
+      property: ["write"],
+    })
+  )
+  .inputSchema(cancelInvitationSchema)
+  .action(async ({ parsedInput, ctx }) => {
+    if (!ctx.permitted || !ctx.organization?.organizationId) {
+      after(async () => {
+        await logActivity({
+          action: "Tried to cancel invitation without permission",
+          status: "UNAUTHORIZED",
+          entityType: "Invitation",
+          metadata: parsedInput,
+          organizationId: ctx.organization?.organizationId || null,
+          userId: ctx.organization?.userId || null,
+        });
+      });
+
+      return {
+        success: false,
+        message: "You do not have permission to cancel invitations",
+        logged: true,
+      } as const;
+    }
+
+    try {
+      const headersList = await headers();
+      const result = await auth.api.cancelInvitation({
+        body: {
+          invitationId: parsedInput.invitationId,
+        },
+        headers: headersList,
+      });
+
+      after(async () => {
+        await logActivity({
+          action: "Cancelled invitation",
+          status: "SUCCEEDED",
+          entityType: "Invitation",
+          metadata: parsedInput,
+          organizationId: ctx.organization?.organizationId || null,
+          userId: ctx.organization?.userId || null,
+        });
+      });
+
+      return {
+        success: true,
+        message: "Invitation cancelled successfully",
+        logged: true,
+        payload: result,
+        pagination: false,
+      } as const;
+    } catch (error) {
+      after(async () => {
+        await logActivity({
+          action: "Failed to cancel invitation (exception)",
+          status: "FAILED",
+          entityType: "Invitation",
+          metadata: parsedInput,
+          organizationId: ctx.organization?.organizationId || null,
+          userId: ctx.organization?.userId || null,
+        });
+      });
+
+      return {
+        success: false,
+        message:
+          error instanceof Error
+            ? error.message
+            : "An unexpected error occurred",
+        logged: true,
+      } as const;
+    }
+  });

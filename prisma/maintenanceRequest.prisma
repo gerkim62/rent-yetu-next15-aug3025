@@ -5,11 +5,11 @@ model MaintenanceRequest {
   description String
   status      MaintenanceStatus @default(PENDING)
 
-  affectedProperties Property[]
-  affectedUnits      Unit[]
+  // affectedProperties Property[]
+  // affectedUnits      Unit[]
 
-  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  organizationId String
+  // organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  // organizationId String
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt

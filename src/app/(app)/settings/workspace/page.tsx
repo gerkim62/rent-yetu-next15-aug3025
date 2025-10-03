@@ -3,6 +3,10 @@ import { authClient } from "@/lib/auth-client";
 import { getWorkspaceInvitations } from "@/features/workspace/server/get-workspace-invitations";
 import { getWorkspaceMembers } from "@/features/workspace/server/get-workspace-members";
 import { WorkspaceSettings } from "@/features/workspace/components/workspace-settings";
+import { Button } from "@/components/ui/button";
+import { ArrowLeftRight } from "lucide-react";
+import Link from "next/link";
+import { getWorkspaces } from "@/features/workspace/server/get-workspaces";
 
 type Member = {
   id: string;
@@ -26,11 +30,13 @@ type Invitation = {
 };
 
 export default async function WorkspaceSettingsPage() {
-  const [membersResult, invitationsResult, session] = await Promise.all([
-    getWorkspaceMembers({}),
-    getWorkspaceInvitations({}),
-    authClient.getSession(),
-  ]);
+  const [membersResult, invitationsResult, session, workspacesData] =
+    await Promise.all([
+      getWorkspaceMembers({}),
+      getWorkspaceInvitations({}),
+      authClient.getSession(),
+      getWorkspaces(),
+    ]);
 
   const members: Member[] = Array.isArray(membersResult?.data?.payload)
     ? [...membersResult.data.payload]
@@ -41,14 +47,26 @@ export default async function WorkspaceSettingsPage() {
     ? [...invitationsResult.data.payload]
     : [];
   const currentUserId = session?.data?.user?.id;
+  const hasMultipleOrganizations =
+    (workspacesData?.organizations?.length || 0) > 1;
 
   return (
     <div className="space-y-6">
-      <div>
-        <h3 className="text-lg font-medium">Workspace Settings</h3>
-        <p className="text-sm text-muted-foreground">
-          Manage your workspace members and invitations.
-        </p>
+      <div className="flex items-center justify-between">
+        <div>
+          <h3 className="text-lg font-medium">Workspace Settings</h3>
+          <p className="text-sm text-muted-foreground">
+            Manage your workspace members and invitations.
+          </p>
+        </div>
+        {hasMultipleOrganizations && (
+          <Button asChild variant="outline">
+            <Link href="/switch-workspace">
+              <ArrowLeftRight className="mr-2 h-4 w-4" />
+              Switch Workspace
+            </Link>
+          </Button>
+        )}
       </div>
       <Separator />
       <WorkspaceSettings

@@ -214,12 +214,6 @@ export default async function ExpensesPage({
                       )}
                     </TableCell>
                     <TableCell className="text-right">
-                      <span className="hidden">
-                        {/* 
-                when i remove this, some rows ACTION button disappear mysteriously. if anyone knows why, please tell me. gerkim62@gmail.com
-                */}
-                        {JSON.stringify(expense)}
-                      </span>
                       <UpsertExpenseModal expense={expense}>
                         <Button variant="ghost" size="sm">
                           <Pencil className="h-4 w-4" />

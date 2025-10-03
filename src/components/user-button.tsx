@@ -186,7 +186,7 @@ export default function UserButton({ className }: UserButtonProps) {
               <User className="size-4" /> Profile
             </Link>
           </DropdownMenuItem>
-          {isMobile && orgs && orgs.length > 1 && (
+          {orgs && orgs.length > 1 && (
             <DropdownMenuItem asChild>
               <Link
                 href="/switch-workspace"
@@ -198,51 +198,6 @@ export default function UserButton({ className }: UserButtonProps) {
           )}
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
-        {!isMobile && (
-          <>
-            <DropdownMenuSub>
-              <DropdownMenuSubTrigger className="flex items-center gap-2">
-                <Building2 className="size-4" />
-                <span className="truncate">Workspace</span>
-              </DropdownMenuSubTrigger>
-              <DropdownMenuSubContent className="w-64">
-                {orgs && orgs.length > 0 ? (
-                  orgs.map((o) => {
-                    const isActive = o.id === activeOrg?.id;
-                    return (
-                      <DropdownMenuItem
-                        key={o.id}
-                        onClick={() => !isActive && handleSwitchOrg(o.id)}
-                        className="flex items-start gap-2"
-                      >
-                        <div className="flex flex-col text-xs">
-                          <span className="font-medium leading-tight flex items-center gap-1">
-                            {o.name}
-                            {isActive && (
-                              <span className="text-[10px] bg-primary/10 text-primary px-1 rounded">
-                                Active
-                              </span>
-                            )}
-                          </span>
-                          <span className="text-muted-foreground leading-tight">
-                            @{o.slug}
-                          </span>
-                        </div>
-                      </DropdownMenuItem>
-                    );
-                  })
-                ) : (
-                  <DropdownMenuItem asChild>
-                    <Link href="/" className="flex items-center gap-2">
-                      <ArrowRight className="size-4" /> Create workspace
-                    </Link>
-                  </DropdownMenuItem>
-                )}
-              </DropdownMenuSubContent>
-            </DropdownMenuSub>
-            <DropdownMenuSeparator />
-          </>
-        )}
         <DropdownMenuItem
           onClick={handleSignOut}
           disabled={isSigningOut}

@@ -9,6 +9,7 @@ import { AcceptInvitationForm } from "@/features/workspace/components/accept-inv
 import { auth } from "@/lib/auth";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { REDIRECT_URL_PARAM_NAME } from "@/shared/constants/utils";
 
 interface AcceptInvitationPageProps {
   params: Promise<{
@@ -27,7 +28,9 @@ export default async function AcceptInvitationPage({
   });
 
   if (!session) {
-    redirect(`/auth?redirectTo=/accept-invitation/${invitationId}`);
+    redirect(
+      `/auth?${REDIRECT_URL_PARAM_NAME}=/accept-invitation/${invitationId}`
+    );
   }
 
   const invitation = await auth.api.getInvitation({

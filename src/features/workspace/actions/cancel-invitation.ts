@@ -7,6 +7,7 @@ import { cancelInvitationSchema } from "../schemas";
 import { after } from "next/server";
 import { logActivity } from "@/shared/server/logging";
 import { headers } from "next/headers";
+import { prisma } from "@/lib/prisma";
 
 export const cancelInvitation = actionClient
   .use(
@@ -36,6 +37,15 @@ export const cancelInvitation = actionClient
     }
 
     try {
+      // Fetch invitation details before cancelling
+      const invitation = await prisma.invitation.findUnique({
+        where: { id: parsedInput.invitationId },
+        select: {
+          email: true,
+          role: true,
+        },
+      });
+
       const headersList = await headers();
       const result = await auth.api.cancelInvitation({
         body: {
@@ -46,7 +56,9 @@ export const cancelInvitation = actionClient
 
       after(async () => {
         await logActivity({
-          action: "Cancelled invitation",
+          action: invitation
+            ? `Cancelled invitation for ${invitation.email} (role: ${invitation.role})`
+            : `Cancelled invitation (ID: ${parsedInput.invitationId})`,
           status: "SUCCEEDED",
           entityType: "Invitation",
           metadata: parsedInput,

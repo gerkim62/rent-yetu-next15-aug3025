@@ -36,10 +36,19 @@ export const updateMemberRole = actionClient
       } as const;
     }
 
-    // Fetch the member to get their userId
+    // Fetch the member to get their userId and user details
     const member = await prisma.member.findUnique({
       where: { id: parsedInput.memberId },
-      select: { userId: true },
+      select: {
+        userId: true,
+        role: true,
+        user: {
+          select: {
+            name: true,
+            email: true,
+          },
+        },
+      },
     });
 
     if (!member) {
@@ -84,7 +93,7 @@ export const updateMemberRole = actionClient
 
       after(async () => {
         await logActivity({
-          action: `Updated member role to ${parsedInput.role}`,
+          action: `Updated ${member.user.name} (${member.user.email})'s role from ${member.role} to ${parsedInput.role}`,
           status: "SUCCEEDED",
           entityType: "Member",
           metadata: parsedInput,

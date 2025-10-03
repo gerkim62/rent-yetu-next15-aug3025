@@ -7,6 +7,7 @@ import { removeMemberSchema } from "../schemas";
 import { after } from "next/server";
 import { logActivity } from "@/shared/server/logging";
 import { headers } from "next/headers";
+import { prisma } from "@/lib/prisma";
 
 export const removeMember = actionClient
   .use(
@@ -36,6 +37,26 @@ export const removeMember = actionClient
     }
 
     try {
+      // Fetch member details before removing
+      const member = await prisma.member.findFirst({
+        where: {
+          OR: [
+            { id: parsedInput.memberIdOrEmail },
+            { user: { email: parsedInput.memberIdOrEmail } },
+          ],
+          organizationId: ctx.organization.organizationId,
+        },
+        select: {
+          user: {
+            select: {
+              name: true,
+              email: true,
+            },
+          },
+          role: true,
+        },
+      });
+
       const headersList = await headers();
       const result = await auth.api.removeMember({
         body: {
@@ -48,7 +69,9 @@ export const removeMember = actionClient
 
       after(async () => {
         await logActivity({
-          action: `Removed member ${parsedInput.memberIdOrEmail}`,
+          action: member
+            ? `Removed ${member.user.name} (${member.user.email}) with role ${member.role} from workspace`
+            : `Removed member ${parsedInput.memberIdOrEmail} from workspace`,
           status: "SUCCEEDED",
           entityType: "Member",
           metadata: parsedInput,

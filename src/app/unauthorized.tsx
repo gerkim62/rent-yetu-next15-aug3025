@@ -2,7 +2,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { BackOrHomeBtnSkeleton } from "@/shared/components/back-or-home-btn";
 import { UserX } from "lucide-react";
 import dynamic from "next/dynamic";
-import { UnauthorizedSignInBtn } from "./unauthorized-sign-in-btn";
+import { UnauthorizedSignInBtn } from "@/components/unauthorized-sign-in-btn";
 
 const BackOrHomeBtn = dynamic(
   () => import("@/shared/components/back-or-home-btn"),

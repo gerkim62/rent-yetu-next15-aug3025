@@ -65,17 +65,19 @@ export const getRents = actionClient
               property: { organizationId: ctx.organization.organizationId },
             };
 
-      const { units, count, properties } = await fetchRentsWithCaching({
-        unitWhere,
-        organizationId: ctx.organization.organizationId,
-        limit,
-        offset,
-      });
+      const { units, count, properties, latestRentMap } =
+        await fetchRentsWithCaching({
+          unitWhere,
+          organizationId: ctx.organization.organizationId,
+          limit,
+          offset,
+        });
 
       const rents = units
         .map((unit) => {
           const currentRent = unit.rentHistory[0];
           if (!currentRent) return null;
+          const latestRent = latestRentMap.get(unit.id) ?? null;
           return {
             ...currentRent,
             unit: {
@@ -83,6 +85,7 @@ export const getRents = actionClient
               name: unit.name,
               property: unit.property,
             },
+            latestRent: latestRent ? { validFrom: latestRent.validFrom } : null,
           };
         })
         .filter(Boolean);
@@ -142,7 +145,7 @@ async function fetchRentsWithCaching({
     orgId: organizationId,
   });
 
-  const [units, count, properties] = await Promise.all([
+  const [units, count, properties, latestRents] = await Promise.all([
     prisma.unit.findMany({
       where: { ...unitWhere },
       include: {
@@ -167,9 +170,23 @@ async function fetchRentsWithCaching({
       orderBy: { name: "asc" },
       select: { id: true, name: true },
     }),
+    // Fetch the latest rent (most recent validFrom) for each unit, regardless of active status
+    prisma.rent.findMany({
+      where: {
+        unit: { ...unitWhere },
+      },
+      select: {
+        unitId: true,
+        validFrom: true,
+      },
+      orderBy: { validFrom: "desc" },
+      distinct: ["unitId"],
+    }),
   ]);
 
-  return { units, count, properties };
+  const latestRentMap = new Map(latestRents.map((rent) => [rent.unitId, rent]));
+
+  return { units, count, properties, latestRentMap };
 }
 
 export default getRents;

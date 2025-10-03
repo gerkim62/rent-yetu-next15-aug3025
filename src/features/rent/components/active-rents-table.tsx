@@ -22,6 +22,7 @@ type UnitWithProperty = {
 
 type RentWithUnit = Rent & {
   unit: UnitWithProperty;
+  latestRent: Pick<Rent, "validFrom"> | null;
 };
 
 interface ActiveRentsTableProps {
@@ -84,6 +85,7 @@ export function ActiveRentsTable({ rents }: ActiveRentsTableProps) {
                       validFrom: rent.validFrom,
                       id: rent.id,
                     },
+                    latestRent: rent.latestRent,
                   }}
                 >
                   <Button

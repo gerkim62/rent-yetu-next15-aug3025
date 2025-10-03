@@ -37,7 +37,7 @@ type UnitWithProperty = {
 
 type UnitWithPropertyAndRent = UnitWithProperty & {
   currentRent: Pick<Rent, "amount" | "id" | "validFrom">;
-  earliestRent: Pick<Rent, "validFrom"> | null;
+  latestRent: Pick<Rent, "validFrom"> | null;
 };
 
 type InputType = z.input<typeof addRentSchema>;
@@ -55,10 +55,11 @@ export function AddRentModal({ children, unit }: AddRentModalProps) {
   );
 
   const addRentSchemaWithMinDate = React.useMemo(() => {
+    const minDate = unit.latestRent?.validFrom ?? unit.currentRent.validFrom;
     return addRentSchema.extend({
-      effectiveDate: createEffectiveDateSchema(unit.currentRent.validFrom),
+      effectiveDate: createEffectiveDateSchema(minDate),
     });
-  }, [unit.currentRent.validFrom]);
+  }, [unit.latestRent?.validFrom, unit.currentRent.validFrom]);
 
   const form = useForm<InputType>({
     resolver: zodResolver(addRentSchemaWithMinDate),
@@ -85,7 +86,8 @@ export function AddRentModal({ children, unit }: AddRentModalProps) {
 
   const onSubmit = (values: InputType) => {
     const effectiveDate = values.effectiveDate;
-    const previousRentDate = unit.currentRent.validFrom;
+    const previousRentDate =
+      unit.latestRent?.validFrom ?? unit.currentRent.validFrom;
 
     // Ensure effectiveDate is a Date
     if (!isDate(effectiveDate)) {
@@ -140,7 +142,7 @@ export function AddRentModal({ children, unit }: AddRentModalProps) {
         onCancel={handleCancelWarning}
         onConfirm={handleConfirmWarning}
         range={{
-          start: unit.currentRent.validFrom,
+          start: unit.latestRent?.validFrom ?? unit.currentRent.validFrom,
           end:
             pendingValues?.effectiveDate && isDate(pendingValues.effectiveDate)
               ? pendingValues.effectiveDate
@@ -156,14 +158,7 @@ export function AddRentModal({ children, unit }: AddRentModalProps) {
           </DialogHeader>
 
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-            <Alert>
-              <AlertCircle className="h-4 w-4" />
-              <AlertDescription className="tex-sm">
-                Previous months&apos; rent amounts will remain unchanged for
-                historical records, and the new amount will apply starting from
-                the effective date.
-              </AlertDescription>
-            </Alert>
+         
 
             <Card className="bg-muted py-3">
               <CardContent className="">
@@ -176,6 +171,18 @@ export function AddRentModal({ children, unit }: AddRentModalProps) {
                     Since {formatDate(unit.currentRent.validFrom)}
                   </span>
                 </div>
+                {unit.latestRent &&
+                  unit.latestRent.validFrom.getTime() !==
+                    unit.currentRent.validFrom.getTime() && (
+                    <div className="mt-3 pt-3 border-t border-border">
+                      <p className="text-xs text-muted-foreground">
+                        Already scheduled rent change on{" "}
+                        <span className="font-semibold text-foreground">
+                          {formatDate(unit.latestRent.validFrom)}
+                        </span>
+                      </p>
+                    </div>
+                  )}
               </CardContent>
             </Card>
 

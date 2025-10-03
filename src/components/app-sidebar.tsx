@@ -31,7 +31,6 @@ import {
   Home,
   Percent,
   Receipt,
-  Settings,
   Shield,
   Users
 } from "lucide-react";
@@ -96,10 +95,8 @@ const operationsNavigation: NavigationItem[] = [
 
 // System items
 const systemNavigation: NavigationItem[] = [
-  { title: "Access Control", url: "/settings/workspace",
-     icon: Shield },
+  { title: "Workspace Settings", url: "/settings/workspace", icon: Shield },
   { title: "Activity Log", url: "/activity-log", icon: HistoryIcon },
-  { title: "Settings", url: "/settings", icon: Settings },
 ];
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {

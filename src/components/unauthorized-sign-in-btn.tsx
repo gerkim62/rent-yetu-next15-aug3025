@@ -4,8 +4,9 @@ import { Button } from "@/components/ui/button";
 import { REDIRECT_URL_PARAM_NAME } from "@/shared/constants/utils";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
+import { Suspense } from "react";
 
-export function UnauthorizedSignInBtn() {
+function UnauthorizedSignInBtnContent() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   
@@ -24,5 +25,15 @@ export function UnauthorizedSignInBtn() {
     <Button asChild className="flex-1">
       <Link href={authUrl}>Sign In</Link>
     </Button>
+  );
+}
+
+export function UnauthorizedSignInBtn() {
+  return (
+    <Suspense fallback={
+      <Button className="flex-1" disabled>Sign In</Button>
+    }>
+      <UnauthorizedSignInBtnContent />
+    </Suspense>
   );
 }

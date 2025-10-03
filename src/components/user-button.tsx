@@ -16,7 +16,7 @@ import { authClient } from "@/lib/auth-client";
 import { REDIRECT_URL_PARAM_NAME } from "@/shared/constants/utils";
 import { Building2, LogOut, RefreshCw, User } from "lucide-react";
 import Link from "next/link";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useMemo, useState, Suspense } from "react";
 import { toast } from "sonner";
 import { usePathname, useSearchParams } from "next/navigation";
 
@@ -24,7 +24,7 @@ interface UserButtonProps {
   className?: string;
 }
 
-export default function UserButton({ className }: UserButtonProps) {
+function UserButtonContent({ className }: UserButtonProps) {
   const { data: session, isPending, error, refetch } = authClient.useSession();
   const {
     data: orgs,
@@ -182,5 +182,13 @@ export default function UserButton({ className }: UserButtonProps) {
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
+  );
+}
+
+export default function UserButton(props: UserButtonProps) {
+  return (
+    <Suspense fallback={<Skeleton className="h-8 w-8 rounded-full" />}>
+      <UserButtonContent {...props} />
+    </Suspense>
   );
 }

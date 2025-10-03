@@ -1,8 +1,11 @@
+"use client";
+
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { BetterFetchError } from "better-auth/react";
 import { REDIRECT_URL_PARAM_NAME } from "@/shared/constants/utils";
 import { usePathname, useSearchParams } from "next/navigation";
+import { Suspense } from "react";
 
 interface ErrorBodyProps {
   onRetry: () => void;
@@ -10,7 +13,7 @@ interface ErrorBodyProps {
   listError: BetterFetchError | null;
 }
 
-export function ErrorBody({ onRetry, activeError, listError }: ErrorBodyProps) {
+function ErrorBodyContent({ onRetry, activeError, listError }: ErrorBodyProps) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   
@@ -43,5 +46,19 @@ export function ErrorBody({ onRetry, activeError, listError }: ErrorBodyProps) {
         Retry
       </Button>
     </div>
+  );
+}
+
+export function ErrorBody(props: ErrorBodyProps) {
+  return (
+    <Suspense fallback={
+      <div className="flex items-center justify-between gap-3 py-2">
+        <Button variant="outline" disabled>
+          Loading...
+        </Button>
+      </div>
+    }>
+      <ErrorBodyContent {...props} />
+    </Suspense>
   );
 }

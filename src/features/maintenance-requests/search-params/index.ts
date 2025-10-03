@@ -12,11 +12,12 @@ import { getMaintenanceRequestsSchema } from "../schemas/get-maintenance-request
 export const maintenanceRequestsFiltersSearchParams = {
   q: parseAsString.withDefault(""),
   status: parseAsStringEnum([
+    "unspecified",
     "PENDING",
     "IN_PROGRESS",
     "COMPLETED",
     "CANCELLED",
-  ] as const),
+  ] as const).withDefault("unspecified"),
   propertyId: parseAsInteger,
   unitId: parseAsInteger,
   ...paginationSearchParams,

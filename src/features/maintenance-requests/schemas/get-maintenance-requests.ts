@@ -5,7 +5,7 @@ export const getMaintenanceRequestsSchema = z.object({
   limit: z.coerce.number().min(1).max(100).default(10),
   q: z.string().optional(),
   status: z
-    .enum(["PENDING", "IN_PROGRESS", "COMPLETED", "CANCELLED"])
+    .enum(["unspecified", "PENDING", "IN_PROGRESS", "COMPLETED", "CANCELLED"])
     .optional(),
   propertyId: z.coerce.number().optional(),
   unitId: z.coerce.number().optional(),

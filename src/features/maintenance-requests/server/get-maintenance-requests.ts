@@ -159,7 +159,7 @@ async function fetchMaintenanceRequestsWithCaching({
     ];
   }
 
-  if (filters.status) {
+  if (filters.status && filters.status !== "unspecified") {
     where.status = filters.status;
   }
 

@@ -15,11 +15,13 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { ActionButton } from "@/components/ui/action-button";
 import ExpensesFilters from "@/features/expenses/components/filters";
 import { UpsertExpenseModal } from "@/features/expenses/components/upsert";
 import { loadExpensesFiltersSearchParams } from "@/features/expenses/search-params/filters";
 import { getExpenses } from "@/features/expenses/server/get-expenses";
 import { getExpenseStats } from "@/features/expenses/server/get-expense-stats";
+import { deleteExpense } from "@/features/expenses/actions/delete-expense";
 import { formatCurrency } from "@/lib/format";
 import { StatCard, StatsGrid } from "@/shared/components";
 import Pagination from "@/shared/components/pagination";
@@ -29,6 +31,7 @@ import {
   Pencil,
   Plus,
   Receipt,
+  Trash2,
   TrendingUp,
   User,
 } from "lucide-react";
@@ -214,11 +217,27 @@ export default async function ExpensesPage({
                       )}
                     </TableCell>
                     <TableCell className="text-right">
-                      <UpsertExpenseModal expense={expense}>
-                        <Button variant="ghost" size="sm">
-                          <Pencil className="h-4 w-4" />
-                        </Button>
-                      </UpsertExpenseModal>
+                      <div className="flex items-center justify-end gap-2">
+                        <UpsertExpenseModal expense={expense}>
+                          <Button variant="ghost" size="sm">
+                            <Pencil className="h-4 w-4" />
+                          </Button>
+                        </UpsertExpenseModal>
+                        <ActionButton
+                          action={deleteExpense.bind(null, {
+                            id: expense.id,
+                          })}
+                          requireAreYouSure
+                          areYouSureDescription="The selected expense will be permanently deleted. This action cannot be undone."
+                          yesText="Yes, delete"
+                          variant="ghost"
+                          size="sm"
+                          className="h-8 w-8 p-0 text-destructive hover:text-destructive"
+                        >
+                          <Trash2 className="h-4 w-4" />
+                          <span className="sr-only">Delete payment</span>
+                        </ActionButton>
+                      </div>
                     </TableCell>
                   </TableRow>
                 ))}

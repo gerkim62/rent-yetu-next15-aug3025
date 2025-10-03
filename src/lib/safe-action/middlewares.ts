@@ -41,7 +41,7 @@ export const authorize = function (inputStatements: StatementsInput) {
 
       return next({
         ctx: {
-          permitted,
+          permitted: permitted.success,
           organization,
         },
       });

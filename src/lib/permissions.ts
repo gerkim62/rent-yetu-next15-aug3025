@@ -9,6 +9,8 @@ const statement = {
   property: ["write", "read"],
   activity: ["read"],
   expense: ["write", "read"],
+  maintenance: ["write", "read"],
+  unit: ["write", "read"],
 } as const;
 
 // how to accept sth like { activity: ["view"] }
@@ -25,6 +27,8 @@ const ac = createAccessControl(statement);
 const owner = ac.newRole({ ...defaultStatements, ...toMutable(statement) });
 const viewer = ac.newRole({
   property: ["read"],
+  maintenance: ["read"],
+  unit: ["read"],
 });
 
 const roles = {

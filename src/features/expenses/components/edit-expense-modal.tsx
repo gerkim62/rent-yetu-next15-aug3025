@@ -116,7 +116,10 @@ export function EditExpenseModal({ children, expense }: EditExpenseModalProps) {
           }
         }}
       >
-        <CredenzaTrigger className="__edit-expense-modal-trigger" asChild>
+        <CredenzaTrigger
+          className="__edit-expense-modal-trigger [&:nth-child(2)]:hidden"
+          asChild
+        >
           {children}
         </CredenzaTrigger>
         <CredenzaContent className="max-w-lg">

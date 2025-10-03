@@ -1,9 +1,8 @@
-import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { BackOrHomeBtnSkeleton } from "@/shared/components/back-or-home-btn";
 import { UserX } from "lucide-react";
 import dynamic from "next/dynamic";
-import Link from "next/link";
+import { UnauthorizedSignInBtn } from "./unauthorized-sign-in-btn";
 
 const BackOrHomeBtn = dynamic(
   () => import("@/shared/components/back-or-home-btn"),
@@ -36,11 +35,7 @@ export default function UnauthorizedPage() {
           </div>
           <div className="flex flex-col sm:flex-row gap-2">
             <BackOrHomeBtn variant="outline" className="flex-1" />
-            <Button asChild className="flex-1">
-              <Link href="/auth">
-                Sign In
-              </Link>
-            </Button>
+            <UnauthorizedSignInBtn />
           </div>
         </CardContent>
       </Card>

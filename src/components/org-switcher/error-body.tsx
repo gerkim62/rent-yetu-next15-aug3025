@@ -1,6 +1,8 @@
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { BetterFetchError } from "better-auth/react";
+import { REDIRECT_URL_PARAM_NAME } from "@/shared/constants/utils";
+import { usePathname, useSearchParams } from "next/navigation";
 
 interface ErrorBodyProps {
   onRetry: () => void;
@@ -9,14 +11,27 @@ interface ErrorBodyProps {
 }
 
 export function ErrorBody({ onRetry, activeError, listError }: ErrorBodyProps) {
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  
   const isUnauthorized =
     activeError?.status === 401 || listError?.status === 401;
 
   if (isUnauthorized) {
+    // Build the current URL with query params
+    const currentUrl = searchParams.toString() 
+      ? `${pathname}?${searchParams.toString()}`
+      : pathname;
+    
+    // Only add redirect if not already on /auth
+    const authUrl = pathname !== "/auth"
+      ? `/auth?${REDIRECT_URL_PARAM_NAME}=${encodeURIComponent(currentUrl)}`
+      : "/auth";
+      
     return (
       <div className="flex items-center justify-between gap-3 py-2">
         <Button asChild>
-          <Link href="/auth">Login</Link>
+          <Link href={authUrl}>Login</Link>
         </Button>
       </div>
     );

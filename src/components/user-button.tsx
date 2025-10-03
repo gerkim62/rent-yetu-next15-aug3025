@@ -17,6 +17,7 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { authClient } from "@/lib/auth-client";
+import { REDIRECT_URL_PARAM_NAME } from "@/shared/constants/utils";
 import {
   ArrowRight,
   Building2,
@@ -27,6 +28,7 @@ import {
 import Link from "next/link";
 import { useCallback, useMemo, useState } from "react";
 import { toast } from "sonner";
+import { usePathname, useSearchParams } from "next/navigation";
 
 interface UserButtonProps {
   className?: string;
@@ -50,6 +52,8 @@ export default function UserButton({ className }: UserButtonProps) {
   const [dropdownOpen, setDropdownOpen] = useState(false);
 
   const isMobile = useIsMobile();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
 
   const initials = useMemo(() => {
     if (!user) return "?";
@@ -127,9 +131,19 @@ export default function UserButton({ className }: UserButtonProps) {
   }
 
   if (!user) {
+    // Build the current URL with query params for redirect after sign in
+    const currentUrl = searchParams.toString() 
+      ? `${pathname}?${searchParams.toString()}`
+      : pathname;
+    
+    // Only add redirect if not already on /auth
+    const authUrl = pathname !== "/auth"
+      ? `/auth?${REDIRECT_URL_PARAM_NAME}=${encodeURIComponent(currentUrl)}`
+      : "/auth";
+      
     return (
       <Button asChild size="sm" variant="outline" className={className}>
-        <Link href="/auth">Sign in</Link>
+        <Link href={authUrl}>Sign in</Link>
       </Button>
     );
   }

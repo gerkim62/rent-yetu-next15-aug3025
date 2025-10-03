@@ -2,12 +2,13 @@ import { redirect } from "next/navigation";
 import { getProfile } from "@/features/profile/server/get-profile";
 import { ProfileInfo } from "@/features/profile/components/profile-info";
 import { ActiveSessions } from "@/features/profile/components/active-sessions";
+import { REDIRECT_URL_PARAM_NAME } from "@/shared/constants/utils";
 
 export default async function ProfilePage() {
   const profile = await getProfile();
 
   if (!profile) {
-    redirect("/auth");
+    redirect(`/auth?${REDIRECT_URL_PARAM_NAME}=/profile`);
   }
 
   return (

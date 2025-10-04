@@ -12,26 +12,13 @@ async function fetchDiscountsWithCaching({
   organizationId: string;
 }) {
   "use cache";
-  enrollToCaching({
-    model: "Transaction",
-    orgId: organizationId,
-  });
-  enrollToCaching({
-    model: "Tenancy",
-    orgId: organizationId,
-  });
-  enrollToCaching({
-    model: "Tenant",
-    orgId: organizationId,
-  });
-  enrollToCaching({
-    model: "Unit",
-    orgId: organizationId,
-  });
-  enrollToCaching({
-    model: "Property",
-    orgId: organizationId,
-  });
+  enrollToCaching([
+    { model: "Transaction", orgId: organizationId },
+    { model: "Tenancy", orgId: organizationId },
+    { model: "Tenant", orgId: organizationId },
+    { model: "Unit", orgId: organizationId },
+    { model: "Property", orgId: organizationId },
+  ]);
 
   return await prisma.transaction.findMany({
     where: {

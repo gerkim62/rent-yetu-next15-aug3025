@@ -12,10 +12,10 @@ async function fetchPaymentsWithCaching({
   organizationId: string;
 }) {
   "use cache";
-  enrollToCaching({
+  enrollToCaching([{
     model: "Transaction",
     orgId: organizationId,
-  });
+  }]);
 
   return await prisma.transaction.findMany({
     where: {

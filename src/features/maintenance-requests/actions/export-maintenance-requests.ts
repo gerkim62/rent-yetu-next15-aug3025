@@ -11,10 +11,10 @@ async function fetchMaintenanceRequestsWithCaching({
   organizationId: string;
 }) {
   "use cache";
-  enrollToCaching({
+  enrollToCaching([{
     model: "MaintenanceRequest",
     orgId: organizationId,
-  });
+  }]);
 
   return await prisma.maintenanceRequest.findMany({
     where: {

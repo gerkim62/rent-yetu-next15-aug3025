@@ -14,10 +14,10 @@ async function fetchPropertiesWithCaching({
   now: Date;
 }) {
   "use cache";
-  enrollToCaching({
+  enrollToCaching([{
     model: "Property",
     orgId: organizationId,
-  });
+  }]);
 
   return await prisma.property.findMany({
     where: {

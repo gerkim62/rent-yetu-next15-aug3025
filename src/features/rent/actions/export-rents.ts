@@ -12,18 +12,11 @@ async function fetchRentsWithCaching({
   organizationId: string;
 }) {
   "use cache";
-  enrollToCaching({
-    model: "Rent",
-    orgId: organizationId,
-  });
-  enrollToCaching({
-    model: "Unit",
-    orgId: organizationId,
-  });
-  enrollToCaching({
-    model: "Property",
-    orgId: organizationId,
-  });
+  enrollToCaching([
+    { model: "Rent", orgId: organizationId },
+    { model: "Unit", orgId: organizationId },
+    { model: "Property", orgId: organizationId },
+  ]);
 
   return await prisma.unit.findMany({
     where: {

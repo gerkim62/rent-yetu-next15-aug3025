@@ -84,15 +84,16 @@ function purgeCache(input: CachingFnArgs | CachingFnArgs[]) {
   console.log([...purgedTags].join(", "));
 }
 
-function enrollToCaching({ model, id, orgId }: CachingFnArgs) {
-  const tags = getCacheTags({
-    model,
-    id,
-    includeGlobalTag: true,
-    includeOrgTag: true,
+function enrollToCaching(inputs: CachingFnArgs[]) {
+  const tags = inputs.flatMap(({ model, id, orgId }) =>
+    getCacheTags({
+      model,
+      id,
+      includeGlobalTag: true,
+      includeOrgTag: true,
     includeModelTag: true,
     orgId,
-  });
+  }))
 
   console.log(`CACHING: Tags enroll requested.`, tags);
   unstable_cacheTag(...tags);

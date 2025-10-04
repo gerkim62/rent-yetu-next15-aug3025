@@ -11,10 +11,10 @@ async function fetchUnitsWithCaching({
   organizationId: string;
 }) {
   "use cache";
-  enrollToCaching({
+  enrollToCaching([{
     model: "Unit",
     orgId: organizationId,
-  });
+  }]);
 
   return await prisma.unit.findMany({
     where: {

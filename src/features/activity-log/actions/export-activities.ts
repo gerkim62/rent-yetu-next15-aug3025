@@ -11,10 +11,10 @@ async function fetchActivitiesWithCaching({
   organizationId: string;
 }) {
   "use cache";
-  enrollToCaching({
+  enrollToCaching([{
     model: "Activity",
     orgId: organizationId,
-  });
+  }]);
 
   return await prisma.activity.findMany({
     where: {

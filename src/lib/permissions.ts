@@ -44,9 +44,12 @@ const viewer = ac.newRole({
  * ----------------------
  * 1. Create the role using ac.newRole() above (e.g., const editor = ac.newRole({...}))
  * 2. Add the role to the `roles` object below
- * 3. Add the role name to the `ROLE_NAMES` array
- * 4. Add the role metadata to the `roleMetadata` array with id, label, and description
+ * 3. Add the role to the `roleMetadata` array with id, label, and description
+ * 4. Add the role id to the `ROLE_NAMES` array (keep in sync with roleMetadata)
  * 5. (Optional) Update the `getRoleBadgeVariant()` function if you need custom styling
+ * 
+ * NOTE: A runtime check in development mode will warn you if ROLE_NAMES 
+ *       and roleMetadata get out of sync!
  * 
  * EXAMPLE - Adding an "editor" role:
  * ----------------------------------
@@ -64,15 +67,15 @@ const viewer = ac.newRole({
  *   editor, // <-- Add here
  * } as const;
  * 
- * // 3. Add to ROLE_NAMES
- * export const ROLE_NAMES = ["owner", "viewer", "editor"] as const;
- * 
- * // 4. Add to roleMetadata
+ * // 3. Add to roleMetadata
  * export const roleMetadata = [
- *   { id: "owner" as const, label: "Owner", description: "Full access" },
- *   { id: "viewer" as const, label: "Viewer", description: "Read-only access" },
- *   { id: "editor" as const, label: "Editor", description: "Can edit properties" },
+ *   { id: "owner", label: "Owner", description: "Full access" },
+ *   { id: "viewer", label: "Viewer", description: "Read-only access" },
+ *   { id: "editor", label: "Editor", description: "Can edit properties" }, // <-- Add here
  * ] as const;
+ * 
+ * // 4. Add to ROLE_NAMES
+ * export const ROLE_NAMES = ["owner", "viewer", "editor"] as const; // <-- Add here
  * 
  * // 5. (Optional) Update badge variant
  * export function getRoleBadgeVariant(role: string): "default" | "secondary" | "outline" {
@@ -96,14 +99,28 @@ const roles = {
   viewer,
 } as const;
 
-// Extract role keys as a tuple for Zod enum
+// Role metadata for UI display - SINGLE SOURCE OF TRUTH
+// When adding a new role, add it here with id, label, and description
+export const roleMetadata = [
+  { id: "owner", label: "Owner", description: "Full access to all resources" },
+  { id: "viewer", label: "Viewer", description: "Read-only access to resources" },
+] as const;
+
+// Extract role IDs as a tuple for Zod enum
+// NOTE: Keep this in sync with roleMetadata IDs above
 export const ROLE_NAMES = ["owner", "viewer"] as const;
 
-// Role metadata for UI display
-export const roleMetadata = [
-  { id: "owner" as const, label: "Owner", description: "Full access to all resources" },
-  { id: "viewer" as const, label: "Viewer", description: "Read-only access to resources" },
-] as const;
+// Runtime validation to ensure ROLE_NAMES matches roleMetadata
+if (process.env.NODE_ENV === "development") {
+  const metadataIds = roleMetadata.map(r => r.id);
+  const namesMatch = ROLE_NAMES.length === metadataIds.length && 
+    ROLE_NAMES.every((name, i) => name === metadataIds[i]);
+  if (!namesMatch) {
+    console.error("❌ ROLE_NAMES does not match roleMetadata IDs!");
+    console.error("ROLE_NAMES:", ROLE_NAMES);
+    console.error("roleMetadata IDs:", metadataIds);
+  }
+}
 
 // Type helper to extract valid role names
 export type RoleName = typeof ROLE_NAMES[number];

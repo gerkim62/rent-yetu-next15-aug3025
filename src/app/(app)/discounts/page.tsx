@@ -199,8 +199,10 @@ export default async function DiscountsPage({
             <DiscountsGroupedTable
               groupedDiscounts={groupedDiscounts}
               tenancies={tenancies}
+              properties={properties}
               hasFilters={
-                loadedParams.propertyId !== "" || loadedParams.q !== ""
+                (loadedParams.propertyId !== "" && loadedParams.propertyId !== "all") || 
+                (loadedParams.q !== "" && loadedParams.q !== undefined)
               }
             />
           </div>

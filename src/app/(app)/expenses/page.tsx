@@ -287,13 +287,20 @@ export default async function ExpensesPage({
                       : "Get started by adding your first expense."}
                   </EmptyDescription>
                 </EmptyHeader>
-                {(filters.q || filters.addedById) && (
-                  <EmptyContent>
+                <EmptyContent>
+                  {filters.q || filters.addedById ? (
                     <Button asChild variant="link">
                       <Link href="/expenses">Clear filters</Link>
                     </Button>
-                  </EmptyContent>
-                )}
+                  ) : (
+                    <UpsertExpenseModal>
+                      <Button>
+                        <Plus className="mr-2 h-4 w-4" />
+                        Add Expense
+                      </Button>
+                    </UpsertExpenseModal>
+                  )}
+                </EmptyContent>
               </Empty>
             </div>
           )}

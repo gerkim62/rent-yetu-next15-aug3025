@@ -286,16 +286,33 @@ export default async function UnitsPage({ searchParams }: PageProps<"/units">) {
                             </EmptyMedia>
                             <EmptyTitle>No units found</EmptyTitle>
                             <EmptyDescription>
-                              Try adjusting your search or filters.
+                              {q ||
+                              (filters.property && filters.property !== "all") ||
+                              (filters.status && filters.status !== "all")
+                                ? "Try adjusting your search or filters."
+                                : "Get started by adding your first unit."}
                             </EmptyDescription>
                           </EmptyHeader>
-                          <EmptyContent>
-                            <Button asChild variant="link" size="sm">
-                              <Link scroll={false} href={"/units"}>
-                                Clear Filters
-                              </Link>
-                            </Button>
-                          </EmptyContent>
+                          {(q ||
+                            (filters.property && filters.property !== "all") ||
+                            (filters.status && filters.status !== "all")) ? (
+                            <EmptyContent>
+                              <Button asChild variant="link" size="sm">
+                                <Link scroll={false} href={"/units"}>
+                                  Clear Filters
+                                </Link>
+                              </Button>
+                            </EmptyContent>
+                          ) : (
+                            <EmptyContent>
+                              <UpsertUnitModal properties={propertyOptions}>
+                                <Button size="sm">
+                                  <Plus className="h-4 w-4 mr-1" />
+                                  Add Unit
+                                </Button>
+                              </UpsertUnitModal>
+                            </EmptyContent>
+                          )}
                         </Empty>
                       </TableCell>
                     </TableRow>

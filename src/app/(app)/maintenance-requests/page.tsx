@@ -158,7 +158,39 @@ export default async function MaintenanceRequestsPage({
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {maintenanceRequests.map((request) => (
+                {maintenanceRequests.length === 0 ? (
+                  <TableRow>
+                    <TableCell colSpan={7} className="py-8">
+                      <Empty>
+                        <EmptyHeader>
+                          <EmptyMedia variant="icon">
+                            <Wrench />
+                          </EmptyMedia>
+                          <EmptyTitle>No maintenance requests found</EmptyTitle>
+                          <EmptyDescription>
+                            {filters.q ||
+                            (filters.status && filters.status !== "unspecified") ||
+                            filters.propertyId ||
+                            filters.unitId
+                              ? "No maintenance requests match your current filters."
+                              : "Get started by adding your first maintenance request."}
+                          </EmptyDescription>
+                        </EmptyHeader>
+                        {(filters.q ||
+                          (filters.status && filters.status !== "unspecified") ||
+                          filters.propertyId ||
+                          filters.unitId) && (
+                          <EmptyContent>
+                            <Button asChild variant="link" size="sm">
+                              <Link href="/maintenance-requests">Clear filters</Link>
+                            </Button>
+                          </EmptyContent>
+                        )}
+                      </Empty>
+                    </TableCell>
+                  </TableRow>
+                ) : (
+                  maintenanceRequests.map((request) => (
                   <TableRow key={request.id}>
                     <TableCell className="font-medium">
                       {request.title}
@@ -226,30 +258,11 @@ export default async function MaintenanceRequestsPage({
                       </div>
                     </TableCell>
                   </TableRow>
-                ))}
+                ))
+                )}
               </TableBody>
             </Table>
           </div>
-          {maintenanceRequests.length === 0 && (
-            <div className="py-8">
-              <Empty>
-                <EmptyHeader>
-                  <EmptyMedia variant="icon">
-                    <Wrench />
-                  </EmptyMedia>
-                  <EmptyTitle>No maintenance requests found</EmptyTitle>
-                  <EmptyDescription>
-                    No maintenance requests match your current filters.
-                  </EmptyDescription>
-                </EmptyHeader>
-                <EmptyContent>
-                  <Button asChild variant="link">
-                    <Link href="/maintenance-requests">Clear filters</Link>
-                  </Button>
-                </EmptyContent>
-              </Empty>
-            </div>
-          )}
         </CardContent>
       </Card>
 

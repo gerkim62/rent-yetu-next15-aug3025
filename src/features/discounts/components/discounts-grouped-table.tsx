@@ -16,6 +16,7 @@ import { ChevronDown, ChevronRight, Pencil, Plus, Receipt, Trash2 } from "lucide
 import { format } from "date-fns";
 import { formatCurrency } from "@/lib/format";
 import { UpsertDiscountModal } from "./upsert";
+import { BulkDiscountModal } from "./bulk-discount-modal";
 import { deleteDiscount } from "../actions/delete-discount";
 import { TransactionMethod } from "@prisma/client";
 import Link from "next/link";
@@ -57,15 +58,22 @@ interface TenancyOption {
   label: string;
 }
 
+interface PropertyOption {
+  id: number;
+  name: string;
+}
+
 interface DiscountsGroupedTableProps {
   groupedDiscounts: GroupedDiscount[];
   tenancies: TenancyOption[];
+  properties: PropertyOption[];
   hasFilters?: boolean;
 }
 
 export function DiscountsGroupedTable({
   groupedDiscounts,
   tenancies,
+  properties,
   hasFilters = false,
 }: DiscountsGroupedTableProps) {
   const [expandedTenants, setExpandedTenants] = React.useState<Set<number>>(
@@ -92,10 +100,17 @@ export function DiscountsGroupedTable({
             ? "No discounts match your current filters."
             : "Get started by adding your first discount."}
         </p>
-        {hasFilters && (
+        {hasFilters ? (
           <Button asChild variant="link">
             <Link href="/discounts">Clear filters</Link>
           </Button>
+        ) : (
+          <BulkDiscountModal tenancies={tenancies} properties={properties}>
+            <Button>
+              <Plus className="mr-2 h-4 w-4" />
+              Add Discount
+            </Button>
+          </BulkDiscountModal>
         )}
       </div>
     );

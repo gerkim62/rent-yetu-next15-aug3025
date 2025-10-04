@@ -300,16 +300,25 @@ export default async function PaymentsPage({
                         </EmptyMedia>
                         <EmptyTitle>No payments found</EmptyTitle>
                         <EmptyDescription>
-                          {search || (method && method !== "ALL")
+                          {search || method
                             ? "Try adjusting your search or filters."
                             : "Get started by recording your first payment."}
                         </EmptyDescription>
                       </EmptyHeader>
-                      {(search || (method && method !== "ALL")) && (
+                      {(search || method) ? (
                         <EmptyContent>
                           <Button asChild variant="link" size="sm">
                             <Link scroll={false} href={"/payments"}>
                               Clear Filters
+                            </Link>
+                          </Button>
+                        </EmptyContent>
+                      ) : (
+                        <EmptyContent>
+                          <Button asChild size="sm">
+                            <Link href="/payments/record">
+                              <Plus className="h-4 w-4 mr-1" />
+                              Add Payment
                             </Link>
                           </Button>
                         </EmptyContent>

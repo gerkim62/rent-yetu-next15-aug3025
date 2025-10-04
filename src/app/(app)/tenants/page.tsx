@@ -175,14 +175,18 @@ export default async function TenantsPage({
                             </EmptyMedia>
                             <EmptyTitle>No tenants found</EmptyTitle>
                             <EmptyDescription>
-                              Try adjusting your search or filters.
+                              {q || (withArrears && withArrears !== "unspecified")
+                                ? "Try adjusting your search or filters."
+                                : "Get started by adding your first tenant."}
                             </EmptyDescription>
                           </EmptyHeader>
-                          <EmptyContent>
-                            <Button asChild variant="link" size="sm">
-                              <Link href={"/tenants"}>Clear Filters</Link>
-                            </Button>
-                          </EmptyContent>
+                          {(q || (withArrears && withArrears !== "unspecified")) && (
+                            <EmptyContent>
+                              <Button asChild variant="link" size="sm">
+                                <Link href={"/tenants"}>Clear Filters</Link>
+                              </Button>
+                            </EmptyContent>
+                          )}
                         </Empty>
                       </TableCell>
                     </TableRow>

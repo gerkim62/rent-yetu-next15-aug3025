@@ -9,6 +9,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Home, History, Plus } from "lucide-react";
 import { AddRentModal } from "./add-rent-modal";
+import { BulkAddRentModal } from "./bulk-add-rent-modal";
 import { RentHistorySheet } from "./rent-history-sheet";
 import { formatCurrency, formatDate } from "@/lib/format";
 import { Rent } from "@prisma/client";
@@ -28,9 +29,10 @@ type RentWithUnit = Rent & {
 interface ActiveRentsTableProps {
   rents: RentWithUnit[];
   hasFilters?: boolean;
+  propertyId?: string;
 }
 
-export function ActiveRentsTable({ rents, hasFilters = false }: ActiveRentsTableProps) {
+export function ActiveRentsTable({ rents, hasFilters = false, propertyId }: ActiveRentsTableProps) {
   if (rents.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center py-8">
@@ -41,11 +43,18 @@ export function ActiveRentsTable({ rents, hasFilters = false }: ActiveRentsTable
             ? "No rents match your current filters."
             : "Get started by adding rent to your units."}
         </p>
-        {hasFilters && (
+        {hasFilters ? (
           <Button asChild variant="link">
             <Link href="/rent">Clear filters</Link>
           </Button>
-        )}
+        ) : propertyId ? (
+          <BulkAddRentModal propertyId={propertyId}>
+            <Button>
+              <Plus className="mr-2 h-4 w-4" />
+              Add Rent
+            </Button>
+          </BulkAddRentModal>
+        ) : null}
       </div>
     );
   }

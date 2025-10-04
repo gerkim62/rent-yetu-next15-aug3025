@@ -5,6 +5,7 @@ import {
 } from "@/components/ui/sidebar";
 import { OrgSwitcherModal } from "@/components/org-switcher";
 import AppHeader from "../../components/header";
+import { WorkspaceNotification } from "@/components/workspace-notification";
 
 interface LayoutProps {
   children: React.ReactNode;
@@ -24,6 +25,7 @@ export default function Layout({ children }: LayoutProps) {
           {children}
         </div>
       </SidebarInset>
+      <WorkspaceNotification />
     </SidebarProvider>
   );
 }

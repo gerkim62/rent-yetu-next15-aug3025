@@ -196,6 +196,11 @@ export function MembersList({
               members.map((member) => {
                 const isCurrentUser = member.userId === currentUserId;
                 const isLoading = loadingMemberId === member.id;
+                const isSuperAdmin = member.role
+                  .split(",")
+                  .map((r) => r.trim())
+                  .includes("super-admin");
+                const cannotRemove = isCurrentUser && isSuperAdmin;
 
                 return (
                   <TableRow key={member.id}>
@@ -250,15 +255,32 @@ export function MembersList({
                               Edit Roles
                             </DropdownMenuItem>
                             <DropdownMenuSeparator />
-                            <DropdownMenuItem
-                              className="text-destructive"
-                              onClick={() =>
-                                handleRemoveMember(member.user.email, member.id)
-                              }
-                            >
-                              <Trash2 className="mr-2 h-4 w-4" />
-                              Remove Member
-                            </DropdownMenuItem>
+                            <TooltipProvider>
+                              <Tooltip>
+                                <TooltipTrigger asChild>
+                                  <div>
+                                    <DropdownMenuItem
+                                      className="text-destructive"
+                                      disabled={cannotRemove}
+                                      onClick={() =>
+                                        handleRemoveMember(
+                                          member.user.email,
+                                          member.id
+                                        )
+                                      }
+                                    >
+                                      <Trash2 className="mr-2 h-4 w-4" />
+                                      Remove Member
+                                    </DropdownMenuItem>
+                                  </div>
+                                </TooltipTrigger>
+                                {cannotRemove && (
+                                  <TooltipContent>
+                                    Super-admin cannot remove themselves
+                                  </TooltipContent>
+                                )}
+                              </Tooltip>
+                            </TooltipProvider>
                           </DropdownMenuContent>
                         </DropdownMenu>
                       )}

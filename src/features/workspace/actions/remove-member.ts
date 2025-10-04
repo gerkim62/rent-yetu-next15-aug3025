@@ -47,6 +47,7 @@ export const removeMember = actionClient
           organizationId: ctx.organization.organizationId,
         },
         select: {
+          userId: true,
           user: {
             select: {
               name: true,
@@ -56,6 +57,31 @@ export const removeMember = actionClient
           role: true,
         },
       });
+
+      // Prevent super-admin from removing themselves
+      if (member) {
+        const isSelfRemoval = member.userId === ctx.organization.userId;
+        const isSuperAdmin = member.role.split(",").map(r => r.trim()).includes("super-admin");
+        
+        if (isSelfRemoval && isSuperAdmin) {
+          after(async () => {
+            await logActivity({
+              action: "Attempted to remove own super-admin account",
+              status: "FAILED",
+              entityType: "Member",
+              metadata: parsedInput,
+              organizationId: ctx.organization?.organizationId || null,
+              userId: ctx.organization?.userId || null,
+            });
+          });
+
+          return {
+            success: false,
+            message: "Super-admin cannot remove themselves from the workspace",
+            logged: true,
+          } as const;
+        }
+      }
 
       const headersList = await headers();
       const result = await auth.api.removeMember({

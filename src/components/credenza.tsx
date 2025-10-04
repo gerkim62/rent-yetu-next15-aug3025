@@ -1,9 +1,10 @@
 "use client"
 
 import * as React from "react"
+import dynamic from "next/dynamic";
 
-import { cn } from "@/lib/utils"
-import { useIsMobile } from "@/hooks/use-mobile"
+import { cn } from "@/lib/utils";
+import { useIsMobile } from "@/hooks/use-mobile";
 import {
   Dialog,
   DialogClose,
@@ -13,17 +14,40 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "@/components/ui/dialog"
-import {
-  Drawer,
-  DrawerClose,
-  DrawerContent,
-  DrawerDescription,
-  DrawerFooter,
-  DrawerHeader,
-  DrawerTitle,
-  DrawerTrigger,
-} from "@/components/ui/drawer"
+} from "@/components/ui/dialog";
+
+const Drawer = dynamic(
+  () => import("@/components/ui/drawer").then((mod) => mod.Drawer),
+  { ssr: false }
+);
+const DrawerClose = dynamic(
+  () => import("@/components/ui/drawer").then((mod) => mod.DrawerClose),
+  { ssr: false }
+);
+const DrawerContent = dynamic(
+  () => import("@/components/ui/drawer").then((mod) => mod.DrawerContent),
+  { ssr: false }
+);
+const DrawerDescription = dynamic(
+  () => import("@/components/ui/drawer").then((mod) => mod.DrawerDescription),
+  { ssr: false }
+);
+const DrawerFooter = dynamic(
+  () => import("@/components/ui/drawer").then((mod) => mod.DrawerFooter),
+  { ssr: false }
+);
+const DrawerHeader = dynamic(
+  () => import("@/components/ui/drawer").then((mod) => mod.DrawerHeader),
+  { ssr: false }
+);
+const DrawerTitle = dynamic(
+  () => import("@/components/ui/drawer").then((mod) => mod.DrawerTitle),
+  { ssr: false }
+);
+const DrawerTrigger = dynamic(
+  () => import("@/components/ui/drawer").then((mod) => mod.DrawerTrigger),
+  { ssr: false }
+);
 
 interface BaseProps {
   children: React.ReactNode

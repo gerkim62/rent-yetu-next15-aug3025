@@ -101,3 +101,8 @@ page.tsx must always be a server component. it cannot have "use client" at the t
 
 do not change database schema without approval. if you need to change it, ask first before doing so.
 
+
+for audit purposes, all commit messages must follow this format:
+"[Action] [EntityType] '[EntityName]' (#[ID]) [Details] by [User] ([Email])"
+for example:
+"Create Tenant 'John Doe' (#123) with email 'john.doe@example.com' by Alice (alice@example.com)"

@@ -4,14 +4,16 @@ import { DatePicker } from "@/components/date-picker";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
+  Credenza,
+  CredenzaContent,
+  CredenzaDescription,
+  CredenzaFooter,
+  CredenzaHeader,
+  CredenzaTitle,
+  CredenzaTrigger,
+  CredenzaBody,
+  CredenzaClose,
+} from "@/components/credenza";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { formatCurrency, formatDate } from "@/lib/format";
@@ -20,6 +22,7 @@ import { Rent } from "@prisma/client";
 import { differenceInMonths, isDate, startOfMonth } from "date-fns";
 import { Loader2, Plus } from "lucide-react";
 import { useAction } from "next-safe-action/hooks";
+import { parseAsBoolean, useQueryState } from "nuqs";
 import * as React from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -47,7 +50,12 @@ interface AddRentModalProps {
 }
 
 export function AddRentModal({ children, unit }: AddRentModalProps) {
-  const [open, setOpen] = React.useState(false);
+  const [open, setOpen] = useQueryState(
+    "add-rent",
+    parseAsBoolean.withDefault(false).withOptions({
+      history: "push",
+    })
+  );
   const [showWarning, setShowWarning] = React.useState(false);
   const [pendingValues, setPendingValues] = React.useState<InputType | null>(
     null
@@ -148,16 +156,17 @@ export function AddRentModal({ children, unit }: AddRentModalProps) {
               : new Date(),
         }}
       />
-      <Dialog open={open} onOpenChange={(v) => !isPending && setOpen(v)}>
-        <DialogTrigger asChild>{children}</DialogTrigger>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Rent Change</DialogTitle>
-            <DialogDescription>{unit.name}</DialogDescription>
-          </DialogHeader>
+      <Credenza open={open} onOpenChange={(v) => !isPending && setOpen(v)}>
+        <CredenzaTrigger asChild>{children}</CredenzaTrigger>
+        <CredenzaContent>
+          <CredenzaHeader>
+            <CredenzaTitle>Rent Change</CredenzaTitle>
+            <CredenzaDescription>{unit.name}</CredenzaDescription>
+          </CredenzaHeader>
 
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-         
+            <CredenzaBody>
+              <div className="space-y-4">
 
             <Card className="bg-muted py-3">
               <CardContent className="">
@@ -222,16 +231,19 @@ export function AddRentModal({ children, unit }: AddRentModalProps) {
                 )}
               </div>
             </div>
+              </div>
+            </CredenzaBody>
 
-            <DialogFooter>
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => setOpen(false)}
-                disabled={isPending}
-              >
-                Cancel
-              </Button>
+            <CredenzaFooter>
+              <CredenzaClose asChild>
+                <Button
+                  type="button"
+                  variant="outline"
+                  disabled={isPending}
+                >
+                  Cancel
+                </Button>
+              </CredenzaClose>
               <Button type="submit" disabled={isPending}>
                 {isPending ? (
                   <Loader2 className="w-4 h-4 mr-2 animate animate-spin" />
@@ -240,10 +252,10 @@ export function AddRentModal({ children, unit }: AddRentModalProps) {
                 )}
                 Schedule Change
               </Button>
-            </DialogFooter>
+            </CredenzaFooter>
           </form>
-        </DialogContent>
-      </Dialog>
+        </CredenzaContent>
+      </Credenza>
     </>
   );
 }

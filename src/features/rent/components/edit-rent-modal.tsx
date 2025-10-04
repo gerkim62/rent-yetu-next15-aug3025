@@ -5,18 +5,21 @@ import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useAction } from "next-safe-action/hooks";
+import { parseAsBoolean, useQueryState } from "nuqs";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import {
-  Dialog,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
+  Credenza,
+  CredenzaContent,
+  CredenzaFooter,
+  CredenzaHeader,
+  CredenzaTitle,
+  CredenzaTrigger,
+  CredenzaBody,
+  CredenzaClose,
+} from "@/components/credenza";
 import { AlertCircle } from "lucide-react";
 import { toast } from "sonner";
 import { editRent } from "../actions/edit-rent";
@@ -32,7 +35,12 @@ interface EditRentModalProps {
 }
 
 export function EditRentModal({ children, rent }: EditRentModalProps) {
-  const [open, setOpen] = React.useState(false);
+  const [open, setOpen] = useQueryState(
+    "edit-rent",
+    parseAsBoolean.withDefault(false).withOptions({
+      history: "push",
+    })
+  );
   const form = useForm<InputType>({
     resolver: zodResolver(editRentSchema),
     defaultValues: {
@@ -57,14 +65,16 @@ export function EditRentModal({ children, rent }: EditRentModalProps) {
   const onSubmit = (values: InputType) => execute(values);
 
   return (
-    <Dialog open={open} onOpenChange={(v) => !isPending && setOpen(v)}>
-      <DialogTrigger asChild>{children}</DialogTrigger>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>Adjust Historical Rent</DialogTitle>
-        </DialogHeader>
+    <Credenza open={open} onOpenChange={(v) => !isPending && setOpen(v)}>
+      <CredenzaTrigger asChild>{children}</CredenzaTrigger>
+      <CredenzaContent>
+        <CredenzaHeader>
+          <CredenzaTitle>Adjust Historical Rent</CredenzaTitle>
+        </CredenzaHeader>
 
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+          <CredenzaBody>
+            <div className="space-y-4">
           <Alert variant="destructive">
             <AlertCircle className="h-4 w-4" />
             <AlertDescription>
@@ -105,22 +115,25 @@ export function EditRentModal({ children, rent }: EditRentModalProps) {
               </p>
             )}
           </div>
+            </div>
+          </CredenzaBody>
 
-          <DialogFooter>
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => setOpen(false)}
-              disabled={isPending}
-            >
-              Cancel
-            </Button>
+          <CredenzaFooter>
+            <CredenzaClose asChild>
+              <Button
+                type="button"
+                variant="outline"
+                disabled={isPending}
+              >
+                Cancel
+              </Button>
+            </CredenzaClose>
             <Button type="submit" disabled={isPending}>
               Save Changes
             </Button>
-          </DialogFooter>
+          </CredenzaFooter>
         </form>
-      </DialogContent>
-    </Dialog>
+      </CredenzaContent>
+    </Credenza>
   );
 }

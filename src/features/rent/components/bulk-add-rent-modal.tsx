@@ -4,14 +4,16 @@ import { DatePicker } from "@/components/date-picker";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
+  Credenza,
+  CredenzaContent,
+  CredenzaDescription,
+  CredenzaFooter,
+  CredenzaHeader,
+  CredenzaTitle,
+  CredenzaTrigger,
+  CredenzaBody,
+  CredenzaClose,
+} from "@/components/credenza";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -20,6 +22,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { differenceInMonths, isDate, startOfMonth } from "date-fns";
 import { Loader2, Plus } from "lucide-react";
 import { useAction } from "next-safe-action/hooks";
+import { parseAsBoolean, useQueryState } from "nuqs";
 import * as React from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -47,7 +50,12 @@ export function BulkAddRentModal({
   children,
   propertyId,
 }: BulkAddRentModalProps) {
-  const [open, setOpen] = React.useState(false);
+  const [open, setOpen] = useQueryState(
+    "bulk-add-rent",
+    parseAsBoolean.withDefault(false).withOptions({
+      history: "push",
+    })
+  );
   const [showWarning, setShowWarning] = React.useState(false);
   const [pendingValues, setPendingValues] = React.useState<InputType | null>(
     null
@@ -206,18 +214,20 @@ export function BulkAddRentModal({
               : new Date(),
         }}
       />
-      <Dialog open={open} onOpenChange={(v) => !isPending && setOpen(v)}>
-        <DialogTrigger asChild>{children}</DialogTrigger>
-        <DialogContent className="max-w-2xl">
-          <DialogHeader>
-            <DialogTitle>Rent Changes for Multiple Units</DialogTitle>
-            <DialogDescription>
+      <Credenza open={open} onOpenChange={(v) => !isPending && setOpen(v)}>
+        <CredenzaTrigger asChild>{children}</CredenzaTrigger>
+        <CredenzaContent className="max-w-2xl">
+          <CredenzaHeader>
+            <CredenzaTitle>Rent Changes for Multiple Units</CredenzaTitle>
+            <CredenzaDescription>
               {" "}
               Previous months&apos; rent records will remain unchanged.
-            </DialogDescription>
-          </DialogHeader>
+            </CredenzaDescription>
+          </CredenzaHeader>
 
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-3">
+            <CredenzaBody>
+              <div className="space-y-3">
             <div className="space-y-2">
               <div className="flex items-center justify-between">
                 <Label>Select Units</Label>
@@ -384,16 +394,19 @@ export function BulkAddRentModal({
                 )}
               </div>
             </div>
+              </div>
+            </CredenzaBody>
 
-            <DialogFooter>
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => setOpen(false)}
-                disabled={isPending}
-              >
-                Cancel
-              </Button>
+            <CredenzaFooter>
+              <CredenzaClose asChild>
+                <Button
+                  type="button"
+                  variant="outline"
+                  disabled={isPending}
+                >
+                  Cancel
+                </Button>
+              </CredenzaClose>
               <Button
                 type="submit"
                 disabled={selectedUnits.length === 0 || isPending}
@@ -402,10 +415,10 @@ export function BulkAddRentModal({
                 Schedule Changes for {selectedUnits.length} Unit
                 {selectedUnits.length !== 1 ? "s" : ""}
               </Button>
-            </DialogFooter>
+            </CredenzaFooter>
           </form>
-        </DialogContent>
-      </Dialog>
+        </CredenzaContent>
+      </Credenza>
     </>
   );
 }

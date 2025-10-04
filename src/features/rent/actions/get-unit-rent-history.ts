@@ -15,7 +15,7 @@ export const getUnitRentHistory = actionClient
   .inputSchema(Schema)
   .use(
     authorize({
-      property: ["read"],
+      rent: ["read"],
     })
   )
   .action(async ({ parsedInput: { unitId }, ctx }) => {

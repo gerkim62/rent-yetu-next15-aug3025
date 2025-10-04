@@ -31,7 +31,7 @@ export const getRents = actionClient
   .use(
     authorize(
       {
-        property: ["read"],
+        rent: ["read"],
       },
       { showForbiddenPage: true }
     )

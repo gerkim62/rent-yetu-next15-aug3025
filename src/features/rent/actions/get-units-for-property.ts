@@ -15,7 +15,7 @@ export const getUnitsForProperty = actionClient
   .inputSchema(Schema)
   .use(
     authorize({
-      property: ["read"],
+      rent: ["read"],
     })
   )
   .action(async ({ parsedInput: { propertyId }, ctx }) => {

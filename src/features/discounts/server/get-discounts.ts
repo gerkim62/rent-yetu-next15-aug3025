@@ -13,7 +13,7 @@ export const getDiscounts = actionClient
   .use(
     authorize(
       {
-        property: ["read"],
+        discount: ["read"],
       },
       { showForbiddenPage: true }
     )

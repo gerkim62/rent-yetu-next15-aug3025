@@ -22,7 +22,7 @@ export const getPayments = actionClient
   .use(
     authorize(
       {
-        property: ["read"],
+        payment: ["read"],
       },
       { showForbiddenPage: true }
     )

@@ -57,22 +57,22 @@ export async function getAccountBalances({
 
   // Fetch all tenancies in batch
   const tenancies = await prisma.tenancy.findMany({
-      where: { id: { in: tenancyIds } },
-      select: {
-        id: true,
-        unitId: true,
-        assignedAt: true,
-        removedAt: true,
-        unit: {
-          select: {
-            property: {
-              select: {
-                organizationId: true,
-              },
+    where: { id: { in: tenancyIds } },
+    select: {
+      id: true,
+      unitId: true,
+      assignedAt: true,
+      removedAt: true,
+      unit: {
+        select: {
+          property: {
+            select: {
+              organizationId: true,
             },
           },
         },
       },
+    },
   });
 
   if (tenancies.length !== tenancyIds.length) {

@@ -27,6 +27,7 @@ export const auth = betterAuth({
       roles,
       allowUserToCreateOrganization: true,
       maxOrganizationsPerUser: 1,
+      creatorRole: "super-admin",
       async sendInvitationEmail(data) {
         const inviteLink = `${
           env.NEXT_PUBLIC_APP_URL || "http://localhost:3000"

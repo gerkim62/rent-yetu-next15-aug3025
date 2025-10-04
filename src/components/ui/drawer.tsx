@@ -50,22 +50,6 @@ function DrawerContent({
   children,
   ...props
 }: React.ComponentProps<typeof DrawerPrimitive.Content>) {
-  // Check if DrawerTitle exists in children
-  const hasTitle = React.Children.toArray(children).some((child) => {
-    if (React.isValidElement(child)) {
-      // Check for DrawerHeader which contains DrawerTitle
-      if (child.type === DrawerHeader) {
-        return true
-      }
-      // Check direct DrawerTitle
-      const childType = child.type
-      if (typeof childType === "function" && childType.name === "DrawerTitle") {
-        return true
-      }
-    }
-    return false
-  })
-
   return (
     <DrawerPortal data-slot="drawer-portal">
       <DrawerOverlay />
@@ -83,12 +67,6 @@ function DrawerContent({
       >
         <div className="bg-muted mx-auto mt-4 hidden h-2 w-[100px] shrink-0 rounded-full group-data-[vaul-drawer-direction=bottom]/drawer-content:block" />
         {children}
-        {/* Add hidden title if none exists for accessibility */}
-        {!hasTitle && (
-          <DrawerPrimitive.Title className="sr-only">
-            Dialog
-          </DrawerPrimitive.Title>
-        )}
       </DrawerPrimitive.Content>
     </DrawerPortal>
   )
@@ -111,13 +89,10 @@ function DrawerFooter({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="drawer-footer"
-      className={cn(
-        "w-full flex flex-wrap justify-end items-center gap-2 p-4",
-        className
-      )}
+      className={cn("mt-auto flex flex-col gap-2 p-4", className)}
       {...props}
     />
-  );
+  )
 }
 
 function DrawerTitle({

@@ -1,14 +1,19 @@
+"use client";
 
-import React, { useState, useEffect } from 'react';
+import * as React from "react";
+
+import { cn } from "@/lib/utils";
+import { useIsMobile } from "@/hooks/use-mobile";
 import {
   Dialog,
+  DialogClose,
   DialogContent,
   DialogDescription,
+  DialogFooter,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-  DialogFooter,
-} from '@/components/ui/dialog';
+} from "@/components/ui/dialog";
 import {
   Drawer,
   DrawerClose,
@@ -18,171 +23,150 @@ import {
   DrawerHeader,
   DrawerTitle,
   DrawerTrigger,
-} from '@/components/ui/drawer';
+} from "@/components/ui/drawer";
 
-// Hook to detect screen size
-function useMediaQuery(query: string): boolean {
-  const [matches, setMatches] = useState<boolean>(false);
-
-  useEffect(() => {
-    const media = window.matchMedia(query);
-    if (media.matches !== matches) {
-      setMatches(media.matches);
-    }
-    const listener = () => setMatches(media.matches);
-    media.addListener(listener);
-    return () => media.removeListener(listener);
-  }, [matches, query]);
-
-  return matches;
+interface BaseProps {
+  children: React.ReactNode;
 }
 
-// Credenza Component Types
-interface CredenzaProps {
-  children: React.ReactNode;
+interface RootCredenzaProps extends BaseProps {
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
 }
 
-interface CredenzaTriggerProps {
-  children: React.ReactNode;
-  asChild?: boolean;
-}
-
-interface CredenzaContentProps {
-  children: React.ReactNode;
+interface CredenzaProps extends BaseProps {
   className?: string;
+  asChild?: true;
 }
 
-interface CredenzaHeaderProps {
-  children: React.ReactNode;
-  className?: string;
-}
+const CredenzaContext = React.createContext<{ isMobile: boolean }>({
+  isMobile: false,
+});
 
-interface CredenzaTitleProps {
-  children: React.ReactNode;
-  className?: string;
-}
-
-interface CredenzaDescriptionProps {
-  children: React.ReactNode;
-  className?: string;
-}
-
-interface CredenzaFooterProps {
-  children: React.ReactNode;
-  className?: string;
-}
-
-interface CredenzaCloseProps {
-  children: React.ReactNode;
-  asChild?: boolean;
-}
-
-interface CredenzaBodyProps {
-  children: React.ReactNode;
-  className?: string;
-}
-
-// Credenza Components
-export function Credenza({ children, open, onOpenChange }: CredenzaProps) {
-  const isDesktop = useMediaQuery('(min-width: 768px)');
-
-  if (isDesktop) {
-    return (
-      <Dialog open={open} onOpenChange={onOpenChange}>
-        {children}
-      </Dialog>
+const useCredenzaContext = () => {
+  const context = React.useContext(CredenzaContext);
+  if (!context) {
+    throw new Error(
+      "Credenza components cannot be rendered outside the Credenza Context"
     );
   }
+  return context;
+};
+
+const Credenza = ({ children, ...props }: RootCredenzaProps) => {
+  const isMobile = useIsMobile();
+  const Credenza = isMobile ? Drawer : Dialog;
 
   return (
-    <Drawer open={open} onOpenChange={onOpenChange}>
-      {children}
-    </Drawer>
-  );
-}
-
-export function CredenzaTrigger({ children, asChild }: CredenzaTriggerProps) {
-  const isDesktop = useMediaQuery('(min-width: 768px)');
-
-  if (isDesktop) {
-    return <DialogTrigger asChild={asChild}>{children}</DialogTrigger>;
-  }
-
-  return <DrawerTrigger asChild={asChild}>{children}</DrawerTrigger>;
-}
-
-export function CredenzaContent({ children, className }: CredenzaContentProps) {
-  const isDesktop = useMediaQuery('(min-width: 768px)');
-
-  if (isDesktop) {
-    return (
-      <DialogContent className={className}>
+    <CredenzaContext.Provider value={{ isMobile }}>
+      <Credenza
+        repositionInputs={false}
+        {...props}
+        {...(isMobile && { autoFocus: true })}
+      >
         {children}
-      </DialogContent>
-    );
-  }
+      </Credenza>
+    </CredenzaContext.Provider>
+  );
+};
 
-  return <DrawerContent className={className}>{children}</DrawerContent>;
-}
+const CredenzaTrigger = ({ className, children, ...props }: CredenzaProps) => {
+  const { isMobile } = useCredenzaContext();
+  const CredenzaTrigger = isMobile ? DrawerTrigger : DialogTrigger;
 
-export function CredenzaHeader({ children, className }: CredenzaHeaderProps) {
-  const isDesktop = useMediaQuery('(min-width: 768px)');
+  return (
+    <CredenzaTrigger className={className} {...props}>
+      {children}
+    </CredenzaTrigger>
+  );
+};
 
-  if (isDesktop) {
-    return <DialogHeader className={className}>{children}</DialogHeader>;
-  }
+const CredenzaClose = ({ className, children, ...props }: CredenzaProps) => {
+  const { isMobile } = useCredenzaContext();
+  const CredenzaClose = isMobile ? DrawerClose : DialogClose;
 
-  return <DrawerHeader className={className}>{children}</DrawerHeader>;
-}
+  return (
+    <CredenzaClose className={className} {...props}>
+      {children}
+    </CredenzaClose>
+  );
+};
 
-export function CredenzaTitle({ children, className }: CredenzaTitleProps) {
-  const isDesktop = useMediaQuery('(min-width: 768px)');
+const CredenzaContent = ({ className, children, ...props }: CredenzaProps) => {
+  const { isMobile } = useCredenzaContext();
+  const CredenzaContent = isMobile ? DrawerContent : DialogContent;
 
-  if (isDesktop) {
-    return <DialogTitle className={className}>{children}</DialogTitle>;
-  }
+  return (
+    <CredenzaContent className={className} {...props}>
+      {children}
+    </CredenzaContent>
+  );
+};
 
-  return <DrawerTitle className={className}>{children}</DrawerTitle>;
-}
+const CredenzaDescription = ({
+  className,
+  children,
+  ...props
+}: CredenzaProps) => {
+  const { isMobile } = useCredenzaContext();
+  const CredenzaDescription = isMobile ? DrawerDescription : DialogDescription;
 
-export function CredenzaDescription({ children, className }: CredenzaDescriptionProps) {
-  const isDesktop = useMediaQuery('(min-width: 768px)');
+  return (
+    <CredenzaDescription className={className} {...props}>
+      {children}
+    </CredenzaDescription>
+  );
+};
 
-  if (isDesktop) {
-    return <DialogDescription className={className}>{children}</DialogDescription>;
-  }
+const CredenzaHeader = ({ className, children, ...props }: CredenzaProps) => {
+  const { isMobile } = useCredenzaContext();
+  const CredenzaHeader = isMobile ? DrawerHeader : DialogHeader;
 
-  return <DrawerDescription className={className}>{children}</DrawerDescription>;
-}
+  return (
+    <CredenzaHeader className={className} {...props}>
+      {children}
+    </CredenzaHeader>
+  );
+};
 
-export function CredenzaFooter({ children, className }: CredenzaFooterProps) {
-  const isDesktop = useMediaQuery('(min-width: 768px)');
+const CredenzaTitle = ({ className, children, ...props }: CredenzaProps) => {
+  const { isMobile } = useCredenzaContext();
+  const CredenzaTitle = isMobile ? DrawerTitle : DialogTitle;
 
-  if (isDesktop) {
-    return <DialogFooter className={className}>{children}</DialogFooter>;
-  }
+  return (
+    <CredenzaTitle className={className} {...props}>
+      {children}
+    </CredenzaTitle>
+  );
+};
 
-  return <DrawerFooter className={className}>{children}</DrawerFooter>;
-}
+const CredenzaBody = ({ className, children, ...props }: CredenzaProps) => {
+  return (
+    <div className={cn("px-4 md:px-0", className)} {...props}>
+      {children}
+    </div>
+  );
+};
 
-export function CredenzaClose({ children, asChild }: CredenzaCloseProps) {
-  const isDesktop = useMediaQuery('(min-width: 768px)');
+const CredenzaFooter = ({ className, children, ...props }: CredenzaProps) => {
+  const { isMobile } = useCredenzaContext();
+  const CredenzaFooter = isMobile ? DrawerFooter : DialogFooter;
 
-  if (isDesktop) {
-    return <DialogTrigger asChild={asChild}>{children}</DialogTrigger>;
-  }
+  return (
+    <CredenzaFooter className={className} {...props}>
+      {children}
+    </CredenzaFooter>
+  );
+};
 
-  return <DrawerClose asChild={asChild}>{children}</DrawerClose>;
-}
-
-export function CredenzaBody({ children, className }: CredenzaBodyProps) {
-  const isDesktop = useMediaQuery('(min-width: 768px)');
-
-  if (isDesktop) {
-    return <div className={className}>{children}</div>;
-  }
-
-  return <div className={`px-4 ${className || ''}`}>{children}</div>;
-}
+export {
+  Credenza,
+  CredenzaTrigger,
+  CredenzaClose,
+  CredenzaContent,
+  CredenzaDescription,
+  CredenzaHeader,
+  CredenzaTitle,
+  CredenzaBody,
+  CredenzaFooter,
+};

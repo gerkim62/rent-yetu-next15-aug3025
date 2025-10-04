@@ -13,7 +13,7 @@ export const addExpense = actionClient
   .inputSchema(addExpenseSchema)
   .use(
     authorize({
-      expense: ["write"],
+      expense: ["manage"],
     })
   )
   .action(async ({ ctx, parsedInput }) => {

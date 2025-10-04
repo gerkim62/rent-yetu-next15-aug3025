@@ -21,7 +21,7 @@ export type EditUnitInput = z.infer<typeof editUnitSchema>;
 export const editUnit = actionClient
   .use(
     authorize({
-      property: ["write"],
+      property: ["manage"],
     })
   )
   .inputSchema(editUnitSchema)

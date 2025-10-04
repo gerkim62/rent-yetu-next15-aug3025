@@ -27,7 +27,7 @@ export type EditPaymentInput = z.infer<typeof editPaymentSchema>;
 export const editPayment = actionClient
   .use(
     authorize({
-      property: ["write"],
+      property: ["manage"],
     })
   )
   .inputSchema(editPaymentSchema)

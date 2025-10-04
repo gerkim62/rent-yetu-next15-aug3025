@@ -6,11 +6,11 @@ import { defaultStatements } from "better-auth/plugins/organization/access";
  * make sure to use `as const` so typescript can infer the type correctly
  */
 const statement = {
-  property: ["write", "read"],
+  property: ["manage", "read"],
   activity: ["read"],
-  expense: ["write", "read"],
-  maintenance: ["write", "read"],
-  unit: ["write", "read"],
+  expense: ["manage", "read"],
+  maintenance: ["manage", "read"],
+  unit: ["manage", "read"],
 } as const;
 
 // how to accept sth like { activity: ["view"] }
@@ -29,6 +29,8 @@ const viewer = ac.newRole({
   property: ["read"],
   maintenance: ["read"],
   unit: ["read"],
+  expense: ["read"],
+  activity: ["read"],
 });
 
 /**
@@ -51,9 +53,11 @@ const viewer = ac.newRole({
  * ----------------------------------
  * // 1. Define the role permissions
  * const editor = ac.newRole({
- *   property: ["read", "write"],
- *   maintenance: ["read", "write"],
+ *   property: ["read", "manage"],
+ *   maintenance: ["read", "manage"],
  *   unit: ["read"],
+ *   expense: ["read"],
+ *   activity: ["read"],
  * });
  * 
  * // 2. Add to roles object

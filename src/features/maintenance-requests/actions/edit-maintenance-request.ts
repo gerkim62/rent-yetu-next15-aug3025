@@ -13,7 +13,7 @@ export const editMaintenanceRequest = actionClient
   .inputSchema(editMaintenanceRequestSchema)
   .use(
     authorize({
-      maintenance: ["write"],
+      maintenance: ["manage"],
     })
   )
   .action(async ({ ctx, parsedInput }) => {

@@ -13,7 +13,7 @@ export const deleteExpense = actionClient
   .inputSchema(deleteExpenseSchema)
   .use(
     authorize({
-      expense: ["write"],
+      expense: ["manage"],
     })
   )
   .action(async ({ ctx, parsedInput }) => {

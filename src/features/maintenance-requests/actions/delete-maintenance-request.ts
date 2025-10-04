@@ -13,7 +13,7 @@ export const deleteMaintenanceRequest = actionClient
   .inputSchema(deleteMaintenanceRequestSchema)
   .use(
     authorize({
-      maintenance: ["write"],
+      maintenance: ["manage"],
     })
   )
   .action(async ({ ctx, parsedInput }) => {

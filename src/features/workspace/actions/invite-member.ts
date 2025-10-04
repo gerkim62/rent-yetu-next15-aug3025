@@ -11,7 +11,7 @@ import { headers } from "next/headers";
 export const inviteMember = actionClient
   .use(
     authorize({
-      property: ["write"],
+      property: ["manage"],
     })
   )
   .inputSchema(inviteMemberSchema)

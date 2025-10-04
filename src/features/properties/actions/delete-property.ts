@@ -12,7 +12,7 @@ import z from "zod";
 export const deleteProperty = actionClient
   .use(
     authorize({
-      property: ["write"],
+      property: ["manage"],
     })
   )
   .inputSchema(

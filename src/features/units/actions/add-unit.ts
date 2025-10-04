@@ -23,7 +23,7 @@ export type AddUnitInput = z.infer<typeof addUnitSchema>;
 export const addUnit = actionClient
   .use(
     authorize({
-      property: ["write"],
+      property: ["manage"],
     })
   )
   .inputSchema(addUnitSchema)

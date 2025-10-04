@@ -11,7 +11,7 @@ import { purgeCache } from "@/services/caching/utils";
 export const endTenancy = actionClient
   .use(
     authorize({
-      property: ["write"],
+      property: ["manage"],
     })
   )
   .inputSchema(z.object({ 

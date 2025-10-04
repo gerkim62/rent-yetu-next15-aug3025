@@ -13,7 +13,7 @@ import { getConflictingRentWhereClause } from "@/shared/utils/db";
 export const bulkAddRent = actionClient
   .use(
     authorize({
-      property: ["write"],
+      property: ["manage"],
     })
   )
   .inputSchema(bulkAddRentSchema)

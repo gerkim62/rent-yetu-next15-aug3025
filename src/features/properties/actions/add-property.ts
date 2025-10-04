@@ -12,7 +12,7 @@ import { purgeCache } from "@/services/caching/utils";
 export const addProperty = actionClient
   .use(
     authorize({
-      property: ["write"],
+      property: ["manage"],
     })
   )
   .inputSchema(addPropertySchema)

@@ -39,13 +39,19 @@ export const authorize = function (
         organizationPromise,
       ]);
 
-      // console.log("Authorization results:", {
-      //   permitted,
-      //   organization,
-      // });
+   
 
-      if ((!permitted.success || !organization) && showForbiddenPage) {
+      if (!permitted.success && showForbiddenPage) {
         throw forbidden();
+      }
+
+      if (!organization && showForbiddenPage) {
+        throw forbidden();
+      }
+
+      if (!organization) {
+        console.log("No active organization found in authorize middleware");
+        throw new Error("No active organization found");
       }
 
       return next({

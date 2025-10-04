@@ -61,9 +61,6 @@ export const authorize = function (
         },
       });
     } catch (error) {
-      console.error("Authorization error:", error);
-      // For authorization errors, return a safe default state
-      // rather than throwing to prevent breaking the middleware chain
       throw error;
     }
   });

@@ -100,12 +100,12 @@ export const getPayments = actionClient
       console.error("Error fetching payments:", error);
       after(async () => {
         await logActivity({
-          action: "Unable to retrieve payments due to a system error",
+          action: "Failed to retrieve payments list due to database error",
           status: "FAILED",
           entityType: "Payment",
           metadata: {
-            ...ctx,
-            error: JSON.stringify(error),
+            filters: { search, method, page, limit },
+            error: error instanceof Error ? error.message : String(error),
           },
           organizationId: ctx.organization?.organizationId || null,
           userId: ctx.organization?.userId || null,

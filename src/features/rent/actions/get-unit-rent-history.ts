@@ -1,4 +1,4 @@
-"use server"
+"use server";
 
 import actionClient from "@/lib/safe-action";
 import { authorize } from "@/lib/safe-action/middlewares";
@@ -51,7 +51,8 @@ export const getUnitRentHistory = actionClient
     } catch (error) {
       console.error("Error fetching rent history:", error);
       await logActivity({
-        action: "Failed to retrieve rent history for unit due to database error",
+        action:
+          "Failed to retrieve rent history for unit due to database error",
         status: "FAILED",
         entityType: "Rent",
         metadata: {

@@ -211,19 +211,42 @@ export default async function PropertiesPage() {
           </div>
         </CardHeader>
         <CardContent>
-          <div className="overflow-x-auto">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Property</TableHead>
-                  <TableHead>Units</TableHead>
-                  <TableHead>Occupancy</TableHead>
-                  <TableHead>{format(now, "LLL")}. Revenue</TableHead>
-                  <TableHead className="text-right">Actions</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {properties.map((property) => {
+          {properties.length === 0 ? (
+            <div className="py-8">
+              <Empty>
+                <EmptyHeader>
+                  <EmptyMedia variant="icon">
+                    <Building />
+                  </EmptyMedia>
+                  <EmptyTitle>No properties found</EmptyTitle>
+                  <EmptyDescription>
+                    Get started by adding your first property.
+                  </EmptyDescription>
+                </EmptyHeader>
+                <EmptyContent>
+                  <UpsertPropertyModal>
+                    <Button>
+                      <Plus className="mr-2 h-4 w-4" />
+                      Add Property
+                    </Button>
+                  </UpsertPropertyModal>
+                </EmptyContent>
+              </Empty>
+            </div>
+          ) : (
+            <div className="overflow-x-auto">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Property</TableHead>
+                    <TableHead>Units</TableHead>
+                    <TableHead>Occupancy</TableHead>
+                    <TableHead>{format(now, "LLL")}. Revenue</TableHead>
+                    <TableHead className="text-right">Actions</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {properties.map((property) => {
                   const propertyUnits = property.totalUnits;
                   const occupiedPropertyUnits = property.activeTenancies;
                   const occupancyRate =
@@ -321,28 +344,6 @@ export default async function PropertiesPage() {
               </TableBody>
             </Table>
           </div>
-          {properties.length === 0 && (
-            <div className="py-8">
-              <Empty>
-                <EmptyHeader>
-                  <EmptyMedia variant="icon">
-                    <Building />
-                  </EmptyMedia>
-                  <EmptyTitle>No properties found</EmptyTitle>
-                  <EmptyDescription>
-                    Get started by adding your first property.
-                  </EmptyDescription>
-                </EmptyHeader>
-                <EmptyContent>
-                  <UpsertPropertyModal>
-                    <Button>
-                      <Plus className="mr-2 h-4 w-4" />
-                      Add Property
-                    </Button>
-                  </UpsertPropertyModal>
-                </EmptyContent>
-              </Empty>
-            </div>
           )}
         </CardContent>
       </Card>

@@ -188,21 +188,52 @@ export default async function ExpensesPage({
           </div>
         </CardHeader>
         <CardContent>
-          <div className="overflow-x-auto">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Description</TableHead>
-                  <TableHead>Amount</TableHead>
-                  <TableHead>Date</TableHead>
-                  <TableHead>Added By</TableHead>
-                  <TableHead>Affected Properties</TableHead>
-                  <TableHead>Affected Units</TableHead>
-                  <TableHead className="text-right">Actions</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {expenses.map((expense) => (
+          {expenses.length === 0 ? (
+            <div className="py-8">
+              <Empty>
+                <EmptyHeader>
+                  <EmptyMedia variant="icon">
+                    <Receipt />
+                  </EmptyMedia>
+                  <EmptyTitle>No expenses found</EmptyTitle>
+                  <EmptyDescription>
+                    {filters.q || filters.addedById
+                      ? "No expenses match your current filters."
+                      : "Get started by adding your first expense."}
+                  </EmptyDescription>
+                </EmptyHeader>
+                <EmptyContent>
+                  {filters.q || filters.addedById ? (
+                    <Button asChild variant="link">
+                      <Link href="/expenses">Clear filters</Link>
+                    </Button>
+                  ) : (
+                    <UpsertExpenseModal>
+                      <Button>
+                        <Plus className="mr-2 h-4 w-4" />
+                        Add Expense
+                      </Button>
+                    </UpsertExpenseModal>
+                  )}
+                </EmptyContent>
+              </Empty>
+            </div>
+          ) : (
+            <div className="overflow-x-auto">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Description</TableHead>
+                    <TableHead>Amount</TableHead>
+                    <TableHead>Date</TableHead>
+                    <TableHead>Added By</TableHead>
+                    <TableHead>Affected Properties</TableHead>
+                    <TableHead>Affected Units</TableHead>
+                    <TableHead className="text-right">Actions</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {expenses.map((expense) => (
                   <TableRow key={expense.id}>
                     <TableCell className="font-medium">
                       {expense.description || "No description"}
@@ -273,36 +304,6 @@ export default async function ExpensesPage({
               </TableBody>
             </Table>
           </div>
-          {expenses.length === 0 && (
-            <div className="py-8">
-              <Empty>
-                <EmptyHeader>
-                  <EmptyMedia variant="icon">
-                    <Receipt />
-                  </EmptyMedia>
-                  <EmptyTitle>No expenses found</EmptyTitle>
-                  <EmptyDescription>
-                    {filters.q || filters.addedById
-                      ? "No expenses match your current filters."
-                      : "Get started by adding your first expense."}
-                  </EmptyDescription>
-                </EmptyHeader>
-                <EmptyContent>
-                  {filters.q || filters.addedById ? (
-                    <Button asChild variant="link">
-                      <Link href="/expenses">Clear filters</Link>
-                    </Button>
-                  ) : (
-                    <UpsertExpenseModal>
-                      <Button>
-                        <Plus className="mr-2 h-4 w-4" />
-                        Add Expense
-                      </Button>
-                    </UpsertExpenseModal>
-                  )}
-                </EmptyContent>
-              </Empty>
-            </div>
           )}
         </CardContent>
       </Card>

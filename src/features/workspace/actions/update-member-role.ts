@@ -20,7 +20,7 @@ export const updateMemberRole = actionClient
     if (!ctx.permitted || !ctx.organization?.organizationId) {
       after(async () => {
         await logActivity({
-          action: "Tried to update member role without permission",
+          action: `Attempted to update member role (Member ID: ${parsedInput.memberId}) without permission`,
           status: "UNAUTHORIZED",
           entityType: "Member",
           metadata: parsedInput,
@@ -66,7 +66,11 @@ export const updateMemberRole = actionClient
     if (member.userId === ctx.organization.userId) {
       after(async () => {
         await logActivity({
-          action: "Tried to update own role",
+          action: `Attempted to update own role: ${member.user.name} (${member.user.email}) tried to change from ${member.role} to ${
+            Array.isArray(parsedInput.role)
+              ? parsedInput.role.join(", ")
+              : parsedInput.role
+          }`,
           status: "UNAUTHORIZED",
           entityType: "Member",
           metadata: parsedInput,
@@ -99,7 +103,7 @@ export const updateMemberRole = actionClient
           ? parsedInput.role.join(", ")
           : parsedInput.role;
         await logActivity({
-          action: `Updated ${member.user.name} (${member.user.email})'s role from ${member.role} to ${newRoles}`,
+          action: `Updated Member '${member.user.name}' (${member.user.email}) (#${parsedInput.memberId}) role from ${member.role} to ${newRoles}`,
           status: "SUCCEEDED",
           entityType: "Member",
           metadata: parsedInput,
@@ -116,9 +120,10 @@ export const updateMemberRole = actionClient
         pagination: false,
       } as const;
     } catch (error) {
+      const errorMessage = error instanceof Error ? error.message : "Unknown error";
       after(async () => {
         await logActivity({
-          action: "Failed to update member role (exception)",
+          action: `Failed to update Member '${member.user.name}' (${member.user.email}) (#${parsedInput.memberId}) role: ${errorMessage}`,
           status: "FAILED",
           entityType: "Member",
           metadata: parsedInput,

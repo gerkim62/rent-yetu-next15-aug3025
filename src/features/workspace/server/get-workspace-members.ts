@@ -23,7 +23,9 @@ export const getWorkspaceMembers = actionClient
     if (!ctx.permitted || !ctx.organization?.organizationId) {
       after(async () => {
         await logActivity({
-          action: "Tried to get workspace members without permission",
+          action: `Attempted to get workspace members (Organization ID: ${
+            parsedInput.organizationId || ctx.organization?.organizationId || "unknown"
+          }) without permission`,
           status: "UNAUTHORIZED",
           entityType: "Member",
           metadata: parsedInput,
@@ -59,9 +61,12 @@ export const getWorkspaceMembers = actionClient
         pagination: false,
       } as const;
     } catch (error) {
+      const errorMessage = error instanceof Error ? error.message : "Unknown error";
       after(async () => {
         await logActivity({
-          action: "Failed to get workspace members (exception)",
+          action: `Failed to get workspace members (Organization ID: ${
+            parsedInput.organizationId || ctx.organization?.organizationId
+          }): ${errorMessage}`,
           status: "FAILED",
           entityType: "Member",
           metadata: parsedInput,

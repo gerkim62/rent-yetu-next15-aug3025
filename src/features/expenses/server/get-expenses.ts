@@ -50,47 +50,14 @@ type OrgMember = {
 export const getExpenses = actionClient
   .inputSchema(getExpensesSchema)
   .use(
-    authorize({
-      expense: ["read"],
-    })
+    authorize(
+      {
+        expense: ["read"],
+      },
+      { showForbiddenPage: true }
+    )
   )
   .action(async ({ ctx, parsedInput }) => {
-    if (!ctx.permitted) {
-      after(() => {
-        logActivity({
-          action: "Tried to access expenses without permission",
-          status: "UNAUTHORIZED",
-          entityType: "Expense",
-          metadata: ctx,
-          organizationId: ctx.organization?.organizationId || null,
-          userId: ctx.organization?.userId || null,
-        });
-      });
-      return {
-        success: false,
-        message: "You do not have permission to view expenses.",
-        logged: true,
-      };
-    }
-
-    if (!ctx.organization?.organizationId) {
-      after(() => {
-        logActivity({
-          action: "Tried to access expenses without active organization",
-          status: "UNAUTHORIZED",
-          entityType: "Expense",
-          metadata: ctx,
-          organizationId: ctx.organization?.organizationId || null,
-          userId: ctx.organization?.userId || null,
-        });
-      });
-      return {
-        success: false,
-        message: "No organization found. Unable to fetch expenses.",
-        logged: true,
-      };
-    }
-
     try {
       const { expenses, count, orgMembers } =
         await fetchExpensesAndMembersWithCaching({

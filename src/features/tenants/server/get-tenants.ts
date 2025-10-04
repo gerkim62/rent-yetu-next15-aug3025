@@ -22,29 +22,14 @@ const Schema = z.object({
 export const getTenants = actionClient
   .inputSchema(Schema)
   .use(
-    authorize({
-      tenant: ["read"],
-    })
+    authorize(
+      {
+        tenant: ["read"],
+      },
+      { showForbiddenPage: true }
+    )
   )
   .action(async ({ parsedInput: { page, limit, q, withArrears }, ctx }) => {
-    if (!ctx.permitted || !ctx.organization?.organizationId) {
-      after(async () => {
-        await logActivity({
-          action: "Tried to access tenants without permission",
-          status: "UNAUTHORIZED",
-          entityType: "Tenant",
-          metadata: ctx,
-          organizationId: ctx.organization?.organizationId || null,
-          userId: ctx.organization?.userId || null,
-        });
-      });
-      return {
-        success: false as const,
-        message: "You do not have permission to view tenants.",
-        logged: true as const,
-      };
-    }
-
     try {
       const {
         tenants,

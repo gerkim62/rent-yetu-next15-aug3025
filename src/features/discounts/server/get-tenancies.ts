@@ -8,29 +8,14 @@ import { enrollToCaching } from "@/services/caching/utils";
 
 export const getTenanciesForDiscount = actionClient
   .use(
-    authorize({
-      property: ["read"],
-    })
+    authorize(
+      {
+        property: ["read"],
+      },
+      { showForbiddenPage: true }
+    )
   )
   .action(async ({ ctx }) => {
-    if (!ctx.permitted || !ctx.organization?.organizationId) {
-      after(async () => {
-        await logActivity({
-          action: "Tried to access tenancies without permission",
-          status: "UNAUTHORIZED",
-          entityType: "Tenancy",
-          metadata: ctx,
-          organizationId: ctx.organization?.organizationId || null,
-          userId: ctx.organization?.userId || null,
-        });
-      });
-      return {
-        success: false,
-        message: "You do not have permission to view tenancies.",
-        logged: true,
-      } as const;
-    }
-
     try {
       const tenancies = await fetchTenanciesWithCaching({
         organizationId: ctx.organization.organizationId,

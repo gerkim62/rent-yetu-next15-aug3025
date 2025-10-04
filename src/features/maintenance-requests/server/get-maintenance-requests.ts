@@ -38,48 +38,14 @@ type MaintenanceRequestWithRelations = Prisma.MaintenanceRequestGetPayload<{
 export const getMaintenanceRequests = actionClient
   .inputSchema(getMaintenanceRequestsSchema)
   .use(
-    authorize({
-      maintenance: ["read"],
-    })
+    authorize(
+      {
+        maintenance: ["read"],
+      },
+      { showForbiddenPage: true }
+    )
   )
   .action(async ({ ctx, parsedInput }) => {
-    if (!ctx.permitted) {
-      after(() => {
-        logActivity({
-          action: "Tried to access maintenance requests without permission",
-          status: "UNAUTHORIZED",
-          entityType: "MaintenanceRequest",
-          metadata: ctx,
-          organizationId: ctx.organization?.organizationId || null,
-          userId: ctx.organization?.userId || null,
-        });
-      });
-      return {
-        success: false,
-        message: "You do not have permission to view maintenance requests.",
-        logged: true,
-      };
-    }
-
-    if (!ctx.organization?.organizationId) {
-      after(() => {
-        logActivity({
-          action:
-            "Tried to access maintenance requests without active organization",
-          status: "UNAUTHORIZED",
-          entityType: "MaintenanceRequest",
-          metadata: ctx,
-          organizationId: ctx.organization?.organizationId || null,
-          userId: ctx.organization?.userId || null,
-        });
-      });
-      return {
-        success: false,
-        message: "No organization found. Unable to fetch maintenance requests.",
-        logged: true,
-      };
-    }
-
     try {
       const { maintenanceRequests, count } =
         await fetchMaintenanceRequestsWithCaching({

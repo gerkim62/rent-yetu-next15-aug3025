@@ -20,29 +20,14 @@ export const getPayments = actionClient
     })
   )
   .use(
-    authorize({
-      property: ["read"],
-    })
+    authorize(
+      {
+        property: ["read"],
+      },
+      { showForbiddenPage: true }
+    )
   )
   .action(async ({ parsedInput: { page, limit, search, method }, ctx }) => {
-    if (!ctx.permitted || !ctx.organization?.organizationId) {
-      after(async () => {
-        await logActivity({
-          action: "Tried to access payments without permission",
-          status: "UNAUTHORIZED",
-          entityType: "Payment",
-          metadata: ctx,
-          organizationId: ctx.organization?.organizationId || null,
-          userId: ctx.organization?.userId || null,
-        });
-      });
-      return {
-        success: false,
-        message: "You do not have permission to view payments.",
-        logged: true,
-      } as const;
-    }
-
     // Determine date range for current month for aggregate stats
     const now = new Date();
     const monthStart = startOfMonth(now);

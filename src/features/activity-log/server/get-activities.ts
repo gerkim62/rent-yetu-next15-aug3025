@@ -12,48 +12,15 @@ import { enrollToCaching } from "@/services/caching/utils";
 
 export const getActivities = actionClient
   .use(
-    authorize({
-      activity: ["read"],
-    })
+    authorize(
+      {
+        activity: ["read"],
+      },
+      { showForbiddenPage: true }
+    )
   )
   .inputSchema(getActivitiesSchema)
   .action(async ({ parsedInput, clientInput, ctx }) => {
-    if (!ctx.permitted) {
-      after(() => {
-        logActivity({
-          action: "Tried to access activity logs without permission",
-          status: "UNAUTHORIZED",
-          entityType: "Activity",
-          metadata: clientInput,
-          organizationId: ctx.organization?.organizationId || null,
-          userId: ctx.organization?.userId || null,
-        });
-      });
-      return {
-        success: false,
-        message: "You are not authorized to view activity logs",
-        logged: true,
-      };
-    }
-
-    if (!ctx.organization) {
-      after(() => {
-        logActivity({
-          action: "Tried to access activity logs without activeOrganization",
-          status: "UNAUTHORIZED",
-          entityType: "Activity",
-          metadata: clientInput,
-          organizationId: ctx.organization?.organizationId || null,
-          userId: ctx.organization?.userId || null,
-        });
-      });
-      return {
-        success: false,
-        message: "Organization not found",
-        logged: true,
-      };
-    }
-
     const { page, limit, status, entityType, userId } = parsedInput;
     const skip = (page - 1) * limit;
 

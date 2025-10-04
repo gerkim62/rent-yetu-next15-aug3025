@@ -14,30 +14,15 @@ import { getActiveRentWhereClause } from "@/shared/utils/db";
 export const getUnits = actionClient
   .inputSchema(unitsFilterSchema.extend(PaginationInputSchema.in.shape))
   .use(
-    authorize({
-      property: ["read"],
-    })
+    authorize(
+      {
+        property: ["read"],
+      },
+      { showForbiddenPage: true }
+    )
   )
   .action(
     async ({ parsedInput: { property, search, status, limit, page }, ctx }) => {
-      if (!ctx.permitted || !ctx.organization?.organizationId) {
-        after(async () => {
-          await logActivity({
-            action: "Tried to access units without permission",
-            status: "UNAUTHORIZED",
-            entityType: "Unit",
-            metadata: ctx,
-            organizationId: ctx.organization?.organizationId || null,
-            userId: ctx.organization?.userId || null,
-          });
-        });
-        return {
-          success: false,
-          message: "You do not have permission to view units.",
-          logged: true,
-        };
-      }
-
       // Build filters
       const trimmedSearch = (search || "").trim();
       const andFilters: Prisma.UnitWhereInput[] = [];

@@ -12,27 +12,14 @@ const getMaintenanceRequestByIdSchema = z.object({
 export const getMaintenanceRequestById = actionClient
   .inputSchema(getMaintenanceRequestByIdSchema)
   .use(
-    authorize({
-      maintenance: ["read"],
-    })
+    authorize(
+      {
+        maintenance: ["read"],
+      },
+      { showForbiddenPage: true }
+    )
   )
   .action(async ({ ctx, parsedInput }) => {
-    if (!ctx.permitted) {
-      return {
-        success: false,
-        message: "You do not have permission to view this maintenance request.",
-        logged: false,
-      };
-    }
-
-    if (!ctx.organization?.organizationId) {
-      return {
-        success: false,
-        message: "No organization found.",
-        logged: false,
-      };
-    }
-
     try {
       const maintenanceRequest = await fetchMaintenanceRequestByIdWithCaching({
         id: parsedInput.id,

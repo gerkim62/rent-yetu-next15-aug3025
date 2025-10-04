@@ -10,29 +10,14 @@ import { TransactionType } from "@prisma/client";
 
 export const getDiscountStats = actionClient
   .use(
-    authorize({
-      property: ["read"],
-    })
+    authorize(
+      {
+        property: ["read"],
+      },
+      { showForbiddenPage: true }
+    )
   )
   .action(async ({ ctx }) => {
-    if (!ctx.permitted || !ctx.organization?.organizationId) {
-      after(async () => {
-        await logActivity({
-          action: "Tried to access discount stats without permission",
-          status: "UNAUTHORIZED",
-          entityType: "Transaction",
-          metadata: ctx,
-          organizationId: ctx.organization?.organizationId || null,
-          userId: ctx.organization?.userId || null,
-        });
-      });
-      return {
-        success: false,
-        message: "You do not have permission to view discount statistics.",
-        logged: true,
-      } as const;
-    }
-
     try {
       const stats = await fetchDiscountStatsWithCaching({
         organizationId: ctx.organization.organizationId,

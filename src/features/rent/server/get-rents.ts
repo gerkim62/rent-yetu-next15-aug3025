@@ -29,29 +29,14 @@ const Schema = z
 export const getRents = actionClient
   .inputSchema(Schema)
   .use(
-    authorize({
-      property: ["read"],
-    })
+    authorize(
+      {
+        property: ["read"],
+      },
+      { showForbiddenPage: true }
+    )
   )
   .action(async ({ parsedInput: { page, limit, offset, property }, ctx }) => {
-    if (!ctx.permitted || !ctx.organization?.organizationId) {
-      after(async () => {
-        await logActivity({
-          action: "Tried to access rents without permission",
-          status: "UNAUTHORIZED",
-          entityType: "Rent",
-          metadata: ctx,
-          organizationId: ctx.organization?.organizationId || null,
-          userId: ctx.organization?.userId || null,
-        });
-      });
-      return {
-        success: false as const,
-        message: "You do not have permission to view rents.",
-        logged: true as const,
-      };
-    }
-
     try {
       const unitWhere: Prisma.UnitWhereInput =
         property !== "all"

@@ -15,47 +15,14 @@ export type ExpenseStats = {
 
 export const getExpenseStats = actionClient
   .use(
-    authorize({
-      expense: ["read"],
-    })
+    authorize(
+      {
+        expense: ["read"],
+      },
+      { showForbiddenPage: true }
+    )
   )
   .action(async ({ ctx }) => {
-    if (!ctx.permitted) {
-      after(() => {
-        logActivity({
-          action: "Tried to access expense stats without permission",
-          status: "UNAUTHORIZED",
-          entityType: "Expense",
-          metadata: ctx,
-          organizationId: ctx.organization?.organizationId || null,
-          userId: ctx.organization?.userId || null,
-        });
-      });
-      return {
-        success: false,
-        message: "You do not have permission to view expense stats.",
-        logged: true,
-      };
-    }
-
-    if (!ctx.organization?.organizationId) {
-      after(() => {
-        logActivity({
-          action: "Tried to access expense stats without active organization",
-          status: "UNAUTHORIZED",
-          entityType: "Expense",
-          metadata: ctx,
-          organizationId: ctx.organization?.organizationId || null,
-          userId: ctx.organization?.userId || null,
-        });
-      });
-      return {
-        success: false,
-        message: "No organization found. Unable to fetch expense stats.",
-        logged: true,
-      };
-    }
-
     try {
       const stats = await fetchExpenseStatsWithCaching({
         organizationId: ctx.organization.organizationId,

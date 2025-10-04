@@ -14,33 +14,15 @@ const getWorkspaceInvitationsSchema = z.object({
 
 export const getWorkspaceInvitations = actionClient
   .use(
-    authorize({
-      workspace: ["read"],
-    })
+    authorize(
+      {
+        workspace: ["read"],
+      },
+      { showForbiddenPage: true }
+    )
   )
   .inputSchema(getWorkspaceInvitationsSchema)
   .action(async ({ parsedInput, ctx }) => {
-    if (!ctx.permitted || !ctx.organization?.organizationId) {
-      after(async () => {
-        await logActivity({
-          action: "Tried to get workspace invitations without permission",
-          status: "UNAUTHORIZED",
-          entityType: "Invitation",
-          metadata: parsedInput,
-          organizationId: ctx.organization?.organizationId || null,
-          userId: ctx.organization?.userId || null,
-        });
-      });
-
-      return {
-        success: false,
-        message: "You do not have permission to view workspace invitations",
-        logged: true,
-        payload: [],
-        pagination: false,
-      } as const;
-    }
-
     try {
       const headersList = await headers();
       const result = await auth.api.listInvitations({

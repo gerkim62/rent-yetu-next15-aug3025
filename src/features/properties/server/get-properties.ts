@@ -9,47 +9,14 @@ import "server-only";
 
 export const getProperties = actionClient
   .use(
-    authorize({
-      property: ["read"],
-    })
+    authorize(
+      {
+        property: ["read"],
+      },
+      { showForbiddenPage: true }
+    )
   )
   .action(async ({ ctx }) => {
-    if (!ctx.permitted) {
-      after(() => {
-        logActivity({
-          action: "Tried to access properties without permission",
-          status: "UNAUTHORIZED",
-          entityType: "Property",
-          metadata: ctx,
-          organizationId: ctx.organization?.organizationId || null,
-          userId: ctx.organization?.userId || null,
-        });
-      });
-      return {
-        success: false,
-        message: "You do not have permission to view properties.",
-        logged: true,
-      };
-    }
-
-    if (!ctx.organization?.organizationId) {
-      after(() => {
-        logActivity({
-          action: "Tried to access properties without active organization",
-          status: "UNAUTHORIZED",
-          entityType: "Property",
-          metadata: ctx,
-          organizationId: ctx.organization?.organizationId || null,
-          userId: ctx.organization?.userId || null,
-        });
-      });
-      return {
-        success: false,
-        message: "No organization found. Unable to fetch properties.",
-        logged: true,
-      };
-    }
-
     try {
       const now = new Date();
       const properties = await fetchPropertiesWithCaching({

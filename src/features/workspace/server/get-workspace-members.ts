@@ -14,33 +14,15 @@ const getWorkspaceMembersSchema = z.object({
 
 export const getWorkspaceMembers = actionClient
   .use(
-    authorize({
-      workspace: ["read"],
-    })
+    authorize(
+      {
+        workspace: ["read"],
+      },
+      { showForbiddenPage: true }
+    )
   )
   .inputSchema(getWorkspaceMembersSchema)
   .action(async ({ parsedInput, ctx }) => {
-    if (!ctx.permitted || !ctx.organization?.organizationId) {
-      after(async () => {
-        await logActivity({
-          action: "Tried to get workspace members without permission",
-          status: "UNAUTHORIZED",
-          entityType: "Member",
-          metadata: parsedInput,
-          organizationId: ctx.organization?.organizationId || null,
-          userId: ctx.organization?.userId || null,
-        });
-      });
-
-      return {
-        success: false,
-        message: "You do not have permission to view workspace members",
-        logged: true,
-        payload: [],
-        pagination: false,
-      } as const;
-    }
-
     try {
       const headersList = await headers();
       const result = await auth.api.listMembers({

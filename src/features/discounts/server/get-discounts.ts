@@ -11,30 +11,15 @@ import { getDiscountsSchema } from "../schemas/get-discounts";
 export const getDiscounts = actionClient
   .inputSchema(getDiscountsSchema)
   .use(
-    authorize({
-      property: ["read"],
-    })
+    authorize(
+      {
+        property: ["read"],
+      },
+      { showForbiddenPage: true }
+    )
   )
   .action(
     async ({ parsedInput: { page, limit, q: search, propertyId }, ctx }) => {
-      if (!ctx.permitted || !ctx.organization?.organizationId) {
-        after(async () => {
-          await logActivity({
-            action: "Tried to access discounts without permission",
-            status: "UNAUTHORIZED",
-            entityType: "Transaction",
-            metadata: ctx,
-            organizationId: ctx.organization?.organizationId || null,
-            userId: ctx.organization?.userId || null,
-          });
-        });
-        return {
-          success: false,
-          message: "You do not have permission to view discounts.",
-          logged: true,
-        } as const;
-      }
-
       try {
         const { discounts, totalDiscounts } = await fetchDiscountsWithCaching({
           organizationId: ctx.organization.organizationId,

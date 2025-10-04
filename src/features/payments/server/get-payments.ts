@@ -212,7 +212,7 @@ async function fetchPaymentsWithCaching({
                 rentHistory: {
                   take: 1,
                   orderBy: { createdAt: "desc" },
-                  where: {...getActiveRentWhereClause() },
+                  where: { ...getActiveRentWhereClause() },
                 },
                 property: {
                   select: { id: true, name: true, location: true },

@@ -18,16 +18,15 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { ActivityLogFilters } from "@/features/activity-log/components/activity-log-filters";
 import { ExportActivities } from "@/features/activity-log/components/export-activities";
+import { loadActivityLogFiltersSearchParams } from "@/features/activity-log/search-params/filters";
 import { getActivities } from "@/features/activity-log/server/get-activities";
 import { getOrganizationMembers } from "@/features/activity-log/server/get-organization-members";
-import { loadActivityLogFiltersSearchParams } from "@/features/activity-log/search-params/filters";
+import { getReadableActionResult } from "@/lib/safe-action";
+import { FilterBar } from "@/shared/components/filter-bar";
 import Pagination from "@/shared/components/pagination";
 import SearchInput from "@/shared/components/search-input";
-import { FilterBar } from "@/shared/components/filter-bar";
 import { loadPaginationSearchParams } from "@/shared/search-params/pagination";
-import { getReadableActionResult } from "@/lib/safe-action";
 import { formatDistanceToNow } from "date-fns";
 import { Database, History, User } from "lucide-react";
 import Link from "next/link";
@@ -74,7 +73,7 @@ export default async function ActivityLogPage({
     result.data?.payload?.entities.map((e) => e.entityType) || []
   ).filter(Boolean);
   return (
-    <div className="max-w-full mx-auto space-y-4 sm:space-y-6">
+    <div className="w-full mx-auto space-y-4 sm:space-y-6">
       {/* Page Header */}
       <div className="flex flex-col items-center justify-between">
         <div className="flex items-center justify-between gap-4 w-full">
@@ -305,16 +304,16 @@ export default async function ActivityLogPage({
               </TableBody>
             </Table>
           </div>
-
-          {pagination && (
-            <div className="mt-6 border-t pt-4 px-4">
-              <Pagination
-                {...pagination}
-                existingSearchParams={await searchParams}
-              />
-            </div>
-          )}
         </div>
+
+        {pagination && (
+          <div className="flex justify-center">
+            <Pagination
+              {...pagination}
+              existingSearchParams={await searchParams}
+            />
+          </div>
+        )}
       </div>
     </div>
   );

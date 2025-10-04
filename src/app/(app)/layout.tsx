@@ -27,7 +27,8 @@ export default function Layout({ children }: LayoutProps) {
         </div>
       </SidebarInset>
       <ClientOnly>
-        <WorkspaceNotification />
+
+      <WorkspaceNotification />
       </ClientOnly>
     </SidebarProvider>
   );

@@ -1,19 +1,25 @@
 "use client";
 
 import { ComponentProps, useState } from "react";
-import { Download, Loader2 } from "lucide-react";
+import { Download } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
+import { LoadingSwap } from "@/components/ui/loading-swap";
 
 type ExportableData = Record<string, unknown>;
 
+type GetDataResult =
+  | { success: true; data: ExportableData[] }
+  | { success: false; message: string };
+
 type Props = {
   filename: string;
-  onExported?: () => void;
-  onError?: (error: Error) => void;
 } & (
   | { data: ExportableData[]; getData?: never }
-  | { data?: never; getData: () => Promise<ExportableData[]> }
+  | {
+      data?: never;
+      getData: () => Promise<GetDataResult>;
+    }
 ) &
   Omit<ComponentProps<typeof Button>, "onClick" | "children">;
 
@@ -21,8 +27,6 @@ export default function ExportCSV({
   data,
   getData,
   filename,
-  onExported,
-  onError,
   ...buttonProps
 }: Props) {
   const [isLoading, setIsLoading] = useState(false);
@@ -87,14 +91,29 @@ export default function ExportCSV({
     setIsLoading(true);
 
     try {
-      let exportData: ExportableData[];
+      let exportData: ExportableData[] | undefined;
 
       if (data) {
         exportData = data;
       } else if (getData) {
-        exportData = await getData();
-      } else {
-        throw new Error("No data or getData function provided");
+        const result = await getData();
+
+        if (!result.success) {
+          toast.error("Export failed", {
+            description: result.message,
+          });
+          return;
+        }
+
+        exportData = result.data;
+      }
+
+      if (!exportData) {
+        const errorMessage = "No data or getData function provided";
+        toast.error("Export failed", {
+          description: errorMessage,
+        });
+        return;
       }
 
       if (exportData.length === 0) {
@@ -110,16 +129,12 @@ export default function ExportCSV({
       toast.success("Export successful", {
         description: `${exportData.length} rows exported to ${filename}`,
       });
-
-      onExported?.();
     } catch (error) {
-      const err = error instanceof Error ? error : new Error("Export failed");
+        console.error(error)
 
       toast.error("Export failed", {
-        description: err.message,
+        description:"An error occured during export.",
       });
-
-      onError?.(err);
     } finally {
       setIsLoading(false);
     }
@@ -131,17 +146,10 @@ export default function ExportCSV({
       onClick={handleExport}
       disabled={isLoading || buttonProps.disabled}
     >
-      {isLoading ? (
-        <>
-          <Loader2 className="h-4 w-4 animate-spin" />
-          Exporting...
-        </>
-      ) : (
-        <>
-          <Download className="h-4 w-4" />
-          Export CSV
-        </>
-      )}
+      <LoadingSwap isLoading={isLoading}>
+        <Download className="h-4 w-4" />
+      </LoadingSwap>
+      {isLoading ? "Exporting..." : "Export CSV"}
     </Button>
   );
 }

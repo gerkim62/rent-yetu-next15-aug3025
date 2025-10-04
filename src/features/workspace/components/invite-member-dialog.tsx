@@ -21,9 +21,8 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Badge } from "@/components/ui/badge";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Loader2, UserPlus, ChevronRight } from "lucide-react";
+import { Loader2, UserPlus } from "lucide-react";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -114,57 +113,60 @@ export function InviteMemberDialog({ onSuccess }: InviteMemberDialogProps) {
                   ? field.value
                   : [field.value];
 
+                // Calculate all roles that are auto-enabled by currently selected roles
+                const autoEnabledRoles = new Set<string>();
+                currentValue.forEach((selectedRole) => {
+                  const autoEnabled = getAutoEnabledRoles(selectedRole);
+                  autoEnabled.forEach((roleId) => autoEnabledRoles.add(roleId));
+                });
+
                 return (
                   <FormItem>
                     <FormLabel>Roles</FormLabel>
-                    <div className="space-y-2">
+                    <div className="space-y-2 max-h-[400px] overflow-y-auto pr-2">
                       {roleMetadata.map((role) => {
-                        const autoEnabled = getAutoEnabledRoles(role.id);
-                        const hasAutoEnabled = autoEnabled.length > 0;
-                        
+                        const isExplicitlySelected = currentValue.includes(role.id);
+                        const isAutoEnabled = !isExplicitlySelected && autoEnabledRoles.has(role.id);
+                        const isDisabled = isAutoEnabled;
+
                         return (
-                          <div key={role.id}>
-                            <FormItem className="flex flex-row items-start space-x-3 space-y-0">
-                              <FormControl>
-                                <Checkbox
-                                  checked={currentValue.includes(role.id)}
-                                  onCheckedChange={(checked) => {
-                                    const newValue = checked
-                                      ? [...currentValue, role.id]
-                                      : currentValue.filter((r) => r !== role.id);
-                                    field.onChange(newValue);
-                                  }}
-                                />
-                              </FormControl>
-                              <div className="flex-1">
-                                <FormLabel className="font-normal cursor-pointer">
-                                  {role.label}
-                                </FormLabel>
-                                {hasAutoEnabled && (
-                                  <div className="flex items-center gap-1 mt-1 text-xs text-muted-foreground">
-                                    <ChevronRight className="h-3 w-3" />
-                                    <span>Also enables:</span>
-                                    <div className="flex flex-wrap gap-1">
-                                      {autoEnabled.map((autoRoleId) => {
-                                        const autoRole = roleMetadata.find((r) => r.id === autoRoleId);
-                                        return autoRole ? (
-                                          <Badge key={autoRoleId} variant="secondary" className="text-xs px-1.5 py-0">
-                                            {autoRole.label}
-                                          </Badge>
-                                        ) : null;
-                                      })}
-                                    </div>
-                                  </div>
+                          <FormItem
+                            key={role.id}
+                            className="flex flex-row items-start space-x-3 space-y-0"
+                          >
+                            <FormControl>
+                              <Checkbox
+                                checked={isExplicitlySelected || isAutoEnabled}
+                                disabled={isDisabled}
+                                onCheckedChange={(checked) => {
+                                  if (isDisabled) return;
+                                  const newValue = checked
+                                    ? [...currentValue, role.id]
+                                    : currentValue.filter((r) => r !== role.id);
+                                  field.onChange(newValue);
+                                }}
+                              />
+                            </FormControl>
+                            <div className="flex-1">
+                              <FormLabel 
+                                className={`font-normal cursor-pointer ${
+                                  isAutoEnabled ? "text-muted-foreground italic" : ""
+                                }`}
+                              >
+                                {role.label}
+                                {isAutoEnabled && (
+                                  <span className="ml-1.5 text-xs">
+                                    (auto-enabled)
+                                  </span>
                                 )}
-                              </div>
-                            </FormItem>
-                          </div>
+                              </FormLabel>
+                            </div>
+                          </FormItem>
                         );
                       })}
                     </div>
                     <FormDescription>
-                      Select one or more roles. Multiple roles determine what
-                      actions this member can perform.
+                      Select one or more roles. Some roles automatically enable others.
                     </FormDescription>
                     <FormMessage />
                   </FormItem>

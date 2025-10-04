@@ -45,7 +45,6 @@ const viewer = ac.newRole({
  * 1. Create the role using ac.newRole() above (e.g., const editor = ac.newRole({...}))
  * 2. Add the role to the `roles` object below
  * 3. Add the role to the `roleMetadata` array with id, label, and description
- *    ✨ ROLE_NAMES will be AUTOMATICALLY derived - no manual updates needed!
  * 4. (Optional) Update the `getRoleBadgeVariant()` function if you need custom styling
  * 
  * EXAMPLE - Adding an "editor" role:
@@ -64,7 +63,7 @@ const viewer = ac.newRole({
  *   editor, // <-- Add here
  * } as const;
  * 
- * // 3. Add to roleMetadata (that's it! ROLE_NAMES auto-updates)
+ * // 3. Add to roleMetadata (that's it!)
  * export const roleMetadata = [
  *   { id: "owner", label: "Owner", description: "Full access" },
  *   { id: "viewer", label: "Viewer", description: "Read-only access" },

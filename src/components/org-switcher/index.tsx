@@ -15,6 +15,7 @@ import { EmptyHeader } from "./empty-header";
 import { ErrorBody } from "./error-body";
 import { ListBody } from "./list-body";
 import { EmptyBody } from "./empty-body";
+import { useRouter } from "next/navigation";
 
 export function OrgSwitcherModal() {
   const {
@@ -33,6 +34,8 @@ export function OrgSwitcherModal() {
 
   const [savingStoreId, setSavingStoreId] = useState<string | null>(null);
   const isClient = useIsClient();
+
+  const router = useRouter();
 
   const hasError = Boolean(activeError || listError);
   const isLoading = isActiveLoading || isListLoading || !!savingStoreId;
@@ -128,6 +131,7 @@ export function OrgSwitcherModal() {
           organizations.length === 0 && (
             <EmptyBody
               onWorkspaceCreated={() => {
+                router.refresh();
                 refetchList();
                 refetchActive();
               }}

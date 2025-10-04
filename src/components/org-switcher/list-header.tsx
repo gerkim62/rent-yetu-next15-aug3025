@@ -6,9 +6,9 @@ import {
 export function ListHeader() {
   return (
     <>
-      <AlertDialogTitle>Choose Store</AlertDialogTitle>
+      <AlertDialogTitle>Choose Workspace</AlertDialogTitle>
       <AlertDialogDescription>
-        Select the store you are working with.
+        Select the Workspace you are working with.
       </AlertDialogDescription>
     </>
   );

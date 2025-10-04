@@ -26,7 +26,7 @@ export default function RootLayout({
         >
           <NuqsAdapter>
             <NextTopLoader />
-            <Toaster theme="system" richColors />
+            <Toaster richColors />
             {children}
           </NuqsAdapter>
         </ThemeProvider>

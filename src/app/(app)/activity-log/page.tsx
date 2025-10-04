@@ -24,6 +24,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { ActivityLogFilters } from "@/features/activity-log/components/activity-log-filters";
+import { ExportActivities } from "@/features/activity-log/components/export-activities";
 import { getActivities } from "@/features/activity-log/server/get-activities";
 import { loadActivityLogFiltersSearchParams } from "@/features/activity-log/search-params/filters";
 import Pagination from "@/shared/components/pagination";
@@ -89,6 +90,7 @@ export default async function ActivityLogPage({
         <CardHeader className="pb-3 sm:pb-4">
           <div className="flex flex-col gap-3 w-full lg:flex-row lg:items-end lg:justify-between">
             <ActivityLogFilters uniqueEntityTypes={uniqueEntityTypes} />
+            <ExportActivities />
           </div>
         </CardHeader>
         <CardContent className="pt-0">

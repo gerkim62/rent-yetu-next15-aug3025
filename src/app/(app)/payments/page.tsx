@@ -16,6 +16,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { deletePayment } from "@/features/payments/actions/delete-payment";
+import { ExportPayments } from "@/features/payments/components/export-payments";
 import { UpsertPaymentModal } from "@/features/payments/components/upsert";
 import { loadPaymentMethodSearchParams } from "@/features/payments/search-params/payment-method";
 import { getPayments } from "@/features/payments/server/get-payments";
@@ -202,10 +203,15 @@ export default async function PaymentsPage({
       {/* Filters (presentational only; unchanged per request) */}
       <Card>
         <CardHeader>
-          <CardTitle>Payment Management</CardTitle>
-          <CardDescription>
-            Track rent payments and other receipts
-          </CardDescription>
+          <div className="flex items-center justify-between">
+            <div>
+              <CardTitle>Payment Management</CardTitle>
+              <CardDescription>
+                Track rent payments and other receipts
+              </CardDescription>
+            </div>
+            <ExportPayments />
+          </div>
         </CardHeader>
         <CardContent>
           <div className="flex flex-col gap-4 md:flex-row md:items-center md:gap-4">

@@ -17,6 +17,7 @@ import {
 } from "@/components/ui/table";
 import { ActionButton } from "@/components/ui/action-button";
 import ExpensesFilters from "@/features/expenses/components/filters";
+import { ExportExpenses } from "@/features/expenses/components/export-expenses";
 import { UpsertExpenseModal } from "@/features/expenses/components/upsert";
 import { loadExpensesFiltersSearchParams } from "@/features/expenses/search-params/filters";
 import { getExpenses } from "@/features/expenses/server/get-expenses";
@@ -153,10 +154,15 @@ export default async function ExpensesPage({
       {/* Expenses Table */}
       <Card>
         <CardHeader>
-          <CardTitle>Expense Records</CardTitle>
-          <CardDescription>
-            Track and manage all property-related expenses
-          </CardDescription>
+          <div className="flex items-center justify-between">
+            <div>
+              <CardTitle>Expense Records</CardTitle>
+              <CardDescription>
+                Track and manage all property-related expenses
+              </CardDescription>
+            </div>
+            <ExportExpenses />
+          </div>
         </CardHeader>
         <CardContent>
           <div className="overflow-x-auto">

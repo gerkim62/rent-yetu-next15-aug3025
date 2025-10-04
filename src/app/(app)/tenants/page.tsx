@@ -17,6 +17,7 @@ import {
 } from "@/components/ui/table";
 import { UpsertPaymentModal } from "@/features/payments/components/upsert";
 import TenantsFilters from "@/features/tenants/components/filters";
+import { ExportTenants } from "@/features/tenants/components/export-tenants";
 import { UpsertTenantModal } from "@/features/tenants/components/upsert";
 import { EndTenancyModal } from "@/features/tenants/components/end-tenancy-modal";
 import { getTenants } from "@/features/tenants/server/get-tenants";
@@ -128,6 +129,7 @@ export default async function TenantsPage({
               <CardTitle>Tenant Directory</CardTitle>
               <CardDescription>Search and filter your tenants</CardDescription>
             </div>
+            <ExportTenants />
           </div>
         </CardHeader>
         <CardContent>

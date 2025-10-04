@@ -20,6 +20,7 @@ import {
 import { EndTenancyModal } from "@/features/tenants/components/end-tenancy-modal";
 import { UpsertTenantModal } from "@/features/tenants/components/upsert";
 import { deleteUnit } from "@/features/units/actions/delete-unit";
+import { ExportUnits } from "@/features/units/components/export-units";
 import { UpsertUnitModal } from "@/features/units/components/upsert";
 import { loadUnitsSearchParams } from "@/features/units/search-params";
 import { getUnits } from "@/features/units/server/get-units";
@@ -216,8 +217,13 @@ export default async function UnitsPage({ searchParams }: PageProps<"/units">) {
       {/* Units Directory */}
       <Card>
         <CardHeader>
-          <CardTitle>Units Directory</CardTitle>
-          <CardDescription>Manage your rental units</CardDescription>
+          <div className="flex items-center justify-between">
+            <div>
+              <CardTitle>Units Directory</CardTitle>
+              <CardDescription>Manage your rental units</CardDescription>
+            </div>
+            <ExportUnits />
+          </div>
         </CardHeader>
         <CardContent>
           {/* Search & Filters (presentational only) */}

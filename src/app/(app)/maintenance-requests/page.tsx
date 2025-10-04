@@ -17,6 +17,7 @@ import {
 } from "@/components/ui/table";
 import { ActionButton } from "@/components/ui/action-button";
 import MaintenanceRequestsFilters from "@/features/maintenance-requests/components/filters";
+import { ExportMaintenanceRequests } from "@/features/maintenance-requests/components/export-maintenance-requests";
 import { StatusBadge } from "@/features/maintenance-requests/components/status-badge";
 import { UpsertMaintenanceRequestModal } from "@/features/maintenance-requests/components/upsert";
 import { loadMaintenanceRequestsFiltersSearchParams } from "@/features/maintenance-requests/search-params";
@@ -110,10 +111,15 @@ export default async function MaintenanceRequestsPage({
       {/* Maintenance Requests Table */}
       <Card>
         <CardHeader>
-          <CardTitle>Maintenance Requests</CardTitle>
-          <CardDescription>
-            View and manage all maintenance requests
-          </CardDescription>
+          <div className="flex items-center justify-between">
+            <div>
+              <CardTitle>Maintenance Requests</CardTitle>
+              <CardDescription>
+                View and manage all maintenance requests
+              </CardDescription>
+            </div>
+            <ExportMaintenanceRequests />
+          </div>
         </CardHeader>
         <CardContent>
           <div className="overflow-x-auto">

@@ -191,9 +191,11 @@ export default async function UnitsPage({ searchParams }: PageProps<"/units">) {
         <StatCard
           title="Occupied"
           value={occupiedUnits}
-          description={`${Math.round(
-            (occupiedUnits / totalUnits) * 100
-          )}% occupancy`}
+          description={`${
+            totalUnits > 0
+              ? Math.round((occupiedUnits / totalUnits) * 100)
+              : 0
+          }% occupancy`}
           icon={CheckCircle}
           iconClassName="h-4 w-4 text-green-600"
           valueClassName="text-2xl font-bold text-green-600"

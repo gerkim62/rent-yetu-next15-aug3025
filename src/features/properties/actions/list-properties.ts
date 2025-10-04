@@ -2,6 +2,7 @@ import actionClient from "@/lib/safe-action";
 import { authorize } from "@/lib/safe-action/middlewares";
 import { getPropertiesSchema } from "../schemas/get-properties";
 import { prisma } from "@/lib/prisma";
+import { enrollToCaching } from "@/services/caching/utils";
 
 export const listProperties = actionClient
   .use(
@@ -19,10 +20,8 @@ export const listProperties = actionClient
       };
     }
 
-    const properties = await prisma.property.findMany({
-      where: { organizationId: ctx.organization.organizationId },
-      select: { id: true, name: true, location: true },
-      orderBy: { name: "asc" },
+    const properties = await fetchPropertiesWithCaching({
+      organizationId: ctx.organization.organizationId,
     });
 
     return {
@@ -33,3 +32,23 @@ export const listProperties = actionClient
       logged: false,
     };
   });
+
+async function fetchPropertiesWithCaching({
+  organizationId,
+}: {
+  organizationId: string;
+}) {
+  "use cache";
+  enrollToCaching({
+    model: "Property",
+    orgId: organizationId,
+  });
+
+  const properties = await prisma.property.findMany({
+    where: { organizationId },
+    select: { id: true, name: true, location: true },
+    orderBy: { name: "asc" },
+  });
+
+  return properties;
+}

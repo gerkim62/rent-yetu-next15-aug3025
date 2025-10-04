@@ -6,6 +6,7 @@ import { logActivity } from "@/shared/server/logging";
 import { prisma } from "@/lib/prisma";
 import z from "zod";
 import { getActiveRentWhereClause } from "@/shared/utils/db";
+import { enrollToCaching } from "@/services/caching/utils";
 
 const Schema = z.object({
   propertyId: z.string(),
@@ -36,31 +37,9 @@ export const getUnitsForProperty = actionClient
     }
 
     try {
-      const where =
-        propertyId !== "all"
-          ? {
-              property: {
-                id: Number(propertyId),
-                organizationId: ctx.organization.organizationId,
-              },
-            }
-          : { property: { organizationId: ctx.organization.organizationId } };
-
-      const units = await prisma.unit.findMany({
-        where,
-        include: {
-          property: true,
-          rentHistory: {
-            where: {
-              ...getActiveRentWhereClause(),
-            },
-            select: {
-              amount: true,
-              validFrom: true,
-            },
-          },
-        },
-        orderBy: { name: "asc" },
+      const units = await fetchUnitsWithCaching({
+        propertyId,
+        organizationId: ctx.organization.organizationId,
       });
 
       return {
@@ -90,5 +69,52 @@ export const getUnitsForProperty = actionClient
       };
     }
   });
+
+async function fetchUnitsWithCaching({
+  propertyId,
+  organizationId,
+}: {
+  propertyId: string;
+  organizationId: string;
+}) {
+  "use cache";
+  enrollToCaching({
+    model: "Unit",
+    orgId: organizationId,
+  });
+  enrollToCaching({
+    model: "Property",
+    orgId: organizationId,
+  });
+
+  const where =
+    propertyId !== "all"
+      ? {
+          property: {
+            id: Number(propertyId),
+            organizationId: organizationId,
+          },
+        }
+      : { property: { organizationId: organizationId } };
+
+  const units = await prisma.unit.findMany({
+    where,
+    include: {
+      property: true,
+      rentHistory: {
+        where: {
+          ...getActiveRentWhereClause(),
+        },
+        select: {
+          amount: true,
+          validFrom: true,
+        },
+      },
+    },
+    orderBy: { name: "asc" },
+  });
+
+  return units;
+}
 
 export default getUnitsForProperty;

@@ -11,7 +11,7 @@ export const auth = betterAuth({
     provider: "postgresql",
   }),
   trustedOrigins: [
-    "http://10.141.79.18:3000",
+    "http://192.168.137.1:3000",
     "http://localhost:3000",
     "https://rentyetu.vercel.app",
   ],

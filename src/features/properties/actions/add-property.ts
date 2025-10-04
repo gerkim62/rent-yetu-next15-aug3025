@@ -112,11 +112,17 @@ export const addProperty = actionClient
       });
     });
 
-    purgeCache({
-      model:"Property",
-      id:property.id,
-      orgId:ctx.organization.organizationId
-    })
+    purgeCache([
+      {
+        model: "Property",
+        id: property.id,
+        orgId: ctx.organization.organizationId,
+      },
+      {
+        model: "Unit",
+        orgId: ctx.organization.organizationId,
+      },
+    ]);
 
     return {
       success: true,

@@ -71,6 +71,7 @@ function purgeCache(input: CachingFnArgs | CachingFnArgs[]) {
     });
 
     tags.forEach((tag) => {
+      if (purgedTags.has(tag)) return; //skip if already purged
       revalidateTag(tag);
       purgedTags.add(tag);
     });
@@ -95,9 +96,11 @@ function enrollToCaching(inputs: CachingFnArgs[] | CachingFnArgs) {
     orgId,
   }));
 
-  console.log(`CACHING: Tags enroll requested.`, tags);
-  unstable_cacheTag(...tags);
-  console.log(`CACHING: Tags enroll done.`, tags.length, "tags enrolled");
+  const uniqueTags = Array.from(new Set(tags));
+
+  console.log(`CACHING: Tags enroll requested.`, uniqueTags);
+  unstable_cacheTag(...uniqueTags);
+  console.log(`CACHING: Tags enroll done.`, uniqueTags.length, "tags enrolled");
 }
 
 function purgeGlobalCache() {

@@ -41,10 +41,17 @@ export const deleteUnit = actionClient
     }
 
     const { id } = parsedInput;
-    let deleted: Unit;
+    let deleted: Unit & { property: { name: string } };
     try {
       deleted = await prisma.unit.delete({
         where: { id },
+        include: {
+          property: {
+            select: {
+              name: true,
+            },
+          },
+        },
       });
     } catch (error) {
       // Not found
@@ -108,7 +115,7 @@ export const deleteUnit = actionClient
       throw error;
     }
 
-    const actionDescription = `Deleted unit '${deleted.name}' (#${deleted.id})`;
+    const actionDescription = `Delete Unit '${deleted.name}' (#${deleted.id}) from Property '${deleted.property.name}' (#${deleted.propertyId})`;
     after(async () => {
       await logActivity({
         action: actionDescription,

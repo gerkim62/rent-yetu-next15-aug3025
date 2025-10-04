@@ -25,7 +25,6 @@ const AppHeader = () => {
       </div>
 
       <div className="flex items-center gap-3 pr-2 sm:pr-4">
-        {/* Placeholder for future actions (notifications, theme toggle, etc.) */}
         <UserButton />
       </div>
     </header>

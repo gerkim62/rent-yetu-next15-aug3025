@@ -14,11 +14,13 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 import { authClient } from "@/lib/auth-client";
 import { REDIRECT_URL_PARAM_NAME } from "@/shared/constants/utils";
-import { Building2, LogOut, RefreshCw, User } from "lucide-react";
+import { Building2, LogOut, RefreshCw, User, Moon, Sun, Monitor } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useMemo, useState, Suspense } from "react";
 import { toast } from "sonner";
 import { usePathname, useSearchParams } from "next/navigation";
+import { useTheme } from "next-themes";
+import { cn } from "@/lib/utils";
 
 interface UserButtonProps {
   className?: string;
@@ -32,6 +34,7 @@ function UserButtonContent({ className }: UserButtonProps) {
     error: orgError,
     refetch: refetchOrgs,
   } = authClient.useListOrganizations();
+  const { theme, setTheme } = useTheme();
 
   const loading = isPending || isOrgsPending;
   const user = session?.user;
@@ -170,6 +173,30 @@ function UserButtonContent({ className }: UserButtonProps) {
               </Link>
             </DropdownMenuItem>
           )}
+        </DropdownMenuGroup>
+        <DropdownMenuSeparator />
+        <DropdownMenuGroup>
+          <DropdownMenuLabel className="text-xs text-muted-foreground">
+            Theme
+          </DropdownMenuLabel>
+          <DropdownMenuItem
+            onClick={() => setTheme("light")}
+            className={cn(theme === "light" && "bg-accent")}
+          >
+            <Sun className="size-4" /> Light
+          </DropdownMenuItem>
+          <DropdownMenuItem
+            onClick={() => setTheme("dark")}
+            className={cn(theme === "dark" && "bg-accent")}
+          >
+            <Moon className="size-4" /> Dark
+          </DropdownMenuItem>
+          <DropdownMenuItem
+            onClick={() => setTheme("system")}
+            className={cn(theme === "system" && "bg-accent")}
+          >
+            <Monitor className="size-4" /> System
+          </DropdownMenuItem>
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
         <DropdownMenuItem

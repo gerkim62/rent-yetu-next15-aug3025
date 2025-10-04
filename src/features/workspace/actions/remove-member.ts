@@ -61,8 +61,11 @@ export const removeMember = actionClient
       // Prevent super-admin from removing themselves
       if (member) {
         const isSelfRemoval = member.userId === ctx.organization.userId;
-        const isSuperAdmin = member.role.split(",").map(r => r.trim()).includes("super-admin");
-        
+        const isSuperAdmin = member.role
+          .split(",")
+          .map((r) => r.trim())
+          .includes("super-admin");
+
         if (isSelfRemoval && isSuperAdmin) {
           after(async () => {
             await logActivity({

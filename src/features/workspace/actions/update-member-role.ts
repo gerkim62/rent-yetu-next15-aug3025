@@ -38,7 +38,7 @@ export const updateMemberRole = actionClient
 
     // Fetch the member to get their userId and user details, ensuring they belong to the organization
     const member = await prisma.member.findFirst({
-      where: {
+      where: { 
         id: parsedInput.memberId,
         organizationId: ctx.organization.organizationId,
       },
@@ -66,9 +66,7 @@ export const updateMemberRole = actionClient
     if (member.userId === ctx.organization.userId) {
       after(async () => {
         await logActivity({
-          action: `Attempted to update own role: ${member.user.name} (${
-            member.user.email
-          }) tried to change from ${member.role} to ${
+          action: `Attempted to update own role: ${member.user.name} (${member.user.email}) tried to change from ${member.role} to ${
             Array.isArray(parsedInput.role)
               ? parsedInput.role.join(", ")
               : parsedInput.role
@@ -122,8 +120,7 @@ export const updateMemberRole = actionClient
         pagination: false,
       } as const;
     } catch (error) {
-      const errorMessage =
-        error instanceof Error ? error.message : "Unknown error";
+      const errorMessage = error instanceof Error ? error.message : "Unknown error";
       after(async () => {
         await logActivity({
           action: `Failed to update Member '${member.user.name}' (${member.user.email}) (#${parsedInput.memberId}) role: ${errorMessage}`,

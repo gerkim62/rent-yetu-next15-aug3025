@@ -103,6 +103,8 @@ do not change database schema without approval. if you need to change it, ask fi
 
 
 for audit purposes, all action messages when calling logAction must follow this format:
-"[Action] [EntityType] '[EntityName]' (#[ID]) [Details] by [User] ([Email])"
+"[Action] [EntityType] '[EntityName]' (#[ID]) [Details]"
 for example:
-"Create Tenant 'John Doe' (#123) with email 'john.doe@example.com' by Alice (alice@example.com)"
+"Create Tenant 'John Doe' (#123) with email 'john.doe@example.com'"
+
+This is because we need to have a consistent format for logging actions across the codebase. This will make it easier to search and filter logs, and will also make it easier to understand what actions were taken and by whom. and also the user will not be able to view metadate, they can only view the action message. so the message must contain all relevant information. metadata is only for internal use.

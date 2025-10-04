@@ -41,6 +41,32 @@ export const deleteProperty = actionClient
     }
 
     const { id } = parsedInput;
+
+    // Fetch property details first for better logging
+    const propertyToDelete = await prisma.property.findUnique({
+      where: { id },
+      select: { id: true, name: true },
+    });
+
+    if (!propertyToDelete) {
+      after(async () => {
+        await logActivity({
+          action: `Tried to delete non-existing Property (#${id})`,
+          status: "FAILED",
+          entityType: "Property",
+          metadata: { id },
+          organizationId: ctx.organization?.organizationId || null,
+          userId: ctx.organization?.userId || null,
+        });
+      });
+
+      return {
+        success: false,
+        message: "Property not found or already deleted.",
+        logged: true,
+      };
+    }
+
     let deleted: Property;
     try {
       deleted = await prisma.property.delete({
@@ -49,29 +75,6 @@ export const deleteProperty = actionClient
         },
       });
     } catch (error) {
-      // check if prisma error for none with given id
-      if (
-        error instanceof Prisma.PrismaClientKnownRequestError &&
-        error.code === "P2025"
-      ) {
-        after(async () => {
-          await logActivity({
-            action: `Tried to delete non-existing property #${id}`,
-            status: "FAILED",
-            entityType: "Property",
-            metadata: { id, error: JSON.stringify(error) },
-            organizationId: ctx.organization?.organizationId || null,
-            userId: ctx.organization?.userId || null,
-          });
-        });
-
-        return {
-          success: false,
-          message: "Property not found or already deleted.",
-          logged: true,
-        };
-      }
-
       //   if prisma error indicate related fields prevent deletion
       if (
         error instanceof Prisma.PrismaClientKnownRequestError &&
@@ -79,7 +82,7 @@ export const deleteProperty = actionClient
       ) {
         after(async () => {
           await logActivity({
-            action: `Blocked deletion of property #${id} due to existing related records (FK constraint)`,
+            action: `Blocked deletion of Property '${propertyToDelete.name}' (#${id}) due to existing related records (FK constraint)`,
             status: "FAILED",
             entityType: "Property",
             metadata: { id, error: JSON.stringify(error) },
@@ -98,7 +101,7 @@ export const deleteProperty = actionClient
 
       after(async () => {
         await logActivity({
-          action: `Unexpected error deleting property #${id}`,
+          action: `Unexpected error deleting Property '${propertyToDelete.name}' (#${id})`,
           status: "FAILED",
           entityType: "Property",
           metadata: { id, error: JSON.stringify(error) },
@@ -110,7 +113,7 @@ export const deleteProperty = actionClient
       throw error;
     }
 
-    const actionDescription = `Deleted property '${deleted.name}' (#${deleted.id})`;
+    const actionDescription = `Delete Property '${deleted.name}' (#${deleted.id})`;
     after(async () => {
       await logActivity({
         action: actionDescription,

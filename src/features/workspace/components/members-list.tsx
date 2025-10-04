@@ -323,7 +323,9 @@ export function MembersList({
                       >
                         {role.label}
                         {isAutoEnabled && (
-                          <span className="ml-1.5 text-xs">(auto-enabled)</span>
+                          <span className="ml-1.5 text-xs">
+                            (included automatically)
+                          </span>
                         )}
                       </Label>
                       <Tooltip>
@@ -337,7 +339,7 @@ export function MembersList({
                             {autoEnabled.length > 0 && (
                               <div className="text-sm border-t pt-2 mt-2">
                                 <p className="font-medium mb-1">
-                                  Auto-enables:
+                                  Also includes these roles:
                                 </p>
                                 <ul className="list-disc list-inside space-y-0.5">
                                   {autoEnabled.map((autoRoleId) => {

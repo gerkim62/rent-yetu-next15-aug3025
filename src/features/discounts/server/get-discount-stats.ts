@@ -49,7 +49,8 @@ export const getDiscountStats = actionClient
       console.error("Error fetching discount stats:", error);
       after(async () => {
         await logActivity({
-          action: "Failed to retrieve discount statistics due to database error",
+          action:
+            "Failed to retrieve discount statistics due to database error",
           status: "FAILED",
           entityType: "Transaction",
           metadata: {

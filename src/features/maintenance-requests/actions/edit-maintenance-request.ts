@@ -147,12 +147,12 @@ export const editMaintenanceRequest = actionClient
       console.error("Error editing maintenance request:", error);
       after(() => {
         logActivity({
-          action: "Failed to edit maintenance request",
+          action: `Failed to edit maintenance request (#${parsedInput.id}) '${parsedInput.title || ""}' due to database error`,
           status: "FAILED",
           entityType: "MaintenanceRequest",
           metadata: {
             ...ctx,
-            error: JSON.stringify(error),
+            error: error instanceof Error ? error.message : String(error),
             input: parsedInput,
           },
           organizationId: ctx.organization?.organizationId || null,

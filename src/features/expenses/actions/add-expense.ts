@@ -106,12 +106,12 @@ export const addExpense = actionClient
       console.error("Error adding expense:", error);
       after(() => {
         logActivity({
-          action: "Failed to add expense",
+          action: `Failed to add expense amount ${parsedInput.amount} description '${parsedInput.description}' due to database error`,
           status: "FAILED",
           entityType: "Expense",
           metadata: {
             ...ctx,
-            error: JSON.stringify(error),
+            error: error instanceof Error ? error.message : String(error),
             input: parsedInput,
           },
           organizationId: ctx.organization?.organizationId || null,

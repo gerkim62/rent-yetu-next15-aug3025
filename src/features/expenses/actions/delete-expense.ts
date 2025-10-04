@@ -124,13 +124,13 @@ export const deleteExpense = actionClient
       console.error("Error deleting expense:", error);
       after(() => {
         logActivity({
-          action: "Failed to delete expense",
+          action: `Failed to delete expense (#${parsedInput.id}) due to database error`,
           status: "FAILED",
           entityType: "Expense",
           entityId: parsedInput.id.toString(),
           metadata: {
             ...ctx,
-            error: JSON.stringify(error),
+            error: error instanceof Error ? error.message : String(error),
             input: parsedInput,
           },
           organizationId: ctx.organization?.organizationId || null,

@@ -113,12 +113,13 @@ export const getExpenses = actionClient
       console.error("Error fetching expenses:", error);
       after(() => {
         logActivity({
-          action: "Unable to retrieve expenses due to a system error",
+          action: "Failed to retrieve expenses list due to database error",
           status: "FAILED",
           entityType: "Expense",
           metadata: {
             ...ctx,
-            error: JSON.stringify(error),
+            filters: parsedInput,
+            error: error instanceof Error ? error.message : String(error),
           },
           organizationId: ctx.organization?.organizationId || null,
           userId: ctx.organization?.userId || null,

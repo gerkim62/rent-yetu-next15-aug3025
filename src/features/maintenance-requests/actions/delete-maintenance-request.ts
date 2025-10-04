@@ -109,12 +109,12 @@ export const deleteMaintenanceRequest = actionClient
       console.error("Error deleting maintenance request:", error);
       after(() => {
         logActivity({
-          action: "Failed to delete maintenance request",
+          action: `Failed to delete maintenance request (#${parsedInput.id}) due to database error`,
           status: "FAILED",
           entityType: "MaintenanceRequest",
           metadata: {
             ...ctx,
-            error: JSON.stringify(error),
+            error: error instanceof Error ? error.message : String(error),
             input: parsedInput,
           },
           organizationId: ctx.organization?.organizationId || null,

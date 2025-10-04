@@ -72,12 +72,12 @@ export const getExpenseStats = actionClient
       console.error("Error fetching expense stats:", error);
       after(() => {
         logActivity({
-          action: "Unable to retrieve expense stats due to a system error",
+          action: "Failed to retrieve expense statistics due to database error",
           status: "FAILED",
           entityType: "Expense",
           metadata: {
             ...ctx,
-            error: JSON.stringify(error),
+            error: error instanceof Error ? error.message : String(error),
           },
           organizationId: ctx.organization?.organizationId || null,
           userId: ctx.organization?.userId || null,

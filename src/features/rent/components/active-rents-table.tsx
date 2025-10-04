@@ -10,9 +10,9 @@ import { Button } from "@/components/ui/button";
 import { Home, History, Plus } from "lucide-react";
 import { AddRentModal } from "./add-rent-modal";
 import { RentHistorySheet } from "./rent-history-sheet";
-import { Card, CardContent } from "@/components/ui/card";
 import { formatCurrency, formatDate } from "@/lib/format";
 import { Rent } from "@prisma/client";
+import Link from "next/link";
 
 type UnitWithProperty = {
   id: number;
@@ -27,16 +27,26 @@ type RentWithUnit = Rent & {
 
 interface ActiveRentsTableProps {
   rents: RentWithUnit[];
+  hasFilters?: boolean;
 }
 
-export function ActiveRentsTable({ rents }: ActiveRentsTableProps) {
+export function ActiveRentsTable({ rents, hasFilters = false }: ActiveRentsTableProps) {
   if (rents.length === 0) {
     return (
-      <Card className="bg-muted">
-        <CardContent className="">
-          <p className="text-center">No active rents found.</p>
-        </CardContent>
-      </Card>
+      <div className="flex flex-col items-center justify-center py-8">
+        <Home className="mb-4 h-12 w-12 text-muted-foreground" />
+        <h3 className="mb-2 text-lg font-semibold">No active rents found</h3>
+        <p className="text-muted-foreground mb-4">
+          {hasFilters
+            ? "No rents match your current filters."
+            : "Get started by adding rent to your units."}
+        </p>
+        {hasFilters && (
+          <Button asChild variant="link">
+            <Link href="/rent">Clear filters</Link>
+          </Button>
+        )}
+      </div>
     );
   }
 

@@ -36,6 +36,7 @@ import {
   TrendingUp,
   User,
 } from "lucide-react";
+import Link from "next/link";
 
 export const dynamic = "force-dynamic";
 
@@ -254,9 +255,16 @@ export default async function ExpensesPage({
             <div className="flex flex-col items-center justify-center py-8">
               <Receipt className="mb-4 h-12 w-12 text-muted-foreground" />
               <h3 className="mb-2 text-lg font-semibold">No expenses found</h3>
-              <p className="text-muted-foreground">
-                No expenses match your current filters.
+              <p className="text-muted-foreground mb-4">
+                {filters.q || filters.addedById
+                  ? "No expenses match your current filters."
+                  : "Get started by adding your first expense."}
               </p>
+              {(filters.q || filters.addedById) && (
+                <Button asChild variant="link">
+                  <Link href="/expenses">Clear filters</Link>
+                </Button>
+              )}
             </div>
           )}
         </CardContent>

@@ -12,12 +12,13 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { ChevronDown, ChevronRight, Pencil, Plus, Trash2 } from "lucide-react";
+import { ChevronDown, ChevronRight, Pencil, Plus, Receipt, Trash2 } from "lucide-react";
 import { format } from "date-fns";
 import { formatCurrency } from "@/lib/format";
 import { UpsertDiscountModal } from "./upsert";
 import { deleteDiscount } from "../actions/delete-discount";
 import { TransactionMethod } from "@prisma/client";
+import Link from "next/link";
 
 interface Discount {
   id?: number;
@@ -59,11 +60,13 @@ interface TenancyOption {
 interface DiscountsGroupedTableProps {
   groupedDiscounts: GroupedDiscount[];
   tenancies: TenancyOption[];
+  hasFilters?: boolean;
 }
 
 export function DiscountsGroupedTable({
   groupedDiscounts,
   tenancies,
+  hasFilters = false,
 }: DiscountsGroupedTableProps) {
   const [expandedTenants, setExpandedTenants] = React.useState<Set<number>>(
     new Set()
@@ -81,8 +84,19 @@ export function DiscountsGroupedTable({
 
   if (groupedDiscounts.length === 0) {
     return (
-      <div className="text-center py-8 text-muted-foreground">
-        No discounts found
+      <div className="flex flex-col items-center justify-center py-8">
+        <Receipt className="mb-4 h-12 w-12 text-muted-foreground" />
+        <h3 className="mb-2 text-lg font-semibold">No discounts found</h3>
+        <p className="text-muted-foreground mb-4">
+          {hasFilters
+            ? "No discounts match your current filters."
+            : "Get started by adding your first discount."}
+        </p>
+        {hasFilters && (
+          <Button asChild variant="link">
+            <Link href="/discounts">Clear filters</Link>
+          </Button>
+        )}
       </div>
     );
   }

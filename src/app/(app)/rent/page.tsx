@@ -104,7 +104,7 @@ export default async function RentPage({
           </div>
         </CardHeader>
         <CardContent>
-          <ActiveRentsTable rents={activeRents} />
+          <ActiveRentsTable rents={activeRents} hasFilters={filters.property !== "all"} />
           {pagination && (
             <Pagination
               {...pagination}

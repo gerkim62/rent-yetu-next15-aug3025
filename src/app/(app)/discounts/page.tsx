@@ -175,6 +175,7 @@ export default async function DiscountsPage({
             <DiscountsGroupedTable
               groupedDiscounts={groupedDiscounts}
               tenancies={tenancies}
+              hasFilters={loadedParams.propertyId !== "" || loadedParams.q !== ""}
             />
           </div>
         </CardContent>

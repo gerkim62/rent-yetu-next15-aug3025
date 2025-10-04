@@ -83,6 +83,10 @@ export function MembersList({
     currentRoles: string[];
   } | null>(null);
   const [selectedRoles, setSelectedRoles] = useState<RoleName[]>([]);
+  const [viewingRoles, setViewingRoles] = useState<{
+    name: string;
+    roles: string[];
+  } | null>(null);
 
   const handleRemoveMember = async (memberEmail: string, memberId: string) => {
     if (
@@ -214,15 +218,63 @@ export function MembersList({
                     </TableCell>
                     <TableCell>{member.user.email}</TableCell>
                     <TableCell>
-                      <div className="flex flex-wrap gap-1">
-                        {member.role.split(",").map((role) => (
-                          <Badge
-                            key={role.trim()}
-                            variant={getRoleBadgeVariant(role.trim())}
-                          >
-                            {role.trim()}
-                          </Badge>
-                        ))}
+                      <div className="flex flex-wrap gap-1 items-center">
+                        {(() => {
+                          const roles = member.role
+                            .split(",")
+                            .map((r) => r.trim())
+                            .filter((r) => r.length > 0);
+
+                          if (roles.length === 0) {
+                            return (
+                              <span className="text-sm text-muted-foreground">
+                                No roles assigned
+                              </span>
+                            );
+                          }
+
+                          const firstRole = roles[0];
+                          if (!firstRole) return null;
+
+                          const remainingCount = roles.length - 1;
+
+                          return (
+                            <>
+                              <Badge
+                                variant={getRoleBadgeVariant(firstRole)}
+                                className={
+                                  roles.length > 1 ? "cursor-pointer" : ""
+                                }
+                                onClick={
+                                  roles.length > 1
+                                    ? () =>
+                                        setViewingRoles({
+                                          name: member.user.name,
+                                          roles,
+                                        })
+                                    : undefined
+                                }
+                              >
+                                {firstRole}
+                              </Badge>
+                              {remainingCount > 0 && (
+                                <Button
+                                  variant="ghost"
+                                  size="sm"
+                                  className="h-6 px-2 text-xs text-muted-foreground hover:text-foreground"
+                                  onClick={() =>
+                                    setViewingRoles({
+                                      name: member.user.name,
+                                      roles,
+                                    })
+                                  }
+                                >
+                                  +{remainingCount} more
+                                </Button>
+                              )}
+                            </>
+                          );
+                        })()}
                       </div>
                     </TableCell>
                     <TableCell className="text-right">
@@ -411,6 +463,49 @@ export function MembersList({
               )}
               Save Changes
             </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* View All Roles Dialog */}
+      <Dialog
+        open={viewingRoles !== null}
+        onOpenChange={(open) => !open && setViewingRoles(null)}
+      >
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Member Roles</DialogTitle>
+            <DialogDescription>
+              All roles assigned to {viewingRoles?.name}
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-3 py-4">
+            <div className="flex flex-wrap gap-2">
+              {viewingRoles?.roles.map((role) => (
+                <Badge key={role} variant={getRoleBadgeVariant(role)}>
+                  {role}
+                </Badge>
+              ))}
+            </div>
+            {viewingRoles?.roles && viewingRoles.roles.length > 0 && (
+              <div className="text-sm text-muted-foreground border-t pt-3 mt-3">
+                <p className="font-medium mb-2">Role Descriptions:</p>
+                <ul className="space-y-2">
+                  {viewingRoles.roles.map((role) => {
+                    const roleInfo = roleMetadata.find((r) => r.id === role);
+                    return roleInfo ? (
+                      <li key={role} className="text-xs">
+                        <span className="font-medium">{roleInfo.label}:</span>{" "}
+                        {roleInfo.description}
+                      </li>
+                    ) : null;
+                  })}
+                </ul>
+              </div>
+            )}
+          </div>
+          <DialogFooter>
+            <Button onClick={() => setViewingRoles(null)}>Close</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

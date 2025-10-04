@@ -46,7 +46,12 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { removeMember } from "../actions/remove-member";
 import { updateMemberRole } from "../actions/update-member-role";
-import { roleMetadata, type RoleName, getRoleBadgeVariant, getAutoEnabledRoles } from "@/lib/permissions";
+import {
+  roleMetadata,
+  type RoleName,
+  getRoleBadgeVariant,
+  getAutoEnabledRoles,
+} from "@/lib/permissions";
 
 interface Member {
   id: string;
@@ -113,9 +118,8 @@ export function MembersList({
     currentRoles: string[]
   ) => {
     setEditingMember({ id: memberId, name: memberName, currentRoles });
-    const validRoles = currentRoles.filter(
-      (role): role is RoleName => 
-        roleMetadata.some((r) => r.id === role)
+    const validRoles = currentRoles.filter((role): role is RoleName =>
+      roleMetadata.some((r) => r.id === role)
     );
     setSelectedRoles(validRoles);
   };
@@ -284,18 +288,21 @@ export function MembersList({
               <div className="space-y-3 max-h-[250px] overflow-y-auto pr-2">
                 {roleMetadata.map((role) => {
                   const isExplicitlySelected = selectedRoles.includes(role.id);
-                  
+
                   // Calculate all roles that are auto-enabled by currently selected roles
                   const autoEnabledRoles = new Set<string>();
                   selectedRoles.forEach((selectedRole) => {
                     const autoEnabled = getAutoEnabledRoles(selectedRole);
-                    autoEnabled.forEach((roleId) => autoEnabledRoles.add(roleId));
+                    autoEnabled.forEach((roleId) =>
+                      autoEnabledRoles.add(roleId)
+                    );
                   });
-                  
-                  const isAutoEnabled = !isExplicitlySelected && autoEnabledRoles.has(role.id);
+
+                  const isAutoEnabled =
+                    !isExplicitlySelected && autoEnabledRoles.has(role.id);
                   const isDisabled = isAutoEnabled;
                   const autoEnabled = getAutoEnabledRoles(role.id);
-                  
+
                   return (
                     <div key={role.id} className="flex items-center space-x-3">
                       <Checkbox
@@ -316,9 +323,7 @@ export function MembersList({
                       >
                         {role.label}
                         {isAutoEnabled && (
-                          <span className="ml-1.5 text-xs">
-                            (auto-enabled)
-                          </span>
+                          <span className="ml-1.5 text-xs">(auto-enabled)</span>
                         )}
                       </Label>
                       <Tooltip>
@@ -331,10 +336,14 @@ export function MembersList({
                             <p className="text-sm">{role.description}</p>
                             {autoEnabled.length > 0 && (
                               <div className="text-sm border-t pt-2 mt-2">
-                                <p className="font-medium mb-1">Auto-enables:</p>
+                                <p className="font-medium mb-1">
+                                  Auto-enables:
+                                </p>
                                 <ul className="list-disc list-inside space-y-0.5">
                                   {autoEnabled.map((autoRoleId) => {
-                                    const autoRole = roleMetadata.find((r) => r.id === autoRoleId);
+                                    const autoRole = roleMetadata.find(
+                                      (r) => r.id === autoRoleId
+                                    );
                                     return autoRole ? (
                                       <li key={autoRoleId} className="text-xs">
                                         {autoRole.label}

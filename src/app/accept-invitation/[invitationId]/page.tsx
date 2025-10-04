@@ -33,12 +33,32 @@ export default async function AcceptInvitationPage({
     );
   }
 
-  const invitation = await auth.api.getInvitation({
-    query: {
-      id: invitationId,
-    },
-    headers: headersList,
-  });
+  let invitation;
+  try {
+    invitation = await auth.api.getInvitation({
+      query: {
+        id: invitationId,
+      },
+      headers: headersList,
+    });
+  } catch (error) {
+    return (
+      <div className="min-h-screen flex items-center justify-center p-4">
+        <Card className="max-w-md w-full">
+          <CardHeader>
+            <CardTitle>Unable to Load Invitation</CardTitle>
+            <CardDescription>
+              There was an error loading this invitation. Please try again or
+              contact the person who invited you.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="text-sm text-muted-foreground">
+            {error instanceof Error && error.message}
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
 
   if (!invitation) {
     return (
@@ -47,9 +67,14 @@ export default async function AcceptInvitationPage({
           <CardHeader>
             <CardTitle>Invalid Invitation</CardTitle>
             <CardDescription>
-              This invitation link is invalid or has expired.
+              This invitation link is invalid, has expired, or has been
+              cancelled.
             </CardDescription>
           </CardHeader>
+          <CardContent className="text-sm text-muted-foreground">
+            Please contact the workspace administrator to request a new
+            invitation.
+          </CardContent>
         </Card>
       </div>
     );

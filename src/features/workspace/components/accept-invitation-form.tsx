@@ -25,15 +25,44 @@ export function AcceptInvitationForm({
       });
 
       if (error) {
-        toast.error(error.message || "Failed to accept invitation");
+        // Parse and display user-friendly error messages
+        let errorMessage = "Failed to accept invitation";
+        
+        if (error.message) {
+          // Handle common error scenarios
+          if (error.message.includes("already a member")) {
+            errorMessage = "You are already a member of this workspace";
+          } else if (error.message.includes("expired")) {
+            errorMessage = "This invitation has expired. Please request a new one";
+          } else if (error.message.includes("invalid")) {
+            errorMessage = "This invitation is invalid or has been revoked";
+          } else if (error.message.includes("not found")) {
+            errorMessage = "Invitation not found. It may have been cancelled";
+          } else {
+            errorMessage = error.message;
+          }
+        }
+        
+        toast.error(errorMessage, {
+          description: "Please contact the workspace admin for assistance.",
+        });
       } else {
-        toast.success("Invitation accepted! Welcome to the workspace.");
+        toast.success("Invitation accepted! Welcome to the workspace.", {
+          description: "You now have access to workspace resources.",
+        });
         router.push("/");
       }
     } catch (error) {
-      toast.error(
-        error instanceof Error ? error.message : "An unexpected error occurred"
-      );
+      // Handle unexpected errors gracefully
+      const errorMessage = error instanceof Error 
+        ? error.message 
+        : "An unexpected error occurred";
+      
+      toast.error("Unable to accept invitation", {
+        description: errorMessage,
+      });
+      
+      console.error("Error accepting invitation:", error);
     } finally {
       setIsLoading(false);
     }

@@ -85,20 +85,13 @@ export async function getAccountBalances({
   ];
 
   // Enroll caching for all orgs
-  for (const orgId of orgIds) {
-    enrollToCaching({
-      model: "Tenancy",
-      orgId,
-    });
-    enrollToCaching({
-      model: "Rent",
-      orgId,
-    });
-    enrollToCaching({
-      model: "Transaction",
-      orgId,
-    });
-  }
+  enrollToCaching(
+    orgIds.flatMap((orgId) => [
+      { model: "Tenancy", orgId },
+      { model: "Rent", orgId },
+      { model: "Transaction", orgId },
+    ])
+  );
 
   // Compute balances in parallel
   const balancePromises = tenancies.map(async (tenancy) => {

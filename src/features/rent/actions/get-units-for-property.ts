@@ -78,14 +78,10 @@ async function fetchUnitsWithCaching({
   organizationId: string;
 }) {
   "use cache";
-  enrollToCaching({
-    model: "Unit",
-    orgId: organizationId,
-  });
-  enrollToCaching({
-    model: "Property",
-    orgId: organizationId,
-  });
+  enrollToCaching([
+    { model: "Unit", orgId: organizationId },
+    { model: "Property", orgId: organizationId },
+  ]);
 
   const where =
     propertyId !== "all"

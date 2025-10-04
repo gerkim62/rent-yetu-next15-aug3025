@@ -33,6 +33,7 @@ import {
   Receipt,
   Shield,
   Users,
+  Wrench,
 } from "lucide-react";
 import { Route } from "next";
 import Image from "next/image";
@@ -72,6 +73,7 @@ const financialNavigation: NavigationItem[] = [
 
 // Operations items
 const operationsNavigation: NavigationItem[] = [
+  { title: "Maintenance", url: "/maintenance-requests", icon: Wrench },
   // {
   //   title: "Communications",
   //   icon: MessageSquare,

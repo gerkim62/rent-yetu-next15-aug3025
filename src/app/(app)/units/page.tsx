@@ -266,58 +266,54 @@ export default async function UnitsPage({ searchParams }: PageProps<"/units">) {
           {/* Units Table */}
           <div className="rounded-md border">
             <div className="w-full overflow-auto">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Unit & Property</TableHead>
-                    <TableHead>Tenant</TableHead>
-                    <TableHead className="text-right">Rent</TableHead>
-                    <TableHead className="text-right">Actions</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {units.length === 0 ? (
+              {units.length === 0 ? (
+                <div className="py-8">
+                  <Empty>
+                    <EmptyHeader>
+                      <EmptyMedia variant="icon">
+                        <Building2 />
+                      </EmptyMedia>
+                      <EmptyTitle>No units found</EmptyTitle>
+                      <EmptyDescription>
+                        {q ||
+                        (filters.property && filters.property !== "all") ||
+                        (filters.status && filters.status !== "all")
+                          ? "Try adjusting your search or filters."
+                          : "Get started by adding your first unit."}
+                      </EmptyDescription>
+                    </EmptyHeader>
+                    <EmptyContent>
+                      {q ||
+                      (filters.property && filters.property !== "all") ||
+                      (filters.status && filters.status !== "all") ? (
+                        <Button asChild variant="link" size="sm">
+                          <Link scroll={false} href={"/units"}>
+                            Clear Filters
+                          </Link>
+                        </Button>
+                      ) : (
+                        <UpsertUnitModal properties={propertyOptions}>
+                          <Button size="sm">
+                            <Plus className="h-4 w-4 mr-1" />
+                            Add Unit
+                          </Button>
+                        </UpsertUnitModal>
+                      )}
+                    </EmptyContent>
+                  </Empty>
+                </div>
+              ) : (
+                <Table>
+                  <TableHeader>
                     <TableRow>
-                      <TableCell colSpan={4} className="py-8">
-                        <Empty>
-                          <EmptyHeader>
-                            <EmptyMedia variant="icon">
-                              <Building2 />
-                            </EmptyMedia>
-                            <EmptyTitle>No units found</EmptyTitle>
-                            <EmptyDescription>
-                              {q ||
-                              (filters.property && filters.property !== "all") ||
-                              (filters.status && filters.status !== "all")
-                                ? "Try adjusting your search or filters."
-                                : "Get started by adding your first unit."}
-                            </EmptyDescription>
-                          </EmptyHeader>
-                          {(q ||
-                            (filters.property && filters.property !== "all") ||
-                            (filters.status && filters.status !== "all")) ? (
-                            <EmptyContent>
-                              <Button asChild variant="link" size="sm">
-                                <Link scroll={false} href={"/units"}>
-                                  Clear Filters
-                                </Link>
-                              </Button>
-                            </EmptyContent>
-                          ) : (
-                            <EmptyContent>
-                              <UpsertUnitModal properties={propertyOptions}>
-                                <Button size="sm">
-                                  <Plus className="h-4 w-4 mr-1" />
-                                  Add Unit
-                                </Button>
-                              </UpsertUnitModal>
-                            </EmptyContent>
-                          )}
-                        </Empty>
-                      </TableCell>
+                      <TableHead>Unit & Property</TableHead>
+                      <TableHead>Tenant</TableHead>
+                      <TableHead className="text-right">Rent</TableHead>
+                      <TableHead className="text-right">Actions</TableHead>
                     </TableRow>
-                  ) : (
-                    units.map((unit) => (
+                  </TableHeader>
+                  <TableBody>
+                    {units.map((unit) => (
                       <TableRow key={unit.id} className="group">
                         <TableCell>
                           <div className="flex flex-col gap-1">
@@ -448,10 +444,10 @@ export default async function UnitsPage({ searchParams }: PageProps<"/units">) {
                           </div>
                         </TableCell>
                       </TableRow>
-                    ))
-                  )}
-                </TableBody>
-              </Table>
+                    ))}
+                  </TableBody>
+                </Table>
+              )}
             </div>
           </div>
           {pagination && (

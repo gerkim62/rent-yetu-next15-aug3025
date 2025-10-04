@@ -153,54 +153,50 @@ export default async function TenantsPage({
           {/* Tenants Table */}
           <div className="rounded-md border">
             <div className="w-full overflow-auto">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Tenant</TableHead>
-                    <TableHead>Property & Unit</TableHead>
-                    <TableHead>Contact</TableHead>
-                    <TableHead>Rent</TableHead>
-                    <TableHead>Balance</TableHead>
-                    <TableHead>Last Payment</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {tenants.length === 0 ? (
+              {tenants.length === 0 ? (
+                <div className="py-8">
+                  <Empty>
+                    <EmptyHeader>
+                      <EmptyMedia variant="icon">
+                        <Users />
+                      </EmptyMedia>
+                      <EmptyTitle>No tenants found</EmptyTitle>
+                      <EmptyDescription>
+                        {q || (withArrears && withArrears !== "unspecified")
+                          ? "Try adjusting your search or filters."
+                          : "Get started by adding your first tenant."}
+                      </EmptyDescription>
+                    </EmptyHeader>
+                    <EmptyContent>
+                      {q || (withArrears && withArrears !== "unspecified") ? (
+                        <Button asChild variant="link" size="sm">
+                          <Link href={"/tenants"}>Clear Filters</Link>
+                        </Button>
+                      ) : (
+                        <UpsertTenantModal units={unitOptions}>
+                          <Button>
+                            <Plus className="mr-2 h-4 w-4" />
+                            Add Tenant
+                          </Button>
+                        </UpsertTenantModal>
+                      )}
+                    </EmptyContent>
+                  </Empty>
+                </div>
+              ) : (
+                <Table>
+                  <TableHeader>
                     <TableRow>
-                      <TableCell colSpan={8} className="py-8">
-                        <Empty>
-                          <EmptyHeader>
-                            <EmptyMedia variant="icon">
-                              <Users />
-                            </EmptyMedia>
-                            <EmptyTitle>No tenants found</EmptyTitle>
-                            <EmptyDescription>
-                              {q ||
-                              (withArrears && withArrears !== "unspecified")
-                                ? "Try adjusting your search or filters."
-                                : "Get started by adding your first tenant."}
-                            </EmptyDescription>
-                          </EmptyHeader>
-                          <EmptyContent>
-                            {q ||
-                            (withArrears && withArrears !== "unspecified") ? (
-                              <Button asChild variant="link" size="sm">
-                                <Link href={"/tenants"}>Clear Filters</Link>
-                              </Button>
-                            ) : (
-                              <UpsertTenantModal units={unitOptions}>
-                                <Button>
-                                  <Plus className="mr-2 h-4 w-4" />
-                                  Add Tenant
-                                </Button>
-                              </UpsertTenantModal>
-                            )}
-                          </EmptyContent>
-                        </Empty>
-                      </TableCell>
+                      <TableHead>Tenant</TableHead>
+                      <TableHead>Property & Unit</TableHead>
+                      <TableHead>Contact</TableHead>
+                      <TableHead>Rent</TableHead>
+                      <TableHead>Balance</TableHead>
+                      <TableHead>Last Payment</TableHead>
                     </TableRow>
-                  ) : (
-                    tenants.map((t) => {
+                  </TableHeader>
+                  <TableBody>
+                    {tenants.map((t) => {
                       const tenancy = t.tenancies?.[0];
                       const last = tenancy?.transactions?.[0];
                       const tenancyOption = tenancy
@@ -370,10 +366,10 @@ export default async function TenantsPage({
                           </TableCell>
                         </TableRow>
                       );
-                    })
-                  )}
-                </TableBody>
-              </Table>
+                    })}
+                  </TableBody>
+                </Table>
+              )}
             </div>
           </div>
 

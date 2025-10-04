@@ -276,56 +276,54 @@ export default async function PaymentsPage({
               Showing {payments.length} payments
             </p>
           </div>
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Tenant</TableHead>
-                <TableHead>Unit</TableHead>
-                <TableHead>Amount</TableHead>
-                <TableHead>Paid At</TableHead>
-                <TableHead>Method</TableHead>
-                <TableHead>Reference</TableHead>
-                <TableHead>Description</TableHead>
-                <TableHead className="text-right">Actions</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {payments.length === 0 ? (
+          {payments.length === 0 ? (
+            <div className="py-8">
+              <Empty>
+                <EmptyHeader>
+                  <EmptyMedia variant="icon">
+                    <DollarSign />
+                  </EmptyMedia>
+                  <EmptyTitle>No payments found</EmptyTitle>
+                  <EmptyDescription>
+                    {search || method
+                      ? "Try adjusting your search or filters."
+                      : "Get started by recording your first payment."}
+                  </EmptyDescription>
+                </EmptyHeader>
+                <EmptyContent>
+                  {search || method ? (
+                    <Button asChild variant="link" size="sm">
+                      <Link scroll={false} href={"/payments"}>
+                        Clear Filters
+                      </Link>
+                    </Button>
+                  ) : (
+                    <UpsertPaymentModal tenancies={tenancyOptions}>
+                      <Button size="sm">
+                        <Plus className="h-4 w-4 mr-1" />
+                        Add Payment
+                      </Button>
+                    </UpsertPaymentModal>
+                  )}
+                </EmptyContent>
+              </Empty>
+            </div>
+          ) : (
+            <Table>
+              <TableHeader>
                 <TableRow>
-                  <TableCell colSpan={8} className="py-8">
-                    <Empty>
-                      <EmptyHeader>
-                        <EmptyMedia variant="icon">
-                          <DollarSign />
-                        </EmptyMedia>
-                        <EmptyTitle>No payments found</EmptyTitle>
-                        <EmptyDescription>
-                          {search || method
-                            ? "Try adjusting your search or filters."
-                            : "Get started by recording your first payment."}
-                        </EmptyDescription>
-                      </EmptyHeader>
-                      <EmptyContent>
-                        {search || method ? (
-                          <Button asChild variant="link" size="sm">
-                            <Link scroll={false} href={"/payments"}>
-                              Clear Filters
-                            </Link>
-                          </Button>
-                        ) : (
-                          <UpsertPaymentModal tenancies={tenancyOptions}>
-                            <Button size="sm">
-                              <Plus className="h-4 w-4 mr-1" />
-                              Add Payment
-                            </Button>
-                          </UpsertPaymentModal>
-                        )}
-                      </EmptyContent>
-                    </Empty>
-                  </TableCell>
+                  <TableHead>Tenant</TableHead>
+                  <TableHead>Unit</TableHead>
+                  <TableHead>Amount</TableHead>
+                  <TableHead>Paid At</TableHead>
+                  <TableHead>Method</TableHead>
+                  <TableHead>Reference</TableHead>
+                  <TableHead>Description</TableHead>
+                  <TableHead className="text-right">Actions</TableHead>
                 </TableRow>
-              ) : (
-                payments.map((p) => (
+              </TableHeader>
+              <TableBody>
+                {payments.map((p) => (
                   <TableRow key={p.id} className="group">
                     <TableCell>
                       <div className="space-y-1">
@@ -443,10 +441,10 @@ export default async function PaymentsPage({
                       </div>
                     </TableCell>
                   </TableRow>
-                ))
-              )}
-            </TableBody>
-          </Table>
+                ))}
+              </TableBody>
+            </Table>
+          )}
           {pagination && (
             <Pagination
               existingSearchParams={awaitedSearchParams}

@@ -19,18 +19,22 @@ function getCacheTags({
   model,
   id,
   includeGlobalTag = true,
+  includeOrgTag = true,
+  includeModelTag = true,
   orgId,
 }: CachingFnArgs & {
   includeGlobalTag: boolean;
+  includeOrgTag: boolean;
+  includeModelTag: boolean;
 }): CacheTag[] {
-  const tags: CacheTag[] = [
-    //make it possible to revalidate for only specific org by adding org Id
-    `${GLOBAL_CACHE_TAG}:${model}:ORG_${orgId || "NO_ORG"}`,
-  ];
-
+  const tags: CacheTag[] = [];
   //global tag is already global accross all organization
-  if (includeGlobalTag) tags.unshift(GLOBAL_CACHE_TAG);
-
+  if (includeGlobalTag) tags.push(GLOBAL_CACHE_TAG);
+  //make it possible to revalidate for only specific org by adding org Id
+  if (includeOrgTag)
+    tags.push(`${GLOBAL_CACHE_TAG}:${model}:ORG_${orgId || "NO_ORG"}`);
+  //make it possible to revalidate for only specific model in org by adding model name
+  if (includeModelTag) tags.push(`${GLOBAL_CACHE_TAG}:ORG_${orgId || "NO_ORG"}:${model}`);
   //id is already fully unique accross orgs
   if (id) tags.push(`${GLOBAL_CACHE_TAG}:${model}:${id}`);
 
@@ -39,18 +43,31 @@ function getCacheTags({
 
 function purgeCache(input: CachingFnArgs | CachingFnArgs[]) {
   const argsArray = Array.isArray(input) ? input : [input];
+  const purgedTags = new Set<CacheTag>();
 
+  console.log(`CACHING: Tags purge requested for`, argsArray);
   for (const { model, id, orgId } of argsArray) {
     const tags = getCacheTags({
       model,
       id,
       includeGlobalTag: false,
+      includeOrgTag: false,
+      includeModelTag: true,
       orgId,
     });
 
-    tags.forEach(revalidateTag);
-    // console.log(`CACHING: Requested to purge cache for tags, done`, tags);
+    tags.forEach((tag) => {
+      revalidateTag(tag);
+      purgedTags.add(tag);
+    });
   }
+
+  console.log(
+    `CACHING: Tags purge done.`,
+    purgedTags.size,
+    "following tags purged:"
+  );
+  console.log([...purgedTags].join(", "));
 }
 
 function enrollToCaching({ model, id, orgId }: CachingFnArgs) {
@@ -58,11 +75,14 @@ function enrollToCaching({ model, id, orgId }: CachingFnArgs) {
     model,
     id,
     includeGlobalTag: true,
+    includeOrgTag: true,
+    includeModelTag: true,
     orgId,
   });
 
+  console.log(`CACHING: Tags enroll requested.`, tags);
   unstable_cacheTag(...tags);
-  // console.log(`CACHING: Tags enroll requested, done.`, tags);
+  console.log(`CACHING: Tags enroll done.`, tags.length, "tags enrolled");
 }
 
 

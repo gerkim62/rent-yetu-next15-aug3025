@@ -45,11 +45,8 @@ const viewer = ac.newRole({
  * 1. Create the role using ac.newRole() above (e.g., const editor = ac.newRole({...}))
  * 2. Add the role to the `roles` object below
  * 3. Add the role to the `roleMetadata` array with id, label, and description
- * 4. Add the role id to the `ROLE_NAMES` array (keep in sync with roleMetadata)
- * 5. (Optional) Update the `getRoleBadgeVariant()` function if you need custom styling
- * 
- * NOTE: A runtime check in development mode will warn you if ROLE_NAMES 
- *       and roleMetadata get out of sync!
+ *    ✨ ROLE_NAMES will be AUTOMATICALLY derived - no manual updates needed!
+ * 4. (Optional) Update the `getRoleBadgeVariant()` function if you need custom styling
  * 
  * EXAMPLE - Adding an "editor" role:
  * ----------------------------------
@@ -67,17 +64,16 @@ const viewer = ac.newRole({
  *   editor, // <-- Add here
  * } as const;
  * 
- * // 3. Add to roleMetadata
+ * // 3. Add to roleMetadata (that's it! ROLE_NAMES auto-updates)
  * export const roleMetadata = [
  *   { id: "owner", label: "Owner", description: "Full access" },
  *   { id: "viewer", label: "Viewer", description: "Read-only access" },
  *   { id: "editor", label: "Editor", description: "Can edit properties" }, // <-- Add here
  * ] as const;
  * 
- * // 4. Add to ROLE_NAMES
- * export const ROLE_NAMES = ["owner", "viewer", "editor"] as const; // <-- Add here
+ * // ROLE_NAMES automatically becomes ["owner", "viewer", "editor"]
  * 
- * // 5. (Optional) Update badge variant
+ * // 4. (Optional) Update badge variant
  * export function getRoleBadgeVariant(role: string): "default" | "secondary" | "outline" {
  *   if (role === "owner") return "default";
  *   if (role === "editor") return "outline";
@@ -100,30 +96,19 @@ const roles = {
 } as const;
 
 // Role metadata for UI display - SINGLE SOURCE OF TRUTH
-// When adding a new role, add it here with id, label, and description
+// When adding a new role, ONLY add it here with id, label, and description
+// ROLE_NAMES will be automatically derived from this!
 export const roleMetadata = [
   { id: "owner", label: "Owner", description: "Full access to all resources" },
   { id: "viewer", label: "Viewer", description: "Read-only access to resources" },
 ] as const;
 
-// Extract role IDs as a tuple for Zod enum
-// NOTE: Keep this in sync with roleMetadata IDs above
-export const ROLE_NAMES = ["owner", "viewer"] as const;
+// Automatically extract role IDs as a tuple for Zod enum
+// This is derived from roleMetadata, so you never need to update it manually!
+export const ROLE_NAMES = roleMetadata.map(r => r.id);
 
-// Runtime validation to ensure ROLE_NAMES matches roleMetadata
-if (process.env.NODE_ENV === "development") {
-  const metadataIds = roleMetadata.map(r => r.id);
-  const namesMatch = ROLE_NAMES.length === metadataIds.length && 
-    ROLE_NAMES.every((name, i) => name === metadataIds[i]);
-  if (!namesMatch) {
-    console.error("❌ ROLE_NAMES does not match roleMetadata IDs!");
-    console.error("ROLE_NAMES:", ROLE_NAMES);
-    console.error("roleMetadata IDs:", metadataIds);
-  }
-}
-
-// Type helper to extract valid role names
-export type RoleName = typeof ROLE_NAMES[number];
+// Type helper to extract valid role names from roleMetadata
+export type RoleName = typeof roleMetadata[number]["id"];
 
 // Helper function to get badge variant based on role
 export function getRoleBadgeVariant(role: string): "default" | "secondary" {

@@ -22,6 +22,7 @@ import { Loader2, X } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { cancelInvitation } from "../actions/cancel-invitation";
+import { getRoleBadgeVariant } from "@/lib/permissions";
 
 interface Invitation {
   id: string;
@@ -116,11 +117,7 @@ export function InvitationsList({
                       {invitation.email}
                     </TableCell>
                     <TableCell>
-                      <Badge
-                        variant={
-                          invitation.role === "owner" ? "default" : "secondary"
-                        }
-                      >
+                      <Badge variant={getRoleBadgeVariant(invitation.role)}>
                         {invitation.role}
                       </Badge>
                     </TableCell>

@@ -1,6 +1,7 @@
 import { z } from "zod";
+import { ROLE_NAMES } from "@/lib/permissions";
 
-const roleEnum = z.enum(["owner", "viewer"]);
+const roleEnum = z.enum(ROLE_NAMES);
 
 export const inviteMemberSchema = z.object({
   email: z.string().email("Invalid email address"),

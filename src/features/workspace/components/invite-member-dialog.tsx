@@ -28,6 +28,7 @@ import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { inviteMember } from "../actions/invite-member";
 import { inviteMemberSchema, type InviteMemberInput } from "../schemas";
+import { roleMetadata, ROLE_NAMES } from "@/lib/permissions";
 
 interface InviteMemberDialogProps {
   onSuccess?: () => void;
@@ -41,7 +42,7 @@ export function InviteMemberDialog({ onSuccess }: InviteMemberDialogProps) {
     resolver: zodResolver(inviteMemberSchema),
     defaultValues: {
       email: "",
-      role: ["viewer"],
+      role: [ROLE_NAMES[1]], // Default to second role (viewer)
     },
   });
 
@@ -108,11 +109,6 @@ export function InviteMemberDialog({ onSuccess }: InviteMemberDialogProps) {
               control={form.control}
               name="role"
               render={({ field }) => {
-                const roles = [
-                  { id: "owner", label: "Owner" },
-                  { id: "viewer", label: "Viewer" },
-                ] as const;
-
                 const currentValue = Array.isArray(field.value)
                   ? field.value
                   : [field.value];
@@ -121,7 +117,7 @@ export function InviteMemberDialog({ onSuccess }: InviteMemberDialogProps) {
                   <FormItem>
                     <FormLabel>Roles</FormLabel>
                     <div className="space-y-2">
-                      {roles.map((role) => (
+                      {roleMetadata.map((role) => (
                         <FormItem
                           key={role.id}
                           className="flex flex-row items-start space-x-3 space-y-0"

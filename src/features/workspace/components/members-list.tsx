@@ -40,6 +40,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { removeMember } from "../actions/remove-member";
 import { updateMemberRole } from "../actions/update-member-role";
+import { roleMetadata, type RoleName, getRoleBadgeVariant } from "@/lib/permissions";
 
 interface Member {
   id: string;
@@ -70,9 +71,7 @@ export function MembersList({
     name: string;
     currentRoles: string[];
   } | null>(null);
-  const [selectedRoles, setSelectedRoles] = useState<Array<"owner" | "viewer">>(
-    []
-  );
+  const [selectedRoles, setSelectedRoles] = useState<RoleName[]>([]);
 
   const handleRemoveMember = async (memberEmail: string, memberId: string) => {
     if (
@@ -109,8 +108,8 @@ export function MembersList({
   ) => {
     setEditingMember({ id: memberId, name: memberName, currentRoles });
     const validRoles = currentRoles.filter(
-      (role): role is "owner" | "viewer" =>
-        role === "owner" || role === "viewer"
+      (role): role is RoleName => 
+        roleMetadata.some((r) => r.id === role)
     );
     setSelectedRoles(validRoles);
   };
@@ -141,7 +140,7 @@ export function MembersList({
     }
   };
 
-  const toggleRole = (roleId: "owner" | "viewer") => {
+  const toggleRole = (roleId: RoleName) => {
     setSelectedRoles((prev) =>
       prev.includes(roleId)
         ? prev.filter((r) => r !== roleId)
@@ -198,9 +197,7 @@ export function MembersList({
                         {member.role.split(",").map((role) => (
                           <Badge
                             key={role.trim()}
-                            variant={
-                              role.trim() === "owner" ? "default" : "secondary"
-                            }
+                            variant={getRoleBadgeVariant(role.trim())}
                           >
                             {role.trim()}
                           </Badge>
@@ -272,10 +269,7 @@ export function MembersList({
           </DialogHeader>
           <div className="space-y-4 py-4">
             <div className="space-y-3">
-              {[
-                { id: "owner" as const, label: "Owner" },
-                { id: "viewer" as const, label: "Viewer" },
-              ].map((role) => (
+              {roleMetadata.map((role) => (
                 <div key={role.id} className="flex items-center space-x-3">
                   <Checkbox
                     id={role.id}

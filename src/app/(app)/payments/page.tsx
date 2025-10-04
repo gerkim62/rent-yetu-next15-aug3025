@@ -305,24 +305,22 @@ export default async function PaymentsPage({
                             : "Get started by recording your first payment."}
                         </EmptyDescription>
                       </EmptyHeader>
-                      {(search || method) ? (
-                        <EmptyContent>
+                      <EmptyContent>
+                        {search || method ? (
                           <Button asChild variant="link" size="sm">
                             <Link scroll={false} href={"/payments"}>
                               Clear Filters
                             </Link>
                           </Button>
-                        </EmptyContent>
-                      ) : (
-                        <EmptyContent>
-                          <Button asChild size="sm">
-                            <Link href="/payments/record">
+                        ) : (
+                          <UpsertPaymentModal tenancies={tenancyOptions}>
+                            <Button size="sm">
                               <Plus className="h-4 w-4 mr-1" />
                               Add Payment
-                            </Link>
-                          </Button>
-                        </EmptyContent>
-                      )}
+                            </Button>
+                          </UpsertPaymentModal>
+                        )}
+                      </EmptyContent>
                     </Empty>
                   </TableCell>
                 </TableRow>

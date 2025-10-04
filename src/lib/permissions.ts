@@ -41,8 +41,17 @@ const superAdmin = ac.newRole({
 
 // 2. WORKSPACE ADMINISTRATION
 const workspaceAdmin = ac.newRole({
+  ...defaultStatements,
   workspace: ["manage", "read"],
   activity: ["read"],
+  property: [],
+  tenant: [],
+  rent: [],
+  payment: [],
+  discount: [],
+  expense: [],
+  maintenance: [],
+  unit: [],
 });
 
 const workspaceViewer = ac.newRole({

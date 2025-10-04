@@ -242,17 +242,12 @@ export function MembersList({
                             <>
                               <Badge
                                 variant={getRoleBadgeVariant(firstRole)}
-                                className={
-                                  roles.length > 1 ? "cursor-pointer" : ""
-                                }
-                                onClick={
-                                  roles.length > 1
-                                    ? () =>
-                                        setViewingRoles({
-                                          name: member.user.name,
-                                          roles,
-                                        })
-                                    : undefined
+                                className="cursor-pointer"
+                                onClick={() =>
+                                  setViewingRoles({
+                                    name: member.user.name,
+                                    roles,
+                                  })
                                 }
                               >
                                 {firstRole}

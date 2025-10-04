@@ -8,6 +8,7 @@ import {
 import {
   Sidebar,
   SidebarContent,
+  SidebarFooter,
   SidebarGroup,
   SidebarGroupContent,
   SidebarGroupLabel,
@@ -21,6 +22,7 @@ import {
   SidebarRail,
   SidebarSeparator,
 } from "@/components/ui/sidebar";
+import { ThemeSwitcher } from "@/components/theme-switcher";
 import { cn } from "@/lib/utils";
 import {
   Building2,
@@ -32,7 +34,7 @@ import {
   Percent,
   Receipt,
   Shield,
-  Users
+  Users,
 } from "lucide-react";
 import { Route } from "next";
 import Image from "next/image";
@@ -276,6 +278,10 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
           </SidebarGroupContent>
         </SidebarGroup>
       </SidebarContent>
+
+      <SidebarFooter className="border-t border-sidebar-border p-4">
+        <ThemeSwitcher className="mx-auto" />
+      </SidebarFooter>
 
       <SidebarRail />
     </Sidebar>

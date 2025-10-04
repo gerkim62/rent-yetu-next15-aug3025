@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import NextTopLoader from "nextjs-toploader";
 import { NuqsAdapter } from "nuqs/adapters/next/app";
 import "./globals.css";
+import { ThemeProvider } from "@/components/providers/theme";
 
 export const metadata: Metadata = {
   title: "Create Next App",
@@ -17,11 +18,18 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className={`antialiased`}>
-        <NuqsAdapter>
-          <NextTopLoader />
-          <Toaster richColors />
-          {children}
-        </NuqsAdapter>
+        <ThemeProvider
+          attribute="class"
+          defaultTheme="system"
+          enableSystem
+          disableTransitionOnChange
+        >
+          <NuqsAdapter>
+            <NextTopLoader />
+            <Toaster theme="system" richColors />
+            {children}
+          </NuqsAdapter>
+        </ThemeProvider>
       </body>
     </html>
   );

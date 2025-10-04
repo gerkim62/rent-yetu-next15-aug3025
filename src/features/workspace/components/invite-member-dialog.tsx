@@ -174,7 +174,7 @@ export function InviteMemberDialog({ onSuccess }: InviteMemberDialogProps) {
                                   {role.label}
                                   {isAutoEnabled && (
                                     <span className="ml-1.5 text-xs">
-                                      (auto-enabled)
+                                      (included automatically)
                                     </span>
                                   )}
                                 </FormLabel>
@@ -188,7 +188,7 @@ export function InviteMemberDialog({ onSuccess }: InviteMemberDialogProps) {
                                       <p className="text-sm">{role.description}</p>
                                       {autoEnabled.length > 0 && (
                                         <div className="text-sm border-t pt-2 mt-2">
-                                          <p className="font-medium mb-1">Auto-enables:</p>
+                                          <p className="font-medium mb-1">Also includes these roles:</p>
                                           <ul className="list-disc list-inside space-y-0.5">
                                             {autoEnabled.map((autoRoleId) => {
                                               const autoRole = roleMetadata.find((r) => r.id === autoRoleId);

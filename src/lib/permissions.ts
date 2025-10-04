@@ -230,116 +230,132 @@ const roles = {
 // ROLE_NAMES will be automatically derived from this!
 export const roleMetadata = [
   // Super Admin
-  { 
-    id: "super-admin", 
-    label: "Super Admin", 
+  {
+    id: "super-admin",
+    label: "Super Admin",
     description: "Complete control over all resources",
     autoEnables: [
-      "workspace-admin", "workspace-viewer",
-      "property-manager", "property-viewer",
-      "tenant-manager", "tenant-viewer",
-      "financial-manager", "rent-manager", "payment-recorder", "financial-viewer",
-      "maintenance-manager", "maintenance-viewer",
-      "activity-auditor", "full-viewer"
+      "workspace-admin",
+      "workspace-viewer",
+      "property-manager",
+      "property-viewer",
+      "tenant-manager",
+      "tenant-viewer",
+      "financial-manager",
+      "rent-manager",
+      "payment-recorder",
+      "financial-viewer",
+      "maintenance-manager",
+      "maintenance-viewer",
+      "activity-auditor",
+      "full-viewer",
     ] as const,
   },
-  
+
   // Workspace Administration
-  { 
-    id: "workspace-admin", 
-    label: "Workspace Admin", 
+  {
+    id: "workspace-admin",
+    label: "Workspace Admin",
     description: "Manage workspace settings and members",
-    autoEnables: ["workspace-viewer"] as const,
+    autoEnables: ["workspace-viewer", "activity-auditor"] as const,
   },
-  { 
-    id: "workspace-viewer", 
-    label: "Workspace Viewer", 
+  {
+    id: "workspace-viewer",
+    label: "Workspace Viewer",
     description: "View workspace information",
     autoEnables: [] as const,
   },
-  
+
   // Property Management
-  { 
-    id: "property-manager", 
-    label: "Property Manager", 
+  {
+    id: "property-manager",
+    label: "Property Manager",
     description: "Manage properties and units",
     autoEnables: ["property-viewer"] as const,
   },
-  { 
-    id: "property-viewer", 
-    label: "Property Viewer", 
+  {
+    id: "property-viewer",
+    label: "Property Viewer",
     description: "View property information",
     autoEnables: [] as const,
   },
-  
+
   // Tenant Management
-  { 
-    id: "tenant-manager", 
-    label: "Tenant Manager", 
+  {
+    id: "tenant-manager",
+    label: "Tenant Manager",
     description: "Manage tenants and tenancies",
     autoEnables: ["tenant-viewer"] as const,
   },
-  { 
-    id: "tenant-viewer", 
-    label: "Tenant Viewer", 
+  {
+    id: "tenant-viewer",
+    label: "Tenant Viewer",
     description: "View tenant information",
     autoEnables: [] as const,
   },
-  
+
   // Financial Management
-  { 
-    id: "financial-manager", 
-    label: "Financial Manager", 
+  {
+    id: "financial-manager",
+    label: "Financial Manager",
     description: "Manage rent, payments, and discounts",
-    autoEnables: ["rent-manager", "payment-recorder", "financial-viewer"] as const,
+    autoEnables: [
+      "rent-manager",
+      "payment-recorder",
+      "financial-viewer",
+    ] as const,
   },
-  { 
-    id: "rent-manager", 
-    label: "Rent Manager", 
+  {
+    id: "rent-manager",
+    label: "Rent Manager",
     description: "Set and update rental rates",
     autoEnables: ["financial-viewer"] as const,
   },
-  { 
-    id: "payment-recorder", 
-    label: "Payment Recorder", 
+  {
+    id: "payment-recorder",
+    label: "Payment Recorder",
     description: "Record payments and apply discounts",
     autoEnables: ["financial-viewer"] as const,
   },
-  { 
-    id: "financial-viewer", 
-    label: "Financial Viewer", 
+  {
+    id: "financial-viewer",
+    label: "Financial Viewer",
     description: "View financial information",
     autoEnables: [] as const,
   },
-  
+
   // Maintenance & Operations
-  { 
-    id: "maintenance-manager", 
-    label: "Maintenance Manager", 
+  {
+    id: "maintenance-manager",
+    label: "Maintenance Manager",
     description: "Manage maintenance requests and expenses",
     autoEnables: ["maintenance-viewer"] as const,
   },
-  { 
-    id: "maintenance-viewer", 
-    label: "Maintenance Viewer", 
+  {
+    id: "maintenance-viewer",
+    label: "Maintenance Viewer",
     description: "View maintenance and expense information",
     autoEnables: [] as const,
   },
-  
+
   // Audit & Reporting
-  { 
-    id: "activity-auditor", 
-    label: "Activity Auditor", 
+  {
+    id: "activity-auditor",
+    label: "Activity Auditor",
     description: "View audit logs and system activity",
     autoEnables: [] as const,
   },
-  { 
-    id: "full-viewer", 
-    label: "Full Viewer", 
+  {
+    id: "full-viewer",
+    label: "Full Viewer",
     description: "Read-only access to all resources",
     autoEnables: [
-      "workspace-viewer", "property-viewer", "tenant-viewer",
-      "financial-viewer", "maintenance-viewer", "activity-auditor"
+      "workspace-viewer",
+      "property-viewer",
+      "tenant-viewer",
+      "financial-viewer",
+      "maintenance-viewer",
+      "activity-auditor",
     ] as const,
   },
 ] as const;

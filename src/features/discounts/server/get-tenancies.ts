@@ -47,12 +47,12 @@ export const getTenanciesForDiscount = actionClient
       console.error("Error fetching tenancies:", error);
       after(async () => {
         await logActivity({
-          action: "Unable to retrieve tenancies due to a system error",
+          action: "Failed to retrieve tenancies list due to database error",
           status: "FAILED",
           entityType: "Tenancy",
           metadata: {
             ...ctx,
-            error: JSON.stringify(error),
+            error: error instanceof Error ? error.message : String(error),
           },
           organizationId: ctx.organization?.organizationId || null,
           userId: ctx.organization?.userId || null,

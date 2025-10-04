@@ -15,7 +15,7 @@ const getWorkspaceInvitationsSchema = z.object({
 export const getWorkspaceInvitations = actionClient
   .use(
     authorize({
-      property: ["read"],
+      workspace: ["read"],
     })
   )
   .inputSchema(getWorkspaceInvitationsSchema)

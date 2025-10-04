@@ -12,7 +12,7 @@ import { addDiscountSchema } from "../schemas/add-discount";
 export const addDiscount = actionClient
   .use(
     authorize({
-      property: ["manage"],
+      discount: ["manage"],
     })
   )
   .inputSchema(addDiscountSchema)

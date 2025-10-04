@@ -18,7 +18,7 @@ const AddTenantSchema = z.object({
 export const addTenant = actionClient
   .use(
     authorize({
-      property: ["manage"],
+      tenant: ["manage"],
     })
   )
   .inputSchema(AddTenantSchema)

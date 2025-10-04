@@ -11,7 +11,7 @@ import { headers } from "next/headers";
 export const updateWorkspace = actionClient
   .use(
     authorize({
-      property: ["manage"],
+      workspace: ["manage"],
     })
   )
   .inputSchema(updateWorkspaceSchema)

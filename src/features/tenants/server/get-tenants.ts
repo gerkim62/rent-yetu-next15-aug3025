@@ -23,7 +23,7 @@ export const getTenants = actionClient
   .inputSchema(Schema)
   .use(
     authorize({
-      property: ["read"],
+      tenant: ["read"],
     })
   )
   .action(async ({ parsedInput: { page, limit, q, withArrears }, ctx }) => {

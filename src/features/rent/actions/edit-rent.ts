@@ -11,7 +11,7 @@ import { editRentSchema } from "../schemas/rent";
 export const editRent = actionClient
   .use(
     authorize({
-      property: ["manage"],
+      rent: ["manage"],
     })
   )
   .inputSchema(editRentSchema)

@@ -12,7 +12,7 @@ import { addBulkDiscountSchema } from "../schemas/add-bulk-discount";
 export const addBulkDiscount = actionClient
   .use(
     authorize({
-      property: ["manage"],
+      discount: ["manage"],
     })
   )
   .inputSchema(addBulkDiscountSchema)

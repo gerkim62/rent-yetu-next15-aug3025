@@ -12,7 +12,7 @@ import { prisma } from "@/lib/prisma";
 export const removeMember = actionClient
   .use(
     authorize({
-      property: ["manage"],
+      workspace: ["manage"],
     })
   )
   .inputSchema(removeMemberSchema)

@@ -24,7 +24,7 @@ export type AddPaymentInput = z.infer<typeof addPaymentSchema>;
 export const addPayment = actionClient
   .use(
     authorize({
-      property: ["manage"],
+      payment: ["manage"],
     })
   )
   .inputSchema(addPaymentSchema)

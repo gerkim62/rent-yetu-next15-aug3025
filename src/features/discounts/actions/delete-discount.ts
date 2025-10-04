@@ -15,7 +15,7 @@ const deleteDiscountSchema = z.object({
 export const deleteDiscount = actionClient
   .use(
     authorize({
-      property: ["manage"],
+      discount: ["manage"],
     })
   )
   .inputSchema(deleteDiscountSchema)

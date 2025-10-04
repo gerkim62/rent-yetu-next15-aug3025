@@ -7,6 +7,11 @@ import { defaultStatements } from "better-auth/plugins/organization/access";
  */
 const statement = {
   property: ["manage", "read"],
+  workspace: ["manage", "read"],
+  tenant: ["manage", "read"],
+  rent: ["manage", "read"],
+  payment: ["manage", "read"],
+  discount: ["manage", "read"],
   activity: ["read"],
   expense: ["manage", "read"],
   maintenance: ["manage", "read"],
@@ -27,6 +32,11 @@ const ac = createAccessControl(statement);
 const owner = ac.newRole({ ...defaultStatements, ...toMutable(statement) });
 const viewer = ac.newRole({
   property: ["read"],
+  workspace: ["read"],
+  tenant: ["read"],
+  rent: ["read"],
+  payment: ["read"],
+  discount: ["read"],
   maintenance: ["read"],
   unit: ["read"],
   expense: ["read"],

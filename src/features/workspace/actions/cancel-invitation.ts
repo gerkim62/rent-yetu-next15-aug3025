@@ -12,7 +12,7 @@ import { prisma } from "@/lib/prisma";
 export const cancelInvitation = actionClient
   .use(
     authorize({
-      property: ["manage"],
+      workspace: ["manage"],
     })
   )
   .inputSchema(cancelInvitationSchema)

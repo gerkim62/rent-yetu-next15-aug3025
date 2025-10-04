@@ -5,14 +5,31 @@ import { authClient } from "@/lib/auth-client";
 import { Building2, ChevronDown, ChevronUp, GripVertical } from "lucide-react";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
-import Draggable from "react-draggable";
+import Draggable, {
+  type DraggableData,
+  type DraggableEvent,
+} from "react-draggable";
+import {  useLocalStorage } from "@uidotdev/usehooks";
+
+interface Position {
+  x: number;
+  y: number;
+}
 
 export function WorkspaceNotification() {
+  const [position, setPosition] = useLocalStorage<Position>(
+    "workspace-notification-position",
+    { x: 0, y: 0 }
+  );
   const [isExpanded, setIsExpanded] = useState(false);
   const { data: activeOrg, isPending } = authClient.useActiveOrganization();
   const nodeRef = useRef<HTMLDivElement>(null);
 
-  // Don't show anything while loading or if no active organization
+  const handleDragStop = (_e: DraggableEvent, data: DraggableData) => {
+    setPosition({ x: data.x, y: data.y });
+  };
+
+  // Don't render on server or while loading or if no active organization
   if (isPending || !activeOrg) {
     return null;
   }
@@ -20,7 +37,8 @@ export function WorkspaceNotification() {
   return (
     <Draggable
       handle=".drag-handle"
-      defaultPosition={{ x: 0, y: 0 }}
+      position={position}
+      onStop={handleDragStop}
       bounds="parent"
       nodeRef={nodeRef}
     >

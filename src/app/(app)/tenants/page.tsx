@@ -180,13 +180,20 @@ export default async function TenantsPage({
                                 : "Get started by adding your first tenant."}
                             </EmptyDescription>
                           </EmptyHeader>
-                          {(q || (withArrears && withArrears !== "unspecified")) && (
-                            <EmptyContent>
+                          <EmptyContent>
+                            {q || (withArrears && withArrears !== "unspecified") ? (
                               <Button asChild variant="link" size="sm">
                                 <Link href={"/tenants"}>Clear Filters</Link>
                               </Button>
-                            </EmptyContent>
-                          )}
+                            ) : (
+                              <UpsertTenantModal units={unitOptions}>
+                                <Button>
+                                  <Plus className="mr-2 h-4 w-4" />
+                                  Add Tenant
+                                </Button>
+                              </UpsertTenantModal>
+                            )}
+                          </EmptyContent>
                         </Empty>
                       </TableCell>
                     </TableRow>

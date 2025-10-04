@@ -14,6 +14,7 @@ import { ActiveRentsTable } from "@/features/rent/components/active-rents-table"
 import { BulkAddRentModal } from "@/features/rent/components/bulk-add-rent-modal";
 import { FilterBar } from "@/shared/components/filter-bar";
 import Pagination from "@/shared/components/pagination";
+import { ExportRents } from "@/features/rent/components/export-rents";
 
 export default async function RentPage({
   searchParams,
@@ -92,8 +93,15 @@ export default async function RentPage({
       {/* Active Rents Table */}
       <Card>
         <CardHeader>
-          <CardTitle>Active Rents</CardTitle>
-          <CardDescription>Current rent amount for each unit</CardDescription>
+          <div className="flex items-center justify-between">
+            <div>
+              <CardTitle>Active Rents</CardTitle>
+              <CardDescription>
+                Current rent amount for each unit
+              </CardDescription>
+            </div>
+            <ExportRents />
+          </div>
         </CardHeader>
         <CardContent>
           <ActiveRentsTable rents={activeRents} />

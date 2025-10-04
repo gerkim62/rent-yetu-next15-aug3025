@@ -24,6 +24,7 @@ import { History, Pencil, ChevronLeft, ChevronRight } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getUnitRentHistory } from "../actions/get-unit-rent-history";
 import { EditRentModal } from "./edit-rent-modal";
+import { ExportRentHistory } from "./export-rent-history";
 import { formatCurrency, formatDate } from "@/lib/format";
 import { Rent } from "@prisma/client";
 import { endOfDay, isAfter, isBefore, startOfDay } from "date-fns";
@@ -74,13 +75,20 @@ export function RentHistorySheet({ children, unit }: RentHistorySheetProps) {
       <SheetTrigger asChild>{children}</SheetTrigger>
       <SheetContent className="w-[90%] sm:max-w-3xl overflow-y-auto px-2">
         <SheetHeader className="px-1">
-          <SheetTitle className="flex items-center gap-2">
-            <History className="w-5 h-5" />
-            Rent History - {unit.name}
-          </SheetTitle>
-          <SheetDescription>
-            Complete rent change history for this unit
-          </SheetDescription>
+          <div className="flex items-center justify-between">
+            <div>
+              <SheetTitle className="flex items-center gap-2">
+                <History className="w-5 h-5" />
+                Rent History - {unit.name}
+              </SheetTitle>
+              <SheetDescription>
+                Complete rent change history for this unit
+              </SheetDescription>
+            </div>
+            {!isPending && rents.length > 0 && (
+              <ExportRentHistory unitId={unit.id} unitName={unit.name} />
+            )}
+          </div>
         </SheetHeader>
 
         <div className="mt-6 pb-6">

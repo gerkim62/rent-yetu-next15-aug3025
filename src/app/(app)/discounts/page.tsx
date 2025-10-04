@@ -20,6 +20,7 @@ import { createLoader } from "nuqs/server";
 import { DollarSign, Plus, Receipt, TrendingUp, Users } from "lucide-react";
 import { getProperties } from "@/shared/server/properties";
 import Pagination from "@/shared/components/pagination";
+import { ExportDiscounts } from "@/features/discounts/components/export-discounts";
 
 export const dynamic = "force-dynamic";
 
@@ -159,10 +160,15 @@ export default async function DiscountsPage({
       <DiscountFilters properties={properties} />
       <Card>
         <CardHeader>
-          <CardTitle>Discounts by Tenant</CardTitle>
-          <CardDescription>
-            View discounts grouped by tenant with expandable details
-          </CardDescription>
+          <div className="flex items-center justify-between">
+            <div>
+              <CardTitle>Discounts by Tenant</CardTitle>
+              <CardDescription>
+                View discounts grouped by tenant with expandable details
+              </CardDescription>
+            </div>
+            <ExportDiscounts />
+          </div>
         </CardHeader>
         <CardContent>
           <div className="overflow-x-auto">

@@ -24,6 +24,8 @@ import { getActivities } from "@/features/activity-log/server/get-activities";
 import { getOrganizationMembers } from "@/features/activity-log/server/get-organization-members";
 import { loadActivityLogFiltersSearchParams } from "@/features/activity-log/search-params/filters";
 import Pagination from "@/shared/components/pagination";
+import SearchInput from "@/shared/components/search-input";
+import { FilterBar } from "@/shared/components/filter-bar";
 import { loadPaginationSearchParams } from "@/shared/search-params/pagination";
 import { getReadableActionResult } from "@/lib/safe-action";
 import { formatDistanceToNow } from "date-fns";
@@ -93,12 +95,59 @@ export default async function ActivityLogPage({
 
       {/* Filters + Table */}
       <div className="space-y-4">
-        <div className="flex flex-col gap-3 w-full lg:flex-row lg:items-end lg:justify-between">
-          <ActivityLogFilters
-            uniqueEntityTypes={uniqueEntityTypes}
-            members={members}
-          />
-          <ExportActivities />
+        <div className="space-y-3">
+          <SearchInput />
+          <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center">
+            <FilterBar
+              filters={[
+                {
+                  searchParam: "status" as const,
+                  placeholder: "Status",
+                  options: [
+                    { value: "unspecified", label: "All Statuses" },
+                    { value: "SUCCEEDED", label: "Succeeded" },
+                    { value: "FAILED", label: "Failed" },
+                    { value: "UNAUTHORIZED", label: "Unauthorized" },
+                  ] as const,
+                },
+                {
+                  searchParam: "entityType" as const,
+                  placeholder:
+                    uniqueEntityTypes.length > 0
+                      ? "Select Entity"
+                      : "No Entities",
+                  options: [
+                    { value: "unspecified", label: "All Entities" },
+                    ...uniqueEntityTypes.map((type) => ({
+                      value: type,
+                      label: type,
+                    })),
+                  ] as [
+                    { value: string; label: string },
+                    ...{ value: string; label: string }[]
+                  ],
+                },
+                {
+                  searchParam: "userId" as const,
+                  placeholder:
+                    members.length > 0 ? "Select Member" : "No Members",
+                  options: [
+                    { value: "unspecified", label: "All Members" },
+                    ...members.map((member) => ({
+                      value: member.userId,
+                      label: member.user.name || member.user.email,
+                    })),
+                  ] as [
+                    { value: string; label: string },
+                    ...{ value: string; label: string }[]
+                  ],
+                },
+              ]}
+            />
+            <div className="ml-auto">
+              <ExportActivities />
+            </div>
+          </div>
         </div>
 
         {error && <div className="text-sm text-red-600 mb-4">{error}</div>}

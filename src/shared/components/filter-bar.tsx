@@ -58,7 +58,7 @@ export function FilterBar<
   });
 
   return (
-    <div className="flex flex-wrap gap-3">
+    <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center">
       {filters.map((filter) => (
         <Select
           key={filter.searchParam}
@@ -71,7 +71,7 @@ export function FilterBar<
           }}
           disabled={isTransitioning}
         >
-          <SelectTrigger className="w-full sm:w-min">
+          <SelectTrigger className="w-full sm:w-[180px]">
             <SelectValue placeholder={filter.placeholder} />
           </SelectTrigger>
           <SelectContent>
@@ -85,7 +85,7 @@ export function FilterBar<
       ))}
 
       {isTransitioning && (
-        <div className="flex items-center justify-center ml-2">
+        <div className="flex items-center justify-center">
           <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
           <span className="ml-2 text-sm text-muted-foreground">Filtering...</span>
         </div>

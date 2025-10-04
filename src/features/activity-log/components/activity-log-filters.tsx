@@ -88,7 +88,7 @@ export function ActivityLogFilters({
   ];
 
   return (
-    <div className="flex flex-col gap-4 w-full">
+    <div className="w-full space-y-3">
       <SearchInput />
       <FilterBar filters={filterConfigs} />
     </div>

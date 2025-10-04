@@ -21,14 +21,15 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Badge } from "@/components/ui/badge";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Loader2, UserPlus } from "lucide-react";
+import { Loader2, UserPlus, ChevronRight } from "lucide-react";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { inviteMember } from "../actions/invite-member";
 import { inviteMemberSchema, type InviteMemberInput } from "../schemas";
-import { roleMetadata, ROLE_NAMES } from "@/lib/permissions";
+import { roleMetadata, ROLE_NAMES, getAutoEnabledRoles } from "@/lib/permissions";
 
 interface InviteMemberDialogProps {
   onSuccess?: () => void;
@@ -117,27 +118,49 @@ export function InviteMemberDialog({ onSuccess }: InviteMemberDialogProps) {
                   <FormItem>
                     <FormLabel>Roles</FormLabel>
                     <div className="space-y-2">
-                      {roleMetadata.map((role) => (
-                        <FormItem
-                          key={role.id}
-                          className="flex flex-row items-start space-x-3 space-y-0"
-                        >
-                          <FormControl>
-                            <Checkbox
-                              checked={currentValue.includes(role.id)}
-                              onCheckedChange={(checked) => {
-                                const newValue = checked
-                                  ? [...currentValue, role.id]
-                                  : currentValue.filter((r) => r !== role.id);
-                                field.onChange(newValue);
-                              }}
-                            />
-                          </FormControl>
-                          <FormLabel className="font-normal cursor-pointer">
-                            {role.label}
-                          </FormLabel>
-                        </FormItem>
-                      ))}
+                      {roleMetadata.map((role) => {
+                        const autoEnabled = getAutoEnabledRoles(role.id);
+                        const hasAutoEnabled = autoEnabled.length > 0;
+                        
+                        return (
+                          <div key={role.id}>
+                            <FormItem className="flex flex-row items-start space-x-3 space-y-0">
+                              <FormControl>
+                                <Checkbox
+                                  checked={currentValue.includes(role.id)}
+                                  onCheckedChange={(checked) => {
+                                    const newValue = checked
+                                      ? [...currentValue, role.id]
+                                      : currentValue.filter((r) => r !== role.id);
+                                    field.onChange(newValue);
+                                  }}
+                                />
+                              </FormControl>
+                              <div className="flex-1">
+                                <FormLabel className="font-normal cursor-pointer">
+                                  {role.label}
+                                </FormLabel>
+                                {hasAutoEnabled && (
+                                  <div className="flex items-center gap-1 mt-1 text-xs text-muted-foreground">
+                                    <ChevronRight className="h-3 w-3" />
+                                    <span>Also enables:</span>
+                                    <div className="flex flex-wrap gap-1">
+                                      {autoEnabled.map((autoRoleId) => {
+                                        const autoRole = roleMetadata.find((r) => r.id === autoRoleId);
+                                        return autoRole ? (
+                                          <Badge key={autoRoleId} variant="secondary" className="text-xs px-1.5 py-0">
+                                            {autoRole.label}
+                                          </Badge>
+                                        ) : null;
+                                      })}
+                                    </div>
+                                  </div>
+                                )}
+                              </div>
+                            </FormItem>
+                          </div>
+                        );
+                      })}
                     </div>
                     <FormDescription>
                       Select one or more roles. Multiple roles determine what

@@ -224,89 +224,114 @@ export const roleMetadata = [
   { 
     id: "super-admin", 
     label: "Super Admin", 
-    description: "Complete control over all resources" 
+    description: "Complete control over all resources",
+    autoEnables: [
+      "workspace-admin", "workspace-viewer",
+      "property-manager", "property-viewer",
+      "tenant-manager", "tenant-viewer",
+      "financial-manager", "rent-manager", "payment-recorder", "financial-viewer",
+      "maintenance-manager", "maintenance-viewer",
+      "activity-auditor", "full-viewer"
+    ] as const,
   },
   
   // Workspace Administration
   { 
     id: "workspace-admin", 
     label: "Workspace Admin", 
-    description: "Manage workspace settings and members" 
+    description: "Manage workspace settings and members",
+    autoEnables: ["workspace-viewer"] as const,
   },
   { 
     id: "workspace-viewer", 
     label: "Workspace Viewer", 
-    description: "View workspace information" 
+    description: "View workspace information",
+    autoEnables: [] as const,
   },
   
   // Property Management
   { 
     id: "property-manager", 
     label: "Property Manager", 
-    description: "Manage properties and units" 
+    description: "Manage properties and units",
+    autoEnables: ["property-viewer"] as const,
   },
   { 
     id: "property-viewer", 
     label: "Property Viewer", 
-    description: "View property information" 
+    description: "View property information",
+    autoEnables: [] as const,
   },
   
   // Tenant Management
   { 
     id: "tenant-manager", 
     label: "Tenant Manager", 
-    description: "Manage tenants and tenancies" 
+    description: "Manage tenants and tenancies",
+    autoEnables: ["tenant-viewer"] as const,
   },
   { 
     id: "tenant-viewer", 
     label: "Tenant Viewer", 
-    description: "View tenant information" 
+    description: "View tenant information",
+    autoEnables: [] as const,
   },
   
   // Financial Management
   { 
     id: "financial-manager", 
     label: "Financial Manager", 
-    description: "Manage rent, payments, and discounts" 
+    description: "Manage rent, payments, and discounts",
+    autoEnables: ["rent-manager", "payment-recorder", "financial-viewer"] as const,
   },
   { 
     id: "rent-manager", 
     label: "Rent Manager", 
-    description: "Set and update rental rates" 
+    description: "Set and update rental rates",
+    autoEnables: ["financial-viewer"] as const,
   },
   { 
     id: "payment-recorder", 
     label: "Payment Recorder", 
-    description: "Record payments and apply discounts" 
+    description: "Record payments and apply discounts",
+    autoEnables: ["financial-viewer"] as const,
   },
   { 
     id: "financial-viewer", 
     label: "Financial Viewer", 
-    description: "View financial information" 
+    description: "View financial information",
+    autoEnables: [] as const,
   },
   
   // Maintenance & Operations
   { 
     id: "maintenance-manager", 
     label: "Maintenance Manager", 
-    description: "Manage maintenance requests and expenses" 
+    description: "Manage maintenance requests and expenses",
+    autoEnables: ["maintenance-viewer"] as const,
   },
   { 
     id: "maintenance-viewer", 
     label: "Maintenance Viewer", 
-    description: "View maintenance and expense information" 
+    description: "View maintenance and expense information",
+    autoEnables: [] as const,
   },
   
   // Audit & Reporting
   { 
     id: "activity-auditor", 
     label: "Activity Auditor", 
-    description: "View audit logs and system activity" 
+    description: "View audit logs and system activity",
+    autoEnables: [] as const,
   },
   { 
     id: "full-viewer", 
     label: "Full Viewer", 
-    description: "Read-only access to all resources" 
+    description: "Read-only access to all resources",
+    autoEnables: [
+      "workspace-viewer", "property-viewer", "tenant-viewer",
+      "financial-viewer", "maintenance-viewer", "activity-auditor"
+    ] as const,
   },
 ] as const;
 
@@ -329,6 +354,32 @@ export function getRoleBadgeVariant(role: string): "default" | "secondary" | "ou
 export function getRoleLabel(roleId: string): string {
   const role = roleMetadata.find((r) => r.id === roleId);
   return role?.label || roleId;
+}
+
+// Helper function to expand roles with their auto-enabled roles
+export function expandRolesWithAutoEnabled(roleIds: readonly string[]): string[] {
+  const expandedRoles = new Set<string>();
+  const rolesToProcess = [...roleIds];
+  
+  while (rolesToProcess.length > 0) {
+    const currentRole = rolesToProcess.shift();
+    if (!currentRole || expandedRoles.has(currentRole)) continue;
+    
+    expandedRoles.add(currentRole);
+    
+    const roleMetaData = roleMetadata.find((r) => r.id === currentRole);
+    if (roleMetaData?.autoEnables) {
+      rolesToProcess.push(...roleMetaData.autoEnables);
+    }
+  }
+  
+  return Array.from(expandedRoles);
+}
+
+// Helper function to get auto-enabled roles for a specific role
+export function getAutoEnabledRoles(roleId: string): readonly string[] {
+  const role = roleMetadata.find((r) => r.id === roleId);
+  return role?.autoEnables || [];
 }
 
 export { ac, roles };

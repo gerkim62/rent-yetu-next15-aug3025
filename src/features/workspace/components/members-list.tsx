@@ -35,12 +35,12 @@ import {
 } from "@/components/ui/table";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
-import { Loader2, MoreVertical, Shield, Trash2 } from "lucide-react";
+import { Loader2, MoreVertical, Shield, Trash2, ChevronRight } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { removeMember } from "../actions/remove-member";
 import { updateMemberRole } from "../actions/update-member-role";
-import { roleMetadata, type RoleName, getRoleBadgeVariant } from "@/lib/permissions";
+import { roleMetadata, type RoleName, getRoleBadgeVariant, getAutoEnabledRoles } from "@/lib/permissions";
 
 interface Member {
   id: string;
@@ -269,21 +269,44 @@ export function MembersList({
           </DialogHeader>
           <div className="space-y-4 py-4">
             <div className="space-y-3">
-              {roleMetadata.map((role) => (
-                <div key={role.id} className="flex items-center space-x-3">
-                  <Checkbox
-                    id={role.id}
-                    checked={selectedRoles.includes(role.id)}
-                    onCheckedChange={() => toggleRole(role.id)}
-                  />
-                  <Label
-                    htmlFor={role.id}
-                    className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 cursor-pointer"
-                  >
-                    {role.label}
-                  </Label>
-                </div>
-              ))}
+              {roleMetadata.map((role) => {
+                const autoEnabled = getAutoEnabledRoles(role.id);
+                const hasAutoEnabled = autoEnabled.length > 0;
+                
+                return (
+                  <div key={role.id} className="space-y-1">
+                    <div className="flex items-center space-x-3">
+                      <Checkbox
+                        id={role.id}
+                        checked={selectedRoles.includes(role.id)}
+                        onCheckedChange={() => toggleRole(role.id)}
+                      />
+                      <Label
+                        htmlFor={role.id}
+                        className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 cursor-pointer"
+                      >
+                        {role.label}
+                      </Label>
+                    </div>
+                    {hasAutoEnabled && (
+                      <div className="flex items-center gap-1 ml-9 text-xs text-muted-foreground">
+                        <ChevronRight className="h-3 w-3" />
+                        <span>Also enables:</span>
+                        <div className="flex flex-wrap gap-1">
+                          {autoEnabled.map((autoRoleId) => {
+                            const autoRole = roleMetadata.find((r) => r.id === autoRoleId);
+                            return autoRole ? (
+                              <Badge key={autoRoleId} variant="secondary" className="text-xs px-1.5 py-0">
+                                {autoRole.label}
+                              </Badge>
+                            ) : null;
+                          })}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
             </div>
             {selectedRoles.length === 0 && (
               <p className="text-sm text-destructive">

@@ -4,6 +4,7 @@ import * as React from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
+import { parseAsBoolean, useQueryState } from "nuqs";
 
 import {
   Credenza,
@@ -57,7 +58,12 @@ export function EditMaintenanceRequestModal({
   children,
   maintenanceRequest,
 }: EditMaintenanceRequestModalProps) {
-  const [open, setOpen] = React.useState(false);
+  const [open, setOpen] = useQueryState(
+    "edit-maintenance",
+    parseAsBoolean.withDefault(false).withOptions({
+      history: "push",
+    })
+  );
   const form = useForm({
     resolver: zodResolver(editMaintenanceRequestSchema),
     defaultValues: {
@@ -178,10 +184,14 @@ export function EditMaintenanceRequestModal({
                       <Input
                         type="number"
                         placeholder="Enter estimated cost"
-                        value={field.value !== undefined ? String(field.value) : ""}
+                        value={
+                          field.value !== undefined ? String(field.value) : ""
+                        }
                         onChange={(e) => {
                           const value = e.target.value;
-                          field.onChange(value === "" ? undefined : Number(value));
+                          field.onChange(
+                            value === "" ? undefined : Number(value)
+                          );
                         }}
                       />
                     </FormControl>

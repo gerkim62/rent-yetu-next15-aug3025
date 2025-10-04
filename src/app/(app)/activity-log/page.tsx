@@ -11,11 +11,6 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
-  Card,
-  CardContent,
-  CardHeader
-} from "@/components/ui/card";
-import {
   Table,
   TableBody,
   TableCell,
@@ -26,6 +21,7 @@ import {
 import { ActivityLogFilters } from "@/features/activity-log/components/activity-log-filters";
 import { ExportActivities } from "@/features/activity-log/components/export-activities";
 import { getActivities } from "@/features/activity-log/server/get-activities";
+import { getOrganizationMembers } from "@/features/activity-log/server/get-organization-members";
 import { loadActivityLogFiltersSearchParams } from "@/features/activity-log/search-params/filters";
 import Pagination from "@/shared/components/pagination";
 import { loadPaginationSearchParams } from "@/shared/search-params/pagination";
@@ -38,7 +34,7 @@ export default async function ActivityLogPage({
   searchParams,
 }: PageProps<"/activity-log">) {
   const { page, limit } = loadPaginationSearchParams(await searchParams);
-  const { status, entityType } = loadActivityLogFiltersSearchParams(
+  const { status, entityType, userId, q } = loadActivityLogFiltersSearchParams(
     await searchParams
   );
 
@@ -47,7 +43,11 @@ export default async function ActivityLogPage({
     page,
     status: status === "unspecified" ? undefined : status,
     entityType: entityType === "unspecified" ? undefined : entityType,
+    userId: userId === "unspecified" ? undefined : userId,
+    q,
   });
+
+  const membersResult = await getOrganizationMembers();
 
   const { message, success } = getReadableActionResult(result);
 
@@ -60,11 +60,17 @@ export default async function ActivityLogPage({
 
   const pagination = result.data?.pagination;
 
+  const members = membersResult.data?.success
+    ? membersResult.data.payload.members
+    : [];
+
   const error = success ? null : message;
   console.log(message);
 
   // Get unique entity types for filters
-  const uniqueEntityTypes = (result.data?.payload?.entities.map((e) => e.entityType) || []).filter(Boolean);
+  const uniqueEntityTypes = (
+    result.data?.payload?.entities.map((e) => e.entityType) || []
+  ).filter(Boolean);
   return (
     <div className="max-w-full mx-auto space-y-4 sm:space-y-6">
       {/* Page Header */}
@@ -86,181 +92,181 @@ export default async function ActivityLogPage({
       </div>
 
       {/* Filters + Table */}
-      <Card className="border-muted/40">
-        <CardHeader className="pb-3 sm:pb-4">
-          <div className="flex flex-col gap-3 w-full lg:flex-row lg:items-end lg:justify-between">
-            <ActivityLogFilters uniqueEntityTypes={uniqueEntityTypes} />
-            <ExportActivities />
-          </div>
-        </CardHeader>
-        <CardContent className="pt-0">
-          {/* Removed redundant inner title/subtitle; table remains */}
+      <div className="space-y-4">
+        <div className="flex flex-col gap-3 w-full lg:flex-row lg:items-end lg:justify-between">
+          <ActivityLogFilters
+            uniqueEntityTypes={uniqueEntityTypes}
+            members={members}
+          />
+          <ExportActivities />
+        </div>
 
-          {error && <div className="text-sm text-red-600 mb-4">{error}</div>}
+        {error && <div className="text-sm text-red-600 mb-4">{error}</div>}
 
-          <div className="rounded-md border">
-            <div className="w-full overflow-x-auto">
-              <Table className="text-sm">
-                <TableHeader>
-                  <TableRow className="text-xs">
-                    <TableHead className="w-[80px] md:w-[110px]">
-                      Status
-                    </TableHead>
-                    <TableHead className="min-w-[120px] hidden sm:table-cell">
-                      Entity
-                    </TableHead>
-                    <TableHead className="min-w-[160px] hidden md:table-cell">
-                      User
-                    </TableHead>
-                    <TableHead className="min-w-[200px]">Action</TableHead>
-                    <TableHead className="min-w-[140px] md:min-w-[160px]">
-                      When
-                    </TableHead>
+        <div className="rounded-md border">
+          <div className="w-full overflow-x-auto">
+            <Table className="text-sm">
+              <TableHeader>
+                <TableRow className="text-xs">
+                  <TableHead className="w-[80px] md:w-[110px]">
+                    Status
+                  </TableHead>
+                  <TableHead className="min-w-[120px] hidden sm:table-cell">
+                    Entity
+                  </TableHead>
+                  <TableHead className="min-w-[160px] hidden md:table-cell">
+                    User
+                  </TableHead>
+                  <TableHead className="min-w-[200px]">Action</TableHead>
+                  <TableHead className="min-w-[140px] md:min-w-[160px]">
+                    When
+                  </TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {activities.length === 0 ? (
+                  <TableRow>
+                    <TableCell colSpan={5} className="h-32 text-center">
+                      <div className="flex flex-col items-center gap-2 text-muted-foreground">
+                        <History className="h-8 w-8" />
+                        <p className="text-sm">
+                          {status !== "unspecified" ||
+                          entityType !== "unspecified" ||
+                          userId !== "unspecified" ||
+                          q
+                            ? "No matching activities"
+                            : "No activities yet"}
+                        </p>
+
+                        {(status !== "unspecified" ||
+                          entityType !== "unspecified" ||
+                          userId !== "unspecified" ||
+                          q) && (
+                          <Button variant="link" size="sm" asChild>
+                            <Link href="/activity-log">Clear filters</Link>
+                          </Button>
+                        )}
+                      </div>
+                    </TableCell>
                   </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {activities.length === 0 ? (
-                    <TableRow>
-                      <TableCell colSpan={5} className="h-32 text-center">
-                        <div className="flex flex-col items-center gap-2 text-muted-foreground">
-                          <History className="h-8 w-8" />
-                          <p className="text-sm">
-                            {status !== "unspecified" ||
-                            entityType !== "unspecified"
-                              ? "No matching activities"
-                              : "No activities yet"}
-                          </p>
-
-                          {(status !== "unspecified" ||
-                            entityType !== "unspecified") && (
-                            <Button variant="link" size="sm" asChild>
-                              <Link href="/activity-log">Clear filters</Link>
-                            </Button>
-                          )}
-                        </div>
-                      </TableCell>
-                    </TableRow>
-                  ) : (
-                    activities.map((activity) => {
-                      const statusVariant = (s: string) => {
-                        switch (s) {
-                          case "SUCCEEDED":
-                            return "default" as const;
-                          case "FAILED":
-                            return "destructive" as const;
-                          case "UNAUTHORIZED":
-                            return "secondary" as const;
-                          default:
-                            return "outline" as const;
-                        }
-                      };
-                      return (
-                        <TableRow key={activity.id} className="group">
-                          <TableCell>
-                            <div className="flex flex-col gap-1">
-                              <Badge
-                                variant={statusVariant(activity.status)}
-                                className="w-min"
-                              >
-                                {activity.status}
-                              </Badge>
-                            </div>
-                          </TableCell>
-                          <TableCell className="hidden sm:table-cell">
-                            <div className="flex items-center gap-2">
-                              <Database className="h-3 w-3 text-muted-foreground" />
-                              <span className="font-medium text-xs md:text-sm">
-                                {activity.entityType || "—"}
+                ) : (
+                  activities.map((activity) => {
+                    const statusVariant = (s: string) => {
+                      switch (s) {
+                        case "SUCCEEDED":
+                          return "default" as const;
+                        case "FAILED":
+                          return "destructive" as const;
+                        case "UNAUTHORIZED":
+                          return "secondary" as const;
+                        default:
+                          return "outline" as const;
+                      }
+                    };
+                    return (
+                      <TableRow key={activity.id} className="group">
+                        <TableCell>
+                          <div className="flex flex-col gap-1">
+                            <Badge
+                              variant={statusVariant(activity.status)}
+                              className="w-min"
+                            >
+                              {activity.status}
+                            </Badge>
+                          </div>
+                        </TableCell>
+                        <TableCell className="hidden sm:table-cell">
+                          <div className="flex items-center gap-2">
+                            <Database className="h-3 w-3 text-muted-foreground" />
+                            <span className="font-medium text-xs md:text-sm">
+                              {activity.entityType || "—"}
+                            </span>
+                          </div>
+                        </TableCell>
+                        <TableCell className="hidden md:table-cell">
+                          <div className="flex items-center gap-2 text-xs md:text-sm">
+                            <User className="h-3 w-3 text-muted-foreground" />
+                            <div className="flex flex-col">
+                              <span>{activity.user?.name || "Unknown"}</span>
+                              <span className="text-[10px] md:text-xs text-muted-foreground">
+                                {activity.user?.email || "—"}
                               </span>
                             </div>
-                          </TableCell>
-                          <TableCell className="hidden md:table-cell">
-                            <div className="flex items-center gap-2 text-xs md:text-sm">
-                              <User className="h-3 w-3 text-muted-foreground" />
-                              <div className="flex flex-col">
-                                <span>{activity.user?.name || "Unknown"}</span>
-                                <span className="text-[10px] md:text-xs text-muted-foreground">
-                                  {activity.user?.email || "—"}
-                                </span>
-                              </div>
-                            </div>
-                          </TableCell>
-                          <TableCell>
-                            <div className="flex items-start gap-2 text-ellipsis max-w-[320px]">
-                              <p
-                                className="text-sm leading-snug line-clamp-2 flex-1"
-                                title={activity.action}
-                              >
-                                {activity.action?.length > 120
-                                  ? activity.action.slice(0, 120) + "..."
-                                  : activity.action}
-                              </p>
-                              {activity.action && (
-                                <AlertDialog>
-                                  <AlertDialogTrigger asChild>
-                                    <Button
-                                      variant="outline"
-                                      size="sm"
-                                      className="h-6 px-2 text-xs"
-                                    >
-                                      View
-                                    </Button>
-                                  </AlertDialogTrigger>
-                                  <AlertDialogContent className="max-w-lg">
-                                    <AlertDialogHeader>
-                                      <AlertDialogTitle>
-                                        Full Action Message
-                                      </AlertDialogTitle>
-                                      <AlertDialogDescription asChild>
-                                        <div className="whitespace-pre-wrap break-words text-left text-sm max-h-[60vh] overflow-auto border rounded-md p-3 bg-muted/40 font-mono">
-                                          {activity.action}
-                                        </div>
-                                      </AlertDialogDescription>
-                                    </AlertDialogHeader>
-                                    <AlertDialogFooter>
-                                      <AlertDialogCancel>
-                                        Close
-                                      </AlertDialogCancel>
-                                    </AlertDialogFooter>
-                                  </AlertDialogContent>
-                                </AlertDialog>
+                          </div>
+                        </TableCell>
+                        <TableCell>
+                          <div className="flex items-start gap-2 text-ellipsis max-w-[320px]">
+                            <p
+                              className="text-sm leading-snug line-clamp-2 flex-1"
+                              title={activity.action}
+                            >
+                              {activity.action?.length > 120
+                                ? activity.action.slice(0, 120) + "..."
+                                : activity.action}
+                            </p>
+                            {activity.action && (
+                              <AlertDialog>
+                                <AlertDialogTrigger asChild>
+                                  <Button
+                                    variant="outline"
+                                    size="sm"
+                                    className="h-6 px-2 text-xs"
+                                  >
+                                    View
+                                  </Button>
+                                </AlertDialogTrigger>
+                                <AlertDialogContent className="max-w-lg">
+                                  <AlertDialogHeader>
+                                    <AlertDialogTitle>
+                                      Full Action Message
+                                    </AlertDialogTitle>
+                                    <AlertDialogDescription asChild>
+                                      <div className="whitespace-pre-wrap break-words text-left text-sm max-h-[60vh] overflow-auto border rounded-md p-3 bg-muted/40 font-mono">
+                                        {activity.action}
+                                      </div>
+                                    </AlertDialogDescription>
+                                  </AlertDialogHeader>
+                                  <AlertDialogFooter>
+                                    <AlertDialogCancel>Close</AlertDialogCancel>
+                                  </AlertDialogFooter>
+                                </AlertDialogContent>
+                              </AlertDialog>
+                            )}
+                          </div>
+                        </TableCell>
+                        <TableCell>
+                          <div className="flex flex-col text-[10px] md:text-xs text-muted-foreground gap-1">
+                            <span className="font-medium text-xs md:text-sm text-foreground">
+                              {formatDistanceToNow(
+                                new Date(activity.createdAt),
+                                {
+                                  addSuffix: true,
+                                }
                               )}
-                            </div>
-                          </TableCell>
-                          <TableCell>
-                            <div className="flex flex-col text-[10px] md:text-xs text-muted-foreground gap-1">
-                              <span className="font-medium text-xs md:text-sm text-foreground">
-                                {formatDistanceToNow(
-                                  new Date(activity.createdAt),
-                                  {
-                                    addSuffix: true,
-                                  }
-                                )}
-                              </span>
-                              <span className="font-mono opacity-70 hidden sm:block">
-                                {new Date(activity.createdAt).toLocaleString()}
-                              </span>
-                            </div>
-                          </TableCell>
-                        </TableRow>
-                      );
-                    })
-                  )}
-                </TableBody>
-              </Table>
-            </div>
+                            </span>
+                            <span className="font-mono opacity-70 hidden sm:block">
+                              {new Date(activity.createdAt).toLocaleString()}
+                            </span>
+                          </div>
+                        </TableCell>
+                      </TableRow>
+                    );
+                  })
+                )}
+              </TableBody>
+            </Table>
           </div>
 
           {pagination && (
-            <div className="mt-6 border-t pt-4">
+            <div className="mt-6 border-t pt-4 px-4">
               <Pagination
                 {...pagination}
                 existingSearchParams={await searchParams}
               />
             </div>
           )}
-        </CardContent>
-      </Card>
+        </div>
+      </div>
     </div>
   );
 }

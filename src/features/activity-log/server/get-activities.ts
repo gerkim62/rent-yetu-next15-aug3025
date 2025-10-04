@@ -21,7 +21,7 @@ export const getActivities = actionClient
   )
   .inputSchema(getActivitiesSchema)
   .action(async ({ parsedInput, clientInput, ctx }) => {
-    const { page, limit, status, entityType, userId } = parsedInput;
+    const { page, limit, status, entityType, userId, q } = parsedInput;
     const skip = (page - 1) * limit;
 
     try {
@@ -30,6 +30,7 @@ export const getActivities = actionClient
         ...(status && { status }),
         ...(entityType && { entityType }),
         ...(userId && { userId }),
+        ...(q && { action: { contains: q, mode: "insensitive" as const } }),
       } satisfies Prisma.ActivityWhereInput;
 
       console.log(whereClause, "during where clause get activities");

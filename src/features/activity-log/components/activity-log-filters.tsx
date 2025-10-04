@@ -1,13 +1,29 @@
+"use client";
+
 import { FilterBar, FilterConfig } from "@/shared/components/filter-bar";
+import SearchInput from "@/shared/components/search-input";
 import { isNonEmptyArray } from "@/types/utils";
 import { ActivityStatus } from "@prisma/client";
 
+interface Member {
+  id: string;
+  userId: string;
+  user: {
+    id: string;
+    name: string | null;
+    email: string;
+    image: string | null;
+  };
+}
+
 interface ActivityLogFiltersProps {
   uniqueEntityTypes: string[];
+  members: Member[];
 }
 
 export function ActivityLogFilters({
   uniqueEntityTypes,
+  members,
 }: ActivityLogFiltersProps) {
   const entityTypeOptions = [
     { value: "unspecified", label: "All Entities" },
@@ -33,8 +49,19 @@ export function ActivityLogFilters({
     );
   }
 
+  const memberOptions = [
+    { value: "unspecified", label: "All Members" },
+    ...members.map((member) => ({
+      value: member.userId,
+      label: member.user.name || member.user.email,
+    })),
+  ];
+
   // Configure filters for FilterBar component
-  const filterConfigs: FilterConfig<"status" | "entityType", string>[] = [
+  const filterConfigs: FilterConfig<
+    "status" | "entityType" | "userId",
+    string
+  >[] = [
     {
       searchParam: "status",
       placeholder: "Status",
@@ -49,7 +76,21 @@ export function ActivityLogFilters({
         ? entityTypeOptions
         : ([{ value: "none", label: "No options" }] as const), // Fallback to ensure non-empty
     },
+    {
+      searchParam: "userId",
+      placeholder: isNonEmptyArray(memberOptions)
+        ? "Select Member"
+        : "No Members",
+      options: isNonEmptyArray(memberOptions)
+        ? memberOptions
+        : ([{ value: "none", label: "No options" }] as const), // Fallback to ensure non-empty
+    },
   ];
 
-  return <FilterBar filters={filterConfigs} />;
+  return (
+    <div className="flex flex-col gap-4 w-full">
+      <SearchInput />
+      <FilterBar filters={filterConfigs} />
+    </div>
+  );
 }

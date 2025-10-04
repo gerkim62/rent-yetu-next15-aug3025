@@ -10,6 +10,7 @@ import {
   ActivityLogFilters,
   activityLogFiltersSchema,
 } from "../schemas/filters";
+import { SearchQuerySearchParams } from "@/shared/search-params/search-query";
 
 type ActivityLogSearchParams = {
   [K in keyof ActivityLogFilters]: ParserBuilder<
@@ -23,6 +24,8 @@ export const activityLogSearchParams = {
     ...Object.values(ActivityStatus),
   ] as const).withDefault("unspecified"),
   entityType: parseAsString.withDefault("unspecified"),
+  userId: parseAsString.withDefault("unspecified"),
+  ...SearchQuerySearchParams,
 } satisfies ActivityLogSearchParams;
 
 const load = createLoader(activityLogSearchParams);

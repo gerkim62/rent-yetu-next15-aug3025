@@ -20,7 +20,7 @@ export const updateMemberRole = actionClient
     if (!ctx.permitted || !ctx.organization?.organizationId) {
       after(async () => {
         await logActivity({
-          action: `Attempted to update member role (Member ID: ${parsedInput.memberId}) without permission`,
+          action: "Tried to update member role without permission",
           status: "UNAUTHORIZED",
           entityType: "Member",
           metadata: parsedInput,
@@ -38,7 +38,7 @@ export const updateMemberRole = actionClient
 
     // Fetch the member to get their userId and user details, ensuring they belong to the organization
     const member = await prisma.member.findFirst({
-      where: { 
+      where: {
         id: parsedInput.memberId,
         organizationId: ctx.organization.organizationId,
       },
@@ -66,11 +66,7 @@ export const updateMemberRole = actionClient
     if (member.userId === ctx.organization.userId) {
       after(async () => {
         await logActivity({
-          action: `Attempted to update own role: ${member.user.name} (${member.user.email}) tried to change from ${member.role} to ${
-            Array.isArray(parsedInput.role)
-              ? parsedInput.role.join(", ")
-              : parsedInput.role
-          }`,
+          action: "Tried to update own role",
           status: "UNAUTHORIZED",
           entityType: "Member",
           metadata: parsedInput,
@@ -103,7 +99,7 @@ export const updateMemberRole = actionClient
           ? parsedInput.role.join(", ")
           : parsedInput.role;
         await logActivity({
-          action: `Updated Member '${member.user.name}' (${member.user.email}) (#${parsedInput.memberId}) role from ${member.role} to ${newRoles}`,
+          action: `Updated ${member.user.name} (${member.user.email})'s role from ${member.role} to ${newRoles}`,
           status: "SUCCEEDED",
           entityType: "Member",
           metadata: parsedInput,
@@ -120,13 +116,23 @@ export const updateMemberRole = actionClient
         pagination: false,
       } as const;
     } catch (error) {
-      const errorMessage = error instanceof Error ? error.message : "Unknown error";
+      const newRoles = Array.isArray(parsedInput.role)
+        ? parsedInput.role.join(", ")
+        : parsedInput.role;
+
       after(async () => {
         await logActivity({
-          action: `Failed to update Member '${member.user.name}' (${member.user.email}) (#${parsedInput.memberId}) role: ${errorMessage}`,
+          action: `Failed to update role for ${member.user.name} (${member.user.email}) from '${member.role}' to '${newRoles}'`,
           status: "FAILED",
           entityType: "Member",
-          metadata: parsedInput,
+          metadata: {
+            input: parsedInput,
+            memberName: member.user.name,
+            memberEmail: member.user.email,
+            oldRole: member.role,
+            newRole: newRoles,
+            error: error instanceof Error ? error.message : String(error),
+          },
           organizationId: ctx.organization?.organizationId || null,
           userId: ctx.organization?.userId || null,
         });

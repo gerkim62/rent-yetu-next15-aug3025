@@ -19,7 +19,7 @@ export const updateWorkspace = actionClient
     if (!ctx.permitted || !ctx.organization?.organizationId) {
       after(async () => {
         await logActivity({
-          action: `Attempted to update workspace name to "${parsedInput.name}" without permission`,
+          action: "Tried to update workspace without permission",
           status: "UNAUTHORIZED",
           entityType: "Organization",
           metadata: parsedInput,
@@ -51,7 +51,7 @@ export const updateWorkspace = actionClient
       if (!result) {
         after(async () => {
           await logActivity({
-            action: `Failed to update workspace name to "${parsedInput.name}": No result returned from API`,
+            action: "Failed to update workspace",
             status: "FAILED",
             entityType: "Organization",
             metadata: parsedInput,
@@ -69,7 +69,7 @@ export const updateWorkspace = actionClient
 
       after(async () => {
         await logActivity({
-          action: `Updated Workspace (#${ctx.organization?.organizationId}) name to "${parsedInput.name}"`,
+          action: `Updated workspace name to "${parsedInput.name}"`,
           status: "SUCCEEDED",
           entityType: "Organization",
           metadata: parsedInput,
@@ -86,13 +86,15 @@ export const updateWorkspace = actionClient
         pagination: false,
       } as const;
     } catch (error) {
-      const errorMessage = error instanceof Error ? error.message : "Unknown error";
       after(async () => {
         await logActivity({
-          action: `Failed to update workspace name to "${parsedInput.name}": ${errorMessage}`,
+          action: `Failed to update workspace name to "${parsedInput.name}"`,
           status: "FAILED",
           entityType: "Organization",
-          metadata: parsedInput,
+          metadata: {
+            input: parsedInput,
+            error: error instanceof Error ? error.message : String(error),
+          },
           organizationId: ctx.organization?.organizationId || null,
           userId: ctx.organization?.userId || null,
         });

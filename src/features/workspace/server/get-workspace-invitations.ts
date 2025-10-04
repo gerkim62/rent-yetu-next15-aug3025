@@ -23,9 +23,7 @@ export const getWorkspaceInvitations = actionClient
     if (!ctx.permitted || !ctx.organization?.organizationId) {
       after(async () => {
         await logActivity({
-          action: `Attempted to get workspace invitations (Organization ID: ${
-            parsedInput.organizationId || ctx.organization?.organizationId || "unknown"
-          }) without permission`,
+          action: "Tried to get workspace invitations without permission",
           status: "UNAUTHORIZED",
           entityType: "Invitation",
           metadata: parsedInput,
@@ -61,15 +59,15 @@ export const getWorkspaceInvitations = actionClient
         pagination: false,
       } as const;
     } catch (error) {
-      const errorMessage = error instanceof Error ? error.message : "Unknown error";
       after(async () => {
         await logActivity({
-          action: `Failed to get workspace invitations (Organization ID: ${
-            parsedInput.organizationId || ctx.organization?.organizationId
-          }): ${errorMessage}`,
+          action: "Failed to retrieve workspace invitations list",
           status: "FAILED",
           entityType: "Invitation",
-          metadata: parsedInput,
+          metadata: {
+            input: parsedInput,
+            error: error instanceof Error ? error.message : String(error),
+          },
           organizationId: ctx.organization?.organizationId || null,
           userId: ctx.organization?.userId || null,
         });

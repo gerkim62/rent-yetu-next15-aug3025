@@ -20,7 +20,7 @@ export const removeMember = actionClient
     if (!ctx.permitted || !ctx.organization?.organizationId) {
       after(async () => {
         await logActivity({
-          action: `Attempted to remove member '${parsedInput.memberIdOrEmail}' without permission`,
+          action: "Tried to remove member without permission",
           status: "UNAUTHORIZED",
           entityType: "Member",
           metadata: parsedInput,
@@ -69,7 +69,7 @@ export const removeMember = actionClient
         if (isSelfRemoval && isSuperAdmin) {
           after(async () => {
             await logActivity({
-              action: `Attempted to remove own super-admin account: ${member.user.name} (${member.user.email}) with role ${member.role}`,
+              action: "Attempted to remove own super-admin account",
               status: "FAILED",
               entityType: "Member",
               metadata: parsedInput,
@@ -99,8 +99,8 @@ export const removeMember = actionClient
       after(async () => {
         await logActivity({
           action: member
-            ? `Removed Member '${member.user.name}' (${member.user.email}) with role ${member.role} from workspace`
-            : `Removed member '${parsedInput.memberIdOrEmail}' from workspace`,
+            ? `Removed ${member.user.name} (${member.user.email}) with role ${member.role} from workspace`
+            : `Removed member ${parsedInput.memberIdOrEmail} from workspace`,
           status: "SUCCEEDED",
           entityType: "Member",
           metadata: parsedInput,
@@ -117,13 +117,15 @@ export const removeMember = actionClient
         pagination: false,
       } as const;
     } catch (error) {
-      const errorMessage = error instanceof Error ? error.message : "Unknown error";
       after(async () => {
         await logActivity({
-          action: `Failed to remove member '${parsedInput.memberIdOrEmail}': ${errorMessage}`,
+          action: "Failed to remove member from workspace",
           status: "FAILED",
           entityType: "Member",
-          metadata: parsedInput,
+          metadata: {
+            input: parsedInput,
+            error: error instanceof Error ? error.message : String(error),
+          },
           organizationId: ctx.organization?.organizationId || null,
           userId: ctx.organization?.userId || null,
         });

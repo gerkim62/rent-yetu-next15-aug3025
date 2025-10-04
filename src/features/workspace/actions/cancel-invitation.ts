@@ -20,7 +20,7 @@ export const cancelInvitation = actionClient
     if (!ctx.permitted || !ctx.organization?.organizationId) {
       after(async () => {
         await logActivity({
-          action: `Attempted to cancel invitation (ID: ${parsedInput.invitationId}) without permission`,
+          action: "Tried to cancel invitation without permission",
           status: "UNAUTHORIZED",
           entityType: "Invitation",
           metadata: parsedInput,
@@ -60,8 +60,8 @@ export const cancelInvitation = actionClient
       after(async () => {
         await logActivity({
           action: invitation
-            ? `Cancelled invitation for '${invitation.email}' (role: ${invitation.role}) (#${parsedInput.invitationId})`
-            : `Cancelled invitation (#${parsedInput.invitationId})`,
+            ? `Cancelled invitation for ${invitation.email} (role: ${invitation.role})`
+            : `Cancelled invitation (ID: ${parsedInput.invitationId})`,
           status: "SUCCEEDED",
           entityType: "Invitation",
           metadata: parsedInput,
@@ -78,13 +78,15 @@ export const cancelInvitation = actionClient
         pagination: false,
       } as const;
     } catch (error) {
-      const errorMessage = error instanceof Error ? error.message : "Unknown error";
       after(async () => {
         await logActivity({
-          action: `Failed to cancel invitation (#${parsedInput.invitationId}): ${errorMessage}`,
+          action: "Failed to cancel workspace invitation",
           status: "FAILED",
           entityType: "Invitation",
-          metadata: parsedInput,
+          metadata: {
+            input: parsedInput,
+            error: error instanceof Error ? error.message : String(error),
+          },
           organizationId: ctx.organization?.organizationId || null,
           userId: ctx.organization?.userId || null,
         });

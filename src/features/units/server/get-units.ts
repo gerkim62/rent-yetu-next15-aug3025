@@ -175,12 +175,12 @@ export const getUnits = actionClient
         console.error("Error fetching units:", error);
         after(async () => {
           await logActivity({
-            action: "Unable to retrieve units due to a system error",
+            action: "Failed to retrieve units list due to database error",
             status: "FAILED",
             entityType: "Unit",
             metadata: {
-              ...ctx,
-              error: JSON.stringify(error),
+              filters: { property, search, status },
+              error: error instanceof Error ? error.message : String(error),
             },
             organizationId: ctx.organization?.organizationId || null,
             userId: ctx.organization?.userId || null,

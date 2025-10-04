@@ -51,13 +51,12 @@ export const getUnitRentHistory = actionClient
     } catch (error) {
       console.error("Error fetching rent history:", error);
       await logActivity({
-        action: "Unable to retrieve rent history due to a system error",
+        action: "Failed to retrieve rent history for unit due to database error",
         status: "FAILED",
         entityType: "Rent",
         metadata: {
-          ...ctx,
           unitId,
-          error: JSON.stringify(error),
+          error: error instanceof Error ? error.message : String(error),
         },
         organizationId: ctx.organization?.organizationId || null,
         userId: ctx.organization?.userId || null,

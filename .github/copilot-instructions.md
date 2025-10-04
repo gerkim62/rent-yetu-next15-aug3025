@@ -107,4 +107,6 @@ for audit purposes, all action messages when calling logAction must follow this 
 for example:
 "Create Tenant 'John Doe' (#123) with email 'john.doe@example.com'"
 
+the #ID is optional and can be omitted if there is no ID available, but Details is the mandatory field and must always be present. you can diff the object if it is an update action, or provide any other relevant information.
+
 This is because we need to have a consistent format for logging actions across the codebase. This will make it easier to search and filter logs, and will also make it easier to understand what actions were taken and by whom. and also the user will not be able to view metadate, they can only view the action message. so the message must contain all relevant information. metadata is only for internal use.

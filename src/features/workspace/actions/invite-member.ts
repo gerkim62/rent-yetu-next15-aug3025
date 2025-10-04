@@ -19,11 +19,7 @@ export const inviteMember = actionClient
     if (!ctx.permitted || !ctx.organization?.organizationId) {
       after(async () => {
         await logActivity({
-          action: `Attempted to invite member '${parsedInput.email}' as ${
-            Array.isArray(parsedInput.role)
-              ? parsedInput.role.join(", ")
-              : parsedInput.role
-          } without permission`,
+          action: "Tried to invite member without permission",
           status: "UNAUTHORIZED",
           entityType: "Invitation",
           metadata: parsedInput,
@@ -53,7 +49,7 @@ export const inviteMember = actionClient
 
       after(async () => {
         await logActivity({
-          action: `Invited member '${parsedInput.email}' as ${
+          action: `Invited ${parsedInput.email} as ${
             Array.isArray(parsedInput.role)
               ? parsedInput.role.join(", ")
               : parsedInput.role
@@ -74,17 +70,21 @@ export const inviteMember = actionClient
         pagination: false,
       } as const;
     } catch (error) {
-      const errorMessage = error instanceof Error ? error.message : "Unknown error";
       after(async () => {
         await logActivity({
-          action: `Failed to invite member '${parsedInput.email}' as ${
+          action: `Failed to send invitation to ${
+            parsedInput.email
+          } for roles: ${
             Array.isArray(parsedInput.role)
               ? parsedInput.role.join(", ")
               : parsedInput.role
-          }: ${errorMessage}`,
+          }`,
           status: "FAILED",
           entityType: "Invitation",
-          metadata: parsedInput,
+          metadata: {
+            input: parsedInput,
+            error: error instanceof Error ? error.message : String(error),
+          },
           organizationId: ctx.organization?.organizationId || null,
           userId: ctx.organization?.userId || null,
         });

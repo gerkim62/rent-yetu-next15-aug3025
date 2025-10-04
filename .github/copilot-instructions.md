@@ -90,23 +90,87 @@ Every line of code must be **type-safe, validated, consistent, and compliant**.
 # No exceptions. No excuses.
 # Your vigilance keeps our codebase safe and robust!
 
-after changing code, run `pnpm lint for the changed files` to ensure compliance. and if it passes run lint for the whole codebase to ensure nothing else is broken. and if it passes, build the codebase to ensure nothing else is broken. and if it passes, git commit -m "your message" after git add . and then git push.
+⚙️ After Changing Code
+
+Run lint for changed files
+
+pnpm lint
 
 
-before writing any code, you must briefly acknowledge the rules above
+Ensure your modified files comply with all linting and safety rules.
 
-it is not possible to import anything in /server and with "import server-only" in a client component "one with "use client" " at the top. this will throw errors
+Run lint for the entire codebase
+Once the changed files pass, run lint across the entire project to confirm nothing else is broken.
 
-page.tsx must always be a server component. it cannot have "use client" at the top. if you need client functionality, create a separate component in components/ and import it into page.tsx
+Build the codebase
 
-do not change database schema without approval. if you need to change it, ask first before doing so.
+pnpm build
 
 
-for audit purposes, all action messages when calling logAction must follow this format:
-"[Action] [EntityType] '[EntityName]' (#[ID]) [Details]"
-for example:
-"Create Tenant 'John Doe' (#123) with email 'john.doe@example.com'"
+Verify that the project compiles successfully and behaves as expected.
 
-the #ID is optional and can be omitted if there is no ID available, but Details is the mandatory field and must always be present. you can diff the object if it is an update action, or provide any other relevant information.
+🧱 Component and File Rules
 
-This is because we need to have a consistent format for logging actions across the codebase. This will make it easier to search and filter logs, and will also make it easier to understand what actions were taken and by whom. and also the user will not be able to view metadate, they can only view the action message. so the message must contain all relevant information. metadata is only for internal use.
+page.tsx must always be a server component
+
+❌ Never add "use client" at the top of a page.tsx.
+
+✅ If you need client-side behavior, create a minimal client component inside the components/ directory and import it into the page.
+
+⚡ Always minimize the number of client components — prefer server components for performance, security, and type safety.
+
+Server imports are forbidden in client components
+
+❌ Do not import anything from /server into a file containing "use client".
+
+❌ Do not import "server-only" in a client component.
+
+Either action will trigger build-time errors in Next.js.
+
+🗄️ Database Schema Rule
+
+❌ Do not change the database schema without explicit approval.
+
+✅ If a schema update is required, request approval first before making modifications.
+
+🧾 Action Logging Rule
+
+All calls to logAction must follow this strict, non-vague message format:
+
+[Action] [EntityType] '[EntityName]' (#[ID]) [Details]
+
+✅ Example
+Create Tenant 'John Doe' (#123) with email 'john.doe@example.com'
+
+✅ Format Breakdown
+Part	Required	Description
+[Action]	✅	The specific operation performed (e.g., Create, Update, Delete).
+[EntityType]	✅	The entity affected (e.g., Tenant, Policy, Claim).
+'[EntityName]'	✅	The entity’s identifying name or label, wrapped in quotes.
+(#[ID])	Optional	The entity’s database ID, prefixed with #, if available.
+[Details]	✅	A clear, specific description of what was done — must never be vague. Include diffs, context, or relevant data.
+⚠️ Important Notes
+
+Vague or incomplete log messages are strictly prohibited.
+Each logAction entry must make sense on its own without requiring metadata.
+✅ Example of a clear message:
+
+Update Policy 'Comprehensive Cover' (#78) — changed status from 'Pending' to 'Approved'
+
+
+❌ Example of a vague message (not allowed):
+
+Updated policy
+
+
+Users cannot view metadata, so the action message must contain all relevant context (what changed, who or what was affected, and how).
+
+Metadata is only for internal tracking and should never be relied upon to understand the event.
+
+Consistent, descriptive logging enables:
+
+Accurate auditing
+
+Easier searching and filtering
+
+Clear visibility into all system activities

@@ -72,6 +72,40 @@ export default async function ActivityLogPage({
   const uniqueEntityTypes = (
     result.data?.payload?.entities.map((e) => e.entityType) || []
   ).filter(Boolean);
+
+  // Build filter configurations with proper typing
+  const statusOptions = [
+    { value: "unspecified", label: "All Statuses" },
+    { value: "SUCCEEDED", label: "Succeeded" },
+    { value: "FAILED", label: "Failed" },
+    { value: "UNAUTHORIZED", label: "Unauthorized" },
+  ] satisfies [
+    { value: string; label: string },
+    ...{ value: string; label: string }[]
+  ];
+
+  const entityTypeOptions: [
+    { value: string; label: string },
+    ...{ value: string; label: string }[]
+  ] = [
+    { value: "unspecified", label: "All Entities" },
+    ...uniqueEntityTypes.map((type) => ({
+      value: type,
+      label: type,
+    })),
+  ];
+
+  const userIdOptions: [
+    { value: string; label: string },
+    ...{ value: string; label: string }[]
+  ] = [
+    { value: "unspecified", label: "All Members" },
+    ...members.map((member) => ({
+      value: member.userId,
+      label: member.user.name || member.user.email,
+    })),
+  ];
+
   return (
     <div className="w-full mx-auto space-y-4 sm:space-y-6">
       {/* Page Header */}
@@ -100,46 +134,23 @@ export default async function ActivityLogPage({
             <FilterBar
               filters={[
                 {
-                  searchParam: "status" as const,
+                  searchParam: "status",
                   placeholder: "Status",
-                  options: [
-                    { value: "unspecified", label: "All Statuses" },
-                    { value: "SUCCEEDED", label: "Succeeded" },
-                    { value: "FAILED", label: "Failed" },
-                    { value: "UNAUTHORIZED", label: "Unauthorized" },
-                  ] as const,
+                  options: statusOptions,
                 },
                 {
-                  searchParam: "entityType" as const,
+                  searchParam: "entityType",
                   placeholder:
                     uniqueEntityTypes.length > 0
                       ? "Select Entity"
                       : "No Entities",
-                  options: [
-                    { value: "unspecified", label: "All Entities" },
-                    ...uniqueEntityTypes.map((type) => ({
-                      value: type,
-                      label: type,
-                    })),
-                  ] as [
-                    { value: string; label: string },
-                    ...{ value: string; label: string }[]
-                  ],
+                  options: entityTypeOptions,
                 },
                 {
-                  searchParam: "userId" as const,
+                  searchParam: "userId",
                   placeholder:
                     members.length > 0 ? "Select Member" : "No Members",
-                  options: [
-                    { value: "unspecified", label: "All Members" },
-                    ...members.map((member) => ({
-                      value: member.userId,
-                      label: member.user.name || member.user.email,
-                    })),
-                  ] as [
-                    { value: string; label: string },
-                    ...{ value: string; label: string }[]
-                  ],
+                  options: userIdOptions,
                 },
               ]}
             />

@@ -21,8 +21,14 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Loader2, UserPlus } from "lucide-react";
+import { Loader2, UserPlus, Info } from "lucide-react";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -123,48 +129,87 @@ export function InviteMemberDialog({ onSuccess }: InviteMemberDialogProps) {
                 return (
                   <FormItem>
                     <FormLabel>Roles</FormLabel>
-                    <div className="space-y-2 max-h-[250px] overflow-y-auto pr-2">
-                      {roleMetadata.map((role) => {
-                        const isExplicitlySelected = currentValue.includes(role.id);
-                        const isAutoEnabled = !isExplicitlySelected && autoEnabledRoles.has(role.id);
-                        const isDisabled = isAutoEnabled;
+                    <TooltipProvider>
+                      <div className="space-y-2 max-h-[250px] overflow-y-auto pr-2">
+                        {roleMetadata.map((role) => {
+                          const isExplicitlySelected = currentValue.includes(role.id);
+                          const isAutoEnabled = !isExplicitlySelected && autoEnabledRoles.has(role.id);
+                          const isDisabled = isAutoEnabled;
+                          const autoEnabled = getAutoEnabledRoles(role.id);
 
-                        return (
-                          <FormItem
-                            key={role.id}
-                            className="flex flex-row items-start space-x-3 space-y-0"
-                          >
-                            <FormControl>
-                              <Checkbox
-                                checked={isExplicitlySelected || isAutoEnabled}
-                                disabled={isDisabled}
-                                onCheckedChange={(checked) => {
-                                  if (isDisabled) return;
-                                  const newValue = checked
-                                    ? [...currentValue, role.id]
-                                    : currentValue.filter((r) => r !== role.id);
-                                  field.onChange(newValue);
-                                }}
-                              />
-                            </FormControl>
-                            <div className="flex-1">
-                              <FormLabel 
-                                className={`font-normal cursor-pointer ${
-                                  isAutoEnabled ? "text-muted-foreground italic" : ""
-                                }`}
-                              >
-                                {role.label}
-                                {isAutoEnabled && (
-                                  <span className="ml-1.5 text-xs">
-                                    (auto-enabled)
-                                  </span>
-                                )}
-                              </FormLabel>
-                            </div>
-                          </FormItem>
-                        );
-                      })}
-                    </div>
+                          return (
+                            <FormItem
+                              key={role.id}
+                              className="flex flex-row items-start space-x-3 space-y-0"
+                            >
+                              <FormControl>
+                                <Checkbox
+                                  checked={isExplicitlySelected || isAutoEnabled}
+                                  disabled={isDisabled}
+                                  onCheckedChange={(checked) => {
+                                    if (isDisabled) return;
+                                    
+                                    let newValue: string[];
+                                    if (checked) {
+                                      // Add the role and remove any roles it will auto-enable
+                                      const rolesToRemove = new Set(autoEnabled);
+                                      newValue = [
+                                        ...currentValue.filter((r) => !rolesToRemove.has(r)),
+                                        role.id
+                                      ];
+                                    } else {
+                                      // Remove the role
+                                      newValue = currentValue.filter((r) => r !== role.id);
+                                    }
+                                    field.onChange(newValue);
+                                  }}
+                                />
+                              </FormControl>
+                              <div className="flex-1 flex items-start gap-2">
+                                <FormLabel 
+                                  className={`font-normal cursor-pointer flex-1 ${
+                                    isAutoEnabled ? "text-muted-foreground italic" : ""
+                                  }`}
+                                >
+                                  {role.label}
+                                  {isAutoEnabled && (
+                                    <span className="ml-1.5 text-xs">
+                                      (auto-enabled)
+                                    </span>
+                                  )}
+                                </FormLabel>
+                                <Tooltip>
+                                  <TooltipTrigger asChild>
+                                    <Info className="h-4 w-4 text-muted-foreground cursor-help flex-shrink-0" />
+                                  </TooltipTrigger>
+                                  <TooltipContent side="left" className="max-w-xs">
+                                    <div className="space-y-2">
+                                      <p className="font-semibold">{role.label}</p>
+                                      <p className="text-sm">{role.description}</p>
+                                      {autoEnabled.length > 0 && (
+                                        <div className="text-sm border-t pt-2 mt-2">
+                                          <p className="font-medium mb-1">Auto-enables:</p>
+                                          <ul className="list-disc list-inside space-y-0.5">
+                                            {autoEnabled.map((autoRoleId) => {
+                                              const autoRole = roleMetadata.find((r) => r.id === autoRoleId);
+                                              return autoRole ? (
+                                                <li key={autoRoleId} className="text-xs">
+                                                  {autoRole.label}
+                                                </li>
+                                              ) : null;
+                                            })}
+                                          </ul>
+                                        </div>
+                                      )}
+                                    </div>
+                                  </TooltipContent>
+                                </Tooltip>
+                              </div>
+                            </FormItem>
+                          );
+                        })}
+                      </div>
+                    </TooltipProvider>
                     <FormDescription>
                       Select one or more roles. Some roles automatically enable others.
                     </FormDescription>

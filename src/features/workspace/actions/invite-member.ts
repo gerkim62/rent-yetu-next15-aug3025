@@ -49,7 +49,11 @@ export const inviteMember = actionClient
 
       after(async () => {
         await logActivity({
-          action: `Invited ${parsedInput.email} as ${parsedInput.role}`,
+          action: `Invited ${parsedInput.email} as ${
+            Array.isArray(parsedInput.role)
+              ? parsedInput.role.join(", ")
+              : parsedInput.role
+          }`,
           status: "SUCCEEDED",
           entityType: "Invitation",
           metadata: parsedInput,

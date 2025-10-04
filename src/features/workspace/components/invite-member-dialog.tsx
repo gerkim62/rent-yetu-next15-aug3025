@@ -20,13 +20,7 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { Checkbox } from "@/components/ui/checkbox";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Loader2, UserPlus } from "lucide-react";
 import { useState } from "react";
@@ -47,7 +41,7 @@ export function InviteMemberDialog({ onSuccess }: InviteMemberDialogProps) {
     resolver: zodResolver(inviteMemberSchema),
     defaultValues: {
       email: "",
-      role: "viewer",
+      role: ["viewer"],
     },
   });
 
@@ -113,29 +107,50 @@ export function InviteMemberDialog({ onSuccess }: InviteMemberDialogProps) {
             <FormField
               control={form.control}
               name="role"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Role</FormLabel>
-                  <Select
-                    onValueChange={field.onChange}
-                    defaultValue={field.value}
-                  >
-                    <FormControl>
-                      <SelectTrigger>
-                        <SelectValue placeholder="Select a role" />
-                      </SelectTrigger>
-                    </FormControl>
-                    <SelectContent>
-                      <SelectItem value="owner">Owner</SelectItem>
-                      <SelectItem value="viewer">Viewer</SelectItem>
-                    </SelectContent>
-                  </Select>
-                  <FormDescription>
-                    The role determines what actions this member can perform.
-                  </FormDescription>
-                  <FormMessage />
-                </FormItem>
-              )}
+              render={({ field }) => {
+                const roles = [
+                  { id: "owner", label: "Owner" },
+                  { id: "viewer", label: "Viewer" },
+                ] as const;
+
+                const currentValue = Array.isArray(field.value)
+                  ? field.value
+                  : [field.value];
+
+                return (
+                  <FormItem>
+                    <FormLabel>Roles</FormLabel>
+                    <div className="space-y-2">
+                      {roles.map((role) => (
+                        <FormItem
+                          key={role.id}
+                          className="flex flex-row items-start space-x-3 space-y-0"
+                        >
+                          <FormControl>
+                            <Checkbox
+                              checked={currentValue.includes(role.id)}
+                              onCheckedChange={(checked) => {
+                                const newValue = checked
+                                  ? [...currentValue, role.id]
+                                  : currentValue.filter((r) => r !== role.id);
+                                field.onChange(newValue);
+                              }}
+                            />
+                          </FormControl>
+                          <FormLabel className="font-normal cursor-pointer">
+                            {role.label}
+                          </FormLabel>
+                        </FormItem>
+                      ))}
+                    </div>
+                    <FormDescription>
+                      Select one or more roles. Multiple roles determine what
+                      actions this member can perform.
+                    </FormDescription>
+                    <FormMessage />
+                  </FormItem>
+                );
+              }}
             />
             <DialogFooter>
               <Button

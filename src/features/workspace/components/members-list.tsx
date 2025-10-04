@@ -10,6 +10,14 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
@@ -25,6 +33,8 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Label } from "@/components/ui/label";
 import { Loader2, MoreVertical, Shield, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -55,6 +65,14 @@ export function MembersList({
   onUpdate,
 }: MembersListProps) {
   const [loadingMemberId, setLoadingMemberId] = useState<string | null>(null);
+  const [editingMember, setEditingMember] = useState<{
+    id: string;
+    name: string;
+    currentRoles: string[];
+  } | null>(null);
+  const [selectedRoles, setSelectedRoles] = useState<Array<"owner" | "viewer">>(
+    []
+  );
 
   const handleRemoveMember = async (memberEmail: string, memberId: string) => {
     if (
@@ -86,17 +104,33 @@ export function MembersList({
 
   const handleUpdateRole = async (
     memberId: string,
-    newRole: "owner" | "viewer"
+    memberName: string,
+    currentRoles: string[]
   ) => {
-    setLoadingMemberId(memberId);
+    setEditingMember({ id: memberId, name: memberName, currentRoles });
+    const validRoles = currentRoles.filter(
+      (role): role is "owner" | "viewer" =>
+        role === "owner" || role === "viewer"
+    );
+    setSelectedRoles(validRoles);
+  };
+
+  const handleSaveRoles = async () => {
+    if (!editingMember) return;
+
+    setLoadingMemberId(editingMember.id);
     try {
-      const result = await updateMemberRole({ memberId, role: newRole });
+      const result = await updateMemberRole({
+        memberId: editingMember.id,
+        role: selectedRoles,
+      });
 
       if (result?.data?.success) {
         toast.success(result.data.message);
+        setEditingMember(null);
         onUpdate?.();
       } else {
-        toast.error(result?.data?.message || "Failed to update role");
+        toast.error(result?.data?.message || "Failed to update roles");
       }
     } catch (error) {
       toast.error(
@@ -105,6 +139,14 @@ export function MembersList({
     } finally {
       setLoadingMemberId(null);
     }
+  };
+
+  const toggleRole = (roleId: "owner" | "viewer") => {
+    setSelectedRoles((prev) =>
+      prev.includes(roleId)
+        ? prev.filter((r) => r !== roleId)
+        : [...prev, roleId]
+    );
   };
 
   return (
@@ -152,13 +194,18 @@ export function MembersList({
                     </TableCell>
                     <TableCell>{member.user.email}</TableCell>
                     <TableCell>
-                      <Badge
-                        variant={
-                          member.role === "owner" ? "default" : "secondary"
-                        }
-                      >
-                        {member.role}
-                      </Badge>
+                      <div className="flex flex-wrap gap-1">
+                        {member.role.split(",").map((role) => (
+                          <Badge
+                            key={role.trim()}
+                            variant={
+                              role.trim() === "owner" ? "default" : "secondary"
+                            }
+                          >
+                            {role.trim()}
+                          </Badge>
+                        ))}
+                      </div>
                     </TableCell>
                     <TableCell className="text-right">
                       {isLoading ? (
@@ -177,26 +224,18 @@ export function MembersList({
                           <DropdownMenuContent align="end">
                             <DropdownMenuLabel>Actions</DropdownMenuLabel>
                             <DropdownMenuSeparator />
-                            {member.role !== "owner" && (
-                              <DropdownMenuItem
-                                onClick={() =>
-                                  handleUpdateRole(member.id, "owner")
-                                }
-                              >
-                                <Shield className="mr-2 h-4 w-4" />
-                                Make Owner
-                              </DropdownMenuItem>
-                            )}
-                            {member.role !== "viewer" && (
-                              <DropdownMenuItem
-                                onClick={() =>
-                                  handleUpdateRole(member.id, "viewer")
-                                }
-                              >
-                                <Shield className="mr-2 h-4 w-4" />
-                                Make Viewer
-                              </DropdownMenuItem>
-                            )}
+                            <DropdownMenuItem
+                              onClick={() =>
+                                handleUpdateRole(
+                                  member.id,
+                                  member.user.name,
+                                  member.role.split(",").map((r) => r.trim())
+                                )
+                              }
+                            >
+                              <Shield className="mr-2 h-4 w-4" />
+                              Edit Roles
+                            </DropdownMenuItem>
                             <DropdownMenuSeparator />
                             <DropdownMenuItem
                               className="text-destructive"
@@ -218,6 +257,69 @@ export function MembersList({
           </TableBody>
         </Table>
       </CardContent>
+
+      <Dialog
+        open={editingMember !== null}
+        onOpenChange={(open) => !open && setEditingMember(null)}
+      >
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Edit Member Roles</DialogTitle>
+            <DialogDescription>
+              Update the roles for {editingMember?.name}. Select one or more
+              roles.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4 py-4">
+            <div className="space-y-3">
+              {[
+                { id: "owner" as const, label: "Owner" },
+                { id: "viewer" as const, label: "Viewer" },
+              ].map((role) => (
+                <div key={role.id} className="flex items-center space-x-3">
+                  <Checkbox
+                    id={role.id}
+                    checked={selectedRoles.includes(role.id)}
+                    onCheckedChange={() => toggleRole(role.id)}
+                  />
+                  <Label
+                    htmlFor={role.id}
+                    className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 cursor-pointer"
+                  >
+                    {role.label}
+                  </Label>
+                </div>
+              ))}
+            </div>
+            {selectedRoles.length === 0 && (
+              <p className="text-sm text-destructive">
+                At least one role must be selected
+              </p>
+            )}
+          </div>
+          <DialogFooter>
+            <Button
+              variant="outline"
+              onClick={() => setEditingMember(null)}
+              disabled={loadingMemberId === editingMember?.id}
+            >
+              Cancel
+            </Button>
+            <Button
+              onClick={handleSaveRoles}
+              disabled={
+                selectedRoles.length === 0 ||
+                loadingMemberId === editingMember?.id
+              }
+            >
+              {loadingMemberId === editingMember?.id && (
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+              )}
+              Save Changes
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </Card>
   );
 }

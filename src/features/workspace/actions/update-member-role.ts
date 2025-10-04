@@ -95,8 +95,11 @@ export const updateMemberRole = actionClient
       });
 
       after(async () => {
+        const newRoles = Array.isArray(parsedInput.role)
+          ? parsedInput.role.join(", ")
+          : parsedInput.role;
         await logActivity({
-          action: `Updated ${member.user.name} (${member.user.email})'s role from ${member.role} to ${parsedInput.role}`,
+          action: `Updated ${member.user.name} (${member.user.email})'s role from ${member.role} to ${newRoles}`,
           status: "SUCCEEDED",
           entityType: "Member",
           metadata: parsedInput,

@@ -1,6 +1,7 @@
 import "server-only";
 
 import { createMiddleware } from "next-safe-action";
+import { forbidden } from "next/navigation";
 import {
   getActiveMember,
   getHasPermission,
@@ -19,15 +20,19 @@ export const authenticate = createMiddleware().define(async ({ next }) => {
   });
 });
 
-
-export const authorize = function (inputStatements: StatementsInput) {
+export const authorize = function (
+  inputStatements: StatementsInput,
+  {
+    // if fails, do we show forbidden page or just return false in ctx.permitted
+    showForbiddenPage = false,
+  }: { showForbiddenPage?: boolean } = {}
+) {
   return createMiddleware().define(async ({ next }) => {
     try {
       console.log("Authorizing user...", inputStatements);
 
       const hasPermissionPromise = getHasPermission(inputStatements);
       const organizationPromise = getActiveMember();
-
 
       const [permitted, organization] = await Promise.all([
         hasPermissionPromise,
@@ -38,6 +43,10 @@ export const authorize = function (inputStatements: StatementsInput) {
       //   permitted,
       //   organization,
       // });
+
+      if ((!permitted.success || !organization) && showForbiddenPage) {
+        throw forbidden();
+      }
 
       return next({
         ctx: {

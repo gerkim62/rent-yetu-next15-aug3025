@@ -7,6 +7,7 @@ const nextConfig: NextConfig = {
   experimental: {
     // cacheComponents: true,
     useCache: true,
+    authInterrupts: true,
   },
   logging: {
     incomingRequests: true,

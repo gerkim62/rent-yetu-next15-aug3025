@@ -17,6 +17,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { deleteProperty } from "@/features/properties/actions/delete-property";
+import { ExportProperties } from "@/features/properties/components/export-properties";
 import { UpsertPropertyModal } from "@/features/properties/components/upsert";
 import { getProperties } from "@/features/properties/server/get-properties";
 import { UpsertUnitModal } from "@/features/units/components/upsert";
@@ -124,9 +125,7 @@ export default async function PropertiesPage() {
             <UpsertUnitModal
               properties={properties.map((p) => ({ id: p.id, name: p.name }))}
             >
-              <Button
-              className="hidden sm:flex"
-              variant="outline">
+              <Button className="hidden sm:flex" variant="outline">
                 <Plus className=" h-4 w-4" />
                 Add Unit
               </Button>
@@ -177,10 +176,15 @@ export default async function PropertiesPage() {
       {/* Properties Table */}
       <Card>
         <CardHeader>
-          <CardTitle>Property Portfolio</CardTitle>
-          <CardDescription>
-            Manage your rental properties and track performance
-          </CardDescription>
+          <div className="flex items-center justify-between">
+            <div>
+              <CardTitle>Property Portfolio</CardTitle>
+              <CardDescription>
+                Manage your rental properties and track performance
+              </CardDescription>
+            </div>
+            <ExportProperties />
+          </div>
         </CardHeader>
         <CardContent>
           <div className="overflow-x-auto">
@@ -190,9 +194,7 @@ export default async function PropertiesPage() {
                   <TableHead>Property</TableHead>
                   <TableHead>Units</TableHead>
                   <TableHead>Occupancy</TableHead>
-                  <TableHead>
-                    {format(now, "LLL")}. Revenue
-                  </TableHead>
+                  <TableHead>{format(now, "LLL")}. Revenue</TableHead>
                   <TableHead className="text-right">Actions</TableHead>
                 </TableRow>
               </TableHeader>
@@ -220,7 +222,6 @@ export default async function PropertiesPage() {
                             {property.location}
                           </div>
                           <div className="hidden">
-                         
                             {formatCurrency(property.monthlyRevenue, "Ksh")}
                           </div>
                         </div>

@@ -76,7 +76,7 @@ export function InviteMemberDialog({ onSuccess }: InviteMemberDialogProps) {
           Invite Member
         </Button>
       </DialogTrigger>
-      <DialogContent className="sm:max-w-[425px]">
+      <DialogContent className="">
         <DialogHeader>
           <DialogTitle>Invite Member</DialogTitle>
           <DialogDescription>
@@ -123,7 +123,7 @@ export function InviteMemberDialog({ onSuccess }: InviteMemberDialogProps) {
                 return (
                   <FormItem>
                     <FormLabel>Roles</FormLabel>
-                    <div className="space-y-2 max-h-[400px] overflow-y-auto pr-2">
+                    <div className="space-y-2 max-h-[250px] overflow-y-auto pr-2">
                       {roleMetadata.map((role) => {
                         const isExplicitlySelected = currentValue.includes(role.id);
                         const isAutoEnabled = !isExplicitlySelected && autoEnabledRoles.has(role.id);

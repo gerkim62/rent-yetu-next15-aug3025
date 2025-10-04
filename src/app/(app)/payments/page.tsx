@@ -8,6 +8,14 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import {
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from "@/components/ui/empty";
+import {
   Table,
   TableBody,
   TableCell,
@@ -80,7 +88,11 @@ export default async function PaymentsPage({
 
   const paymentsResult = await getPayments({ page, limit, search, method });
 
+  console.log(paymentsResult);
+
   const pagination = paymentsResult.data?.pagination;
+
+  console.log(!paymentsResult?.data?.success, !paymentsResult?.data?.payload);
 
   if (!paymentsResult?.data?.success || !paymentsResult?.data?.payload) {
     return (
@@ -100,18 +112,33 @@ export default async function PaymentsPage({
           </p>
         </div>
         <Card>
-          <CardContent className="flex flex-col items-center justify-center py-8">
-            <DollarSign className="mb-4 h-12 w-12 text-muted-foreground" />
-            <h3 className="mb-2 text-lg font-semibold">
-              {paymentsResult?.data?.success
-                ? "No payments found"
-                : "Error loading payments"}
-            </h3>
-            <p className="text-muted-foreground">
-              {paymentsResult?.data?.success
-                ? "Get started by recording your first payment."
-                : paymentsResult?.data?.message || "Failed to load payments"}
-            </p>
+          <CardContent className="py-8">
+            <Empty>
+              <EmptyHeader>
+                <EmptyMedia variant="icon">
+                  <DollarSign />
+                </EmptyMedia>
+                <EmptyTitle>
+                  {paymentsResult?.data?.success
+                    ? "No payments found"
+                    : "Error loading payments"}
+                </EmptyTitle>
+                <EmptyDescription>
+                  {paymentsResult?.data?.success
+                    ? "Get started by recording your first payment."
+                    : paymentsResult?.data?.message ||
+                      "Failed to load payments"}
+                </EmptyDescription>
+              </EmptyHeader>
+              {paymentsResult?.data?.success && (
+                <EmptyContent>
+                  <Button disabled>
+                    <Plus className="mr-2 h-4 w-4" />
+                    Record Payment
+                  </Button>
+                </EmptyContent>
+              )}
+            </Empty>
           </CardContent>
         </Card>
       </div>
@@ -265,19 +292,25 @@ export default async function PaymentsPage({
             <TableBody>
               {payments.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={8} className="text-center py-8">
-                    <div className="flex flex-col items-center gap-2">
-                      <DollarSign className="h-8 w-8 text-muted-foreground" />
-                      <p className="text-muted-foreground">
-                        No payments found. Try adjusting your search or filters.
-                      </p>
-
-                      <Button asChild variant="link" size="sm">
-                        <Link scroll={false} href={"/payments"}>
-                          Clear Filters
-                        </Link>
-                      </Button>
-                    </div>
+                  <TableCell colSpan={8} className="py-8">
+                    <Empty>
+                      <EmptyHeader>
+                        <EmptyMedia variant="icon">
+                          <DollarSign />
+                        </EmptyMedia>
+                        <EmptyTitle>No payments found</EmptyTitle>
+                        <EmptyDescription>
+                          Try adjusting your search or filters.
+                        </EmptyDescription>
+                      </EmptyHeader>
+                      <EmptyContent>
+                        <Button asChild variant="link" size="sm">
+                          <Link scroll={false} href={"/payments"}>
+                            Clear Filters
+                          </Link>
+                        </Button>
+                      </EmptyContent>
+                    </Empty>
                   </TableCell>
                 </TableRow>
               ) : (

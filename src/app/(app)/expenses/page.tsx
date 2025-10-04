@@ -8,6 +8,14 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import {
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from "@/components/ui/empty";
+import {
   Table,
   TableBody,
   TableCell,
@@ -73,18 +81,32 @@ export default async function ExpensesPage({
           </p>
         </div>
         <Card>
-          <CardContent className="flex flex-col items-center justify-center py-8">
-            <Receipt className="mb-4 h-12 w-12 text-muted-foreground" />
-            <h3 className="mb-2 text-lg font-semibold">
-              {result?.data?.success
-                ? "No expenses found"
-                : "Error loading expenses"}
-            </h3>
-            <p className="text-muted-foreground">
-              {result?.data?.success
-                ? "Get started by adding your first expense."
-                : result?.data?.message || "Failed to load expenses"}
-            </p>
+          <CardContent className="py-8">
+            <Empty>
+              <EmptyHeader>
+                <EmptyMedia variant="icon">
+                  <Receipt />
+                </EmptyMedia>
+                <EmptyTitle>
+                  {result?.data?.success
+                    ? "No expenses found"
+                    : "Error loading expenses"}
+                </EmptyTitle>
+                <EmptyDescription>
+                  {result?.data?.success
+                    ? "Get started by adding your first expense."
+                    : result?.data?.message || "Failed to load expenses"}
+                </EmptyDescription>
+              </EmptyHeader>
+              {result?.data?.success && (
+                <EmptyContent>
+                  <Button>
+                    <Plus className="mr-2 h-4 w-4" />
+                    Add Expense
+                  </Button>
+                </EmptyContent>
+              )}
+            </Empty>
           </CardContent>
         </Card>
       </div>
@@ -252,19 +274,27 @@ export default async function ExpensesPage({
             </Table>
           </div>
           {expenses.length === 0 && (
-            <div className="flex flex-col items-center justify-center py-8">
-              <Receipt className="mb-4 h-12 w-12 text-muted-foreground" />
-              <h3 className="mb-2 text-lg font-semibold">No expenses found</h3>
-              <p className="text-muted-foreground mb-4">
-                {filters.q || filters.addedById
-                  ? "No expenses match your current filters."
-                  : "Get started by adding your first expense."}
-              </p>
-              {(filters.q || filters.addedById) && (
-                <Button asChild variant="link">
-                  <Link href="/expenses">Clear filters</Link>
-                </Button>
-              )}
+            <div className="py-8">
+              <Empty>
+                <EmptyHeader>
+                  <EmptyMedia variant="icon">
+                    <Receipt />
+                  </EmptyMedia>
+                  <EmptyTitle>No expenses found</EmptyTitle>
+                  <EmptyDescription>
+                    {filters.q || filters.addedById
+                      ? "No expenses match your current filters."
+                      : "Get started by adding your first expense."}
+                  </EmptyDescription>
+                </EmptyHeader>
+                {(filters.q || filters.addedById) && (
+                  <EmptyContent>
+                    <Button asChild variant="link">
+                      <Link href="/expenses">Clear filters</Link>
+                    </Button>
+                  </EmptyContent>
+                )}
+              </Empty>
             </div>
           )}
         </CardContent>

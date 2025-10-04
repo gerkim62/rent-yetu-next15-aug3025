@@ -8,6 +8,14 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import {
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from "@/components/ui/empty";
+import {
   Table,
   TableBody,
   TableCell,
@@ -63,19 +71,33 @@ export default async function MaintenanceRequestsPage({
           </p>
         </div>
         <Card>
-          <CardContent className="flex flex-col items-center justify-center py-8">
-            <Wrench className="mb-4 h-12 w-12 text-muted-foreground" />
-            <h3 className="mb-2 text-lg font-semibold">
-              {result?.data?.success
-                ? "No maintenance requests found"
-                : "Error loading maintenance requests"}
-            </h3>
-            <p className="text-muted-foreground">
-              {result?.data?.success
-                ? "Get started by adding your first maintenance request."
-                : result?.data?.message ||
-                  "Failed to load maintenance requests"}
-            </p>
+          <CardContent className="py-8">
+            <Empty>
+              <EmptyHeader>
+                <EmptyMedia variant="icon">
+                  <Wrench />
+                </EmptyMedia>
+                <EmptyTitle>
+                  {result?.data?.success
+                    ? "No maintenance requests found"
+                    : "Error loading maintenance requests"}
+                </EmptyTitle>
+                <EmptyDescription>
+                  {result?.data?.success
+                    ? "Get started by adding your first maintenance request."
+                    : result?.data?.message ||
+                      "Failed to load maintenance requests"}
+                </EmptyDescription>
+              </EmptyHeader>
+              {result?.data?.success && (
+                <EmptyContent>
+                  <Button>
+                    <Plus className="mr-2 h-4 w-4" />
+                    Add Request
+                  </Button>
+                </EmptyContent>
+              )}
+            </Empty>
           </CardContent>
         </Card>
       </div>
@@ -209,17 +231,23 @@ export default async function MaintenanceRequestsPage({
             </Table>
           </div>
           {maintenanceRequests.length === 0 && (
-            <div className="flex flex-col items-center justify-center py-8">
-              <Wrench className="mb-4 h-12 w-12 text-muted-foreground" />
-              <h3 className="mb-2 text-lg font-semibold">
-                No maintenance requests found
-              </h3>
-              <p className="text-muted-foreground mb-4">
-                No maintenance requests match your current filters.
-              </p>
-              <Button asChild variant="link">
-                <Link href="/maintenance-requests">Clear filters</Link>
-              </Button>
+            <div className="py-8">
+              <Empty>
+                <EmptyHeader>
+                  <EmptyMedia variant="icon">
+                    <Wrench />
+                  </EmptyMedia>
+                  <EmptyTitle>No maintenance requests found</EmptyTitle>
+                  <EmptyDescription>
+                    No maintenance requests match your current filters.
+                  </EmptyDescription>
+                </EmptyHeader>
+                <EmptyContent>
+                  <Button asChild variant="link">
+                    <Link href="/maintenance-requests">Clear filters</Link>
+                  </Button>
+                </EmptyContent>
+              </Empty>
             </div>
           )}
         </CardContent>

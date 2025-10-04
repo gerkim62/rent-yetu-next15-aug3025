@@ -9,6 +9,14 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import {
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from "@/components/ui/empty";
+import {
   Table,
   TableBody,
   TableCell,
@@ -72,18 +80,34 @@ export default async function PropertiesPage() {
           </p>
         </div>
         <Card>
-          <CardContent className="flex flex-col items-center justify-center py-8">
-            <Building className="mb-4 h-12 w-12 text-muted-foreground" />
-            <h3 className="mb-2 text-lg font-semibold">
-              {result?.data?.success
-                ? "No properties found"
-                : "Error loading properties"}
-            </h3>
-            <p className="text-muted-foreground">
-              {result?.data?.success
-                ? "Get started by adding your first property."
-                : result?.data?.message || "Failed to load properties"}
-            </p>
+          <CardContent className="py-8">
+            <Empty>
+              <EmptyHeader>
+                <EmptyMedia variant="icon">
+                  <Building />
+                </EmptyMedia>
+                <EmptyTitle>
+                  {result?.data?.success
+                    ? "No properties found"
+                    : "Error loading properties"}
+                </EmptyTitle>
+                <EmptyDescription>
+                  {result?.data?.success
+                    ? "Get started by adding your first property."
+                    : result?.data?.message || "Failed to load properties"}
+                </EmptyDescription>
+              </EmptyHeader>
+              {result?.data?.success && (
+                <EmptyContent>
+                  <UpsertPropertyModal>
+                    <Button>
+                      <Plus className="mr-2 h-4 w-4" />
+                      Add Property
+                    </Button>
+                  </UpsertPropertyModal>
+                </EmptyContent>
+              )}
+            </Empty>
           </CardContent>
         </Card>
       </div>
@@ -298,14 +322,26 @@ export default async function PropertiesPage() {
             </Table>
           </div>
           {properties.length === 0 && (
-            <div className="flex flex-col items-center justify-center py-8">
-              <Building className="mb-4 h-12 w-12 text-muted-foreground" />
-              <h3 className="mb-2 text-lg font-semibold">
-                No properties found
-              </h3>
-              <p className="text-muted-foreground">
-                Get started by adding your first property.
-              </p>
+            <div className="py-8">
+              <Empty>
+                <EmptyHeader>
+                  <EmptyMedia variant="icon">
+                    <Building />
+                  </EmptyMedia>
+                  <EmptyTitle>No properties found</EmptyTitle>
+                  <EmptyDescription>
+                    Get started by adding your first property.
+                  </EmptyDescription>
+                </EmptyHeader>
+                <EmptyContent>
+                  <UpsertPropertyModal>
+                    <Button>
+                      <Plus className="mr-2 h-4 w-4" />
+                      Add Property
+                    </Button>
+                  </UpsertPropertyModal>
+                </EmptyContent>
+              </Empty>
             </div>
           )}
         </CardContent>

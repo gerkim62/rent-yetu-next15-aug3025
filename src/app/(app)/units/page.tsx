@@ -17,6 +17,14 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import {
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from "@/components/ui/empty";
 import { EndTenancyModal } from "@/features/tenants/components/end-tenancy-modal";
 import { UpsertTenantModal } from "@/features/tenants/components/upsert";
 import { deleteUnit } from "@/features/units/actions/delete-unit";
@@ -123,18 +131,34 @@ export default async function UnitsPage({ searchParams }: PageProps<"/units">) {
           </p>
         </div>
         <Card>
-          <CardContent className="flex flex-col items-center justify-center py-8">
-            <Building2 className="mb-4 h-12 w-12 text-muted-foreground" />
-            <h3 className="mb-2 text-lg font-semibold">
-              {unitsResult?.data?.success
-                ? "No units found"
-                : "Error loading units"}
-            </h3>
-            <p className="text-muted-foreground">
-              {unitsResult?.data?.success
-                ? "Get started by adding your first unit."
-                : unitsResult?.data?.message || "Failed to load units"}
-            </p>
+          <CardContent className="py-8">
+            <Empty>
+              <EmptyHeader>
+                <EmptyMedia variant="icon">
+                  <Building2 />
+                </EmptyMedia>
+                <EmptyTitle>
+                  {unitsResult?.data?.success
+                    ? "No units found"
+                    : "Error loading units"}
+                </EmptyTitle>
+                <EmptyDescription>
+                  {unitsResult?.data?.success
+                    ? "Get started by adding your first unit."
+                    : unitsResult?.data?.message || "Failed to load units"}
+                </EmptyDescription>
+              </EmptyHeader>
+              {unitsResult?.data?.success && (
+                <EmptyContent>
+                  <UpsertUnitModal properties={propertyOptions}>
+                    <Button>
+                      <Plus className="mr-2 h-4 w-4" />
+                      Add Unit
+                    </Button>
+                  </UpsertUnitModal>
+                </EmptyContent>
+              )}
+            </Empty>
           </CardContent>
         </Card>
       </div>
@@ -192,9 +216,7 @@ export default async function UnitsPage({ searchParams }: PageProps<"/units">) {
           title="Occupied"
           value={occupiedUnits}
           description={`${
-            totalUnits > 0
-              ? Math.round((occupiedUnits / totalUnits) * 100)
-              : 0
+            totalUnits > 0 ? Math.round((occupiedUnits / totalUnits) * 100) : 0
           }% occupancy`}
           icon={CheckCircle}
           iconClassName="h-4 w-4 text-green-600"
@@ -256,20 +278,25 @@ export default async function UnitsPage({ searchParams }: PageProps<"/units">) {
                 <TableBody>
                   {units.length === 0 ? (
                     <TableRow>
-                      <TableCell colSpan={4} className="text-center py-8">
-                        <div className="flex flex-col items-center gap-2">
-                          <Building2 className="h-8 w-8 text-muted-foreground" />
-                          <p className="text-muted-foreground">
-                            No units found. Try adjusting your search or
-                            filters.
-                          </p>
-
-                          <Button asChild variant="link" size="sm">
-                            <Link scroll={false} href={"/units"}>
-                              Clear Filters
-                            </Link>
-                          </Button>
-                        </div>
+                      <TableCell colSpan={4} className="py-8">
+                        <Empty>
+                          <EmptyHeader>
+                            <EmptyMedia variant="icon">
+                              <Building2 />
+                            </EmptyMedia>
+                            <EmptyTitle>No units found</EmptyTitle>
+                            <EmptyDescription>
+                              Try adjusting your search or filters.
+                            </EmptyDescription>
+                          </EmptyHeader>
+                          <EmptyContent>
+                            <Button asChild variant="link" size="sm">
+                              <Link scroll={false} href={"/units"}>
+                                Clear Filters
+                              </Link>
+                            </Button>
+                          </EmptyContent>
+                        </Empty>
                       </TableCell>
                     </TableRow>
                   ) : (

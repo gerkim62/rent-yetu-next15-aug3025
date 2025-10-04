@@ -8,6 +8,14 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import {
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from "@/components/ui/empty";
+import {
   Table,
   TableBody,
   TableCell,
@@ -159,17 +167,23 @@ export default async function TenantsPage({
                 <TableBody>
                   {tenants.length === 0 ? (
                     <TableRow>
-                      <TableCell colSpan={8} className="text-center py-8">
-                        <div className="flex flex-col items-center gap-2">
-                          <Users className="h-8 w-8 text-muted-foreground" />
-                          <p className="text-muted-foreground">
-                            No tenants found. Try adjusting your search or
-                            filters.
-                          </p>
-                          <Button asChild variant="link" size="sm">
-                            <Link href={"/tenants"}>Clear Filters</Link>
-                          </Button>
-                        </div>
+                      <TableCell colSpan={8} className="py-8">
+                        <Empty>
+                          <EmptyHeader>
+                            <EmptyMedia variant="icon">
+                              <Users />
+                            </EmptyMedia>
+                            <EmptyTitle>No tenants found</EmptyTitle>
+                            <EmptyDescription>
+                              Try adjusting your search or filters.
+                            </EmptyDescription>
+                          </EmptyHeader>
+                          <EmptyContent>
+                            <Button asChild variant="link" size="sm">
+                              <Link href={"/tenants"}>Clear Filters</Link>
+                            </Button>
+                          </EmptyContent>
+                        </Empty>
                       </TableCell>
                     </TableRow>
                   ) : (

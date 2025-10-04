@@ -6,6 +6,14 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import {
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from "@/components/ui/empty";
 import DiscountFilters from "@/features/discounts/components/filters";
 import { BulkDiscountModal } from "@/features/discounts/components/bulk-discount-modal";
 import { DiscountsGroupedTable } from "@/features/discounts/components/discounts-grouped-table";
@@ -69,18 +77,34 @@ export default async function DiscountsPage({
           </p>
         </div>
         <Card>
-          <CardContent className="flex flex-col items-center justify-center py-8">
-            <Receipt className="mb-4 h-12 w-12 text-muted-foreground" />
-            <h3 className="mb-2 text-lg font-semibold">
-              {result?.data?.success
-                ? "No discounts found"
-                : "Error loading discounts"}
-            </h3>
-            <p className="text-muted-foreground">
-              {result?.data?.success
-                ? "Get started by adding your first discount."
-                : result?.data?.message || "Failed to load discounts"}
-            </p>
+          <CardContent className="py-8">
+            <Empty>
+              <EmptyHeader>
+                <EmptyMedia variant="icon">
+                  <Receipt />
+                </EmptyMedia>
+                <EmptyTitle>
+                  {result?.data?.success
+                    ? "No discounts found"
+                    : "Error loading discounts"}
+                </EmptyTitle>
+                <EmptyDescription>
+                  {result?.data?.success
+                    ? "Get started by adding your first discount."
+                    : result?.data?.message || "Failed to load discounts"}
+                </EmptyDescription>
+              </EmptyHeader>
+              {result?.data?.success && (
+                <EmptyContent>
+                  <BulkDiscountModal tenancies={[]} properties={[]}>
+                    <Button disabled>
+                      <Plus className="mr-2 h-4 w-4" />
+                      Add Discount
+                    </Button>
+                  </BulkDiscountModal>
+                </EmptyContent>
+              )}
+            </Empty>
           </CardContent>
         </Card>
       </div>
@@ -175,7 +199,9 @@ export default async function DiscountsPage({
             <DiscountsGroupedTable
               groupedDiscounts={groupedDiscounts}
               tenancies={tenancies}
-              hasFilters={loadedParams.propertyId !== "" || loadedParams.q !== ""}
+              hasFilters={
+                loadedParams.propertyId !== "" || loadedParams.q !== ""
+              }
             />
           </div>
         </CardContent>

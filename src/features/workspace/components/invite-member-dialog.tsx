@@ -42,7 +42,7 @@ export function InviteMemberDialog({ onSuccess }: InviteMemberDialogProps) {
     resolver: zodResolver(inviteMemberSchema),
     defaultValues: {
       email: "",
-      role: [ROLE_NAMES[1]], // Default to second role (viewer)
+      role: [ROLE_NAMES[14]], // Default to full-viewer role (read-only access)
     },
   });
 

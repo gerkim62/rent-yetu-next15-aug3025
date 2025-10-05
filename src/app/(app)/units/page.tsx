@@ -194,6 +194,9 @@ export default async function UnitsPage({ searchParams }: PageProps<"/units">) {
             </UpsertUnitModal>
           </div>
         </div>
+        <p className="hidden md:block text-muted-foreground mt-1 w-full">
+          Manage your rental units
+        </p>
       </div>
 
       {/* Statistics Cards */}

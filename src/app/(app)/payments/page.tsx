@@ -193,7 +193,8 @@ export default async function PaymentsPage({
           </UpsertPaymentModal>
         </div>
         <p className="text-muted-foreground mt-1 w-full">
-          Track payments
+          Track payments{" "}
+          <span className="hidden md:inline">made by tenants</span>
         </p>
       </div>
 
@@ -233,9 +234,7 @@ export default async function PaymentsPage({
           <div className="flex items-center justify-between">
             <div>
               <CardTitle>Payment Management</CardTitle>
-              <CardDescription>
-                Track rent payments and other receipts
-              </CardDescription>
+              <CardDescription>Track rent payments</CardDescription>
             </div>
             <ExportPayments />
           </div>

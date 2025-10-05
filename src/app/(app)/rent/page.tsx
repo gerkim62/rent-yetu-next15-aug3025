@@ -59,6 +59,9 @@ export default async function RentPage({
             <h1 className="text-3xl font-bold tracking-tight">
               Manage Rent
             </h1>
+            <p className="hidden md:block text-muted-foreground mt-1">
+              Set and manage rental rates
+            </p>
           </div>
           <BulkAddRentModal propertyId={filters.property}>
             <Button>

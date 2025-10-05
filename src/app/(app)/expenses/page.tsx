@@ -133,6 +133,9 @@ export default async function ExpensesPage({
             </UpsertExpenseModal>
           </div>
         </div>
+        <p className="hidden md:block text-muted-foreground mt-1 w-full">
+          Track and manage property expenses
+        </p>
       </div>
 
       {/* Summary Cards */}

@@ -17,6 +17,9 @@ export default async function ProfilePage() {
         <div className="flex items-center justify-between gap-4 w-full">
           <h1 className="text-3xl font-bold tracking-tight">My Profile</h1>
         </div>
+        <p className="hidden md:block text-muted-foreground mt-1 w-full">
+          Manage your account settings
+        </p>
       </div>
 
       <div className="grid grid-cols-1 gap-6">

@@ -96,6 +96,9 @@ export default async function TenantsPage({
             </Button>
           </UpsertTenantModal>
         </div>
+        <p className="hidden md:block text-muted-foreground mt-1 w-full">
+          Manage tenant relationships and leases
+        </p>
       </div>
       {/* Summary Cards */}
       <StatsGrid>

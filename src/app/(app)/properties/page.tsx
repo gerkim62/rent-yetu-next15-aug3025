@@ -157,6 +157,9 @@ export default async function PropertiesPage() {
             </UpsertPropertyModal>
           </div>
         </div>
+        <p className="hidden md:block text-muted-foreground mt-1 w-full">
+          Manage your rental properties
+        </p>
       </div>
 
       {/* Summary Cards */}
@@ -198,7 +201,7 @@ export default async function PropertiesPage() {
 
               </CardTitle>
               <CardDescription>
-              
+                Overview of your property portfolio
               </CardDescription>
             </div>
             <ExportProperties />

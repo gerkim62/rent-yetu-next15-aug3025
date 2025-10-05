@@ -150,7 +150,7 @@ export default async function DiscountsPage({
             </BulkDiscountModal>
           </div>
         </div>
-        <p className="text-muted-foreground mt-1 w-full">
+        <p className="hidden md:block text-muted-foreground mt-1 w-full">
           Manage tenant discounts and waivers
         </p>
       </div>

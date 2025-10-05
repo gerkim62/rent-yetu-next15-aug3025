@@ -3,17 +3,20 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
+  Credenza,
+  CredenzaContent,
+  CredenzaDescription,
+  CredenzaFooter,
+  CredenzaHeader,
+  CredenzaTitle,
+  CredenzaTrigger,
+  CredenzaBody,
+  CredenzaClose,
+} from "@/components/credenza";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Pencil } from "lucide-react";
+import { parseAsBoolean, useQueryState } from "nuqs";
 import { toast } from "sonner";
 import { updateWorkspace } from "../actions/update-workspace";
 import { useRouter } from "next/navigation";
@@ -29,7 +32,12 @@ export function RenameWorkspaceDialog({
   currentName,
   onSuccess,
 }: RenameWorkspaceDialogProps) {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useQueryState(
+    "rename-workspace",
+    parseAsBoolean.withDefault(false).withOptions({
+      history: "push",
+    })
+  );
   const [name, setName] = useState(currentName);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const router = useRouter();
@@ -78,23 +86,23 @@ export function RenameWorkspaceDialog({
   };
 
   return (
-    <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogTrigger asChild>
+    <Credenza open={open} onOpenChange={handleOpenChange}>
+      <CredenzaTrigger asChild>
         <Button variant="ghost" size="sm">
           <Pencil className="h-4 w-4" />
           Rename
         </Button>
-      </DialogTrigger>
-      <DialogContent className="sm:max-w-[425px]">
+      </CredenzaTrigger>
+      <CredenzaContent className="sm:max-w-[425px]">
         <form onSubmit={handleSubmit}>
-          <DialogHeader>
-            <DialogTitle>Rename Workspace</DialogTitle>
-            <DialogDescription>
+          <CredenzaHeader>
+            <CredenzaTitle>Rename Workspace</CredenzaTitle>
+            <CredenzaDescription>
               Enter a new name for your workspace. This will be visible to all
               members.
-            </DialogDescription>
-          </DialogHeader>
-          <div className="grid gap-4 py-4">
+            </CredenzaDescription>
+          </CredenzaHeader>
+          <CredenzaBody>
             <div className="grid gap-2">
               <Label htmlFor="name">Workspace Name</Label>
               <Input
@@ -108,22 +116,23 @@ export function RenameWorkspaceDialog({
                 required
               />
             </div>
-          </div>
-          <DialogFooter>
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => setOpen(false)}
-              disabled={isSubmitting}
-            >
-              Cancel
-            </Button>
+          </CredenzaBody>
+          <CredenzaFooter>
+            <CredenzaClose asChild>
+              <Button
+                type="button"
+                variant="outline"
+                disabled={isSubmitting}
+              >
+                Cancel
+              </Button>
+            </CredenzaClose>
             <Button type="submit" disabled={isSubmitting}>
               {isSubmitting ? "Renaming..." : "Rename"}
             </Button>
-          </DialogFooter>
+          </CredenzaFooter>
         </form>
-      </DialogContent>
-    </Dialog>
+      </CredenzaContent>
+    </Credenza>
   );
 }

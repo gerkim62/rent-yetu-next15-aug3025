@@ -5,6 +5,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { format, isDate } from "date-fns";
 import { z } from "zod";
+import { parseAsBoolean, useQueryState } from "nuqs";
 
 import {
   Credenza,
@@ -57,7 +58,12 @@ interface EditExpenseModalProps {
 }
 
 export function EditExpenseModal({ children, expense }: EditExpenseModalProps) {
-  const [open, setOpen] = React.useState(false);
+  const [open, setOpen] = useQueryState(
+    "edit-expense",
+    parseAsBoolean.withDefault(false).withOptions({
+      history: "push",
+    })
+  );
   const form = useForm({
     resolver: zodResolver(editExpenseSchema),
     defaultValues: {

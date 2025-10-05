@@ -2,14 +2,16 @@
 
 import { Button } from "@/components/ui/button";
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
+  Credenza,
+  CredenzaContent,
+  CredenzaDescription,
+  CredenzaFooter,
+  CredenzaHeader,
+  CredenzaTitle,
+  CredenzaTrigger,
+  CredenzaBody,
+  CredenzaClose,
+} from "@/components/credenza";
 import {
   Form,
   FormControl,
@@ -29,6 +31,7 @@ import {
 } from "@/components/ui/tooltip";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Loader2, UserPlus, Info } from "lucide-react";
+import { parseAsBoolean, useQueryState } from "nuqs";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -41,7 +44,12 @@ interface InviteMemberDialogProps {
 }
 
 export function InviteMemberDialog({ onSuccess }: InviteMemberDialogProps) {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useQueryState(
+    "invite-member",
+    parseAsBoolean.withDefault(false).withOptions({
+      history: "push",
+    })
+  );
   const [isLoading, setIsLoading] = useState(false);
 
   const form = useForm<InviteMemberInput>({
@@ -75,23 +83,25 @@ export function InviteMemberDialog({ onSuccess }: InviteMemberDialogProps) {
   };
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
+    <Credenza open={open} onOpenChange={setOpen}>
+      <CredenzaTrigger asChild>
         <Button>
           <UserPlus className="h-4 w-4 mr-2" />
           Invite Member
         </Button>
-      </DialogTrigger>
-      <DialogContent className="">
-        <DialogHeader>
-          <DialogTitle>Invite Member</DialogTitle>
-          <DialogDescription>
+      </CredenzaTrigger>
+      <CredenzaContent className="">
+        <CredenzaHeader>
+          <CredenzaTitle>Invite Member</CredenzaTitle>
+          <CredenzaDescription>
             Send an invitation to add a new member to your workspace.
-          </DialogDescription>
-        </DialogHeader>
+          </CredenzaDescription>
+        </CredenzaHeader>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-            <FormField
+            <CredenzaBody>
+              <div className="space-y-4">
+                <FormField
               control={form.control}
               name="email"
               render={({ field }) => (
@@ -218,23 +228,26 @@ export function InviteMemberDialog({ onSuccess }: InviteMemberDialogProps) {
                 );
               }}
             />
-            <DialogFooter>
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => setOpen(false)}
-                disabled={isLoading}
-              >
-                Cancel
-              </Button>
+              </div>
+            </CredenzaBody>
+            <CredenzaFooter>
+              <CredenzaClose asChild>
+                <Button
+                  type="button"
+                  variant="outline"
+                  disabled={isLoading}
+                >
+                  Cancel
+                </Button>
+              </CredenzaClose>
               <Button type="submit" disabled={isLoading}>
                 {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                 Send Invitation
               </Button>
-            </DialogFooter>
+            </CredenzaFooter>
           </form>
         </Form>
-      </DialogContent>
-    </Dialog>
+      </CredenzaContent>
+    </Credenza>
   );
 }

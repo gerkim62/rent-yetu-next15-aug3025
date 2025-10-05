@@ -4,14 +4,15 @@ import { DatePicker } from "@/components/date-picker";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
+  Credenza,
+  CredenzaContent,
+  CredenzaDescription,
+  CredenzaFooter,
+  CredenzaHeader,
+  CredenzaTitle,
+  CredenzaTrigger,
+  CredenzaBody,
+} from "@/components/credenza";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { formatCurrency, formatDate } from "@/lib/format";
@@ -148,82 +149,82 @@ export function AddRentModal({ children, unit }: AddRentModalProps) {
               : new Date(),
         }}
       />
-      <Dialog open={open} onOpenChange={(v) => !isPending && setOpen(v)}>
-        <DialogTrigger asChild>{children}</DialogTrigger>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Rent Change</DialogTitle>
-            <DialogDescription>{unit.name}</DialogDescription>
-          </DialogHeader>
+      <Credenza open={open} onOpenChange={(v) => !isPending && setOpen(v)}>
+        <CredenzaTrigger asChild>{children}</CredenzaTrigger>
+        <CredenzaContent>
+          <CredenzaHeader>
+            <CredenzaTitle>Rent Change</CredenzaTitle>
+            <CredenzaDescription>{unit.name}</CredenzaDescription>
+          </CredenzaHeader>
 
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-         
+            <CredenzaBody className="space-y-4">
+              <Card className="bg-muted py-3">
+                <CardContent className="">
+                  <p className="text-sm font-medium mb-2">Current Active Rent</p>
+                  <div className="flex items-center justify-between">
+                    <span className="text-lg font-bold">
+                      {formatCurrency(unit.currentRent.amount, "Ksh")}
+                    </span>
+                    <span className="text-sm text-muted-foreground">
+                      Since {formatDate(unit.currentRent.validFrom)}
+                    </span>
+                  </div>
+                  {unit.latestRent &&
+                    unit.latestRent.validFrom.getTime() !==
+                      unit.currentRent.validFrom.getTime() && (
+                      <div className="mt-3 pt-3 border-t border-border">
+                        <p className="text-xs text-muted-foreground">
+                          Already scheduled rent change for{" "}
+                          <span className="font-semibold text-foreground">
+                            {formatDate(unit.latestRent.validFrom)}
+                          </span>
+                        </p>
+                      </div>
+                    )}
+                </CardContent>
+              </Card>
 
-            <Card className="bg-muted py-3">
-              <CardContent className="">
-                <p className="text-sm font-medium mb-2">Current Active Rent</p>
-                <div className="flex items-center justify-between">
-                  <span className="text-lg font-bold">
-                    {formatCurrency(unit.currentRent.amount, "Ksh")}
-                  </span>
-                  <span className="text-sm text-muted-foreground">
-                    Since {formatDate(unit.currentRent.validFrom)}
-                  </span>
-                </div>
-                {unit.latestRent &&
-                  unit.latestRent.validFrom.getTime() !==
-                    unit.currentRent.validFrom.getTime() && (
-                    <div className="mt-3 pt-3 border-t border-border">
-                      <p className="text-xs text-muted-foreground">
-                        Already scheduled rent change on{" "}
-                        <span className="font-semibold text-foreground">
-                          {formatDate(unit.latestRent.validFrom)}
-                        </span>
-                      </p>
-                    </div>
+              <div className="grid grid-cols-1 gap-3">
+                <div className="space-y-1.5">
+                  <Label>New Rent Amount</Label>
+                  <Input
+                    type="number"
+                    step="0.01"
+                    {...form.register("amount")}
+                    placeholder="0.00"
+                    disabled={isPending}
+                  />
+                  {form.formState.errors.amount && (
+                    <p className="text-sm text-destructive">
+                      {form.formState.errors.amount.message}
+                    </p>
                   )}
-              </CardContent>
-            </Card>
+                </div>
 
-            <div className="grid grid-cols-2 gap-3">
-              <div className="space-y-1.5">
-                <Label>New Rent Amount</Label>
-                <Input
-                  type="number"
-                  step="0.01"
-                  {...form.register("amount")}
-                  placeholder="0.00"
-                  disabled={isPending}
-                />
-                {form.formState.errors.amount && (
-                  <p className="text-sm text-destructive">
-                    {form.formState.errors.amount.message}
-                  </p>
-                )}
+                <div className="space-y-1.5">
+                  <Label>Effective Date</Label>
+                  <DatePicker
+                    date={isDate(effectiveDate) ? effectiveDate : undefined}
+                    onDateChange={(date) =>
+                      form.setValue("effectiveDate", date, {
+                        shouldValidate: true,
+                      })
+                    }
+                    disabled={isPending}
+                    placeholder="Pick a date"
+                  />
+
+                  {form.formState.errors.effectiveDate && (
+                    <p className="text-sm text-destructive">
+                      {form.formState.errors.effectiveDate.message}
+                    </p>
+                  )}
+                </div>
               </div>
+            </CredenzaBody>
 
-              <div className="space-y-1.5">
-                <Label>Effective Date</Label>
-                <DatePicker
-                  date={isDate(effectiveDate) ? effectiveDate : undefined}
-                  onDateChange={(date) =>
-                    form.setValue("effectiveDate", date, {
-                      shouldValidate: true,
-                    })
-                  }
-                  disabled={isPending}
-                  placeholder="Pick a date"
-                />
-
-                {form.formState.errors.effectiveDate && (
-                  <p className="text-sm text-destructive">
-                    {form.formState.errors.effectiveDate.message}
-                  </p>
-                )}
-              </div>
-            </div>
-
-            <DialogFooter>
+            <CredenzaFooter>
               <Button
                 type="button"
                 variant="outline"
@@ -240,10 +241,10 @@ export function AddRentModal({ children, unit }: AddRentModalProps) {
                 )}
                 Schedule Change
               </Button>
-            </DialogFooter>
+            </CredenzaFooter>
           </form>
-        </DialogContent>
-      </Dialog>
+        </CredenzaContent>
+      </Credenza>
     </>
   );
 }

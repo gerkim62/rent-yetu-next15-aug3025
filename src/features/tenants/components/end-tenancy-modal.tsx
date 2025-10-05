@@ -83,7 +83,7 @@ export function EndTenancyModal({
   return (
     <Credenza open={open} onOpenChange={(v) => !isPending && setOpen(v)}>
       <CredenzaTrigger asChild>{children}</CredenzaTrigger>
-      <CredenzaContent className="sm:max-w-[425px]">
+      <CredenzaContent className="">
         <CredenzaHeader>
           <CredenzaTitle>End Tenancy</CredenzaTitle>
           <CredenzaDescription>

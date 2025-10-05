@@ -7,13 +7,14 @@ import { format } from "date-fns";
 import { z } from "zod";
 
 import {
-  Dialog,
-  DialogTrigger,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogFooter,
-} from "@/components/ui/dialog";
+  Credenza,
+  CredenzaTrigger,
+  CredenzaContent,
+  CredenzaHeader,
+  CredenzaTitle,
+  CredenzaBody,
+  CredenzaFooter,
+} from "@/components/credenza";
 import { Button } from "@/components/ui/button";
 import {
   Form,
@@ -88,7 +89,7 @@ export function AddExpenseModal({ children }: AddExpenseModalProps) {
   }
 
   return (
-    <Dialog
+    <Credenza
       open={open}
       onOpenChange={(newOpen) => {
         if (!isPending) {
@@ -96,220 +97,220 @@ export function AddExpenseModal({ children }: AddExpenseModalProps) {
         }
       }}
     >
-      <DialogTrigger asChild onClick={() => setOpen(true)}>
+      <CredenzaTrigger asChild>
         {children}
-      </DialogTrigger>
-      <DialogContent className="max-w-lg">
-        <DialogHeader>
-          <DialogTitle>Add Expense</DialogTitle>
-        </DialogHeader>
+      </CredenzaTrigger>
+      <CredenzaContent className="">
+        <CredenzaHeader>
+          <CredenzaTitle>Add Expense</CredenzaTitle>
+        </CredenzaHeader>
 
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-            {/* Amount */}
-            <FormField
-              control={form.control}
-              name="amount"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Amount</FormLabel>
-                  <FormControl>
-                    <NumberInput
-                      step="0.01"
-                      {...field}
-                      value={isNumber(field.value) ? field.value : undefined}
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+            <CredenzaBody className="space-y-4">
+              {/* Amount */}
+              <FormField
+                control={form.control}
+                name="amount"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Amount</FormLabel>
+                    <FormControl>
+                      <NumberInput
+                        step="0.01"
+                        {...field}
+                        value={isNumber(field.value) ? field.value : undefined}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
 
-            {/* Description */}
-            <FormField
-              control={form.control}
-              name="description"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Description</FormLabel>
-                  <FormControl>
-                    <Input placeholder="Optional description" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+              {/* Description */}
+              <FormField
+                control={form.control}
+                name="description"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Description</FormLabel>
+                    <FormControl>
+                      <Input placeholder="Optional description" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
 
-            {/* Date */}
-            <FormField
-              control={form.control}
-              name="date"
-              render={({ field }) => (
-                <FormItem className="flex flex-col">
-                  <FormLabel>Date</FormLabel>
-                  <Popover>
-                    <PopoverTrigger asChild>
+              {/* Date */}
+              <FormField
+                control={form.control}
+                name="date"
+                render={({ field }) => (
+                  <FormItem className="flex flex-col">
+                    <FormLabel>Date</FormLabel>
+                    <Popover>
+                      <PopoverTrigger asChild>
+                        <FormControl>
+                          <Button
+                            variant="outline"
+                            className={cn(
+                              "pl-3 text-left font-normal",
+                              !field.value && "text-muted-foreground"
+                            )}
+                          >
+                            {field.value
+                              ? format(field.value, "PPP")
+                              : "Pick a date"}
+                            <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
+                          </Button>
+                        </FormControl>
+                      </PopoverTrigger>
+                      <PopoverContent align="start" className="p-0">
+                        <Calendar
+                          mode="single"
+                          selected={field.value}
+                          onSelect={field.onChange}
+                          autoFocus
+                        />
+                      </PopoverContent>
+                    </Popover>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              {/* Affected Properties (MultipleSelector) */}
+              <FormField
+                control={form.control}
+                name="affectedPropertyIds"
+                render={({ field }) => {
+                  const currentOptions: Option[] = field.value.map((idNum) => ({
+                    value: String(idNum),
+                    label: selectedProperties.get(idNum) || String(idNum),
+                  }));
+
+                  return (
+                    <FormItem>
+                      <FormLabel>Affected Properties</FormLabel>
                       <FormControl>
-                        <Button
-                          variant="outline"
-                          className={cn(
-                            "pl-3 text-left font-normal",
-                            !field.value && "text-muted-foreground"
-                          )}
-                        >
-                          {field.value
-                            ? format(field.value, "PPP")
-                            : "Pick a date"}
-                          <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
-                        </Button>
+                        <MultipleSelector
+                          value={currentOptions}
+                          placeholder="Search properties…"
+                          delay={500}
+                          onSearch={async (q) => {
+                            const res = await searchProperties({ query: q });
+                            const { message, success } =
+                              getReadableActionResult(res);
+
+                            if (!success) toast.error(message);
+
+                            return (res.data?.payload || []).map((prop) => ({
+                              label: prop.name,
+                              value: prop.id.toString(),
+                            }));
+                          }}
+                          onChange={(opts) => {
+                            const ids = opts.map((opt) =>
+                              parseInt(opt.value, 10)
+                            );
+                            field.onChange(ids);
+                            const newMap = new Map<number, string>();
+                            opts.forEach((opt) =>
+                              newMap.set(parseInt(opt.value), opt.label)
+                            );
+                            setSelectedProperties(newMap);
+                          }}
+                          loadingIndicator={
+                            <div className="flex items-center">
+                              <Loader2 className="h-4 w-4 animate-spin mr-2" />{" "}
+                              Searching...
+                            </div>
+                          }
+                          emptyIndicator={
+                            <div className="text-muted-foreground">
+                              No matches
+                            </div>
+                          }
+                          triggerSearchOnFocus={true}
+                        />
                       </FormControl>
-                    </PopoverTrigger>
-                    <PopoverContent align="start" className="p-0">
-                      <Calendar
-                        mode="single"
-                        selected={field.value}
-                        onSelect={field.onChange}
-                        autoFocus
-                      />
-                    </PopoverContent>
-                  </Popover>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+                      <FormMessage />
+                    </FormItem>
+                  );
+                }}
+              />
 
-            {/* Affected Properties (MultipleSelector) */}
-            <FormField
-              control={form.control}
-              name="affectedPropertyIds"
-              render={({ field }) => {
-                // field.value is number[], but MultipleSelector works with Option[].
-                // We'll convert back and forth.
-                const currentOptions: Option[] = field.value.map((idNum) => ({
-                  value: String(idNum),
-                  label: selectedProperties.get(idNum) || String(idNum),
-                }));
+              {/* Affected Units (MultipleSelector) */}
+              <FormField
+                control={form.control}
+                name="affectedUnitIds"
+                render={({ field }) => {
+                  const currentOptions: Option[] = field.value.map((idNum) => ({
+                    value: String(idNum),
+                    label: selectedUnits.get(idNum) || String(idNum),
+                  }));
 
-                return (
-                  <FormItem>
-                    <FormLabel>Affected Properties</FormLabel>
-                    <FormControl>
-                      <MultipleSelector
-                        value={currentOptions}
-                        placeholder="Search properties…"
-                        delay={500} // debounce time
-                        onSearch={async (q) => {
-                          const res = await searchProperties({ query: q });
-                          const { message, success } =
-                            getReadableActionResult(res);
+                  return (
+                    <FormItem>
+                      <FormLabel>Affected Units</FormLabel>
+                      <FormControl>
+                        <MultipleSelector
+                          value={currentOptions}
+                          placeholder="Search units…"
+                          delay={500}
+                          onSearch={async (q) => {
+                            const res = await searchUnits({ query: q });
+                            const { message, success } =
+                              getReadableActionResult(res);
 
-                          if (!success) toast.error(message);
+                            if (!success) toast.error(message);
 
-                          return (res.data?.payload || []).map((prop) => ({
-                            label: prop.name,
-                            value: prop.id.toString(),
-                          }));
-                        }}
-                        onChange={(opts) => {
-                          const ids = opts.map((opt) =>
-                            parseInt(opt.value, 10)
-                          );
-                          field.onChange(ids);
-                          const newMap = new Map<number, string>();
-                          opts.forEach((opt) =>
-                            newMap.set(parseInt(opt.value), opt.label)
-                          );
-                          setSelectedProperties(newMap);
-                        }}
-                        loadingIndicator={
-                          <div className="flex items-center">
-                            <Loader2 className="h-4 w-4 animate-spin mr-2" />{" "}
-                            Searching...
-                          </div>
-                        }
-                        emptyIndicator={
-                          <div className="text-muted-foreground">
-                            No matches
-                          </div>
-                        }
-                        triggerSearchOnFocus={true}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                );
-              }}
-            />
+                            return (res.data?.payload || []).map((unit) => ({
+                              label: unit.name,
+                              value: unit.id.toString(),
+                            }));
+                          }}
+                          onChange={(opts) => {
+                            const ids = opts.map((opt) =>
+                              parseInt(opt.value, 10)
+                            );
+                            field.onChange(ids);
+                            const newMap = new Map<number, string>();
+                            opts.forEach((opt) =>
+                              newMap.set(parseInt(opt.value), opt.label)
+                            );
+                            setSelectedUnits(newMap);
+                          }}
+                          loadingIndicator={
+                            <div className="flex items-center">
+                              <Loader2 className="h-4 w-4 animate-spin mr-2" />{" "}
+                              Searching...
+                            </div>
+                          }
+                          emptyIndicator={
+                            <div className="text-muted-foreground">
+                              No matches
+                            </div>
+                          }
+                          triggerSearchOnFocus={true}
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  );
+                }}
+              />
+            </CredenzaBody>
 
-            {/* Affected Units (MultipleSelector) */}
-            <FormField
-              control={form.control}
-              name="affectedUnitIds"
-              render={({ field }) => {
-                const currentOptions: Option[] = field.value.map((idNum) => ({
-                  value: String(idNum),
-                  label: selectedUnits.get(idNum) || String(idNum),
-                }));
-
-                return (
-                  <FormItem>
-                    <FormLabel>Affected Units</FormLabel>
-                    <FormControl>
-                      <MultipleSelector
-                        value={currentOptions}
-                        placeholder="Search units…"
-                        delay={500}
-                        onSearch={async (q) => {
-                          const res = await searchUnits({ query: q });
-                          const { message, success } =
-                            getReadableActionResult(res);
-
-                          if (!success) toast.error(message);
-
-                          return (res.data?.payload || []).map((unit) => ({
-                            label: unit.name,
-                            value: unit.id.toString(),
-                          }));
-                        }}
-                        onChange={(opts) => {
-                          const ids = opts.map((opt) =>
-                            parseInt(opt.value, 10)
-                          );
-                          field.onChange(ids);
-                          const newMap = new Map<number, string>();
-                          opts.forEach((opt) =>
-                            newMap.set(parseInt(opt.value), opt.label)
-                          );
-                          setSelectedUnits(newMap);
-                        }}
-                        loadingIndicator={
-                          <div className="flex items-center">
-                            <Loader2 className="h-4 w-4 animate-spin mr-2" />{" "}
-                            Searching...
-                          </div>
-                        }
-                        emptyIndicator={
-                          <div className="text-muted-foreground">
-                            No matches
-                          </div>
-                        }
-                        triggerSearchOnFocus={true}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                );
-              }}
-            />
-
-            <DialogFooter>
+            <CredenzaFooter>
               <Button type="submit" disabled={isPending}>
                 {isPending ? "Adding Expense..." : "Add Expense"}
               </Button>
-            </DialogFooter>
+            </CredenzaFooter>
           </form>
         </Form>
-      </DialogContent>
-    </Dialog>
+      </CredenzaContent>
+    </Credenza>
   );
 }

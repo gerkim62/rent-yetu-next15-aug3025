@@ -93,7 +93,7 @@ export function UpsertTenantModal({
   return (
     <Credenza open={open} onOpenChange={(v) => !isPending && setOpen(v)}>
       <CredenzaTrigger asChild>{children}</CredenzaTrigger>
-      <CredenzaContent className="sm:max-w-[520px]">
+      <CredenzaContent className="">
         <CredenzaHeader>
           <CredenzaTitle>Add Tenant</CredenzaTitle>
           <CredenzaDescription>

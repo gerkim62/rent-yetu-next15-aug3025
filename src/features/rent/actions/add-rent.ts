@@ -76,7 +76,11 @@ export const addRent = actionClient
         id: unitId,
         property: { organizationId: ctx.organization.organizationId },
       },
-      select: { id: true, name: true, property: { select: { name: true } } },
+      select: {
+        id: true,
+        name: true,
+        property: { select: { name: true, id: true } },
+      },
     });
 
     if (!unit) {
@@ -106,7 +110,7 @@ export const addRent = actionClient
         where: {
           unitId,
           // does not already have an end date
-            // NOTE: Do not use ...getActiveRentWhereClause() since we want to close only rents that are not closed yet, not necessarily active today
+          // NOTE: Do not use ...getActiveRentWhereClause() since we want to close only rents that are not closed yet, not necessarily active today
           validUntil: null,
         },
         data: { validUntil: previousEndDate },
@@ -142,16 +146,17 @@ export const addRent = actionClient
       {
         model: "Rent",
         orgId: ctx.organization.organizationId,
-      },
-      {
-        model: "Rent",
-        orgId: ctx.organization.organizationId,
         id: result.id,
       },
       {
         model: "Unit",
         orgId: ctx.organization.organizationId,
         id: unitId,
+      },
+      {
+        model: "Property",
+        orgId: ctx.organization.organizationId,
+        id: unit.property.id,
       },
     ]);
 

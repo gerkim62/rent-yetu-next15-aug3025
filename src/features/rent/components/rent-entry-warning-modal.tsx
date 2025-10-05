@@ -42,7 +42,7 @@ export function RentEntryWarningModal({
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <AlertTriangle className="h-5 w-5 text-yellow-600" />
-            Close Rent Period
+            Close previous Rent Period
           </DialogTitle>
           <DialogDescription className="sr-only">
             The previous rent period will be closed
@@ -53,16 +53,15 @@ export function RentEntryWarningModal({
           <AlertTriangle className="h-4 w-4 text-yellow-600" />
           <AlertDescription className="text-sm text-yellow-800 dark:text-yellow-200">
             <p className="mb-2">
-              The previous rent period spans across{" "}
+              The previous rent period will span across{" "}
               <strong>
                 {monthCount} {monthCount === 1 ? "month" : "months"}
               </strong>
               .
             </p>
             <p>
-              All months in this period will be grouped together and share the
-              same rent amount. If you need to edit later, only the amount can
-              be changed, and it will apply to all months in the group.
+             You won&apos;t be able to edit individual rents for these months
+             after closing the period.
             </p>
           </AlertDescription>
         </Alert>
@@ -85,7 +84,7 @@ export function RentEntryWarningModal({
             Cancel
           </Button>
           <Button type="button" onClick={onConfirm}>
-            Confirm & Close Period
+            Close Rent Period
           </Button>
         </DialogFooter>
       </DialogContent>

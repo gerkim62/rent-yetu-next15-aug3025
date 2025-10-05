@@ -83,14 +83,21 @@ export const editRent = actionClient
     });
 
     purgeCache([
-      {
-        model: "Rent",
-        orgId: ctx.organization.organizationId,
-      },
+    
       {
         model: "Rent",
         orgId: ctx.organization.organizationId,
         id,
+      },
+      {
+        model: "Unit",
+        orgId: ctx.organization.organizationId,
+        id: rent.unit.id,
+      },
+      {
+        model: "Property",
+        orgId: ctx.organization.organizationId,
+        id: rent.unit.property.id,
       },
     ]);
 

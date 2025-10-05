@@ -88,7 +88,9 @@ export function FilterBar<
         <div className="absolute inset-0 flex items-center justify-center pointer-events-none backdrop-blur-sm rounded-md">
           <div className="flex items-center justify-center">
             <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
-            <span className="ml-2 text-sm text-muted-foreground">Filtering...</span>
+            <span className="ml-2 text-sm text-muted-foreground">
+              Filtering...
+            </span>
           </div>
         </div>
       )}

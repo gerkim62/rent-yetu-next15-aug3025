@@ -107,7 +107,7 @@ export default async function PaymentsPage({
           </div>
           <p className="text-muted-foreground mt-1 w-full">
             {paymentsResult?.data?.success
-              ? "Track rent payments and other receipts"
+              ? "Track payments"
               : paymentsResult?.data?.message || "Failed to load payments"}
           </p>
         </div>
@@ -193,7 +193,7 @@ export default async function PaymentsPage({
           </UpsertPaymentModal>
         </div>
         <p className="text-muted-foreground mt-1 w-full">
-          Track rent payments and other receipts
+          Track payments
         </p>
       </div>
 

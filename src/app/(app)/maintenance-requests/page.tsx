@@ -123,7 +123,7 @@ export default async function MaintenanceRequestsPage({
           </div>
         </div>
         <p className="text-muted-foreground mt-1 w-full">
-          Manage maintenance requests for your properties
+          Maintenance requests for your properties
         </p>
       </div>
 

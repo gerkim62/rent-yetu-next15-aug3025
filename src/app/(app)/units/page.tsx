@@ -124,11 +124,6 @@ export default async function UnitsPage({ searchParams }: PageProps<"/units">) {
               </UpsertUnitModal>
             </div>
           </div>
-          <p className="text-muted-foreground mt-1 w-full">
-            {unitsResult?.data?.success
-              ? "Manage your rental units and properties"
-              : unitsResult?.data?.message || "Failed to load units"}
-          </p>
         </div>
         <Card>
           <CardContent className="py-8">
@@ -199,9 +194,6 @@ export default async function UnitsPage({ searchParams }: PageProps<"/units">) {
             </UpsertUnitModal>
           </div>
         </div>
-        <p className="text-muted-foreground mt-1 w-full">
-          Manage your rental units and properties
-        </p>
       </div>
 
       {/* Statistics Cards */}

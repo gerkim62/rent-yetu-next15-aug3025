@@ -58,9 +58,6 @@ export default async function WorkspaceSettingsPage() {
       <div className="flex items-center justify-between">
         <div>
           <h3 className="text-lg font-medium">Workspace Settings</h3>
-          <p className="text-sm text-muted-foreground">
-            Manage your workspace members and invitations.
-          </p>
         </div>
         {hasMultipleOrganizations && (
           <Button asChild variant="outline">

@@ -57,11 +57,8 @@ export default async function RentPage({
         <div className="flex items-center justify-between gap-4 w-full">
           <div>
             <h1 className="text-3xl font-bold tracking-tight">
-              Rent Management
+              Manage Rent
             </h1>
-            <p className="text-muted-foreground mt-1">
-              View active rent and manage changes per unit
-            </p>
           </div>
           <BulkAddRentModal propertyId={filters.property}>
             <Button>
@@ -96,7 +93,7 @@ export default async function RentPage({
           <div className="flex items-center justify-between">
             <div>
               <CardTitle>Active Rents</CardTitle>
-              <CardDescription>
+              <CardDescription className="hidden sm:block">
                 Current rent amount for each unit
               </CardDescription>
             </div>

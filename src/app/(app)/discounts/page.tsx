@@ -187,7 +187,7 @@ export default async function DiscountsPage({
           <div className="flex items-center justify-between">
             <div>
               <CardTitle>Discounts by Tenant</CardTitle>
-              <CardDescription>
+              <CardDescription className="hidden sm:block">
                 View discounts grouped by tenant with expandable details
               </CardDescription>
             </div>

@@ -74,11 +74,6 @@ export default async function ExpensesPage({
               </Button>
             </div>
           </div>
-          <p className="text-muted-foreground mt-1 w-full">
-            {result?.data?.success
-              ? "Manage your expenses"
-              : result?.data?.message || "Failed to load expenses"}
-          </p>
         </div>
         <Card>
           <CardContent className="py-8">
@@ -138,9 +133,6 @@ export default async function ExpensesPage({
             </UpsertExpenseModal>
           </div>
         </div>
-        <p className="text-muted-foreground mt-1 w-full">
-          Track and manage all property-related expenses
-        </p>
       </div>
 
       {/* Summary Cards */}
@@ -180,7 +172,7 @@ export default async function ExpensesPage({
           <div className="flex items-center justify-between">
             <div>
               <CardTitle>Expense Records</CardTitle>
-              <CardDescription>
+              <CardDescription className="hidden sm:block">
                 Track and manage all property-related expenses
               </CardDescription>
             </div>

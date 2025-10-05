@@ -73,11 +73,6 @@ export default async function PropertiesPage() {
               </UpsertPropertyModal>
             </div>
           </div>
-          <p className="text-muted-foreground mt-1 w-full">
-            {result?.data?.success
-              ? "Manage your rental properties"
-              : result?.data?.message || "Failed to load properties"}
-          </p>
         </div>
         <Card>
           <CardContent className="py-8">
@@ -162,9 +157,6 @@ export default async function PropertiesPage() {
             </UpsertPropertyModal>
           </div>
         </div>
-        <p className="text-muted-foreground mt-1 w-full">
-          Manage your rental properties
-        </p>
       </div>
 
       {/* Summary Cards */}

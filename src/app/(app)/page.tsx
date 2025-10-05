@@ -40,7 +40,7 @@ const PropertyDashboard = () => {
             Property Dashboard
           </h1>
           <p className="text-muted-foreground">
-            Manage your properties, tenants, and payments
+            Manage property
           </p>
         </div>
         <div className="w-full md:w-64">

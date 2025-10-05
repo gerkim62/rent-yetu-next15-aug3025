@@ -10,13 +10,14 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+  Credenza,
+  CredenzaContent,
+  CredenzaDescription,
+  CredenzaFooter,
+  CredenzaHeader,
+  CredenzaTitle,
+  CredenzaBody,
+} from "@/components/credenza";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -340,19 +341,20 @@ export function MembersList({
         </Table>
       </CardContent>
 
-      <Dialog
+      {/* Edit Roles Modal */}
+      <Credenza
         open={editingMember !== null}
         onOpenChange={(open) => !open && setEditingMember(null)}
       >
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Edit Member Roles</DialogTitle>
-            <DialogDescription>
+        <CredenzaContent>
+          <CredenzaHeader>
+            <CredenzaTitle>Edit Member Roles</CredenzaTitle>
+            <CredenzaDescription>
               Update the roles for {editingMember?.name}. Select one or more
               roles.
-            </DialogDescription>
-          </DialogHeader>
-          <div className="space-y-4 py-4">
+            </CredenzaDescription>
+          </CredenzaHeader>
+          <CredenzaBody>
             <TooltipProvider>
               <div className="space-y-3 max-h-[250px] overflow-y-auto pr-2">
                 {roleMetadata.map((role) => {
@@ -433,12 +435,12 @@ export function MembersList({
               </div>
             </TooltipProvider>
             {selectedRoles.length === 0 && (
-              <p className="text-sm text-destructive">
+              <p className="text-sm text-destructive mt-4">
                 At least one role must be selected
               </p>
             )}
-          </div>
-          <DialogFooter>
+          </CredenzaBody>
+          <CredenzaFooter>
             <Button
               variant="outline"
               onClick={() => setEditingMember(null)}
@@ -458,23 +460,23 @@ export function MembersList({
               )}
               Save Changes
             </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+          </CredenzaFooter>
+        </CredenzaContent>
+      </Credenza>
 
-      {/* View All Roles Dialog */}
-      <Dialog
+      {/* View All Roles Modal */}
+      <Credenza
         open={viewingRoles !== null}
         onOpenChange={(open) => !open && setViewingRoles(null)}
       >
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Member Roles</DialogTitle>
-            <DialogDescription>
+        <CredenzaContent>
+          <CredenzaHeader>
+            <CredenzaTitle>Member Roles</CredenzaTitle>
+            <CredenzaDescription>
               All roles assigned to {viewingRoles?.name}
-            </DialogDescription>
-          </DialogHeader>
-          <div className="space-y-3 py-4">
+            </CredenzaDescription>
+          </CredenzaHeader>
+          <CredenzaBody className="space-y-3">
             <div className="flex flex-wrap gap-2">
               {viewingRoles?.roles.map((role) => (
                 <Badge key={role} variant={getRoleBadgeVariant(role)}>
@@ -498,12 +500,12 @@ export function MembersList({
                 </ul>
               </div>
             )}
-          </div>
-          <DialogFooter>
+          </CredenzaBody>
+          <CredenzaFooter>
             <Button onClick={() => setViewingRoles(null)}>Close</Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+          </CredenzaFooter>
+        </CredenzaContent>
+      </Credenza>
     </Card>
   );
 }

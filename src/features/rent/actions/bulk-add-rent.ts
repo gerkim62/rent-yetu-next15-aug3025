@@ -44,7 +44,11 @@ export const bulkAddRent = actionClient
         id: { in: unitIds },
         property: { organizationId: ctx.organization.organizationId },
       },
-      select: { id: true, name: true, property: { select: { name: true } } },
+      select: {
+        id: true,
+        name: true,
+        property: { select: { name: true, id: true } },
+      },
     });
 
     if (units.length !== unitIds.length) {
@@ -67,6 +71,8 @@ export const bulkAddRent = actionClient
       } as const;
     }
 
+    console.log(units, "fetched units for bulk rent addition");
+
     // check if any of the units have a conflicting rent for the effective date
     const effectiveDateObj = new Date(effectiveDate);
     const conflictingRents = await prisma.rent.count({
@@ -75,10 +81,13 @@ export const bulkAddRent = actionClient
         ...getConflictingRentWhereClause(effectiveDateObj),
       },
     });
+    console.log(conflictingRents, "conflicting rents count");   
     if (conflictingRents > 0) {
       after(async () => {
         await logActivity({
-          action: `Tried to bulk add rent but conflicting rents exist for units ${unitIds.join(", ")} on ${effectiveDateObj.toISOString().split("T")[0]}`,
+          action: `Tried to bulk add rent but conflicting rents exist for units ${unitIds.join(
+            ", "
+          )} on ${effectiveDateObj.toISOString().split("T")[0]}`,
           status: "FAILED",
           entityType: "Rent",
           metadata: {
@@ -91,8 +100,7 @@ export const bulkAddRent = actionClient
       });
       return {
         success: false,
-        message:
-          "A rent already exists for one or more selected units starting on the specified effective date",
+        message: `Found ${conflictingRents} rent entries that overlap with the specified effective date.`,
         logged: true,
       } as const;
     }
@@ -141,10 +149,7 @@ export const bulkAddRent = actionClient
     // Purge cache for all affected units and rents
     const cacheKeys = [
       // Purge all rents for the organization since we modified existing rents too
-      {
-        model: "Rent" as const,
-        orgId: ctx.organization?.organizationId || "",
-      },
+
       ...result.map((rent) => ({
         model: "Rent" as const,
         orgId: ctx.organization?.organizationId || "",
@@ -154,6 +159,12 @@ export const bulkAddRent = actionClient
         model: "Unit" as const,
         orgId: ctx.organization?.organizationId || "",
         id: unitId,
+      })),
+      // units' properties
+      ...units.map((unit) => ({
+        model: "Property" as const,
+        orgId: ctx.organization?.organizationId || "",
+        id: unit.property.id,
       })),
     ];
     purgeCache(cacheKeys);

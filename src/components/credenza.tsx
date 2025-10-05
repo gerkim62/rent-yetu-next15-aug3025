@@ -25,6 +25,7 @@ import {
   DrawerTrigger,
 } from "@/components/ui/drawer";
 import { ScrollArea } from "./ui/scroll-area";
+import { useModalBackSupport } from "@/hooks/use-modal-back-support";
 
 interface BaseProps {
   children: React.ReactNode;
@@ -55,19 +56,22 @@ const useCredenzaContext = () => {
   return context;
 };
 
-const Credenza = ({ children, ...props }: RootCredenzaProps) => {
+const Credenza = ({ children, open, onOpenChange, ...props }: RootCredenzaProps) => {
   const isMobile = useIsMobile();
-  const Credenza = isMobile ? Drawer : Dialog;
+  const handleOpenChange = useModalBackSupport({ open: open || false, onOpenChange });
+  const Component = isMobile ? Drawer : Dialog;
 
   return (
     <CredenzaContext.Provider value={{ isMobile }}>
-      <Credenza
+      <Component
         repositionInputs={false}
+        open={open}
+        onOpenChange={handleOpenChange}
         {...props}
         {...(isMobile && { autoFocus: true })}
       >
         {children}
-      </Credenza>
+      </Component>
     </CredenzaContext.Provider>
   );
 };

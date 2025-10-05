@@ -55,7 +55,7 @@ export default async function MaintenanceRequestsPage({
         <div className="flex flex-col items-center justify-between">
           <div className="flex items-center justify-between gap-4 w-full">
             <h1 className="text-3xl font-bold tracking-tight">
-              Maintenance Requests
+               Requests
             </h1>
             <div className="flex items-center gap-2">
               <Button>
@@ -111,7 +111,7 @@ export default async function MaintenanceRequestsPage({
       <div className="flex flex-col items-center justify-between">
         <div className="flex items-center justify-between gap-4 w-full">
           <h1 className="text-3xl font-bold tracking-tight">
-            Maintenance Requests
+            Maintenance <span className="hidden sm:inline">Requests</span>
           </h1>
           <div className="flex items-center gap-2">
             <UpsertMaintenanceRequestModal>
@@ -123,7 +123,7 @@ export default async function MaintenanceRequestsPage({
           </div>
         </div>
         <p className="text-muted-foreground mt-1 w-full">
-          Track and manage all maintenance requests for your properties
+          Manage maintenance requests for your properties
         </p>
       </div>
 
@@ -135,9 +135,9 @@ export default async function MaintenanceRequestsPage({
         <CardHeader>
           <div className="flex items-center justify-between">
             <div>
-              <CardTitle>Maintenance Requests</CardTitle>
+              <CardTitle>Requests</CardTitle>
               <CardDescription>
-                View and manage all maintenance requests
+                Maintenance requests
               </CardDescription>
             </div>
             <ExportMaintenanceRequests />

@@ -75,7 +75,7 @@ export default async function PropertiesPage() {
           </div>
           <p className="text-muted-foreground mt-1 w-full">
             {result?.data?.success
-              ? "Manage your rental properties and track performance"
+              ? "Manage your rental properties"
               : result?.data?.message || "Failed to load properties"}
           </p>
         </div>
@@ -163,7 +163,7 @@ export default async function PropertiesPage() {
           </div>
         </div>
         <p className="text-muted-foreground mt-1 w-full">
-          Manage your rental properties and track performance
+          Manage your rental properties
         </p>
       </div>
 
@@ -202,9 +202,11 @@ export default async function PropertiesPage() {
         <CardHeader>
           <div className="flex items-center justify-between">
             <div>
-              <CardTitle>Property Portfolio</CardTitle>
+              <CardTitle>Properties ({totalProperties})
+
+              </CardTitle>
               <CardDescription>
-                Manage your rental properties and track performance
+              
               </CardDescription>
             </div>
             <ExportProperties />

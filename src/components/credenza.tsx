@@ -171,7 +171,7 @@ const CredenzaFooter = ({ className, children, ...props }: CredenzaProps) => {
   const CredenzaFooter = isMobile ? DrawerFooter : DialogFooter;
 
   return (
-    <CredenzaFooter className={cn(className, "pb-4! bg-green-500")} {...props}>
+    <CredenzaFooter className={cn(className, "pb-8")} {...props}>
       {children}
     </CredenzaFooter>
   );

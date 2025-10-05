@@ -274,7 +274,7 @@ function SidebarTrigger({
       {...props}
     >
       <PanelLeftIcon className="hidden md:block" />
-      <MenuIcon className="block md:hidden" />
+      <MenuIcon className="block md:hidden scale-130 relative left-2.5" />
       <span className="sr-only">Toggle Sidebar</span>
     </Button>
   );

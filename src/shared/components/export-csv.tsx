@@ -14,6 +14,8 @@ type GetDataResult =
 
 type Props = {
   filename: string;
+  children?: React.ReactNode;
+  onDone?: () => void;
 } & (
   | { data: ExportableData[]; getData?: never }
   | {
@@ -27,6 +29,8 @@ export default function ExportCSV({
   data,
   getData,
   filename,
+  children,
+  onDone,
   ...buttonProps
 }: Props) {
   const [isLoading, setIsLoading] = useState(false);
@@ -130,13 +134,14 @@ export default function ExportCSV({
         description: `${exportData.length} rows exported to ${filename}`,
       });
     } catch (error) {
-        console.error(error)
+      console.error(error);
 
       toast.error("Export failed", {
-        description:"An error occured during export.",
+        description: "An error occured during export.",
       });
     } finally {
       setIsLoading(false);
+      onDone?.();
     }
   };
 
@@ -146,10 +151,16 @@ export default function ExportCSV({
       onClick={handleExport}
       disabled={isLoading || buttonProps.disabled}
     >
-      <LoadingSwap isLoading={isLoading}>
-        <Download className="h-4 w-4" />
-      </LoadingSwap>
-      {isLoading ? "Exporting..." : "Export CSV"}
+      {children ? (
+        <LoadingSwap isLoading={isLoading}>{children}</LoadingSwap>
+      ) : (
+        <>
+          <LoadingSwap isLoading={isLoading}>
+            <Download className="h-4 w-4" />
+          </LoadingSwap>
+          {isLoading ? "Exporting..." : "Export CSV"}
+        </>
+      )}
     </Button>
   );
 }

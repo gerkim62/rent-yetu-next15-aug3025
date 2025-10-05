@@ -142,6 +142,14 @@ const CredenzaTitle = ({ className, children, ...props }: CredenzaProps) => {
 };
 
 const CredenzaBody = ({ className, children, ...props }: CredenzaProps) => {
+  const { isMobile } = useCredenzaContext();
+  if (!isMobile) {
+    return (
+      <div className={cn(className, "")} {...props}>
+        {children}
+      </div>
+    );
+  }
   return (
     <ScrollArea className="overflow-auto">
       <div className={cn(className, "px-4 pb-1")} {...props}>

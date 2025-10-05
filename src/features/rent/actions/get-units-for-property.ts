@@ -80,7 +80,12 @@ async function fetchUnitsWithCaching({
   "use cache";
   enrollToCaching([
     { model: "Unit", orgId: organizationId },
-    { model: "Property", orgId: organizationId },
+    {
+      model: "Property",
+      orgId: organizationId,
+      id: isNaN(Number(propertyId)) ? undefined : Number(propertyId),
+    },
+    { model: "Rent", orgId: organizationId },
   ]);
 
   const where =
@@ -110,7 +115,40 @@ async function fetchUnitsWithCaching({
     orderBy: { name: "asc" },
   });
 
-  return units;
+  const furthestRentsInFuture = await prisma.rent.findMany({
+    where: {
+      unitId: { in: units.map((u) => u.id) },
+      validFrom: {
+        gt: new Date(),
+      },
+    },
+    orderBy: {
+      validFrom: "desc", // newest (furthest) dates first
+    },
+  });
+  const rentMap = new Map<number, { amount: number; validFrom: Date }>();
+  for (const rent of furthestRentsInFuture) {
+    if (!rentMap.has(rent.unitId)) {
+      rentMap.set(rent.unitId, {
+        amount: rent.amount,
+        validFrom: rent.validFrom,
+      });
+    }
+  }
+
+  console.log(JSON.stringify(units, null, 2), "fetched units from DB");
+
+  return units.map((unit) => {
+    const latestFutureRent = rentMap.get(unit.id);
+    return {
+      id: unit.id,
+      property: unit.property,
+      name: unit.name,
+      label: `${unit.name} (${unit.property.name})`,
+      currentRent: unit.rentHistory[0] || null,
+      latestRent: latestFutureRent || unit.rentHistory[0] || null,
+    };
+  });
 }
 
 export default getUnitsForProperty;

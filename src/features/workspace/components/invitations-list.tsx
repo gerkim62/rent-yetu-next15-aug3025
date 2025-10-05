@@ -17,11 +17,20 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import {
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from "@/components/ui/empty";
 import { formatDistanceToNow } from "date-fns";
-import { Loader2, X } from "lucide-react";
+import { Loader2, Mail, X } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { cancelInvitation } from "../actions/cancel-invitation";
+import { InviteMemberDialog } from "./invite-member-dialog";
 import { getRoleBadgeVariant } from "@/lib/permissions";
 
 interface Invitation {
@@ -86,29 +95,35 @@ export function InvitationsList({
         </CardDescription>
       </CardHeader>
       <CardContent>
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Email</TableHead>
-              <TableHead>Role</TableHead>
-              <TableHead>Status</TableHead>
-              <TableHead>Invited By</TableHead>
-              <TableHead>Expires</TableHead>
-              <TableHead className="text-right">Actions</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {pendingInvitations.length === 0 ? (
+        {pendingInvitations.length === 0 ? (
+          <Empty>
+            <EmptyHeader>
+              <EmptyMedia variant="icon">
+                <Mail className="size-6" />
+              </EmptyMedia>
+              <EmptyTitle>No pending invitations</EmptyTitle>
+              <EmptyDescription>
+                Invite people like care takers or your property managers.
+              </EmptyDescription>
+            </EmptyHeader>
+            <EmptyContent>
+              <InviteMemberDialog onSuccess={onUpdate} />
+            </EmptyContent>
+          </Empty>
+        ) : (
+          <Table>
+            <TableHeader>
               <TableRow>
-                <TableCell
-                  colSpan={6}
-                  className="text-center text-muted-foreground"
-                >
-                  No pending invitations
-                </TableCell>
+                <TableHead>Email</TableHead>
+                <TableHead>Role</TableHead>
+                <TableHead>Status</TableHead>
+                <TableHead>Invited By</TableHead>
+                <TableHead>Expires</TableHead>
+                <TableHead className="text-right">Actions</TableHead>
               </TableRow>
-            ) : (
-              pendingInvitations.map((invitation) => {
+            </TableHeader>
+            <TableBody>
+              {pendingInvitations.map((invitation) => {
                 const isLoading = loadingInvitationId === invitation.id;
 
                 return (
@@ -145,10 +160,10 @@ export function InvitationsList({
                     </TableCell>
                   </TableRow>
                 );
-              })
-            )}
-          </TableBody>
-        </Table>
+              })}
+            </TableBody>
+          </Table>
+        )}
       </CardContent>
     </Card>
   );

@@ -32,13 +32,22 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { Loader2, MoreVertical, Shield, Trash2 } from "lucide-react";
+import {
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from "@/components/ui/empty";
+import { Loader2, MoreVertical, Shield, Trash2, Users } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { removeMember } from "../actions/remove-member";
 import { updateMemberRole } from "../actions/update-member-role";
 import { type RoleName, getRoleBadgeVariant } from "@/lib/permissions";
 import { EditMemberRolesModal } from "./edit-member-roles-modal";
+import { InviteMemberDialog } from "./invite-member-dialog";
 import { ViewMemberRolesModal } from "./view-member-roles-modal";
 
 interface Member {
@@ -146,27 +155,35 @@ export function MembersList({
         </CardDescription>
       </CardHeader>
       <CardContent>
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Name</TableHead>
-              <TableHead>Email</TableHead>
-              <TableHead>Role</TableHead>
-              <TableHead className="text-right">Actions</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {members.length === 0 ? (
+        {members.length === 0 ? (
+          <Empty>
+            <EmptyHeader>
+              <EmptyMedia variant="icon">
+                <Users className="size-6" />
+              </EmptyMedia>
+              <EmptyTitle>No workspace members</EmptyTitle>
+              <EmptyDescription>
+                Workspace members can access and manage your properties,
+                tenants, and rental data. Invite trusted team members to
+                collaborate effectively.
+              </EmptyDescription>
+            </EmptyHeader>
+            <EmptyContent>
+              <InviteMemberDialog onSuccess={onUpdate} />
+            </EmptyContent>
+          </Empty>
+        ) : (
+          <Table>
+            <TableHeader>
               <TableRow>
-                <TableCell
-                  colSpan={4}
-                  className="text-center text-muted-foreground"
-                >
-                  No members found
-                </TableCell>
+                <TableHead>Name</TableHead>
+                <TableHead>Email</TableHead>
+                <TableHead>Role</TableHead>
+                <TableHead className="text-right">Actions</TableHead>
               </TableRow>
-            ) : (
-              members.map((member) => {
+            </TableHeader>
+            <TableBody>
+              {members.map((member) => {
                 const isCurrentUser = member.userId === currentUserId;
                 const isLoading = loadingMemberId === member.id;
                 const isSuperAdmin = member.role
@@ -303,10 +320,10 @@ export function MembersList({
                     </TableCell>
                   </TableRow>
                 );
-              })
-            )}
-          </TableBody>
-        </Table>
+              })}
+            </TableBody>
+          </Table>
+        )}
       </CardContent>
 
       <EditMemberRolesModal

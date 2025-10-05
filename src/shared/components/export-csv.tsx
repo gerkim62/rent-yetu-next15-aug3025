@@ -6,24 +6,19 @@ import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { LoadingSwap } from "@/components/ui/loading-swap";
 
-type ExportableData = Record<string, unknown>;
+export type ExportableData = Record<string, unknown>;
 
-type GetDataResult =
+export type GetDataResult =
   | { success: true; data: ExportableData[] }
   | { success: false; message: string };
 
-type Props = {
+export type ExportCSVProps = {
   filename: string;
   children?: React.ReactNode;
   onDone?: () => void;
-} & (
-  | { data: ExportableData[]; getData?: never }
-  | {
-      data?: never;
-      getData: () => Promise<GetDataResult>;
-    }
-) &
-  Omit<ComponentProps<typeof Button>, "onClick" | "children">;
+  data?: ExportableData[];
+  getData?: () => Promise<GetDataResult>;
+} & Omit<ComponentProps<typeof Button>, "onClick" | "children">;
 
 export default function ExportCSV({
   data,
@@ -32,7 +27,7 @@ export default function ExportCSV({
   children,
   onDone,
   ...buttonProps
-}: Props) {
+}: ExportCSVProps) {
   const [isLoading, setIsLoading] = useState(false);
 
   const convertToCSV = (data: ExportableData[]): string => {

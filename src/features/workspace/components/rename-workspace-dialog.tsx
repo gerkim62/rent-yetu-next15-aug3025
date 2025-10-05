@@ -16,7 +16,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Pencil } from "lucide-react";
-import { parseAsBoolean, useQueryState } from "nuqs";
+
 import { toast } from "sonner";
 import { updateWorkspace } from "../actions/update-workspace";
 import { useRouter } from "next/navigation";
@@ -32,12 +32,7 @@ export function RenameWorkspaceDialog({
   currentName,
   onSuccess,
 }: RenameWorkspaceDialogProps) {
-  const [open, setOpen] = useQueryState(
-    "rename-workspace",
-    parseAsBoolean.withDefault(false).withOptions({
-      history: "push",
-    })
-  );
+  const [open, setOpen] = useState(false);
   const [name, setName] = useState(currentName);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const router = useRouter();

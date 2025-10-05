@@ -5,7 +5,7 @@ import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useAction } from "next-safe-action/hooks";
-import { parseAsBoolean, useQueryState } from "nuqs";
+
 import { Button } from "@/components/ui/button";
 import {
   Form,
@@ -53,12 +53,7 @@ export function EndTenancyModal({
   unitName,
   propertyName,
 }: EndTenancyModalProps) {
-  const [open, setOpen] = useQueryState(
-    "end-tenancy-modal",
-    parseAsBoolean.withDefault(false).withOptions({
-      history: "push",
-    })
-  );
+  const [open, setOpen] = React.useState(false);
   const form = useForm<InputType>({
     resolver: zodResolver(schema),
     defaultValues: {

@@ -5,7 +5,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Loader2 } from "lucide-react";
 import { useAction } from "next-safe-action/hooks";
-import { parseAsBoolean, useQueryState } from "nuqs";
+
 
 import { Button } from "@/components/ui/button";
 import {
@@ -70,12 +70,7 @@ export function UpsertUnitModal({
   unit,
   properties,
 }: UpsertUnitModalProps) {
-  const [open, setOpen] = useQueryState(
-    "unit-modal",
-    parseAsBoolean.withDefault(false).withOptions({
-      history: "push",
-    })
-  );
+  const [open, setOpen] = React.useState(false);
   const noProperties = properties.length === 0;
 
   const form = useForm<UpsertUnitInput, UpsertUnitOutput>({

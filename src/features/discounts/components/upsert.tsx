@@ -3,7 +3,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Loader2, CalendarIcon } from "lucide-react";
 import { useAction } from "next-safe-action/hooks";
-import { parseAsBoolean, useQueryState } from "nuqs";
+
 import * as React from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
@@ -83,12 +83,7 @@ export function UpsertDiscountModal({
   discount,
   tenancies,
 }: UpsertDiscountModalProps) {
-  const [open, setOpen] = useQueryState(
-    "discount-modal",
-    parseAsBoolean.withDefault(false).withOptions({
-      history: "push",
-    })
-  );
+  const [open, setOpen] = React.useState(false);
 
   const setDateKeepTime = (base: Date, picked: Date) => {
     const withDate = new Date(base);

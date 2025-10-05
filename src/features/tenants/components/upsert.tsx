@@ -5,7 +5,6 @@ import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useAction } from "next-safe-action/hooks";
-import { parseAsBoolean, useQueryState } from "nuqs";
 import { Button } from "@/components/ui/button";
 import {
   Form,
@@ -58,12 +57,7 @@ export function UpsertTenantModal({
   children: React.ReactNode;
   units: UnitOption[];
 }) {
-  const [open, setOpen] = useQueryState(
-    "tenant-modal",
-    parseAsBoolean.withDefault(false).withOptions({
-      history: "push",
-    })
-  );
+  const [open, setOpen] = React.useState(false);
   const noVacantUnits = units.length === 0;
   const form = useForm<InputType>({
     resolver: zodResolver(schema),

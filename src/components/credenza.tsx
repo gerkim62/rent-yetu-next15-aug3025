@@ -38,6 +38,7 @@ interface RootCredenzaProps extends BaseProps {
 interface CredenzaProps extends BaseProps {
   className?: string;
   asChild?: true;
+  scrollAreaClassName?: string;
 }
 
 const CredenzaContext = React.createContext<{ isMobile: boolean }>({
@@ -141,7 +142,12 @@ const CredenzaTitle = ({ className, children, ...props }: CredenzaProps) => {
   );
 };
 
-const CredenzaBody = ({ className, children, ...props }: CredenzaProps) => {
+const CredenzaBody = ({
+  className,
+  scrollAreaClassName,
+  children,
+  ...props
+}: CredenzaProps) => {
   const { isMobile } = useCredenzaContext();
   if (!isMobile) {
     return (
@@ -150,8 +156,9 @@ const CredenzaBody = ({ className, children, ...props }: CredenzaProps) => {
       </div>
     );
   }
+
   return (
-    <ScrollArea className="overflow-auto">
+    <ScrollArea className={cn(scrollAreaClassName, "overflow-hidden")}>
       <div className={cn(className, "px-4 pb-1")} {...props}>
         {children}
       </div>
@@ -164,7 +171,7 @@ const CredenzaFooter = ({ className, children, ...props }: CredenzaProps) => {
   const CredenzaFooter = isMobile ? DrawerFooter : DialogFooter;
 
   return (
-    <CredenzaFooter className={className} {...props}>
+    <CredenzaFooter className={cn(className, "pb-4! bg-green-500")} {...props}>
       {children}
     </CredenzaFooter>
   );

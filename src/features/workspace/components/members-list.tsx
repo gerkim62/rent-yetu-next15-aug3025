@@ -1,3 +1,4 @@
+// MembersList.tsx
 "use client";
 
 import { Badge } from "@/components/ui/badge";
@@ -9,15 +10,6 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import {
-  Credenza,
-  CredenzaContent,
-  CredenzaDescription,
-  CredenzaFooter,
-  CredenzaHeader,
-  CredenzaTitle,
-  CredenzaBody,
-} from "@/components/credenza";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -34,25 +26,20 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { Checkbox } from "@/components/ui/checkbox";
-import { Label } from "@/components/ui/label";
 import {
   Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { Loader2, MoreVertical, Shield, Trash2, Info } from "lucide-react";
+import { Loader2, MoreVertical, Shield, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { removeMember } from "../actions/remove-member";
 import { updateMemberRole } from "../actions/update-member-role";
-import {
-  roleMetadata,
-  type RoleName,
-  getRoleBadgeVariant,
-  getAutoEnabledRoles,
-} from "@/lib/permissions";
+import { type RoleName, getRoleBadgeVariant } from "@/lib/permissions";
+import { EditMemberRolesModal } from "./edit-member-roles-modal";
+import { ViewMemberRolesModal } from "./view-member-roles-modal";
 
 interface Member {
   id: string;
@@ -83,7 +70,6 @@ export function MembersList({
     name: string;
     currentRoles: string[];
   } | null>(null);
-  const [selectedRoles, setSelectedRoles] = useState<RoleName[]>([]);
   const [viewingRoles, setViewingRoles] = useState<{
     name: string;
     roles: string[];
@@ -123,13 +109,9 @@ export function MembersList({
     currentRoles: string[]
   ) => {
     setEditingMember({ id: memberId, name: memberName, currentRoles });
-    const validRoles = currentRoles.filter((role): role is RoleName =>
-      roleMetadata.some((r) => r.id === role)
-    );
-    setSelectedRoles(validRoles);
   };
 
-  const handleSaveRoles = async () => {
+  const handleSaveRoles = async (selectedRoles: RoleName[]) => {
     if (!editingMember) return;
 
     setLoadingMemberId(editingMember.id);
@@ -153,20 +135,6 @@ export function MembersList({
     } finally {
       setLoadingMemberId(null);
     }
-  };
-
-  const toggleRole = (roleId: RoleName) => {
-    setSelectedRoles((prev) => {
-      if (prev.includes(roleId)) {
-        // Remove the role
-        return prev.filter((r) => r !== roleId);
-      } else {
-        // Add the role and remove any roles it will auto-enable
-        const autoEnabled = getAutoEnabledRoles(roleId);
-        const rolesToRemove = new Set(autoEnabled);
-        return [...prev.filter((r) => !rolesToRemove.has(r)), roleId];
-      }
-    });
   };
 
   return (
@@ -341,171 +309,17 @@ export function MembersList({
         </Table>
       </CardContent>
 
-      {/* Edit Roles Modal */}
-      <Credenza
-        open={editingMember !== null}
-        onOpenChange={(open) => !open && setEditingMember(null)}
-      >
-        <CredenzaContent>
-          <CredenzaHeader>
-            <CredenzaTitle>Edit Member Roles</CredenzaTitle>
-            <CredenzaDescription>
-              Update the roles for {editingMember?.name}. Select one or more
-              roles.
-            </CredenzaDescription>
-          </CredenzaHeader>
-          <CredenzaBody>
-            <TooltipProvider>
-              <div className="space-y-3 max-h-[250px] overflow-y-auto pr-2">
-                {roleMetadata.map((role) => {
-                  const isExplicitlySelected = selectedRoles.includes(role.id);
+      <EditMemberRolesModal
+        member={editingMember}
+        onClose={() => setEditingMember(null)}
+        onSave={handleSaveRoles}
+        isLoading={loadingMemberId === editingMember?.id}
+      />
 
-                  // Calculate all roles that are auto-enabled by currently selected roles
-                  const autoEnabledRoles = new Set<string>();
-                  selectedRoles.forEach((selectedRole) => {
-                    const autoEnabled = getAutoEnabledRoles(selectedRole);
-                    autoEnabled.forEach((roleId) =>
-                      autoEnabledRoles.add(roleId)
-                    );
-                  });
-
-                  const isAutoEnabled =
-                    !isExplicitlySelected && autoEnabledRoles.has(role.id);
-                  const isDisabled = isAutoEnabled;
-                  const autoEnabled = getAutoEnabledRoles(role.id);
-
-                  return (
-                    <div key={role.id} className="flex items-center space-x-3">
-                      <Checkbox
-                        id={role.id}
-                        checked={isExplicitlySelected || isAutoEnabled}
-                        disabled={isDisabled}
-                        onCheckedChange={() => {
-                          if (!isDisabled) {
-                            toggleRole(role.id);
-                          }
-                        }}
-                      />
-                      <Label
-                        htmlFor={role.id}
-                        className={`text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 cursor-pointer flex-1 ${
-                          isAutoEnabled ? "text-muted-foreground italic" : ""
-                        }`}
-                      >
-                        {role.label}
-                        {isAutoEnabled && (
-                          <span className="ml-1.5 text-xs">
-                            (included automatically)
-                          </span>
-                        )}
-                      </Label>
-                      <Tooltip>
-                        <TooltipTrigger asChild>
-                          <Info className="h-4 w-4 text-muted-foreground cursor-help flex-shrink-0" />
-                        </TooltipTrigger>
-                        <TooltipContent side="left" className="max-w-xs">
-                          <div className="space-y-2">
-                            <p className="font-semibold">{role.label}</p>
-                            <p className="text-sm">{role.description}</p>
-                            {autoEnabled.length > 0 && (
-                              <div className="text-sm border-t pt-2 mt-2">
-                                <p className="font-medium mb-1">
-                                  Also includes these roles:
-                                </p>
-                                <ul className="list-disc list-inside space-y-0.5">
-                                  {autoEnabled.map((autoRoleId) => {
-                                    const autoRole = roleMetadata.find(
-                                      (r) => r.id === autoRoleId
-                                    );
-                                    return autoRole ? (
-                                      <li key={autoRoleId} className="text-xs">
-                                        {autoRole.label}
-                                      </li>
-                                    ) : null;
-                                  })}
-                                </ul>
-                              </div>
-                            )}
-                          </div>
-                        </TooltipContent>
-                      </Tooltip>
-                    </div>
-                  );
-                })}
-              </div>
-            </TooltipProvider>
-            {selectedRoles.length === 0 && (
-              <p className="text-sm text-destructive mt-4">
-                At least one role must be selected
-              </p>
-            )}
-          </CredenzaBody>
-          <CredenzaFooter>
-            <Button
-              variant="outline"
-              onClick={() => setEditingMember(null)}
-              disabled={loadingMemberId === editingMember?.id}
-            >
-              Cancel
-            </Button>
-            <Button
-              onClick={handleSaveRoles}
-              disabled={
-                selectedRoles.length === 0 ||
-                loadingMemberId === editingMember?.id
-              }
-            >
-              {loadingMemberId === editingMember?.id && (
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-              )}
-              Save Changes
-            </Button>
-          </CredenzaFooter>
-        </CredenzaContent>
-      </Credenza>
-
-      {/* View All Roles Modal */}
-      <Credenza
-        open={viewingRoles !== null}
-        onOpenChange={(open) => !open && setViewingRoles(null)}
-      >
-        <CredenzaContent>
-          <CredenzaHeader>
-            <CredenzaTitle>Member Roles</CredenzaTitle>
-            <CredenzaDescription>
-              All roles assigned to {viewingRoles?.name}
-            </CredenzaDescription>
-          </CredenzaHeader>
-          <CredenzaBody className="space-y-3">
-            <div className="flex flex-wrap gap-2">
-              {viewingRoles?.roles.map((role) => (
-                <Badge key={role} variant={getRoleBadgeVariant(role)}>
-                  {role}
-                </Badge>
-              ))}
-            </div>
-            {viewingRoles?.roles && viewingRoles.roles.length > 0 && (
-              <div className="text-sm text-muted-foreground border-t pt-3 mt-3">
-                <p className="font-medium mb-2">Role Descriptions:</p>
-                <ul className="space-y-2">
-                  {viewingRoles.roles.map((role) => {
-                    const roleInfo = roleMetadata.find((r) => r.id === role);
-                    return roleInfo ? (
-                      <li key={role} className="text-xs">
-                        <span className="font-medium">{roleInfo.label}:</span>{" "}
-                        {roleInfo.description}
-                      </li>
-                    ) : null;
-                  })}
-                </ul>
-              </div>
-            )}
-          </CredenzaBody>
-          <CredenzaFooter>
-            <Button onClick={() => setViewingRoles(null)}>Close</Button>
-          </CredenzaFooter>
-        </CredenzaContent>
-      </Credenza>
+      <ViewMemberRolesModal
+        member={viewingRoles}
+        onClose={() => setViewingRoles(null)}
+      />
     </Card>
   );
 }

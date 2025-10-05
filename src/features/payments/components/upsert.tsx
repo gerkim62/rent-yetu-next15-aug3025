@@ -3,7 +3,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Loader2 } from "lucide-react";
 import { useAction } from "next-safe-action/hooks";
-import { parseAsBoolean, useQueryState } from "nuqs";
+
 import * as React from "react";
 import { useForm } from "react-hook-form";
 
@@ -80,12 +80,7 @@ export function UpsertPaymentModal({
   payment,
   tenancies,
 }: UpsertPaymentModalProps) {
-  const [open, setOpen] = useQueryState(
-    "payment-modal",
-    parseAsBoolean.withDefault(false).withOptions({
-      history: "push",
-    })
-  );
+  const [open, setOpen] = React.useState(false);
 
   // Helper: guard to narrow string to TransactionMethod
   const isTransactionMethod = (

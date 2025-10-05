@@ -24,6 +24,7 @@ import {
   DrawerTitle,
   DrawerTrigger,
 } from "@/components/ui/drawer";
+import { ScrollArea } from "./ui/scroll-area";
 
 interface BaseProps {
   children: React.ReactNode;
@@ -97,7 +98,7 @@ const CredenzaContent = ({ className, children, ...props }: CredenzaProps) => {
   const CredenzaContent = isMobile ? DrawerContent : DialogContent;
 
   return (
-    <CredenzaContent className={className} {...props}>
+    <CredenzaContent className={cn(className, "")} {...props}>
       {children}
     </CredenzaContent>
   );
@@ -142,9 +143,11 @@ const CredenzaTitle = ({ className, children, ...props }: CredenzaProps) => {
 
 const CredenzaBody = ({ className, children, ...props }: CredenzaProps) => {
   return (
-    <div className={cn("px-4 md:px-0", className)} {...props}>
-      {children}
-    </div>
+    <ScrollArea className="overflow-auto">
+      <div className={cn(className, "px-4 pb-1")} {...props}>
+        {children}
+      </div>
+    </ScrollArea>
   );
 };
 

@@ -23,12 +23,6 @@ export const getSentMessages = actionClient
   )
   .action(async ({ parsedInput: { page, limit }, ctx }) => {
     try {
-      ("use cache");
-      enrollToCaching({
-        model: "SmsSent",
-        orgId: ctx.organization.organizationId,
-      });
-
       if (!ctx.permitted || !ctx.organization?.organizationId) {
         return {
           success: false as const,
@@ -37,54 +31,11 @@ export const getSentMessages = actionClient
         };
       }
 
-      const [messages, count] = await Promise.all([
-        prisma.smsSent.findMany({
-          take: limit,
-          skip: (page - 1) * limit,
-          orderBy: { createdAt: "desc" },
-          where: {
-            organizationId: ctx.organization.organizationId,
-          },
-          include: {
-            sentBy: {
-              select: {
-                name: true,
-                email: true,
-              },
-            },
-
-            to: {
-              select: {
-                id: true,
-                name: true,
-                phone: true,
-                tenancies: {
-                  where: { removedAt: null },
-                  take: 1,
-                  orderBy: { id: "desc" },
-                  include: {
-                    unit: {
-                      select: {
-                        name: true,
-                        property: {
-                          select: {
-                            name: true,
-                          },
-                        },
-                      },
-                    },
-                  },
-                },
-              },
-            },
-          },
-        }),
-        prisma.smsSent.count({
-          where: {
-            organizationId: ctx.organization.organizationId,
-          },
-        }),
-      ]);
+      const [messages, count] = await fetchSentMessagesWithCaching({
+        page,
+        limit,
+        organizationId: ctx.organization.organizationId,
+      });
 
       // Transform the data to match the expected format
       const transformedMessages = messages.map((message) => ({
@@ -115,5 +66,72 @@ export const getSentMessages = actionClient
       };
     }
   });
+
+async function fetchSentMessagesWithCaching({
+  page,
+  limit,
+  organizationId,
+}: {
+  page: number;
+  limit: number;
+  organizationId: string;
+}) {
+  "use cache";
+  enrollToCaching({
+    model: "SmsSent",
+    orgId: organizationId,
+  });
+
+  const [messages, count] = await Promise.all([
+    prisma.smsSent.findMany({
+      take: limit,
+      skip: (page - 1) * limit,
+      orderBy: { createdAt: "desc" },
+      where: {
+        organizationId,
+      },
+      include: {
+        sentBy: {
+          select: {
+            name: true,
+            email: true,
+          },
+        },
+
+        to: {
+          select: {
+            id: true,
+            name: true,
+            phone: true,
+            tenancies: {
+              where: { removedAt: null },
+              take: 1,
+              orderBy: { id: "desc" },
+              include: {
+                unit: {
+                  select: {
+                    name: true,
+                    property: {
+                      select: {
+                        name: true,
+                      },
+                    },
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
+    }),
+    prisma.smsSent.count({
+      where: {
+        organizationId,
+      },
+    }),
+  ]);
+
+  return [messages, count] as const;
+}
 
 export default getSentMessages;

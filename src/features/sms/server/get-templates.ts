@@ -23,27 +23,11 @@ export const getTemplates = actionClient
   )
   .action(async ({ parsedInput: { page, limit }, ctx }) => {
     try {
-      ("use cache");
-      enrollToCaching({
-        model: "SmsTemplate",
-        orgId: ctx.organization.organizationId,
+      const [templates, count] = await fetchTemplatesWithCaching({
+        page,
+        limit,
+        organizationId: ctx.organization.organizationId,
       });
-
-      const [templates, count] = await Promise.all([
-        prisma.smsTemplate.findMany({
-          take: limit,
-          skip: (page - 1) * limit,
-          where: {
-            organizationId: ctx.organization.organizationId,
-          },
-          orderBy: { createdAt: "desc" },
-        }),
-        prisma.smsTemplate.count({
-          where: {
-            organizationId: ctx.organization.organizationId,
-          },
-        }),
-      ]);
 
       return {
         success: true as const,
@@ -66,5 +50,39 @@ export const getTemplates = actionClient
       };
     }
   });
+
+async function fetchTemplatesWithCaching({
+  page,
+  limit,
+  organizationId,
+}: {
+  page: number;
+  limit: number;
+  organizationId: string;
+}) {
+  "use cache";
+  enrollToCaching({
+    model: "SmsTemplate",
+    orgId: organizationId,
+  });
+
+  const [templates, count] = await Promise.all([
+    prisma.smsTemplate.findMany({
+      take: limit,
+      skip: (page - 1) * limit,
+      where: {
+        organizationId,
+      },
+      orderBy: { createdAt: "desc" },
+    }),
+    prisma.smsTemplate.count({
+      where: {
+        organizationId,
+      },
+    }),
+  ]);
+
+  return [templates, count] as const;
+}
 
 export default getTemplates;

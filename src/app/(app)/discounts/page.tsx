@@ -6,29 +6,21 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import {
-  Empty,
-  EmptyContent,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
-} from "@/components/ui/empty";
-import DiscountFilters from "@/features/discounts/components/filters";
 import { BulkDiscountModal } from "@/features/discounts/components/bulk-discount-modal";
 import { DiscountsGroupedTable } from "@/features/discounts/components/discounts-grouped-table";
+import { ExportDiscounts } from "@/features/discounts/components/export-discounts";
+import DiscountFilters from "@/features/discounts/components/filters";
 import { discountsFiltersSearchParams } from "@/features/discounts/search-params/filters";
-import { getDiscountsGrouped } from "@/features/discounts/server/get-discounts-grouped";
 import { getDiscountStats } from "@/features/discounts/server/get-discount-stats";
+import { getDiscountsGrouped } from "@/features/discounts/server/get-discounts-grouped";
 import { getTenanciesForDiscount } from "@/features/discounts/server/get-tenancies";
 import { formatCurrency } from "@/lib/format";
-import { StatCard, StatsGrid, ErrorLoading } from "@/shared/components";
-import { format } from "date-fns";
-import { createLoader } from "nuqs/server";
-import { DollarSign, Plus, Receipt, TrendingUp, Users } from "lucide-react";
-import { getProperties } from "@/shared/server/properties";
+import { ErrorLoading, StatCard, StatsGrid } from "@/shared/components";
 import Pagination from "@/shared/components/pagination";
-import { ExportDiscounts } from "@/features/discounts/components/export-discounts";
+import { getProperties } from "@/shared/server/properties";
+import { format } from "date-fns";
+import { DollarSign, Plus, Receipt, TrendingUp, Users } from "lucide-react";
+import { createLoader } from "nuqs/server";
 
 export const dynamic = "force-dynamic";
 

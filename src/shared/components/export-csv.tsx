@@ -1,106 +1,85 @@
 "use client";
 
 import { ComponentProps, useState } from "react";
-import { Download } from "lucide-react";
+import { ChevronDown, Download, Filter, Database } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { toast } from "sonner";
 import { LoadingSwap } from "@/components/ui/loading-swap";
+import { RequireAtLeastOne } from "type-fest";
+import { convertToCSV, downloadCSV, ExportableData } from "@/shared/utils/csv";
 
-export type ExportableData = Record<string, unknown>;
+export type { ExportableData } from "@/shared/utils/csv";
 
 export type GetDataResult =
   | { success: true; data: ExportableData[] }
   | { success: false; message: string };
 
+type ExportSource = {
+  visibleData?: ExportableData[];
+  getAllData?: () => Promise<GetDataResult>;
+};
+
+// ✅ Require at least one of the two data sources
+type RequiredExportSource = RequireAtLeastOne<
+  ExportSource,
+  "visibleData" | "getAllData"
+>;
+
 export type ExportCSVProps = {
   filename: string;
   children?: React.ReactNode;
   onDone?: () => void;
-  data?: ExportableData[];
-  getData?: () => Promise<GetDataResult>;
-} & Omit<ComponentProps<typeof Button>, "onClick" | "children">;
+} & RequiredExportSource &
+  Omit<ComponentProps<typeof Button>, "onClick" | "children">;
 
 export default function ExportCSV({
-  data,
-  getData,
+  visibleData,
+  getAllData,
   filename,
   children,
   onDone,
   ...buttonProps
 }: ExportCSVProps) {
   const [isLoading, setIsLoading] = useState(false);
+  const [isOpen, setIsOpen] = useState(false);
 
-  const convertToCSV = (data: ExportableData[]): string => {
-    if (data.length === 0) return "";
+  const hasDropdown = visibleData && getAllData;
 
-    const firstRow = data[0];
-    if (!firstRow) return "";
-
-    const headers = Object.keys(firstRow);
-    const csvHeaders = headers.join(",");
-
-    const csvRows = data.map((row) => {
-      return headers
-        .map((header) => {
-          const cell = row[header];
-
-          // Handle null/undefined
-          if (cell === null || cell === undefined) return "";
-
-          // Convert to string and escape quotes
-          const cellStr = String(cell).replace(/"/g, '""');
-
-          // Wrap in quotes if contains comma, newline, or quote
-          if (
-            cellStr.includes(",") ||
-            cellStr.includes("\n") ||
-            cellStr.includes('"')
-          ) {
-            return `"${cellStr}"`;
-          }
-
-          return cellStr;
-        })
-        .join(",");
-    });
-
-    return [csvHeaders, ...csvRows].join("\n");
-  };
-
-  const downloadCSV = (csvContent: string, filename: string) => {
-    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
-    const link = document.createElement("a");
-    const url = URL.createObjectURL(blob);
-
-    link.setAttribute("href", url);
-    link.setAttribute(
-      "download",
-      filename.endsWith(".csv") ? filename : `${filename}.csv`
-    );
-    link.style.visibility = "hidden";
-
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-
-    URL.revokeObjectURL(url);
-  };
-
-  const handleExport = async () => {
+  const handleExport = async (useGetAllData: boolean) => {
     setIsLoading(true);
+    setIsOpen(false);
 
     try {
       let exportData: ExportableData[] | undefined;
 
-      if (data) {
-        exportData = data;
-      } else if (getData) {
-        const result = await getData();
+      if (useGetAllData && getAllData) {
+        const result = await getAllData();
 
         if (!result.success) {
-          toast.error("Export failed", {
-            description: result.message,
-          });
+          toast.error("Export failed", { description: result.message });
+          return;
+        }
+
+        exportData = result.data;
+      } else if (visibleData) {
+        exportData = visibleData;
+      } else if (getAllData) {
+        const result = await getAllData();
+
+        if (!result.success) {
+          toast.error("Export failed", { description: result.message });
           return;
         }
 
@@ -108,9 +87,8 @@ export default function ExportCSV({
       }
 
       if (!exportData) {
-        const errorMessage = "No data or getData function provided";
         toast.error("Export failed", {
-          description: errorMessage,
+          description: "No data available to export.",
         });
         return;
       }
@@ -130,9 +108,8 @@ export default function ExportCSV({
       });
     } catch (error) {
       console.error(error);
-
       toast.error("Export failed", {
-        description: "An error occured during export.",
+        description: "An error occurred during export.",
       });
     } finally {
       setIsLoading(false);
@@ -140,22 +117,77 @@ export default function ExportCSV({
     }
   };
 
-  return (
-    <Button
-      {...buttonProps}
-      onClick={handleExport}
-      disabled={isLoading || buttonProps.disabled}
-    >
-      {children ? (
-        <LoadingSwap isLoading={isLoading}>{children}</LoadingSwap>
-      ) : (
-        <>
-          <LoadingSwap isLoading={isLoading}>
-            <Download className="h-4 w-4" />
-          </LoadingSwap>
-          {isLoading ? "Exporting..." : "Export CSV"}
-        </>
-      )}
-    </Button>
+  return hasDropdown ? (
+    <TooltipProvider>
+      <DropdownMenu open={isOpen} onOpenChange={setIsOpen}>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <DropdownMenuTrigger asChild>
+              <Button {...buttonProps} disabled={isLoading || buttonProps.disabled}>
+                {children ? (
+                  <>
+                    <LoadingSwap isLoading={isLoading}>{children}</LoadingSwap>
+                    {!isLoading && <ChevronDown className="ml-2 h-4 w-4" />}
+                  </>
+                ) : (
+                  <>
+                    <LoadingSwap isLoading={isLoading}>
+                      <Download className="h-4 w-4" />
+                    </LoadingSwap>
+                    {isLoading ? (
+                      "Exporting..."
+                    ) : (
+                      <>
+                        Export
+                        <ChevronDown className="ml-2 h-4 w-4" />
+                      </>
+                    )}
+                  </>
+                )}
+              </Button>
+            </DropdownMenuTrigger>
+          </TooltipTrigger>
+          <TooltipContent>
+            <p>Choose export option</p>
+          </TooltipContent>
+        </Tooltip>
+        <DropdownMenuContent align="end">
+          <DropdownMenuItem onClick={() => handleExport(false)}>
+            <Filter className="mr-2 h-4 w-4" />
+            Export {visibleData.length} Filtered
+          </DropdownMenuItem>
+          <DropdownMenuItem onClick={() => handleExport(true)}>
+            <Database className="mr-2 h-4 w-4" />
+            Complete Export
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    </TooltipProvider>
+  ) : (
+    <TooltipProvider>
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <Button
+            {...buttonProps}
+            onClick={() => handleExport(false)}
+            disabled={isLoading || buttonProps.disabled}
+          >
+            {children ? (
+              <LoadingSwap isLoading={isLoading}>{children}</LoadingSwap>
+            ) : (
+              <>
+                <LoadingSwap isLoading={isLoading}>
+                  <Download className="h-4 w-4" />
+                </LoadingSwap>
+                {isLoading ? "Exporting..." : "Export"}
+              </>
+            )}
+          </Button>
+        </TooltipTrigger>
+        <TooltipContent>
+          <p>Export data to CSV</p>
+        </TooltipContent>
+      </Tooltip>
+    </TooltipProvider>
   );
 }

@@ -57,7 +57,7 @@ export default async function WorkspaceSettingsPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h3 className="text-lg font-medium">Workspace Settings</h3>
+          <h3 className="text-lg font-medium">Access control</h3>
           <p className="hidden md:block text-sm text-muted-foreground">
             Manage team members and workspace preferences
           </p>

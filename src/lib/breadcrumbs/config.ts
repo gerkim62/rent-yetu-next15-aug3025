@@ -68,7 +68,7 @@ const breadcrumbConfig: BreadcrumbConfig = [
   }),
   staticRoute({
     pathSegment: "workspace-settings",
-    displayName: "Workspace Settings",
+    displayName: "Access Control",
   }),
   staticRoute({
     pathSegment: "seed",

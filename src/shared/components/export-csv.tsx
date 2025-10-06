@@ -158,7 +158,7 @@ export default function ExportCSV({
           </DropdownMenuItem>
           <DropdownMenuItem onClick={() => handleExport(true)}>
             <Database className="mr-2 h-4 w-4" />
-            Complete Export
+            Export all Records
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>

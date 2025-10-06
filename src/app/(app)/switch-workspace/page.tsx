@@ -15,8 +15,8 @@ export default async function SwitchWorkspacePage() {
 
   const { organizations, activeOrganization } = data;
 
-  // If only one workspace, redirect to home
-  if (organizations.length <= 1) {
+  // If no workspace, redirect to home
+  if (organizations.length === 0) {
     redirect("/");
   }
 

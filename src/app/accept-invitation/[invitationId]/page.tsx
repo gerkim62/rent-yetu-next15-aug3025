@@ -44,7 +44,7 @@ export default async function AcceptInvitationPage({
     });
   } catch {
     return (
-      <div className="min-h-screen flex items-center justify-center p-4">
+      <div className="min-h-screen flex items-center justify-center p-4 bg-background">
         <Card className="max-w-md w-full">
           <CardContent className="py-8">
             <ErrorLoading
@@ -59,7 +59,7 @@ export default async function AcceptInvitationPage({
 
   if (!invitation) {
     return (
-      <div className="min-h-screen flex items-center justify-center p-4">
+      <div className="min-h-screen flex items-center justify-center p-4 bg-background">
         <Card className="max-w-md w-full">
           <CardHeader>
             <CardTitle>Invalid Invitation</CardTitle>
@@ -78,7 +78,7 @@ export default async function AcceptInvitationPage({
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4">
+    <div className="min-h-screen flex items-center justify-center p-4 bg-background">
       <Card className="max-w-md w-full">
         <CardHeader>
           <CardTitle>You&apos;ve been invited!</CardTitle>

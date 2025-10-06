@@ -19,10 +19,6 @@ const breadcrumbConfig: BreadcrumbConfig = [
   }),
   // Main application area (mirrors /(app) segments)
   staticRoute({
-    pathSegment: "access-control",
-    displayName: "Access Control",
-  }),
-  staticRoute({
     pathSegment: "properties",
     displayName: "Properties",
     // placeholder for future nested dynamic routes
@@ -67,7 +63,7 @@ const breadcrumbConfig: BreadcrumbConfig = [
     displayName: "Settings",
   }),
   staticRoute({
-    pathSegment: "workspace-settings",
+    pathSegment: "access-control",
     displayName: "Access Control",
   }),
   staticRoute({

@@ -26,17 +26,17 @@ interface Invitation {
   inviterId: string;
 }
 
-interface WorkspaceSettingsProps {
+interface AccessControlProps {
   members: Member[];
   invitations: Invitation[];
   currentUserId?: string;
 }
 
-export function WorkspaceSettings({
+export function AccessControl({
   members,
   invitations,
   currentUserId,
-}: WorkspaceSettingsProps) {
+}: AccessControlProps) {
   const router = useRouter();
 
   const handleUpdate = () => {

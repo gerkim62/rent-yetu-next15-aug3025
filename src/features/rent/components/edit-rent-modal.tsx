@@ -71,7 +71,7 @@ export function EditRentModal({ children, rent }: EditRentModalProps) {
               <AlertCircle className="h-4 w-4" />
               <AlertDescription>
                 You cannot change the effective date of an existing rent. To set
-                a new rent amount going forward, please use the "Update Rent"
+                a new rent amount going forward, please use the &quot;Update Rent&quot;
                 option.
               </AlertDescription>
             </Alert>

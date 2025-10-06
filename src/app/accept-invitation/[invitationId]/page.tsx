@@ -42,7 +42,7 @@ export default async function AcceptInvitationPage({
       },
       headers: headersList,
     });
-  } catch (error) {
+  } catch {
     return (
       <div className="min-h-screen flex items-center justify-center p-4">
         <Card className="max-w-md w-full">

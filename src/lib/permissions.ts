@@ -16,6 +16,7 @@ const statement = {
   expense: ["manage", "read"],
   maintenance: ["manage", "read"],
   unit: ["manage", "read"],
+  sms: ["manage", "read"],
 } as const;
 
 // how to accept sth like { activity: ["view"] }
@@ -52,6 +53,7 @@ const workspaceAdmin = ac.newRole({
   expense: [],
   maintenance: [],
   unit: [],
+  sms: [],
 });
 
 const workspaceViewer = ac.newRole({
@@ -109,6 +111,10 @@ const maintenanceManager = ac.newRole({
 const maintenanceViewer = ac.newRole({
   maintenance: ["read"],
   expense: ["read"],
+});
+
+const communicationManager = ac.newRole({
+  sms: ["manage", "read"],
 });
 
 // 7. AUDIT & REPORTING
@@ -223,6 +229,7 @@ const roles = {
   "maintenance-viewer": maintenanceViewer,
   "activity-auditor": activityAuditor,
   "full-viewer": fullViewer,
+  "communication-manager": communicationManager,
 } as const;
 
 // Role metadata for UI display - SINGLE SOURCE OF TRUTH
@@ -249,6 +256,7 @@ export const roleMetadata = [
       "maintenance-viewer",
       "activity-auditor",
       "full-viewer",
+      "communication-manager",
     ] as const,
   },
 
@@ -285,7 +293,7 @@ export const roleMetadata = [
     id: "tenant-manager",
     label: "Tenant Manager",
     description: "Manage tenants and tenancies",
-    autoEnables: ["tenant-viewer"] as const,
+    autoEnables: ["tenant-viewer",] as const,
   },
   {
     id: "tenant-viewer",

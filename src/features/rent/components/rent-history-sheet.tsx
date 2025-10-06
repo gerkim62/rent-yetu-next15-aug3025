@@ -203,8 +203,12 @@ export function RentHistorySheet({ children, unit }: RentHistorySheetProps) {
                         </TableCell>
                         <TableCell>
                           {isActive && <Badge variant="default">Active</Badge>}
-                          {isFuture && <Badge variant="secondary">Scheduled</Badge>}
-                          {!isActive && !isFuture && <Badge variant="outline">Past</Badge>}
+                          {isFuture && (
+                            <Badge variant="secondary">Scheduled</Badge>
+                          )}
+                          {!isActive && !isFuture && (
+                            <Badge variant="outline">Past</Badge>
+                          )}
                         </TableCell>
                         <TableCell>{formatDate(rent.validFrom)}</TableCell>
                         <TableCell>

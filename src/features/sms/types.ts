@@ -1,8 +1,6 @@
-import { SmsTemplate, SmsSent } from '@prisma/client';
+import { SmsSent } from '@prisma/client';
 import { Recipient } from './schemas/recipient-schema';
 
-// Extended types for UI components
-export type TemplateWithDetails = SmsTemplate;
 
 export type MessageWithDetails = SmsSent & {
   recipients: Recipient[];

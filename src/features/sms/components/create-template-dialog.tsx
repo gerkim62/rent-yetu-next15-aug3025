@@ -1,59 +1,52 @@
 "use client";
 
 import { useState } from "react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { VariableBadgeList } from "./variable-badge-list";
 import { createTemplate } from "../actions/create-template";
-import { VariableType } from "../types";
+import { createTemplateSchema } from "../schemas/template-schema";
+import type { VariableType } from "../types";
+import type { z } from "zod";
 import { toast } from "sonner";
 
 interface CreateTemplateDialogProps {
   children: React.ReactNode;
 }
 
+type CreateTemplateFormData = z.infer<typeof createTemplateSchema>;
+
 export function CreateTemplateDialog({ children }: CreateTemplateDialogProps) {
   const [open, setOpen] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
 
-  const [formData, setFormData] = useState({
-    name: "",
-    content: "",
+  const form = useForm<CreateTemplateFormData>({
+    resolver: zodResolver(createTemplateSchema),
+    defaultValues: {
+      name: "",
+      content: "",
+    },
   });
 
-  const handleSubmit = async () => {
-    if (!formData.name.trim() || !formData.content.trim()) {
-      toast.error("Please fill in all fields");
-      return;
-    }
+  const onSubmit = async (data: CreateTemplateFormData) => {
+    const result = await createTemplate(data);
 
-    setIsLoading(true);
-    try {
-      const result = await createTemplate(formData);
-
-      if (result.data?.success) {
-        toast.success(result.data.message);
-        setOpen(false);
-        setFormData({ name: "", content: "" });
-      } else {
-        toast.error(result.data?.message || "Failed to create template");
-      }
-    } catch (error) {
-      toast.error("Failed to create template");
-    } finally {
-      setIsLoading(false);
+    if (result?.data?.success) {
+      toast.success(result.data.message);
+      setOpen(false);
+      form.reset();
+    } else {
+      toast.error(result?.data?.message ?? "Failed to create template");
     }
   };
 
   const insertVariable = (variable: VariableType) => {
-    const varText = `[${variable}]`;
-    setFormData((prev) => ({
-      ...prev,
-      content: prev.content + varText,
-    }));
+    const currentContent = form.getValues("content");
+    form.setValue("content", `${currentContent}[${variable}]`);
   };
 
   return (
@@ -67,44 +60,56 @@ export function CreateTemplateDialog({ children }: CreateTemplateDialogProps) {
           </DialogDescription>
         </DialogHeader>
 
-        <div className="space-y-4 py-2">
-          <div className="space-y-2">
-            <Label className="text-sm">Template Name</Label>
-            <Input
-              placeholder="e.g., Payment Reminder"
-              value={formData.name}
-              onChange={(e) =>
-                setFormData((prev) => ({ ...prev, name: e.target.value }))
-              }
+        <Form {...form}>
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 py-2">
+            <FormField
+              control={form.control}
+              name="name"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Template Name</FormLabel>
+                  <FormControl>
+                    <Input placeholder="e.g., Payment Reminder" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
             />
-          </div>
 
-          <div className="space-y-2">
-            <Label className="text-sm">Template Content</Label>
-            <Textarea
-              placeholder="Dear [TenantName], your arrears are [TenantArrears]..."
-              rows={5}
-              value={formData.content}
-              onChange={(e) =>
-                setFormData((prev) => ({ ...prev, content: e.target.value }))
-              }
+            <FormField
+              control={form.control}
+              name="content"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Template Content</FormLabel>
+                  <FormControl>
+                    <Textarea
+                      placeholder="Dear [TenantName], your arrears are [TenantArrears]..."
+                      rows={5}
+                      {...field}
+                    />
+                  </FormControl>
+                  <VariableBadgeList onInsert={insertVariable} />
+                  <FormMessage />
+                </FormItem>
+              )}
             />
-            <VariableBadgeList onInsert={insertVariable} />
-          </div>
-        </div>
 
-        <DialogFooter>
-          <Button
-            variant="outline"
-            onClick={() => setOpen(false)}
-            disabled={isLoading}
-          >
-            Cancel
-          </Button>
-          <Button onClick={handleSubmit} disabled={isLoading}>
-            {isLoading ? "Creating..." : "Create Template"}
-          </Button>
-        </DialogFooter>
+            <DialogFooter>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setOpen(false)}
+                disabled={form.formState.isSubmitting}
+              >
+                Cancel
+              </Button>
+              <Button type="submit" disabled={form.formState.isSubmitting}>
+                {form.formState.isSubmitting ? "Creating..." : "Create Template"}
+              </Button>
+            </DialogFooter>
+          </form>
+        </Form>
       </DialogContent>
     </Dialog>
   );

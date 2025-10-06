@@ -8,14 +8,12 @@ import {
 } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { CreateTemplateDialog } from "@/features/sms/components/create-template-dialog";
-import { EditTemplateDialog } from "@/features/sms/components/edit-template-dialog";
 import { MessageCard } from "@/features/sms/components/message-card";
-import { RecipientsDialog } from "@/features/sms/components/recipients-dialog";
 import { SendMessageDialog } from "@/features/sms/components/send-message-dialog";
 import { TemplateCard } from "@/features/sms/components/template-card";
 import { getSentMessages } from "@/features/sms/server/get-sent-messages";
 import { getTemplates } from "@/features/sms/server/get-templates";
-import { Copy, Edit2, MessageSquare, Plus } from "lucide-react";
+import { Copy, MessageSquare, Plus } from "lucide-react";
 
 export default async function SMSManagement() {
   // Fetch data on the server
@@ -77,9 +75,7 @@ export default async function SMSManagement() {
               <CardContent className="pt-4">
                 <div className="space-y-3">
                   {messages.map((message) => (
-                    <RecipientsDialog key={message.id} message={message}>
-                      <MessageCard message={message} />
-                    </RecipientsDialog>
+                    <MessageCard key={message.id} message={message} />
                   ))}
                 </div>
               </CardContent>
@@ -108,13 +104,7 @@ export default async function SMSManagement() {
               <CardContent className="pt-4">
                 <div className="grid gap-3 md:grid-cols-2">
                   {templates.map((template) => (
-                    <EditTemplateDialog key={template.id} template={template}>
-                      <TemplateCard template={template}>
-                        <Button variant="ghost" size="icon" className="h-8 w-8">
-                          <Edit2 className="w-3.5 h-3.5" />
-                        </Button>
-                      </TemplateCard>
-                    </EditTemplateDialog>
+                    <TemplateCard template={template} />
                   ))}
                 </div>
               </CardContent>

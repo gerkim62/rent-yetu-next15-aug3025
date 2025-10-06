@@ -2,7 +2,7 @@
 
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
-import { Search } from "lucide-react";
+import { Search, X } from "lucide-react";
 import { useQueryState } from "nuqs";
 import { ComponentProps, useTransition } from "react";
 
@@ -37,8 +37,17 @@ export default function SearchInput({ ...props }: Props) {
           isPending && "opacity-0"
         )}
       />
+      {searchTerm && (
+        <X
+          className="absolute right-2 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground cursor-pointer"
+          onClick={() => {
+            setSearchTerm("");
+            setPage(null);
+          }}
+        />
+      )}
       <Input
-        className="pl-8 flex-1"
+        className="pl-8 pr-8 flex-1"
         placeholder="Search..."
         aria-label="Search units"
         {...props}

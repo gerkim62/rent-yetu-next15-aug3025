@@ -11,7 +11,7 @@ export function SplashScreen({
 }) {
   return (
     <div
-      className={`z-50 flex min-h-[85vh] w-full flex-col items-center justify-center gap-6 bg-background text-foreground ${className}`}
+      className={`z-50 flex min-h-[99%] w-full flex-col items-center justify-center gap-6 bg-background text-foreground ${className}`}
       role="status"
       aria-live="polite"
       aria-label={label}

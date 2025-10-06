@@ -24,6 +24,7 @@ model User {
 
   activities    Activity[]
   expensesAdded Expense[]
+  smsSent       SmsSent[]
 
   @@map("user")
 }
@@ -90,6 +91,7 @@ model Organization {
   attributeDefinitions AttributeDefinition[]
   expenses             Expense[]
   maintenanceRequests  MaintenanceRequest[]
+  smsTemplates         SmsTemplate[]
   // my_fields_end
 
   @@unique([slug])

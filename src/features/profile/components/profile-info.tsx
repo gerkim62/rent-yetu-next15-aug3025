@@ -53,8 +53,8 @@ export function ProfileInfo({ user }: ProfileInfoProps) {
             <p className="text-sm text-muted-foreground">{user.email}</p>
             {user.emailVerified && (
               <div className="flex items-center gap-1 mt-1">
-                <Shield className="size-3 text-green-600" />
-                <span className="text-xs text-green-600">Email Verified</span>
+                <Shield className="size-3 text-primary" />
+                <span className="text-xs text-primary">Email Verified</span>
               </div>
             )}
           </div>

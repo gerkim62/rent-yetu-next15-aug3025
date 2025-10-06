@@ -47,6 +47,7 @@ export async function getProfile() {
 
     return {
       id: s.id,
+      token: s.token,
       expiresAt: s.expiresAt,
       createdAt: s.createdAt,
       ipAddress: s.ipAddress,

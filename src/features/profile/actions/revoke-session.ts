@@ -1,59 +1,43 @@
 "use server";
 
-import actionClient from "@/lib/safe-action";
 import { auth } from "@/lib/auth";
+import actionClient from "@/lib/safe-action";
+import { authenticate } from "@/lib/safe-action/middlewares";
 import { headers } from "next/headers";
 import { z } from "zod";
 
 const revokeSessionSchema = z.object({
   sessionId: z.string().min(1, "Session ID is required"),
+  sessionToken: z.string().min(1, "Session token is required"),
 });
 
 export const revokeSession = actionClient
   .inputSchema(revokeSessionSchema)
-  .action(async ({ parsedInput }) => {
+  .use(authenticate)
+  .action(async ({ parsedInput, ctx: {} }) => {
     try {
-      const currentSession = await auth.api.getSession({
-        headers: await headers(),
-      });
-
-      if (!currentSession) {
-        return {
-          success: false,
-          message: "No active session found",
-          logged: false,
-        } as const;
-      }
-
-      // Prevent revoking the current session using this action
-      if (currentSession.session.id === parsedInput.sessionId) {
-        return {
-          success: false,
-          message:
-            "Cannot revoke the current session. Please use sign out instead.",
-          logged: false,
-        } as const;
-      }
-
-      await auth.api.revokeSession({
+      console.log("Revoking session:", parsedInput.sessionId);
+      const { status } = await auth.api.revokeSession({
         body: {
-          token: parsedInput.sessionId,
+          token: parsedInput.sessionToken,
         },
         headers: await headers(),
       });
 
       return {
-        success: true,
-        message: "Session revoked successfully",
+        success: status,
+        message: status
+          ? "Session revoked successfully"
+          : "Failed to revoke session",
         payload: null,
         pagination: false,
         logged: false,
       } as const;
     } catch (error) {
+      console.log("Error revoking session:", error);
       return {
         success: false,
-        message:
-          error instanceof Error ? error.message : "Failed to revoke session",
+        message: "Failed to revoke session",
         logged: false,
       } as const;
     }

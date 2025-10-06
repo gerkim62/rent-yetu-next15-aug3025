@@ -13,6 +13,7 @@ import { MapPin, Monitor, Smartphone, Tablet } from "lucide-react";
 
 interface Session {
   id: string;
+  token: string;
   expiresAt: Date;
   createdAt: Date;
   ipAddress?: string | null | undefined;
@@ -105,7 +106,14 @@ export function ActiveSessions({
                     </div>
                   </div>
                 </div>
-                {!isCurrent && <RevokeSessionButton sessionId={session.id} />}
+                {!isCurrent && (
+                  <RevokeSessionButton
+                    session={{
+                      id: session.id,
+                      token: session.token,
+                    }}
+                  />
+                )}
               </div>
             );
           })

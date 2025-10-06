@@ -1,7 +1,7 @@
 import "server-only";
 
 import { createMiddleware } from "next-safe-action";
-import { forbidden } from "next/navigation";
+import { forbidden, unauthorized } from "next/navigation";
 import {
   getActiveMember,
   getHasPermission,
@@ -12,6 +12,10 @@ import { StatementsInput } from "../permissions";
 export const authenticate = createMiddleware().define(async ({ next }) => {
   // Execute auth calls in parallel for better performance
   const session = await getServerSession();
+
+  if (!session) {
+    throw unauthorized();
+  }
 
   return next({
     ctx: {

@@ -9,12 +9,12 @@ import { useTransition } from "react";
 import { useRouter } from "next/navigation";
 
 interface RevokeSessionButtonProps {
-  sessionId: string;
+  session: { id: string; token: string };
   disabled?: boolean;
 }
 
 export function RevokeSessionButton({
-  sessionId,
+  session: { id: sessionId, token: sessionToken },
   disabled = false,
 }: RevokeSessionButtonProps) {
   const router = useRouter();
@@ -40,7 +40,7 @@ export function RevokeSessionButton({
   );
 
   const handleRevoke = () => {
-    executeRevoke({ sessionId });
+    executeRevoke({ sessionId, sessionToken });
   };
 
   const isLoading = isRevoking || isPending;

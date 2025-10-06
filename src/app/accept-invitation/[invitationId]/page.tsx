@@ -11,6 +11,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { REDIRECT_URL_PARAM_NAME } from "@/shared/constants/utils";
 import { ErrorLoading } from "@/shared/components";
+import { APIError } from "better-auth/api";
 
 interface AcceptInvitationPageProps {
   params: Promise<{
@@ -42,14 +43,18 @@ export default async function AcceptInvitationPage({
       },
       headers: headersList,
     });
-  } catch {
+  } catch (error) {
+    const errorMessage =
+      error instanceof APIError
+        ? error.message
+        : "There was an error loading this invitation. Please try again.";
     return (
       <div className="min-h-screen flex items-center justify-center p-4 bg-background">
         <Card className="max-w-md w-full">
           <CardContent className="py-8">
             <ErrorLoading
-              title="Unable to Load Invitation"
-              subtitle="There was an error loading this invitation. Please try again or contact the person who invited you."
+              title={errorMessage}
+              subtitle="Please try again or contact the person who invited you."
             />
           </CardContent>
         </Card>

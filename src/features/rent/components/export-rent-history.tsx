@@ -9,19 +9,18 @@ interface ExportRentHistoryProps {
   unitName: string;
 }
 
-export function ExportRentHistory({
-  visibleData,
-  unitId,
-  unitName,
-}: ExportRentHistoryProps) {
-
-
+export function ExportRentHistory({ visibleData, unitName }: ExportRentHistoryProps) {
   return (
     <ExportCSV
       variant="ghost"
       size="sm"
       visibleData={visibleData}
-      filename={`rent-history-${unitName.toLowerCase().replace(/\s+/g, "-")}-${formatDateTime(new Date()).replaceAll(/\s/, "-")}.csv`}
+      filename={`rent-history-${unitName
+        .toLowerCase()
+        .replace(/\s+/g, "-")}-${formatDateTime(new Date()).replaceAll(
+        /\s/,
+        "-"
+      )}.csv`}
     />
   );
 }

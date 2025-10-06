@@ -179,7 +179,28 @@ export default async function ExpensesPage({
                 Track and manage all property-related expenses
               </CardDescription>
             </div>
-            <ExportExpenses />
+            <ExportExpenses
+              visibleData={expenses.map((expense) => {
+                const affectedPropertiesNames = expense.affectedProperties
+                  .map((p) => p.name)
+                  .join(", ");
+
+                const affectedUnitsNames = expense.affectedUnits
+                  .map((u) => `${u.property.name} - ${u.name}`)
+                  .join(", ");
+
+                return {
+                  "Expense ID": expense.id,
+                  Description: expense.description ?? "",
+                  "Amount (Ksh)": expense.amount.toFixed(2),
+                  Date: new Date(expense.date).toISOString().split("T")[0],
+                  "Added By (Name)": expense.addedBy.name,
+                  "Added By (Email)": expense.addedBy.email,
+                  "Affected Properties": affectedPropertiesNames || "None",
+                  "Affected Units": affectedUnitsNames || "None",
+                };
+              })}
+            />
           </div>
         </CardHeader>
         <CardContent>

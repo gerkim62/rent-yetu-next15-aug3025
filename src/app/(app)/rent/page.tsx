@@ -100,7 +100,19 @@ export default async function RentPage({
                 Current rent amount for each unit
               </CardDescription>
             </div>
-            <ExportRents />
+            <ExportRents
+              visibleData={activeRents.map((rent) => ({
+                "Unit ID": rent.unit.id,
+                "Unit Name": rent.unit.name,
+                "Property ID": rent.unit.property.id,
+                "Property Name": rent.unit.property.name,
+                "Property Location": rent.unit.property.location,
+                "Current Rent (Ksh)": rent.amount.toFixed(2),
+                "Effective Since": new Date(rent.validFrom).toISOString().split("T")[0],
+                "Valid Until": rent.validUntil ? new Date(rent.validUntil).toISOString().split("T")[0] : "Ongoing",
+                "Rent Status": "Active",
+              }))}
+            />
           </div>
         </CardHeader>
         <CardContent>

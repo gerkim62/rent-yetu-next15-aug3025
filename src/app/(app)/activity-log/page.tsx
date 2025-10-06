@@ -155,7 +155,19 @@ export default async function ActivityLogPage({
               ]}
             />
             <div className="ml-auto">
-              <ExportActivities />
+              <ExportActivities
+                visibleData={activities.map((activity) => ({
+                  "Activity ID": activity.id,
+                  Action: activity.action,
+                  Status: activity.status,
+                  "Entity Type": activity.entityType ?? "",
+                  "Entity ID": activity.entityId ?? "",
+                  "User Name": activity.user?.name ?? "",
+                  "User Email": activity.user?.email ?? "",
+                  Timestamp: new Date(activity.createdAt).toLocaleString(),
+                  "Created At": new Date(activity.createdAt).toISOString().split("T")[0],
+                }))}
+              />
             </div>
           </div>
         </div>

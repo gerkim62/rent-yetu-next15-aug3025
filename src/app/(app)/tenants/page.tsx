@@ -137,7 +137,30 @@ export default async function TenantsPage({
               <CardTitle>Tenant Directory</CardTitle>
               <CardDescription>Search and filter your tenants</CardDescription>
             </div>
-            <ExportTenants />
+            <ExportTenants
+              visibleData={tenants.map((t) => {
+                const tenancy = t.tenancies?.[0];
+                const last = tenancy?.transactions?.[0];
+                const bal = t.balance ?? 0;
+                return {
+                  "Tenant ID": t.id,
+                  "Tenant Name": t.name,
+                  Phone: t.phone,
+                  Email: t.email,
+                  "Property Name": tenancy?.unit.property.name ?? "",
+                  "Unit Name": tenancy?.unit.name ?? "",
+                  "Monthly Rent (Ksh)": (t.activeRent?.amount ?? 0).toFixed(2),
+                  "Balance (Ksh)": bal.toFixed(2),
+                  "Balance Status": bal > 0 ? "Arrears" : bal < 0 ? "Advance" : "Paid",
+                  "Last Payment Amount (Ksh)": last?.amount.toFixed(2) ?? "",
+                  "Last Payment Date": last?.paidAt ? new Date(last.paidAt).toISOString().split("T")[0] : "",
+                  "Last Payment Method": last?.method ? String(last.method).replaceAll("_", " ") : "",
+                  "Last Payment Reference": last?.reference ?? "",
+                  "Tenancy Status": tenancy ? "Active" : "Inactive",
+                  "Tenancy Start Date": tenancy?.assignedAt ? new Date(tenancy.assignedAt).toISOString().split("T")[0] : "",
+                };
+              })}
+            />
           </div>
         </CardHeader>
         <CardContent>

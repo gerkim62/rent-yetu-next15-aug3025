@@ -236,7 +236,24 @@ export default async function PaymentsPage({
               <CardTitle>Payment Management</CardTitle>
               <CardDescription>Track rent payments</CardDescription>
             </div>
-            <ExportPayments />
+            <ExportPayments
+              visibleData={payments.map((p) => {
+                const paidAtDate = new Date(p.paidAt);
+                return {
+                  "Transaction ID": p.id,
+                  "Tenant Name": p.tenantName,
+                  "Tenant Email": p.tenantEmail,
+                  "Property Name": p.propertyName,
+                  "Unit Name": p.unitName,
+                  "Amount (Ksh)": p.amount.toFixed(2),
+                  "Paid At (Date)": paidAtDate.toISOString().split("T")[0],
+                  "Paid At (Time)": paidAtDate.toTimeString().split(" ")[0],
+                  "Payment Method": String(p.method).replaceAll("_", " "),
+                  Reference: p.reference ?? "",
+                  Description: p.description ?? "",
+                };
+              })}
+            />
           </div>
         </CardHeader>
         <CardContent>

@@ -86,7 +86,48 @@ export function RentHistorySheet({ children, unit }: RentHistorySheetProps) {
               </SheetDescription>
             </div>
             {!isPending && rents.length > 0 && (
-              <ExportRentHistory unitId={unit.id} unitName={unit.name} />
+              <ExportRentHistory
+                unitId={unit.id}
+                unitName={unit.name}
+                visibleData={rents.map((rent) => {
+                  const now = new Date();
+                  const validFrom = new Date(rent.validFrom);
+                  const validUntil = rent.validUntil
+                    ? new Date(rent.validUntil)
+                    : null;
+
+                  const isFuture = validFrom > now;
+                  const isExpired = validUntil ? validUntil < now : false;
+                  const isActive = !isFuture && !isExpired;
+
+                  let status = "Past";
+                  if (isActive) status = "Active";
+                  if (isFuture) status = "Scheduled";
+
+                  return {
+                    "Rent ID": rent.id,
+                    "Unit ID": unit.id,
+                    "Unit Name": unit.name,
+                    "Property ID": unit.property.id,
+                    "Property Name": unit.property.name,
+                    "Amount (Ksh)": rent.amount.toFixed(2),
+                    "Valid From": new Date(rent.validFrom)
+                      .toISOString()
+                      .split("T")[0],
+                    "Valid Until": rent.validUntil
+                      ? new Date(rent.validUntil).toISOString().split("T")[0]
+                      : "Ongoing",
+                    Status: status,
+                    "Entry Number": rents.length - rents.indexOf(rent),
+                    "Created At": new Date(rent.createdAt)
+                      .toISOString()
+                      .split("T")[0],
+                    "Updated At": new Date(rent.updatedAt)
+                      .toISOString()
+                      .split("T")[0],
+                  };
+                })}
+              />
             )}
           </div>
         </SheetHeader>

@@ -191,7 +191,28 @@ export default async function DiscountsPage({
                 View discounts grouped by tenant with expandable details
               </CardDescription>
             </div>
-            <ExportDiscounts />
+            <ExportDiscounts
+              visibleData={groupedDiscounts.flatMap((group) =>
+                group.discounts.map((discount) => ({
+                  "Discount ID": discount.id,
+                  "Tenant ID": group.tenant.id,
+                  "Tenant Name": group.tenant.name,
+                  "Tenant Phone": group.tenant.phone || "",
+                  "Tenant Email": group.tenant.email || "",
+                  "Unit ID": group.unit.id,
+                  "Unit Name": group.unit.name,
+                  "Property ID": group.unit.property.id,
+                  "Property Name": group.unit.property.name,
+                  "Property Location": group.unit.property.location || "",
+                  "Amount (Ksh)": discount.amount.toFixed(2),
+                  "Applied At": new Date(discount.paidAt).toISOString().split("T")[0],
+                  Method: discount.method?.replace(/_/g, " ") || "",
+                  Description: discount.description || "-",
+                  Reference: "-", // not available
+                  Type: discount.type || "",
+                }))
+              )}
+            />
           </div>
         </CardHeader>
         <CardContent>

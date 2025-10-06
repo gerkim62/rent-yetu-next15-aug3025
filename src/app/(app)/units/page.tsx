@@ -241,7 +241,17 @@ export default async function UnitsPage({ searchParams }: PageProps<"/units">) {
               <CardTitle>Units Directory</CardTitle>
               <CardDescription>Manage your rental units</CardDescription>
             </div>
-            <ExportUnits />
+            <ExportUnits
+              visibleData={units.map((unit) => ({
+                "Unit ID": unit.id,
+                "Unit Name": unit.name,
+                "Property Name": unit.property,
+                "Property Location": unit.propertyLocation,
+                "Current Rent (Ksh)": unit.rentAmount.toFixed(2),
+                "Occupancy Status": unit.tenancyId ? "Occupied" : "Vacant",
+                "Tenant Name": unit.tenantName ?? "",
+              }))}
+            />
           </div>
         </CardHeader>
         <CardContent>

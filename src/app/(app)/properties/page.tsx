@@ -216,7 +216,6 @@ export default async function PropertiesPage() {
                     : 0
                 }%`,
                 "Monthly Revenue (Ksh)": p.monthlyRevenue.toFixed(2),
-                "Created At": new Date().toISOString().split("T")[0], // Placeholder since createdAt not in page data
               }))}
             />
           </div>

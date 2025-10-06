@@ -140,7 +140,27 @@ export default async function MaintenanceRequestsPage({
                 Maintenance requests
               </CardDescription>
             </div>
-            <ExportMaintenanceRequests />
+            <ExportMaintenanceRequests
+              visibleData={maintenanceRequests.map((request) => {
+                const affectedPropertiesNames = request.affectedProperties
+                  .map((p) => p.name)
+                  .join(", ");
+
+                const affectedUnitsNames = request.affectedUnits
+                  .map((u) => `${u.property.name} - ${u.name}`)
+                  .join(", ");
+
+                return {
+                  "Request ID": request.id,
+                  Title: request.title,
+                  Description: request.description,
+                  Status: String(request.status).replaceAll("_", " "),
+                  "Cost (Ksh)": request.cost ? request.cost.toFixed(2) : "",
+                  "Affected Properties": affectedPropertiesNames || "None",
+                  "Affected Units": affectedUnitsNames || "None",
+                };
+              })}
+            />
           </div>
         </CardHeader>
         <CardContent>

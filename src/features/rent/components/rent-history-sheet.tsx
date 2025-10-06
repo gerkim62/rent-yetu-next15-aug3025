@@ -75,7 +75,7 @@ export function RentHistorySheet({ children, unit }: RentHistorySheetProps) {
       <SheetTrigger asChild>{children}</SheetTrigger>
       <SheetContent className="w-[90%] sm:max-w-3xl overflow-y-auto px-2">
         <SheetHeader className="px-1">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-2">
             <div>
               <SheetTitle className="flex items-center gap-2">
                 <History className="w-5 h-5" />
@@ -202,21 +202,9 @@ export function RentHistorySheet({ children, unit }: RentHistorySheetProps) {
                           {formatCurrency(rent.amount, "Ksh")}
                         </TableCell>
                         <TableCell>
-                          {isActive && (
-                            <Badge className="bg-green-500 text-white">
-                              Active
-                            </Badge>
-                          )}
-                          {isFuture && (
-                            <Badge className="bg-blue-500 text-white">
-                              Scheduled
-                            </Badge>
-                          )}
-                          {!isActive && !isFuture && (
-                            <span className="text-muted-foreground text-sm bg-muted px-2 py-1 rounded">
-                              Past
-                            </span>
-                          )}
+                          {isActive && <Badge variant="default">Active</Badge>}
+                          {isFuture && <Badge variant="secondary">Scheduled</Badge>}
+                          {!isActive && !isFuture && <Badge variant="outline">Past</Badge>}
                         </TableCell>
                         <TableCell>{formatDate(rent.validFrom)}</TableCell>
                         <TableCell>

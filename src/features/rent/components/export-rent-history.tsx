@@ -12,7 +12,7 @@ interface ExportRentHistoryProps {
 export function ExportRentHistory({ visibleData, unitName }: ExportRentHistoryProps) {
   return (
     <ExportCSV
-      variant="ghost"
+      variant="outline"
       size="sm"
       visibleData={visibleData}
       filename={`rent-history-${unitName

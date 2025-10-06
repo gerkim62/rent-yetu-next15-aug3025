@@ -18,7 +18,7 @@ export function ExportRentHistory({ visibleData, unitName }: ExportRentHistoryPr
       filename={`rent-history-${unitName
         .toLowerCase()
         .replace(/\s+/g, "-")}-${formatDateTime(new Date()).replaceAll(
-        /\s/,
+        /\s/g,
         "-"
       )}.csv`}
     />

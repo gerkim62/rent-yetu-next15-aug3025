@@ -31,7 +31,10 @@ export function ExportTenants({ visibleData }: ExportTenantsProps) {
       size="sm"
       getAllData={getAllData}
       visibleData={visibleData}
-      filename={`tenants-${formatDateTime(new Date()).replaceAll(/\s/, "-")}.csv`}
+      filename={`tenants-${formatDateTime(new Date()).replaceAll(
+        /\s/g,
+        "-"
+      )}.csv`}
     />
   );
 }

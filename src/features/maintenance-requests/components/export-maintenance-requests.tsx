@@ -33,7 +33,10 @@ export function ExportMaintenanceRequests({ visibleData }: ExportMaintenanceRequ
       size="sm"
       getAllData={getAllData}
       visibleData={visibleData}
-      filename={`maintenance-requests-${formatDateTime(new Date()).replaceAll(/\s/, "-")}.csv`}
+      filename={`maintenance-requests-${formatDateTime(new Date()).replaceAll(
+        /\s/g,
+        "-"
+      )}.csv`}
     />
   );
 }

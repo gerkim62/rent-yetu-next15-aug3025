@@ -32,7 +32,7 @@ export function ExportActivities({ visibleData }: ExportActivitiesProps) {
       size="sm"
       getAllData={getAllData}
       visibleData={visibleData}
-      filename={`activities-${formatDateTime(new Date()).replaceAll(/\s/, "-")}.csv`}
+      filename={`activities-${formatDateTime(new Date()).replaceAll(/\s/g, "-")}.csv`}
     />
   );
 }

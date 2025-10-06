@@ -31,7 +31,10 @@ export function ExportExpenses({ visibleData }: ExportExpensesProps) {
       size="sm"
       getAllData={getAllData}
       visibleData={visibleData}
-      filename={`expenses-${formatDateTime(new Date()).replaceAll(/\s/, "-")}.csv`}
+      filename={`expenses-${formatDateTime(new Date()).replaceAll(
+        /\s/g,
+        "-"
+      )}.csv`}
     />
   );
 }

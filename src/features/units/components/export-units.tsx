@@ -31,7 +31,10 @@ export function ExportUnits({ visibleData }: ExportUnitsProps) {
       size="sm"
       getAllData={getAllData}
       visibleData={visibleData}
-      filename={`units-${formatDateTime(new Date()).replaceAll(/\s/, "-")}.csv`}
+      filename={`units-${formatDateTime(new Date()).replaceAll(
+        /\s/g,
+        "-"
+      )}.csv`}
     />
   );
 }

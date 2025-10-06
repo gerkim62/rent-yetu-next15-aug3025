@@ -32,7 +32,10 @@ export function ExportDiscounts({ visibleData }: ExportDiscountsProps) {
       size="sm"
       getAllData={getAllData}
       visibleData={visibleData}
-      filename={`discounts-${formatDateTime(new Date()).replaceAll(/\s/, "-")}.csv`}
+      filename={`discounts-${formatDateTime(new Date()).replaceAll(
+        /\s/g,
+        "-"
+      )}.csv`}
     />
   );
 }

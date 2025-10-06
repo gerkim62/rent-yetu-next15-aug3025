@@ -1,30 +1,26 @@
 // EditMemberRolesModal.tsx
 "use client";
 
-import * as React from "react";
-import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
-import { Label } from "@/components/ui/label";
 import {
   Credenza,
+  CredenzaBody,
   CredenzaContent,
   CredenzaDescription,
   CredenzaFooter,
   CredenzaHeader,
   CredenzaTitle,
-  CredenzaBody,
 } from "@/components/credenza";
+import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Label } from "@/components/ui/label";
 import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover";
-import { Info, Loader2 } from "lucide-react";
-import {
+  getAutoEnabledRoles,
   roleMetadata,
   type RoleName,
-  getAutoEnabledRoles,
 } from "@/lib/permissions";
+import { RolePopover } from "@/shared/components";
+import { Loader2 } from "lucide-react";
+import * as React from "react";
 
 interface EditMemberRolesModalProps {
   member: {
@@ -96,7 +92,6 @@ export function EditMemberRolesModal({
               const isAutoEnabled =
                 !isExplicitlySelected && autoEnabledRoles.has(role.id);
               const isDisabled = isAutoEnabled;
-              const autoEnabled = getAutoEnabledRoles(role.id);
 
               return (
                 <div key={role.id} className="flex items-center space-x-3">
@@ -121,36 +116,7 @@ export function EditMemberRolesModal({
                       <span className="ml-1.5 text-xs">(included)</span>
                     )}
                   </Label>
-                  <Popover>
-                    <PopoverTrigger asChild>
-                      <Info className="h-4 w-4 text-muted-foreground cursor-pointer flex-shrink-0" />
-                    </PopoverTrigger>
-                    <PopoverContent side="left" className="max-w-xs">
-                      <div className="space-y-2">
-                        <p className="font-semibold">{role.label}</p>
-                        <p className="text-sm">{role.description}</p>
-                        {autoEnabled.length > 0 && (
-                          <div className="text-sm border-t pt-2 mt-2">
-                            <p className="font-medium mb-1">
-                              Also includes these roles:
-                            </p>
-                            <ul className="list-disc list-inside space-y-0.5">
-                              {autoEnabled.map((autoRoleId) => {
-                                const autoRole = roleMetadata.find(
-                                  (r) => r.id === autoRoleId
-                                );
-                                return autoRole ? (
-                                  <li key={autoRoleId} className="text-xs">
-                                    {autoRole.label}
-                                  </li>
-                                ) : null;
-                              })}
-                            </ul>
-                          </div>
-                        )}
-                      </div>
-                    </PopoverContent>
-                  </Popover>
+                  <RolePopover roleId={role.id} />
                 </div>
               );
             })}

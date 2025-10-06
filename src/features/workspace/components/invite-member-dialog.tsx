@@ -24,17 +24,13 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover";
-import {
-  ROLE_NAMES,
   getAutoEnabledRoles,
+  ROLE_NAMES,
   roleMetadata,
 } from "@/lib/permissions";
+import { RolePopover } from "@/shared/components";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Info, Loader2, UserPlus } from "lucide-react";
+import { Loader2, UserPlus } from "lucide-react";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -199,47 +195,7 @@ export function InviteMemberDialog({ onSuccess }: InviteMemberDialogProps) {
                                     </span>
                                   )}
                                 </FormLabel>
-                                <Popover>
-                                  <PopoverTrigger asChild>
-                                    <Info className="h-4 w-4 text-muted-foreground cursor-pointer flex-shrink-0" />
-                                  </PopoverTrigger>
-                                  <PopoverContent
-                                    side="left"
-                                    className="max-w-xs"
-                                  >
-                                    <div className="space-y-2">
-                                      <p className="font-semibold">
-                                        {role.label}
-                                      </p>
-                                      <p className="text-sm">
-                                        {role.description}
-                                      </p>
-                                      {autoEnabled.length > 0 && (
-                                        <div className="text-sm border-t pt-2 mt-2">
-                                          <p className="font-medium mb-1">
-                                            Also includes these roles:
-                                          </p>
-                                          <ul className="list-disc list-inside space-y-0.5">
-                                            {autoEnabled.map((autoRoleId) => {
-                                              const autoRole =
-                                                roleMetadata.find(
-                                                  (r) => r.id === autoRoleId
-                                                );
-                                              return autoRole ? (
-                                                <li
-                                                  key={autoRoleId}
-                                                  className="text-xs"
-                                                >
-                                                  {autoRole.label}
-                                                </li>
-                                              ) : null;
-                                            })}
-                                          </ul>
-                                        </div>
-                                      )}
-                                    </div>
-                                  </PopoverContent>
-                                </Popover>
+                                <RolePopover roleId={role.id} />
                               </div>
                             </FormItem>
                           );

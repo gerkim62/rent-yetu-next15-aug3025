@@ -55,6 +55,10 @@ const breadcrumbConfig: BreadcrumbConfig = [
     displayName: "Expenses",
   }),
   staticRoute({
+    pathSegment: "maintenance-requests",
+    displayName: "Maintenance Requests",
+  }),
+  staticRoute({
     pathSegment: "profile",
     displayName: "Profile",
   }),
@@ -69,6 +73,10 @@ const breadcrumbConfig: BreadcrumbConfig = [
   staticRoute({
     pathSegment: "seed",
     displayName: "Seed Data",
+  }),
+  staticRoute({
+    pathSegment: "switch-workspace",
+    displayName: "Switch Workspace",
   }),
 ];
 

@@ -2,9 +2,14 @@
 
 import ExportCSV from "@/shared/components/export-csv";
 import { exportMaintenanceRequests } from "../actions/export-maintenance-requests";
+import { formatDateTime } from "@/lib/format";
 
-export function ExportMaintenanceRequests() {
-  const getData = async () => {
+type ExportMaintenanceRequestsProps = {
+  visibleData: Array<Record<string, unknown>>;
+};
+
+export function ExportMaintenanceRequests({ visibleData }: ExportMaintenanceRequestsProps) {
+  const getAllData = async () => {
     const result = await exportMaintenanceRequests();
 
     if (!result?.data?.success || !result.data.payload) {
@@ -24,10 +29,11 @@ export function ExportMaintenanceRequests() {
 
   return (
     <ExportCSV
-      getData={getData}
-      filename={`maintenance-requests-${new Date().toISOString().split("T")[0]}.csv`}
       variant="outline"
       size="sm"
+      getAllData={getAllData}
+      visibleData={visibleData}
+      filename={`maintenance-requests-${formatDateTime(new Date()).replaceAll(/\s/, "-")}.csv`}
     />
   );
 }

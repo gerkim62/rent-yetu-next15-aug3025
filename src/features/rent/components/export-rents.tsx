@@ -2,9 +2,14 @@
 
 import ExportCSV from "@/shared/components/export-csv";
 import { exportRents } from "../actions/export-rents";
+import { formatDateTime } from "@/lib/format";
 
-export function ExportRents() {
-  const getData = async () => {
+type ExportRentsProps = {
+  visibleData: Array<Record<string, unknown>>;
+};
+
+export function ExportRents({ visibleData }: ExportRentsProps) {
+  const getAllData = async () => {
     const result = await exportRents();
 
     if (!result?.data?.success || !result.data.payload) {
@@ -22,10 +27,11 @@ export function ExportRents() {
 
   return (
     <ExportCSV
-      getData={getData}
-      filename={`rents-current-${new Date().toISOString().split("T")[0]}.csv`}
       variant="outline"
       size="sm"
+      getAllData={getAllData}
+      visibleData={visibleData}
+      filename={`rents-${formatDateTime(new Date()).replaceAll(/\s/, "-")}.csv`}
     />
   );
 }

@@ -197,14 +197,28 @@ export default async function PropertiesPage() {
         <CardHeader>
           <div className="flex items-center justify-between">
             <div>
-              <CardTitle>Properties ({totalProperties})
-
-              </CardTitle>
+              <CardTitle>Properties ({totalProperties})</CardTitle>
               <CardDescription>
                 Overview of your property portfolio
               </CardDescription>
             </div>
-            <ExportProperties />
+            <ExportProperties
+              visibleData={properties.map((p) => ({
+                "Property ID": p.id,
+                "Property Name": p.name,
+                Location: p.location,
+                "Total Units": p.totalUnits,
+                "Occupied Units": p.activeTenancies,
+                "Vacant Units": p.totalUnits - p.activeTenancies,
+                "Occupancy Rate": `${
+                  p.totalUnits > 0
+                    ? Math.round((p.activeTenancies / p.totalUnits) * 100)
+                    : 0
+                }%`,
+                "Monthly Revenue (Ksh)": p.monthlyRevenue.toFixed(2),
+                "Created At": new Date().toISOString().split("T")[0], // Placeholder since createdAt not in page data
+              }))}
+            />
           </div>
         </CardHeader>
         <CardContent>

@@ -2,9 +2,14 @@
 
 import ExportCSV from "@/shared/components/export-csv";
 import { exportActivities } from "../actions/export-activities";
+import { formatDateTime } from "@/lib/format";
 
-export function ExportActivities() {
-  const getData = async () => {
+type ExportActivitiesProps = {
+  visibleData: Array<Record<string, unknown>>;
+};
+
+export function ExportActivities({ visibleData }: ExportActivitiesProps) {
+  const getAllData = async () => {
     const result = await exportActivities();
 
     if (!result?.data?.success || !result.data.payload) {
@@ -23,10 +28,11 @@ export function ExportActivities() {
 
   return (
     <ExportCSV
-      getData={getData}
-      filename={`activity-log-${new Date().toISOString().split("T")[0]}.csv`}
       variant="outline"
       size="sm"
+      getAllData={getAllData}
+      visibleData={visibleData}
+      filename={`activities-${formatDateTime(new Date()).replaceAll(/\s/, "-")}.csv`}
     />
   );
 }

@@ -2,25 +2,27 @@
 
 import ExportCSV from "@/shared/components/export-csv";
 import { exportRentHistory } from "../actions/export-rent-history";
+import { formatDateTime } from "@/lib/format";
 
 interface ExportRentHistoryProps {
+  visibleData: Array<Record<string, unknown>>;
   unitId: number;
   unitName: string;
 }
 
 export function ExportRentHistory({
+  visibleData,
   unitId,
   unitName,
 }: ExportRentHistoryProps) {
-  const getData = async () => {
+  const getAllData = async () => {
     const result = await exportRentHistory({ unitId });
 
     if (!result?.data?.success || !result.data.payload) {
       return {
         success: false as const,
         message:
-          result?.data?.message ||
-          "Failed to fetch rent history for export",
+          result?.data?.message || "Failed to fetch rent history for export",
       };
     }
 
@@ -32,10 +34,16 @@ export function ExportRentHistory({
 
   return (
     <ExportCSV
-      getData={getData}
-      filename={`rent-history-${unitName.toLowerCase().replace(/\s+/g, "-")}-${new Date().toISOString().split("T")[0]}.csv`}
       variant="ghost"
       size="sm"
+      getAllData={getAllData}
+      visibleData={visibleData}
+      filename={`rent-history-${unitName
+        .toLowerCase()
+        .replace(/\s+/g, "-")}-${formatDateTime(new Date()).replaceAll(
+        /\s/,
+        "-"
+      )}.csv`}
     />
   );
 }

@@ -15,11 +15,10 @@ import {
   CredenzaBody,
 } from "@/components/credenza";
 import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
 import { Info, Loader2 } from "lucide-react";
 import {
   roleMetadata,
@@ -84,82 +83,78 @@ export function EditMemberRolesModal({
           </CredenzaDescription>
         </CredenzaHeader>
         <CredenzaBody>
-          <TooltipProvider>
-            <div className="space-y-3 max-h-[250px] overflow-y-auto pr-2">
-              {roleMetadata.map((role) => {
-                const isExplicitlySelected = selectedRoles.includes(role.id);
+          <div className="space-y-3 max-h-[250px] overflow-y-auto pr-2">
+            {roleMetadata.map((role) => {
+              const isExplicitlySelected = selectedRoles.includes(role.id);
 
-                const autoEnabledRoles = new Set<string>();
-                selectedRoles.forEach((selectedRole) => {
-                  const autoEnabled = getAutoEnabledRoles(selectedRole);
-                  autoEnabled.forEach((roleId) => autoEnabledRoles.add(roleId));
-                });
+              const autoEnabledRoles = new Set<string>();
+              selectedRoles.forEach((selectedRole) => {
+                const autoEnabled = getAutoEnabledRoles(selectedRole);
+                autoEnabled.forEach((roleId) => autoEnabledRoles.add(roleId));
+              });
 
-                const isAutoEnabled =
-                  !isExplicitlySelected && autoEnabledRoles.has(role.id);
-                const isDisabled = isAutoEnabled;
-                const autoEnabled = getAutoEnabledRoles(role.id);
+              const isAutoEnabled =
+                !isExplicitlySelected && autoEnabledRoles.has(role.id);
+              const isDisabled = isAutoEnabled;
+              const autoEnabled = getAutoEnabledRoles(role.id);
 
-                return (
-                  <div key={role.id} className="flex items-center space-x-3">
-                    <Checkbox
-                      id={role.id}
-                      checked={isExplicitlySelected || isAutoEnabled}
-                      disabled={isDisabled}
-                      onCheckedChange={() => {
-                        if (!isDisabled) {
-                          toggleRole(role.id);
-                        }
-                      }}
-                    />
-                    <Label
-                      htmlFor={role.id}
-                      className={`text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 cursor-pointer flex-1 ${
-                        isAutoEnabled ? "text-muted-foreground italic" : ""
-                      }`}
-                    >
-                      {role.label}
-                      {isAutoEnabled && (
-                        <span className="ml-1.5 text-xs">
-                          (included)
-                        </span>
-                      )}
-                    </Label>
-                    <Tooltip>
-                      <TooltipTrigger asChild>
-                        <Info className="h-4 w-4 text-muted-foreground cursor-help flex-shrink-0" />
-                      </TooltipTrigger>
-                      <TooltipContent side="left" className="max-w-xs">
-                        <div className="space-y-2">
-                          <p className="font-semibold">{role.label}</p>
-                          <p className="text-sm">{role.description}</p>
-                          {autoEnabled.length > 0 && (
-                            <div className="text-sm border-t pt-2 mt-2">
-                              <p className="font-medium mb-1">
-                                Also includes these roles:
-                              </p>
-                              <ul className="list-disc list-inside space-y-0.5">
-                                {autoEnabled.map((autoRoleId) => {
-                                  const autoRole = roleMetadata.find(
-                                    (r) => r.id === autoRoleId
-                                  );
-                                  return autoRole ? (
-                                    <li key={autoRoleId} className="text-xs">
-                                      {autoRole.label}
-                                    </li>
-                                  ) : null;
-                                })}
-                              </ul>
-                            </div>
-                          )}
-                        </div>
-                      </TooltipContent>
-                    </Tooltip>
-                  </div>
-                );
-              })}
-            </div>
-          </TooltipProvider>
+              return (
+                <div key={role.id} className="flex items-center space-x-3">
+                  <Checkbox
+                    id={role.id}
+                    checked={isExplicitlySelected || isAutoEnabled}
+                    disabled={isDisabled}
+                    onCheckedChange={() => {
+                      if (!isDisabled) {
+                        toggleRole(role.id);
+                      }
+                    }}
+                  />
+                  <Label
+                    htmlFor={role.id}
+                    className={`text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 cursor-pointer flex-1 ${
+                      isAutoEnabled ? "text-muted-foreground italic" : ""
+                    }`}
+                  >
+                    {role.label}
+                    {isAutoEnabled && (
+                      <span className="ml-1.5 text-xs">(included)</span>
+                    )}
+                  </Label>
+                  <Popover>
+                    <PopoverTrigger asChild>
+                      <Info className="h-4 w-4 text-muted-foreground cursor-pointer flex-shrink-0" />
+                    </PopoverTrigger>
+                    <PopoverContent side="left" className="max-w-xs">
+                      <div className="space-y-2">
+                        <p className="font-semibold">{role.label}</p>
+                        <p className="text-sm">{role.description}</p>
+                        {autoEnabled.length > 0 && (
+                          <div className="text-sm border-t pt-2 mt-2">
+                            <p className="font-medium mb-1">
+                              Also includes these roles:
+                            </p>
+                            <ul className="list-disc list-inside space-y-0.5">
+                              {autoEnabled.map((autoRoleId) => {
+                                const autoRole = roleMetadata.find(
+                                  (r) => r.id === autoRoleId
+                                );
+                                return autoRole ? (
+                                  <li key={autoRoleId} className="text-xs">
+                                    {autoRole.label}
+                                  </li>
+                                ) : null;
+                              })}
+                            </ul>
+                          </div>
+                        )}
+                      </div>
+                    </PopoverContent>
+                  </Popover>
+                </div>
+              );
+            })}
+          </div>
           {selectedRoles.length === 0 && (
             <p className="text-sm text-destructive mt-4">
               At least one role must be selected

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import {
   Credenza,
@@ -20,6 +20,7 @@ import { Pencil } from "lucide-react";
 import { toast } from "sonner";
 import { updateWorkspace } from "../actions/update-workspace";
 import { useRouter } from "next/navigation";
+import { authClient } from "@/lib/auth-client";
 
 interface RenameWorkspaceDialogProps {
   organizationId: string;
@@ -36,6 +37,10 @@ export function RenameWorkspaceDialog({
   const [name, setName] = useState(currentName);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const router = useRouter();
+  const [isPending, startTransition] = useTransition();
+
+  const { refetch: refetchActiveOrganization } =
+    authClient.useActiveOrganization();
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -56,9 +61,12 @@ export function RenameWorkspaceDialog({
 
       if (result?.data?.success) {
         toast.success(result.data.message);
-        setOpen(false);
-        router.refresh();
-        onSuccess?.();
+        startTransition(async () => {
+          router.refresh();
+          await refetchActiveOrganization();
+          setOpen(false);
+          onSuccess?.();
+        });
       } else {
         toast.error(result?.data?.message || "Failed to rename workspace");
       }
@@ -72,7 +80,7 @@ export function RenameWorkspaceDialog({
   };
 
   const handleOpenChange = (newOpen: boolean) => {
-    if (!isSubmitting) {
+    if (!isSubmitting && !isPending) {
       setOpen(newOpen);
       if (newOpen) {
         setName(currentName);
@@ -105,7 +113,7 @@ export function RenameWorkspaceDialog({
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="Enter workspace name"
-                disabled={isSubmitting}
+                disabled={isSubmitting || isPending}
                 minLength={2}
                 maxLength={50}
                 required
@@ -117,13 +125,17 @@ export function RenameWorkspaceDialog({
               <Button
                 type="button"
                 variant="outline"
-                disabled={isSubmitting}
+                disabled={isSubmitting || isPending}
               >
                 Cancel
               </Button>
             </CredenzaClose>
-            <Button type="submit" disabled={isSubmitting}>
-              {isSubmitting ? "Renaming..." : "Rename"}
+            <Button type="submit" disabled={isSubmitting || isPending}>
+              {isSubmitting
+                ? "Renaming..."
+                : isPending
+                ? "Refreshing..."
+                : "Rename"}
             </Button>
           </CredenzaFooter>
         </form>

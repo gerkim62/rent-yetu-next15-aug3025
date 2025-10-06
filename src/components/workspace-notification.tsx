@@ -85,7 +85,7 @@ export function WorkspaceNotification() {
                 href="/switch-workspace"
                 className="text-xs text-primary inline-flex items-center gap-1 underline-offset-4 hover:underline underline decoration-dotted hover:decoration-solid"
               >
-                Switch Workspace
+                Manage Workspaces
               </Link>
             </div>
           )}

@@ -15,7 +15,7 @@ import { EmptyHeader } from "./empty-header";
 import { ErrorBody } from "./error-body";
 import { ListBody } from "./list-body";
 import { EmptyBody } from "./empty-body";
-import { useRouter } from "next/navigation";
+import { useRouter } from "nextjs-toploader/app";
 
 export function OrgSwitcherModal() {
   const {

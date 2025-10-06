@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { authClient } from "@/lib/auth-client";
 import { Building2, Check } from "lucide-react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "nextjs-toploader/app";
 import { useCallback, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { RenameWorkspaceDialog } from "./rename-workspace-dialog";

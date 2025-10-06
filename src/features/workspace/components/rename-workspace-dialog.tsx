@@ -19,7 +19,7 @@ import { Pencil } from "lucide-react";
 
 import { toast } from "sonner";
 import { updateWorkspace } from "../actions/update-workspace";
-import { useRouter } from "next/navigation";
+import { useRouter } from "nextjs-toploader/app";
 import { authClient } from "@/lib/auth-client";
 
 interface RenameWorkspaceDialogProps {

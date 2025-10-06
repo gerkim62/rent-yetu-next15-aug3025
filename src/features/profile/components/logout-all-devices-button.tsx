@@ -5,7 +5,7 @@ import { LogOut } from "lucide-react";
 import { useAction } from "next-safe-action/hooks";
 import { logoutAllDevices } from "@/features/profile/actions/logout-all-devices";
 import { toast } from "sonner";
-import { useRouter } from "next/navigation";
+import { useRouter } from "nextjs-toploader/app";
 import { useTransition } from "react";
 
 interface LogoutAllDevicesButtonProps {

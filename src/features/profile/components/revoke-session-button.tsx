@@ -6,7 +6,7 @@ import { useAction } from "next-safe-action/hooks";
 import { revokeSession } from "@/features/profile/actions/revoke-session";
 import { toast } from "sonner";
 import { useTransition } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "nextjs-toploader/app";
 
 interface RevokeSessionButtonProps {
   session: { id: string; token: string };

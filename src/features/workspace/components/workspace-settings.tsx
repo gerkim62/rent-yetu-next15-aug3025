@@ -1,6 +1,6 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { useRouter } from "nextjs-toploader/app";
 import { InviteMemberDialog } from "./invite-member-dialog";
 import { MembersList } from "./members-list";
 import { InvitationsList } from "./invitations-list";

@@ -32,7 +32,7 @@ import { getExpenses } from "@/features/expenses/server/get-expenses";
 import { getExpenseStats } from "@/features/expenses/server/get-expense-stats";
 import { deleteExpense } from "@/features/expenses/actions/delete-expense";
 import { formatCurrency } from "@/lib/format";
-import { StatCard, StatsGrid } from "@/shared/components";
+import { StatCard, StatsGrid, ErrorLoading } from "@/shared/components";
 import Pagination from "@/shared/components/pagination";
 import { format } from "date-fns";
 import {
@@ -67,41 +67,15 @@ export default async function ExpensesPage({
         <div className="flex flex-col items-center justify-between">
           <div className="flex items-center justify-between gap-4 w-full">
             <h1 className="text-3xl font-bold tracking-tight">Expenses</h1>
-            <div className="flex items-center gap-2">
-              <Button>
-                <Plus className="mr-2 h-4 w-4" />
-                Add Expense
-              </Button>
-            </div>
           </div>
         </div>
         <Card>
           <CardContent className="py-8">
-            <Empty>
-              <EmptyHeader>
-                <EmptyMedia variant="icon">
-                  <Receipt />
-                </EmptyMedia>
-                <EmptyTitle>
-                  {result?.data?.success
-                    ? "No expenses found"
-                    : "Error loading expenses"}
-                </EmptyTitle>
-                <EmptyDescription>
-                  {result?.data?.success
-                    ? "Get started by adding your first expense."
-                    : result?.data?.message || "Failed to load expenses"}
-                </EmptyDescription>
-              </EmptyHeader>
-              {result?.data?.success && (
-                <EmptyContent>
-                  <Button>
-                    <Plus className="mr-2 h-4 w-4" />
-                    Add Expense
-                  </Button>
-                </EmptyContent>
-              )}
-            </Empty>
+            <ErrorLoading
+              title="Error loading expenses"
+              subtitle={result?.data?.message || "Failed to load expenses"}
+              icon={<Receipt />}
+            />
           </CardContent>
         </Card>
       </div>
@@ -250,76 +224,76 @@ export default async function ExpensesPage({
                 </TableHeader>
                 <TableBody>
                   {expenses.map((expense) => (
-                  <TableRow key={expense.id}>
-                    <TableCell className="font-medium">
-                      {expense.description || "No description"}
-                    </TableCell>
-                    <TableCell>
-                      {formatCurrency(expense.amount, "Ksh")}
-                    </TableCell>
-                    <TableCell>
-                      {format(new Date(expense.date), "PPP")}
-                    </TableCell>
-                    <TableCell>
-                      <div className="flex items-center gap-2">
-                        <User className="h-4 w-4" />
-                        {expense.addedBy.name || expense.addedBy.email}
-                      </div>
-                    </TableCell>
-                    <TableCell>
-                      {expense.affectedProperties.length > 0 ? (
-                        <div className="flex flex-wrap gap-1">
-                          {expense.affectedProperties.map((prop) => (
-                            <Badge key={prop.id} variant="secondary">
-                              {prop.name}
-                            </Badge>
-                          ))}
+                    <TableRow key={expense.id}>
+                      <TableCell className="font-medium">
+                        {expense.description || "No description"}
+                      </TableCell>
+                      <TableCell>
+                        {formatCurrency(expense.amount, "Ksh")}
+                      </TableCell>
+                      <TableCell>
+                        {format(new Date(expense.date), "PPP")}
+                      </TableCell>
+                      <TableCell>
+                        <div className="flex items-center gap-2">
+                          <User className="h-4 w-4" />
+                          {expense.addedBy.name || expense.addedBy.email}
                         </div>
-                      ) : (
-                        <span className="text-muted-foreground">None</span>
-                      )}
-                    </TableCell>
-                    <TableCell>
-                      {expense.affectedUnits.length > 0 ? (
-                        <div className="flex flex-wrap gap-1">
-                          {expense.affectedUnits.map((unit) => (
-                            <Badge key={unit.id} variant="outline">
-                              {unit.property.name} - {unit.name}
-                            </Badge>
-                          ))}
+                      </TableCell>
+                      <TableCell>
+                        {expense.affectedProperties.length > 0 ? (
+                          <div className="flex flex-wrap gap-1">
+                            {expense.affectedProperties.map((prop) => (
+                              <Badge key={prop.id} variant="secondary">
+                                {prop.name}
+                              </Badge>
+                            ))}
+                          </div>
+                        ) : (
+                          <span className="text-muted-foreground">None</span>
+                        )}
+                      </TableCell>
+                      <TableCell>
+                        {expense.affectedUnits.length > 0 ? (
+                          <div className="flex flex-wrap gap-1">
+                            {expense.affectedUnits.map((unit) => (
+                              <Badge key={unit.id} variant="outline">
+                                {unit.property.name} - {unit.name}
+                              </Badge>
+                            ))}
+                          </div>
+                        ) : (
+                          <span className="text-muted-foreground">None</span>
+                        )}
+                      </TableCell>
+                      <TableCell className="text-right">
+                        <div className="flex items-center justify-end gap-2">
+                          <UpsertExpenseModal expense={expense}>
+                            <Button variant="ghost" size="sm">
+                              <Pencil className="h-4 w-4" />
+                            </Button>
+                          </UpsertExpenseModal>
+                          <ActionButton
+                            action={deleteExpense.bind(null, {
+                              id: expense.id,
+                            })}
+                            requireAreYouSure
+                            areYouSureDescription="The selected expense will be permanently deleted. This action cannot be undone."
+                            yesText="Yes, delete"
+                            variant="ghost"
+                            size="sm"
+                            className="h-8 w-8 p-0 text-destructive hover:text-destructive"
+                          >
+                            <Trash2 className="h-4 w-4" />
+                            <span className="sr-only">Delete payment</span>
+                          </ActionButton>
                         </div>
-                      ) : (
-                        <span className="text-muted-foreground">None</span>
-                      )}
-                    </TableCell>
-                    <TableCell className="text-right">
-                      <div className="flex items-center justify-end gap-2">
-                        <UpsertExpenseModal expense={expense}>
-                          <Button variant="ghost" size="sm">
-                            <Pencil className="h-4 w-4" />
-                          </Button>
-                        </UpsertExpenseModal>
-                        <ActionButton
-                          action={deleteExpense.bind(null, {
-                            id: expense.id,
-                          })}
-                          requireAreYouSure
-                          areYouSureDescription="The selected expense will be permanently deleted. This action cannot be undone."
-                          yesText="Yes, delete"
-                          variant="ghost"
-                          size="sm"
-                          className="h-8 w-8 p-0 text-destructive hover:text-destructive"
-                        >
-                          <Trash2 className="h-4 w-4" />
-                          <span className="sr-only">Delete payment</span>
-                        </ActionButton>
-                      </div>
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </div>
           )}
         </CardContent>
       </Card>

@@ -30,7 +30,7 @@ import { UpsertPropertyModal } from "@/features/properties/components/upsert";
 import { getProperties } from "@/features/properties/server/get-properties";
 import { UpsertUnitModal } from "@/features/units/components/upsert";
 import { formatCurrency } from "@/lib/format";
-import { StatCard, StatsGrid } from "@/shared/components";
+import { StatCard, StatsGrid, ErrorLoading } from "@/shared/components";
 import { format } from "date-fns";
 import {
   Building,
@@ -60,49 +60,15 @@ export default async function PropertiesPage() {
         <div className="flex flex-col items-center justify-between">
           <div className="flex items-center justify-between gap-4 w-full">
             <h1 className="text-3xl font-bold tracking-tight">Properties</h1>
-            <div className="flex items-center gap-2">
-              <Button variant="outline" className="hidden sm:flex">
-                <Plus className=" h-4 w-4" />
-                Add Unit
-              </Button>
-              <UpsertPropertyModal>
-                <Button className="w-full sm:w-auto">
-                  <Plus className=" h-4 w-4" />
-                  Add Property
-                </Button>
-              </UpsertPropertyModal>
-            </div>
           </div>
         </div>
         <Card>
           <CardContent className="py-8">
-            <Empty>
-              <EmptyHeader>
-                <EmptyMedia variant="icon">
-                  <Building />
-                </EmptyMedia>
-                <EmptyTitle>
-                  {result?.data?.success
-                    ? "No properties found"
-                    : "Error loading properties"}
-                </EmptyTitle>
-                <EmptyDescription>
-                  {result?.data?.success
-                    ? "Get started by adding your first property."
-                    : result?.data?.message || "Failed to load properties"}
-                </EmptyDescription>
-              </EmptyHeader>
-              {result?.data?.success && (
-                <EmptyContent>
-                  <UpsertPropertyModal>
-                    <Button>
-                      <Plus className="mr-2 h-4 w-4" />
-                      Add Property
-                    </Button>
-                  </UpsertPropertyModal>
-                </EmptyContent>
-              )}
-            </Empty>
+            <ErrorLoading
+              title="Error loading properties"
+              subtitle={result?.data?.message || "Failed to load properties"}
+              icon={<Building />}
+            />
           </CardContent>
         </Card>
       </div>

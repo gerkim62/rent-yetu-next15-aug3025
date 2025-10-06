@@ -22,7 +22,7 @@ import { getDiscountsGrouped } from "@/features/discounts/server/get-discounts-g
 import { getDiscountStats } from "@/features/discounts/server/get-discount-stats";
 import { getTenanciesForDiscount } from "@/features/discounts/server/get-tenancies";
 import { formatCurrency } from "@/lib/format";
-import { StatCard, StatsGrid } from "@/shared/components";
+import { StatCard, StatsGrid, ErrorLoading } from "@/shared/components";
 import { format } from "date-fns";
 import { createLoader } from "nuqs/server";
 import { DollarSign, Plus, Receipt, TrendingUp, Users } from "lucide-react";
@@ -61,14 +61,6 @@ export default async function DiscountsPage({
         <div className="flex flex-col items-center justify-between">
           <div className="flex items-center justify-between gap-4 w-full">
             <h1 className="text-3xl font-bold tracking-tight">Discounts</h1>
-            <div className="flex items-center gap-2">
-              <BulkDiscountModal tenancies={[]} properties={[]}>
-                <Button disabled>
-                  <Plus className="mr-2 h-4 w-4" />
-                  Add Discount
-                </Button>
-              </BulkDiscountModal>
-            </div>
           </div>
           <p className="text-muted-foreground mt-1 w-full">
             {result?.data?.success
@@ -78,33 +70,11 @@ export default async function DiscountsPage({
         </div>
         <Card>
           <CardContent className="py-8">
-            <Empty>
-              <EmptyHeader>
-                <EmptyMedia variant="icon">
-                  <Receipt />
-                </EmptyMedia>
-                <EmptyTitle>
-                  {result?.data?.success
-                    ? "No discounts found"
-                    : "Error loading discounts"}
-                </EmptyTitle>
-                <EmptyDescription>
-                  {result?.data?.success
-                    ? "Get started by adding your first discount."
-                    : result?.data?.message || "Failed to load discounts"}
-                </EmptyDescription>
-              </EmptyHeader>
-              {result?.data?.success && (
-                <EmptyContent>
-                  <BulkDiscountModal tenancies={[]} properties={[]}>
-                    <Button disabled>
-                      <Plus className="mr-2 h-4 w-4" />
-                      Add Discount
-                    </Button>
-                  </BulkDiscountModal>
-                </EmptyContent>
-              )}
-            </Empty>
+            <ErrorLoading
+              title="Error loading discounts"
+              subtitle={result?.data?.message || "Failed to load discounts"}
+              icon={<Receipt />}
+            />
           </CardContent>
         </Card>
       </div>
@@ -205,7 +175,9 @@ export default async function DiscountsPage({
                   "Property Name": group.unit.property.name,
                   "Property Location": group.unit.property.location || "",
                   "Amount (Ksh)": discount.amount.toFixed(2),
-                  "Applied At": new Date(discount.paidAt).toISOString().split("T")[0],
+                  "Applied At": new Date(discount.paidAt)
+                    .toISOString()
+                    .split("T")[0],
                   Method: discount.method?.replace(/_/g, " ") || "",
                   Description: discount.description || "-",
                   Reference: "-", // not available
@@ -222,7 +194,8 @@ export default async function DiscountsPage({
               tenancies={tenancies}
               properties={properties}
               hasFilters={
-                (loadedParams.propertyId !== "" && loadedParams.propertyId !== "all") || 
+                (loadedParams.propertyId !== "" &&
+                  loadedParams.propertyId !== "all") ||
                 (loadedParams.q !== "" && loadedParams.q !== undefined)
               }
             />

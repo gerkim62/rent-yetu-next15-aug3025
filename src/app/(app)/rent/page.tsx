@@ -6,7 +6,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Plus } from "lucide-react";
+import { DollarSign, Plus } from "lucide-react";
 import { getRents } from "@/features/rent/server/get-rents";
 import { loadRentFiltersSearchParams } from "@/features/rent/search-params/filters";
 import { loadPaginationSearchParams } from "@/shared/search-params/pagination";
@@ -15,6 +15,7 @@ import { BulkAddRentModal } from "@/features/rent/components/bulk-add-rent-modal
 import { FilterBar } from "@/shared/components/filter-bar";
 import Pagination from "@/shared/components/pagination";
 import { ExportRents } from "@/features/rent/components/export-rents";
+import { ErrorLoading } from "@/shared/components";
 
 export default async function RentPage({
   searchParams,
@@ -34,9 +35,15 @@ export default async function RentPage({
     return (
       <div className="flex-1 space-y-4">
         <h1 className="text-3xl font-bold tracking-tight">Rent Management</h1>
-        <p className="text-muted-foreground">
-          Failed to load rents: {rentsResult?.data?.message}
-        </p>
+        <Card>
+          <CardContent className="py-8">
+            <ErrorLoading
+              title="Error loading rents"
+              subtitle={rentsResult?.data?.message || "Failed to load rents"}
+              icon={<DollarSign />}
+            />
+          </CardContent>
+        </Card>
       </div>
     );
   }
@@ -56,9 +63,7 @@ export default async function RentPage({
       <div className="flex flex-col items-center justify-between">
         <div className="flex items-center justify-between gap-4 w-full">
           <div>
-            <h1 className="text-3xl font-bold tracking-tight">
-              Manage Rent
-            </h1>
+            <h1 className="text-3xl font-bold tracking-tight">Manage Rent</h1>
             <p className="hidden md:block text-muted-foreground mt-1">
               Set and manage rental rates
             </p>
@@ -108,17 +113,21 @@ export default async function RentPage({
                 "Property Name": rent.unit.property.name,
                 "Property Location": rent.unit.property.location,
                 "Current Rent (Ksh)": rent.amount.toFixed(2),
-                "Effective Since": new Date(rent.validFrom).toISOString().split("T")[0],
-                "Valid Until": rent.validUntil ? new Date(rent.validUntil).toISOString().split("T")[0] : "Ongoing",
+                "Effective Since": new Date(rent.validFrom)
+                  .toISOString()
+                  .split("T")[0],
+                "Valid Until": rent.validUntil
+                  ? new Date(rent.validUntil).toISOString().split("T")[0]
+                  : "Ongoing",
                 "Rent Status": "Active",
               }))}
             />
           </div>
         </CardHeader>
         <CardContent>
-          <ActiveRentsTable 
-            rents={activeRents} 
-            hasFilters={filters.property !== "all"} 
+          <ActiveRentsTable
+            rents={activeRents}
+            hasFilters={filters.property !== "all"}
             propertyId={filters.property}
           />
           {pagination && (

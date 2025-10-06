@@ -32,6 +32,7 @@ import { loadMaintenanceRequestsFiltersSearchParams } from "@/features/maintenan
 import { getMaintenanceRequests } from "@/features/maintenance-requests/server/get-maintenance-requests";
 import { deleteMaintenanceRequest } from "@/features/maintenance-requests/actions/delete-maintenance-request";
 import Pagination from "@/shared/components/pagination";
+import { ErrorLoading } from "@/shared/components";
 import { format } from "date-fns";
 import { Wrench, Pencil, Plus, Trash2 } from "lucide-react";
 import Link from "next/link";
@@ -54,50 +55,21 @@ export default async function MaintenanceRequestsPage({
       <div className="flex-1 space-y-4">
         <div className="flex flex-col items-center justify-between">
           <div className="flex items-center justify-between gap-4 w-full">
-            <h1 className="text-3xl font-bold tracking-tight">
-               Requests
-            </h1>
-            <div className="flex items-center gap-2">
-              <Button>
-                <Plus className="mr-2 h-4 w-4" />
-                Add Request
-              </Button>
-            </div>
+            <h1 className="text-3xl font-bold tracking-tight">Requests</h1>
           </div>
           <p className="text-muted-foreground mt-1 w-full">
-            {result?.data?.success
-              ? "Manage your maintenance requests"
-              : result?.data?.message || "Failed to load maintenance requests"}
+            {result?.data?.message || "Failed to load maintenance requests"}
           </p>
         </div>
         <Card>
           <CardContent className="py-8">
-            <Empty>
-              <EmptyHeader>
-                <EmptyMedia variant="icon">
-                  <Wrench />
-                </EmptyMedia>
-                <EmptyTitle>
-                  {result?.data?.success
-                    ? "No maintenance requests found"
-                    : "Error loading maintenance requests"}
-                </EmptyTitle>
-                <EmptyDescription>
-                  {result?.data?.success
-                    ? "Get started by adding your first maintenance request."
-                    : result?.data?.message ||
-                      "Failed to load maintenance requests"}
-                </EmptyDescription>
-              </EmptyHeader>
-              {result?.data?.success && (
-                <EmptyContent>
-                  <Button>
-                    <Plus className="mr-2 h-4 w-4" />
-                    Add Request
-                  </Button>
-                </EmptyContent>
-              )}
-            </Empty>
+            <ErrorLoading
+              title="Error loading maintenance requests"
+              subtitle={
+                result?.data?.message || "Failed to load maintenance requests"
+              }
+              icon={<Wrench />}
+            />
           </CardContent>
         </Card>
       </div>
@@ -136,9 +108,7 @@ export default async function MaintenanceRequestsPage({
           <div className="flex items-center justify-between">
             <div>
               <CardTitle>Requests</CardTitle>
-              <CardDescription>
-                Maintenance requests
-              </CardDescription>
+              <CardDescription>Maintenance requests</CardDescription>
             </div>
             <ExportMaintenanceRequests
               visibleData={maintenanceRequests.map((request) => {

@@ -29,7 +29,7 @@ import { UpsertPaymentModal } from "@/features/payments/components/upsert";
 import { loadPaymentMethodSearchParams } from "@/features/payments/search-params/payment-method";
 import { getPayments } from "@/features/payments/server/get-payments";
 import { formatCurrency } from "@/lib/format";
-import { StatCard, StatsGrid } from "@/shared/components";
+import { StatCard, StatsGrid, ErrorLoading } from "@/shared/components";
 import { FilterBar } from "@/shared/components/filter-bar";
 import Pagination from "@/shared/components/pagination";
 import SearchInput from "@/shared/components/search-input";
@@ -100,45 +100,20 @@ export default async function PaymentsPage({
         <div className="flex flex-col items-center justify-between">
           <div className="flex items-center justify-between gap-4 w-full">
             <h1 className="text-3xl font-bold tracking-tight">Payments</h1>
-            <Button disabled>
-              <Plus className="" />
-              <span className="hidden xs:inline ">Record</span> Payment
-            </Button>
           </div>
           <p className="text-muted-foreground mt-1 w-full">
-            {paymentsResult?.data?.success
-              ? "Track payments"
-              : paymentsResult?.data?.message || "Failed to load payments"}
+            {paymentsResult?.data?.message || "Failed to load payments"}
           </p>
         </div>
         <Card>
           <CardContent className="py-8">
-            <Empty>
-              <EmptyHeader>
-                <EmptyMedia variant="icon">
-                  <DollarSign />
-                </EmptyMedia>
-                <EmptyTitle>
-                  {paymentsResult?.data?.success
-                    ? "No payments found"
-                    : "Error loading payments"}
-                </EmptyTitle>
-                <EmptyDescription>
-                  {paymentsResult?.data?.success
-                    ? "Get started by recording your first payment."
-                    : paymentsResult?.data?.message ||
-                      "Failed to load payments"}
-                </EmptyDescription>
-              </EmptyHeader>
-              {paymentsResult?.data?.success && (
-                <EmptyContent>
-                  <Button disabled>
-                    <Plus className="mr-2 h-4 w-4" />
-                    Record Payment
-                  </Button>
-                </EmptyContent>
-              )}
-            </Empty>
+            <ErrorLoading
+              title="Error loading payments"
+              subtitle={
+                paymentsResult?.data?.message || "Failed to load payments"
+              }
+              icon={<DollarSign />}
+            />
           </CardContent>
         </Card>
       </div>

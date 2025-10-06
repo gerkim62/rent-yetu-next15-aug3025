@@ -10,6 +10,7 @@ import { auth } from "@/lib/auth";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { REDIRECT_URL_PARAM_NAME } from "@/shared/constants/utils";
+import { ErrorLoading } from "@/shared/components";
 
 interface AcceptInvitationPageProps {
   params: Promise<{
@@ -45,15 +46,11 @@ export default async function AcceptInvitationPage({
     return (
       <div className="min-h-screen flex items-center justify-center p-4">
         <Card className="max-w-md w-full">
-          <CardHeader>
-            <CardTitle>Unable to Load Invitation</CardTitle>
-            <CardDescription>
-              There was an error loading this invitation. Please try again or
-              contact the person who invited you.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="text-sm text-muted-foreground">
-            {error instanceof Error && error.message}
+          <CardContent className="py-8">
+            <ErrorLoading
+              title="Unable to Load Invitation"
+              subtitle="There was an error loading this invitation. Please try again or contact the person who invited you."
+            />
           </CardContent>
         </Card>
       </div>

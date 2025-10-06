@@ -33,7 +33,7 @@ import { UpsertUnitModal } from "@/features/units/components/upsert";
 import { loadUnitsSearchParams } from "@/features/units/search-params";
 import { getUnits } from "@/features/units/server/get-units";
 import { formatCurrency } from "@/lib/format";
-import { StatCard, StatsGrid } from "@/shared/components";
+import { StatCard, StatsGrid, ErrorLoading } from "@/shared/components";
 import { FilterBar } from "@/shared/components/filter-bar";
 import Pagination from "@/shared/components/pagination";
 import SearchInput from "@/shared/components/search-input";
@@ -115,45 +115,15 @@ export default async function UnitsPage({ searchParams }: PageProps<"/units">) {
         <div className="flex flex-col items-center justify-between">
           <div className="flex items-center justify-between gap-4 w-full">
             <h1 className="text-3xl font-bold tracking-tight">Units</h1>
-            <div className="flex items-center gap-2">
-              <UpsertUnitModal properties={propertyOptions}>
-                <Button>
-                  <Plus className="mr-2 h-4 w-4" />
-                  Add Unit
-                </Button>
-              </UpsertUnitModal>
-            </div>
           </div>
         </div>
         <Card>
           <CardContent className="py-8">
-            <Empty>
-              <EmptyHeader>
-                <EmptyMedia variant="icon">
-                  <Building2 />
-                </EmptyMedia>
-                <EmptyTitle>
-                  {unitsResult?.data?.success
-                    ? "No units found"
-                    : "Error loading units"}
-                </EmptyTitle>
-                <EmptyDescription>
-                  {unitsResult?.data?.success
-                    ? "Get started by adding your first unit."
-                    : unitsResult?.data?.message || "Failed to load units"}
-                </EmptyDescription>
-              </EmptyHeader>
-              {unitsResult?.data?.success && (
-                <EmptyContent>
-                  <UpsertUnitModal properties={propertyOptions}>
-                    <Button>
-                      <Plus className="mr-2 h-4 w-4" />
-                      Add Unit
-                    </Button>
-                  </UpsertUnitModal>
-                </EmptyContent>
-              )}
-            </Empty>
+            <ErrorLoading
+              title="Error loading units"
+              subtitle={unitsResult?.data?.message || "Failed to load units"}
+              icon={<Building2 />}
+            />
           </CardContent>
         </Card>
       </div>

@@ -88,7 +88,7 @@ export function RenameWorkspaceDialog({
           Rename
         </Button>
       </CredenzaTrigger>
-      <CredenzaContent className="sm:max-w-[425px]">
+      <CredenzaContent className="sm:max-w-[425px] ">
         <form onSubmit={handleSubmit}>
           <CredenzaHeader>
             <CredenzaTitle>Rename Workspace</CredenzaTitle>
@@ -98,7 +98,7 @@ export function RenameWorkspaceDialog({
             </CredenzaDescription>
           </CredenzaHeader>
           <CredenzaBody>
-            <div className="grid gap-2">
+            <div className="grid gap-2 my-4">
               <Label htmlFor="name">Workspace Name</Label>
               <Input
                 id="name"

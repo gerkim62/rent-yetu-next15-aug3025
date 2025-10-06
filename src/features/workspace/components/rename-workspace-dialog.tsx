@@ -98,7 +98,7 @@ export function RenameWorkspaceDialog({
             </CredenzaDescription>
           </CredenzaHeader>
           <CredenzaBody>
-            <div className="grid gap-2 my-4">
+            <div className="grid gap-2 sm:my-4">
               <Label htmlFor="name">Workspace Name</Label>
               <Input
                 id="name"

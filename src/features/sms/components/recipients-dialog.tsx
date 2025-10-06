@@ -1,22 +1,25 @@
 "use client";
 
+import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { User, Mail } from "lucide-react";
 import { MessageWithDetails } from "../types";
 
 interface RecipientsDialogProps {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  message: MessageWithDetails | null;
+  children: React.ReactNode;
+  message: MessageWithDetails;
 }
 
-export function RecipientsDialog({ open, onOpenChange, message }: RecipientsDialogProps) {
-  if (!message) return null;
+export function RecipientsDialog({ children, message }: RecipientsDialogProps) {
+  const [open, setOpen] = useState(false);
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger asChild>
+        {children}
+      </DialogTrigger>
       <DialogContent className="max-w-3xl max-h-[80vh]">
         <DialogHeader>
           <DialogTitle>Message Recipients</DialogTitle>
@@ -60,7 +63,7 @@ export function RecipientsDialog({ open, onOpenChange, message }: RecipientsDial
         </div>
 
         <DialogFooter>
-          <Button variant="outline" onClick={() => onOpenChange(false)}>
+          <Button variant="outline" onClick={() => setOpen(false)}>
             Close
           </Button>
         </DialogFooter>

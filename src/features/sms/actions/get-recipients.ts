@@ -3,6 +3,7 @@
 import actionClient from "@/lib/safe-action";
 import { authorize } from "@/lib/safe-action/middlewares";
 import { sendMessageSchema } from "../schemas/message-schema";
+import { prisma } from "@/lib/prisma";
 
 export const getRecipients = actionClient
   .use(
@@ -21,17 +22,22 @@ export const getRecipients = actionClient
     }
 
     try {
-      // Import the getRecipients function from send-message.ts
-      const { getRecipients: fetchRecipients } = await import("./send-message");
-
-      // Use the same logic as send-message but just return recipients
-      const recipients = await (fetchRecipients as any)(parsedInput, ctx.organization.organizationId);
+      const recipients = await prisma.tenancy.findMany({
+        where: {
+         unit:{
+            property:{
+      organizationId: ctx.organization.organizationId,          
+            }
+         }
+        },
+      });
 
       return {
         success: true,
         message: `Found ${recipients.length} recipient(s)`,
         logged: false,
         payload: recipients,
+        pagination: false,
       } as const;
     } catch (error) {
       console.error("Error fetching recipients:", error);

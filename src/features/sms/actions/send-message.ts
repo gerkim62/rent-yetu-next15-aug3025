@@ -32,24 +32,32 @@ export const sendMessage = actionClient
         success: false,
         message: "You are not authorized to perform this action",
         logged: true,
+        pagination: false,
       } as const;
     }
 
     try {
       // Get recipients based on the selected criteria
-      const recipients = await getRecipients(parsedInput, ctx.organization.organizationId);
+      const recipients = await getRecipients(
+        parsedInput,
+        ctx.organization.organizationId
+      );
 
       if (recipients.length === 0) {
         return {
           success: false,
           message: "No recipients found matching the criteria",
           logged: false,
+          pagination: false,
         } as const;
       }
 
       // Get the message content
       let messageContent: string;
-      if (parsedInput.messageType === 'template' && parsedInput.selectedTemplate) {
+      if (
+        parsedInput.messageType === "template" &&
+        parsedInput.selectedTemplate
+      ) {
         const template = await prisma.smsTemplate.findFirst({
           where: {
             id: parseInt(parsedInput.selectedTemplate),
@@ -62,6 +70,7 @@ export const sendMessage = actionClient
             success: false,
             message: "Selected template not found",
             logged: false,
+            pagination: false,
           } as const;
         }
 
@@ -73,10 +82,11 @@ export const sendMessage = actionClient
       // Create the SMS record
       const smsSent = await prisma.smsSent.create({
         data: {
+          organizationId: ctx.organization.organizationId,
           message: messageContent,
           sentById: ctx.organization.userId,
           to: {
-            connect: recipients.map(r => ({ id: parseInt(r.id) })),
+            connect: recipients.map((r) => ({ id: parseInt(r.id) })),
           },
         },
         include: {
@@ -103,7 +113,7 @@ export const sendMessage = actionClient
           metadata: {
             input: parsedInput,
             recipientCount: recipients.length,
-            recipientIds: recipients.map(r => r.id),
+            recipientIds: recipients.map((r) => r.id),
           },
           organizationId: ctx.organization?.organizationId || null,
           userId: ctx.organization?.userId || null,
@@ -125,6 +135,7 @@ export const sendMessage = actionClient
           smsSent,
           recipients: recipients.length,
         },
+        pagination: false,
       } as const;
     } catch (error) {
       console.error("Error sending SMS:", error);
@@ -133,7 +144,10 @@ export const sendMessage = actionClient
           action: "Failed to send SMS",
           status: "FAILED",
           entityType: "SmsSent",
-          metadata: { input: parsedInput, error: error instanceof Error ? error.message : String(error) },
+          metadata: {
+            input: parsedInput,
+            error: error instanceof Error ? error.message : String(error),
+          },
           organizationId: ctx.organization?.organizationId || null,
           userId: ctx.organization?.userId || null,
         });
@@ -142,6 +156,7 @@ export const sendMessage = actionClient
         success: false,
         message: "Failed to send message",
         logged: true,
+        pagination: false,
       } as const;
     }
   });

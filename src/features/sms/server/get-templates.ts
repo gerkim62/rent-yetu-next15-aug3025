@@ -3,8 +3,16 @@ import "server-only";
 import { authorize } from "@/lib/safe-action/middlewares";
 import { prisma } from "@/lib/prisma";
 import { enrollToCaching } from "@/services/caching/utils";
+import { PaginationInputSchema } from "@/shared/schemas/pagination";
+import { createPaginationMeta } from "@/shared/utils/pagination";
+import z from "zod";
+
+const Schema = z.object({
+  ...PaginationInputSchema.in.shape,
+});
 
 export const getTemplates = actionClient
+  .inputSchema(Schema)
   .use(
     authorize(
       {
@@ -13,26 +21,40 @@ export const getTemplates = actionClient
       { showForbiddenPage: true }
     )
   )
-  .action(async ({ ctx }) => {
+  .action(async ({ parsedInput: { page, limit }, ctx }) => {
     try {
-      "use cache";
+      ("use cache");
       enrollToCaching({
         model: "SmsTemplate",
         orgId: ctx.organization.organizationId,
       });
 
-      const templates = await prisma.smsTemplate.findMany({
-        where: {
-          organizationId: ctx.organization.organizationId,
-        },
-        orderBy: { createdAt: "desc" },
-      });
+      const [templates, count] = await Promise.all([
+        prisma.smsTemplate.findMany({
+          take: limit,
+          skip: (page - 1) * limit,
+          where: {
+            organizationId: ctx.organization.organizationId,
+          },
+          orderBy: { createdAt: "desc" },
+        }),
+        prisma.smsTemplate.count({
+          where: {
+            organizationId: ctx.organization.organizationId,
+          },
+        }),
+      ]);
 
       return {
         success: true as const,
         message: "Templates fetched successfully",
         logged: false as const,
         payload: templates,
+        pagination: createPaginationMeta({
+          page,
+          limit,
+          total: count,
+        }),
       };
     } catch (error) {
       console.error("Error fetching SMS templates:", error);
@@ -40,6 +62,7 @@ export const getTemplates = actionClient
         success: false as const,
         message: "Failed to fetch templates",
         logged: true as const,
+        pagination: false,
       };
     }
   });

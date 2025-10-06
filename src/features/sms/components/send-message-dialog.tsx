@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -13,16 +13,15 @@ import { VariableBadgeList } from "./variable-badge-list";
 import { sendMessage } from "../actions/send-message";
 import { getRecipients } from "../actions/get-recipients";
 import { RecipientType, AmountOperator, MessageType, VariableType } from "../types";
-import { useToast } from "@/hooks/use-toast";
+import { toast } from "sonner";
 
 interface SendMessageDialogProps {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
+  children: React.ReactNode;
   templates: Array<{ id: number; name: string; content: string }>;
 }
 
-export function SendMessageDialog({ open, onOpenChange, templates }: SendMessageDialogProps) {
-  const { toast } = useToast();
+export function SendMessageDialog({ children, templates }: SendMessageDialogProps) {
+  const [open, setOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [recipientCount, setRecipientCount] = useState<number | null>(null);
 
@@ -51,12 +50,9 @@ export function SendMessageDialog({ open, onOpenChange, templates }: SendMessage
     try {
       const result = await sendMessage(formData);
 
-      if (result.success) {
-        toast({
-          title: "Success",
-          description: result.message,
-        });
-        onOpenChange(false);
+      if (result.data?.success) {
+        toast.success(result.data.message);
+        setOpen(false);
         // Reset form
         setFormData({
           recipientType: 'tenants-with-arrears',
@@ -68,18 +64,10 @@ export function SendMessageDialog({ open, onOpenChange, templates }: SendMessage
         });
         setRecipientCount(null);
       } else {
-        toast({
-          title: "Error",
-          description: result.message,
-          variant: "destructive",
-        });
+        toast.error(result.data?.message || "Failed to send message");
       }
     } catch (error) {
-      toast({
-        title: "Error",
-        description: "Failed to send message",
-        variant: "destructive",
-      });
+      toast.error("Failed to send message");
     } finally {
       setIsLoading(false);
     }
@@ -88,8 +76,8 @@ export function SendMessageDialog({ open, onOpenChange, templates }: SendMessage
   const handlePreviewRecipients = async () => {
     try {
       const result = await getRecipients(formData);
-      if (result.success) {
-        setRecipientCount(result.payload.length);
+      if (result.data?.success) {
+        setRecipientCount(result.data.payload.length);
       }
     } catch (error) {
       console.error("Error fetching recipients:", error);
@@ -105,7 +93,10 @@ export function SendMessageDialog({ open, onOpenChange, templates }: SendMessage
   };
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger asChild>
+        {children}
+      </DialogTrigger>
       <DialogContent className="max-w-2xl max-h-[85vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>Send SMS to Tenants</DialogTitle>
@@ -228,7 +219,7 @@ export function SendMessageDialog({ open, onOpenChange, templates }: SendMessage
         </div>
 
         <DialogFooter>
-          <Button variant="outline" onClick={() => onOpenChange(false)} disabled={isLoading}>
+          <Button variant="outline" onClick={() => setOpen(false)} disabled={isLoading}>
             Cancel
           </Button>
           <Button variant="outline" onClick={handlePreviewRecipients} disabled={isLoading}>

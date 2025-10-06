@@ -2,24 +2,22 @@
 
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { VariableBadgeList } from "./variable-badge-list";
 import { updateTemplate } from "../actions/update-template";
 import { TemplateWithDetails, VariableType } from "../types";
-import { useToast } from "@/hooks/use-toast";
+import { toast } from "sonner";
 
 interface EditTemplateDialogProps {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
+  children: React.ReactNode;
   template: TemplateWithDetails | null;
-  onSuccess: () => void;
 }
 
-export function EditTemplateDialog({ open, onOpenChange, template, onSuccess }: EditTemplateDialogProps) {
-  const { toast } = useToast();
+export function EditTemplateDialog({ children, template }: EditTemplateDialogProps) {
+  const [open, setOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
 
   const [formData, setFormData] = useState({
@@ -40,11 +38,7 @@ export function EditTemplateDialog({ open, onOpenChange, template, onSuccess }: 
 
   const handleSubmit = async () => {
     if (!formData.name.trim() || !formData.content.trim()) {
-      toast({
-        title: "Error",
-        description: "Please fill in all fields",
-        variant: "destructive",
-      });
+      toast.error("Please fill in all fields");
       return;
     }
 
@@ -52,26 +46,14 @@ export function EditTemplateDialog({ open, onOpenChange, template, onSuccess }: 
     try {
       const result = await updateTemplate(formData);
 
-      if (result.success) {
-        toast({
-          title: "Success",
-          description: result.message,
-        });
-        onSuccess();
-        onOpenChange(false);
+      if (result.data?.success) {
+        toast.success(result.data.message);
+        setOpen(false);
       } else {
-        toast({
-          title: "Error",
-          description: result.message,
-          variant: "destructive",
-        });
+        toast.error(result.data?.message || "Failed to update template");
       }
     } catch (error) {
-      toast({
-        title: "Error",
-        description: "Failed to update template",
-        variant: "destructive",
-      });
+      toast.error("Failed to update template");
     } finally {
       setIsLoading(false);
     }
@@ -86,7 +68,10 @@ export function EditTemplateDialog({ open, onOpenChange, template, onSuccess }: 
   };
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger asChild>
+        {children}
+      </DialogTrigger>
       <DialogContent className="max-w-2xl">
         <DialogHeader>
           <DialogTitle>Edit Template</DialogTitle>
@@ -116,7 +101,7 @@ export function EditTemplateDialog({ open, onOpenChange, template, onSuccess }: 
         </div>
 
         <DialogFooter>
-          <Button variant="outline" onClick={() => onOpenChange(false)} disabled={isLoading}>
+          <Button variant="outline" onClick={() => setOpen(false)} disabled={isLoading}>
             Cancel
           </Button>
           <Button onClick={handleSubmit} disabled={isLoading}>

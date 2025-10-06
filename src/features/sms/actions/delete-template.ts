@@ -55,35 +55,37 @@ export const deleteTemplate = actionClient
         } as const;
       }
 
-      await prisma.smsTemplate.delete({
-        where: { id: parsedInput.id },
-      });
+     const deleted = await prisma.smsTemplate.delete({
+       where: { id: parsedInput.id },
+     });
 
-      const actionDescription = `Deleted SMS template '${existingTemplate.name}' (#${parsedInput.id})`;
-      after(async () => {
-        await logActivity({
-          action: actionDescription,
-          status: "SUCCEEDED",
-          entityType: "SmsTemplate",
-          entityId: String(parsedInput.id),
-          metadata: { templateName: existingTemplate.name },
-          organizationId: ctx.organization?.organizationId || null,
-          userId: ctx.organization?.userId || null,
-        });
-      });
+     const actionDescription = `Deleted SMS template '${existingTemplate.name}' (#${parsedInput.id})`;
+     after(async () => {
+       await logActivity({
+         action: actionDescription,
+         status: "SUCCEEDED",
+         entityType: "SmsTemplate",
+         entityId: String(parsedInput.id),
+         metadata: { templateName: existingTemplate.name },
+         organizationId: ctx.organization?.organizationId || null,
+         userId: ctx.organization?.userId || null,
+       });
+     });
 
-      purgeCache([
-        {
-          model: "SmsTemplate",
-          orgId: ctx.organization.organizationId,
-        },
-      ]);
+     purgeCache([
+       {
+         model: "SmsTemplate",
+         orgId: ctx.organization.organizationId,
+       },
+     ]);
 
-      return {
-        success: true,
-        message: "Template deleted successfully",
-        logged: true,
-      } as const;
+     return {
+       success: true,
+       message: "Template deleted successfully",
+       logged: true,
+       pagination: false,
+       payload: deleted,
+     } as const;
     } catch (error) {
       console.error("Error deleting SMS template:", error);
       after(async () => {

@@ -8,7 +8,7 @@ import { createPaginationMeta } from "@/shared/utils/pagination";
 import z from "zod";
 
 const Schema = z.object({
-  ...PaginationInputSchema.shape,
+  ...PaginationInputSchema.in.shape,
 });
 
 export const getSentMessages = actionClient
@@ -23,11 +23,19 @@ export const getSentMessages = actionClient
   )
   .action(async ({ parsedInput: { page, limit }, ctx }) => {
     try {
-      "use cache";
+      ("use cache");
       enrollToCaching({
         model: "SmsSent",
         orgId: ctx.organization.organizationId,
       });
+
+      if (!ctx.permitted || !ctx.organization?.organizationId) {
+        return {
+          success: false as const,
+          message: "You are not authorized to perform this action",
+          logged: false,
+        };
+      }
 
       const [messages, count] = await Promise.all([
         prisma.smsSent.findMany({
@@ -35,9 +43,7 @@ export const getSentMessages = actionClient
           skip: (page - 1) * limit,
           orderBy: { createdAt: "desc" },
           where: {
-            sentBy: {
-              organizationId: ctx.organization.organizationId,
-            },
+            organizationId: ctx.organization.organizationId,
           },
           include: {
             sentBy: {
@@ -46,6 +52,7 @@ export const getSentMessages = actionClient
                 email: true,
               },
             },
+
             to: {
               select: {
                 id: true,
@@ -74,9 +81,7 @@ export const getSentMessages = actionClient
         }),
         prisma.smsSent.count({
           where: {
-            sentBy: {
-              organizationId: ctx.organization.organizationId,
-            },
+            organizationId: ctx.organization.organizationId,
           },
         }),
       ]);

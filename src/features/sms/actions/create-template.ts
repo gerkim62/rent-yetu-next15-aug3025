@@ -31,6 +31,7 @@ export const createTemplate = actionClient
         success: false,
         message: "You are not authorized to perform this action",
         logged: true,
+        pagination: false,
       } as const;
     }
 
@@ -68,6 +69,7 @@ export const createTemplate = actionClient
         message: "Template created successfully",
         logged: true,
         payload: template,
+        pagination: false,
       } as const;
     } catch (error) {
       console.error("Error creating SMS template:", error);
@@ -76,7 +78,10 @@ export const createTemplate = actionClient
           action: `Failed to create SMS template '${parsedInput.name}'`,
           status: "FAILED",
           entityType: "SmsTemplate",
-          metadata: { input: parsedInput, error: error instanceof Error ? error.message : String(error) },
+          metadata: {
+            input: parsedInput,
+            error: error instanceof Error ? error.message : String(error),
+          },
           organizationId: ctx.organization?.organizationId || null,
           userId: ctx.organization?.userId || null,
         });
@@ -85,6 +90,7 @@ export const createTemplate = actionClient
         success: false,
         message: "Failed to create template",
         logged: true,
+        pagination: false,
       } as const;
     }
   });

@@ -7,10 +7,10 @@ import { MessageWithDetails } from "../types";
 
 interface MessageCardProps {
   message: MessageWithDetails;
-  onViewRecipients: (message: MessageWithDetails) => void;
+  children?: React.ReactNode;
 }
 
-export function MessageCard({ message, onViewRecipients }: MessageCardProps) {
+export function MessageCard({ message, children }: MessageCardProps) {
   return (
     <Card className="p-3 border rounded-lg hover:shadow-md transition-shadow bg-background">
       <div className="flex items-start justify-between gap-3">
@@ -19,7 +19,6 @@ export function MessageCard({ message, onViewRecipients }: MessageCardProps) {
             <Badge
               variant="secondary"
               className="cursor-pointer hover:bg-accent transition-colors text-xs"
-              onClick={() => onViewRecipients(message)}
             >
               <User className="w-3 h-3 mr-1" />
               {message.recipients.length}

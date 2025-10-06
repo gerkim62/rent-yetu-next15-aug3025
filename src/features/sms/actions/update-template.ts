@@ -31,6 +31,7 @@ export const updateTemplate = actionClient
         success: false,
         message: "You are not authorized to perform this action",
         logged: true,
+        pagination: false,
       } as const;
     }
 
@@ -48,6 +49,7 @@ export const updateTemplate = actionClient
           success: false,
           message: "Template not found",
           logged: false,
+          pagination: false,
         } as const;
       }
 
@@ -85,6 +87,7 @@ export const updateTemplate = actionClient
         message: "Template updated successfully",
         logged: true,
         payload: template,
+        pagination: false,
       } as const;
     } catch (error) {
       console.error("Error updating SMS template:", error);
@@ -93,7 +96,10 @@ export const updateTemplate = actionClient
           action: `Failed to update SMS template #${parsedInput.id}`,
           status: "FAILED",
           entityType: "SmsTemplate",
-          metadata: { input: parsedInput, error: error instanceof Error ? error.message : String(error) },
+          metadata: {
+            input: parsedInput,
+            error: error instanceof Error ? error.message : String(error),
+          },
           organizationId: ctx.organization?.organizationId || null,
           userId: ctx.organization?.userId || null,
         });
@@ -102,6 +108,7 @@ export const updateTemplate = actionClient
         success: false,
         message: "Failed to update template",
         logged: true,
+        pagination: false,
       } as const;
     }
   });

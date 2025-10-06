@@ -92,6 +92,7 @@ model Organization {
   expenses             Expense[]
   maintenanceRequests  MaintenanceRequest[]
   smsTemplates         SmsTemplate[]
+  smsSent              SmsSent[]
   // my_fields_end
 
   @@unique([slug])

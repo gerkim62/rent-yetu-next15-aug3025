@@ -1,7 +1,8 @@
-"use client";
-
 import { Button } from "@/components/ui/button";
-import { SettingCard, SettingConfig } from "@/features/sms/components/settings/setting-card";
+import {
+  SettingCard,
+  SettingConfig,
+} from "@/features/sms/components/settings/setting-card";
 import { Save } from "lucide-react";
 export default function MessagingSettings() {
   const settingsConfig: SettingConfig[] = [

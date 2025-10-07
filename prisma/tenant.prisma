@@ -9,7 +9,7 @@ model Tenant {
 
     tenancies Tenancy[]
 
-    smsReceived SmsSent[] @relation("SmsSentToTenant")
+    smsReceived SmsSent[]
 
     createdAt DateTime @default(now())
     updatedAt DateTime @updatedAt

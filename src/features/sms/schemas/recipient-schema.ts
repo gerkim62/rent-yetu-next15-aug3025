@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 export const recipientSchema = z.object({
-  id: z.string(),
+  id: z.number(),
   name: z.string(),
   phone: z.string(),
   arrears: z.number().optional(),

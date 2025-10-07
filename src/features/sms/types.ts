@@ -3,7 +3,7 @@ import { Recipient } from './schemas/recipient-schema';
 
 
 export type MessageWithDetails = SmsSent & {
-  recipients: Recipient[];
+  recipient: Recipient;
   sentBy: {
     name: string;
     email: string;

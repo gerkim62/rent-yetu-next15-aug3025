@@ -8,6 +8,7 @@ import { logActivity } from "@/shared/server/logging";
 import { purgeCache } from "@/services/caching/utils";
 import { sendMessageSchema } from "../schemas/message-schema";
 import { getAccountBalances } from "@/features/tenants/server/get-account-balance";
+import { sendSMS } from "@/services/sms";
 
 export const sendMessage = actionClient
   .use(
@@ -80,17 +81,23 @@ export const sendMessage = actionClient
       }
 
       // Create the SMS record
+      
       const smsSent = await prisma.smsSent.create({
         data: {
           organizationId: ctx.organization.organizationId,
           message: messageContent,
           sentById: ctx.organization.userId,
-          to: {
+
+        //   recipient is not an array in the database schema
+        // we need to use txn
+
+        
+          recipient: {
             connect: recipients.map((r) => ({ id: parseInt(r.id) })),
           },
         },
         include: {
-          to: {
+          recipient: {
             select: {
               id: true,
               name: true,

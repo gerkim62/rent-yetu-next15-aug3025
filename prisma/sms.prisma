@@ -1,7 +1,9 @@
 model SmsSent {
     id Int @id @default(autoincrement())
 
-    to Tenant[] @relation("SmsSentToTenant")
+    recipient Tenant @relation(fields: [recipientId], references: [id])
+    recipientId Int
+    
     message String
 
     sentBy User @relation(fields: [sentById], references: [id])

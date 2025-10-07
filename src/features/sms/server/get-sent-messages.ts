@@ -1,10 +1,10 @@
-import actionClient from "@/lib/safe-action";
-import "server-only";
-import { authorize } from "@/lib/safe-action/middlewares";
 import { prisma } from "@/lib/prisma";
+import actionClient from "@/lib/safe-action";
+import { authorize } from "@/lib/safe-action/middlewares";
 import { enrollToCaching } from "@/services/caching/utils";
 import { PaginationInputSchema } from "@/shared/schemas/pagination";
 import { createPaginationMeta } from "@/shared/utils/pagination";
+import "server-only";
 import z from "zod";
 
 const Schema = z.object({
@@ -37,24 +37,11 @@ export const getSentMessages = actionClient
         organizationId: ctx.organization.organizationId,
       });
 
-      // Transform the data to match the expected format
-      const transformedMessages = messages.map((message) => ({
-        ...message,
-        recipients: message.to.map((tenant) => ({
-          id: tenant.id.toString(),
-          name: tenant.name,
-          phone: tenant.phone,
-          propertyName: tenant.tenancies[0]?.unit.property.name,
-          unitNumber: tenant.tenancies[0]?.unit.name,
-          // Note: arrears calculation would need additional logic
-        })),
-      }));
-
       return {
         success: true as const,
         message: "Sent messages fetched successfully",
         logged: false as const,
-        payload: transformedMessages,
+        payload: messages,
         pagination: createPaginationMeta({ page, limit, total: count }),
       };
     } catch (error) {
@@ -98,7 +85,7 @@ async function fetchSentMessagesWithCaching({
           },
         },
 
-        to: {
+        recipient: {
           select: {
             id: true,
             name: true,

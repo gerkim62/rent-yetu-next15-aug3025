@@ -25,21 +25,27 @@ export const auth = betterAuth({
   },
   plugins: [
     organization({
-      organizationHooks: {
-        afterCreateOrganization: async ({
-          organization,
-        }: {
-          organization: Organization;
-          member: Member;
-          user: User;
-        }) => {
-          await populateDefaultSmsSettings(organization.id);
+      organizationCreation: {
+        disabled: false,
+        afterCreate: async ({ organization, member, user }) => {
+          console.log("New organization created:", organization);
+          try {
+            // Populate default SMS settings for the new organization
+            await populateDefaultSmsSettings(organization.id);
+            console.log(
+              "SMS settings populated successfully for org:",
+              organization.id
+            );
+          } catch (error) {
+            console.error("Error populating SMS settings:", error);
+            // Don't throw - let organization creation succeed even if this fails
+          }
         },
       },
+
       ac,
       roles,
       allowUserToCreateOrganization: true,
-      maxOrganizationsPerUser: 1,
       creatorRole: "super-admin",
       async sendInvitationEmail(data) {
         const inviteLink = `${

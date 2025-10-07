@@ -1,7 +1,7 @@
 "use client";
 
 import { Badge } from "@/components/ui/badge";
-import { VariableType } from "../types";
+import { VariableType } from "../../types";
 
 interface VariableBadgeListProps {
   variables?: VariableType[];
@@ -9,13 +9,19 @@ interface VariableBadgeListProps {
 }
 
 export function VariableBadgeList({
-  variables = ['TenantName', 'TenantArrears', 'PropertyName', 'DueDate', 'UnitNumber'],
-  onInsert
+  variables = [
+    "TenantName",
+    "TenantArrears",
+    "PropertyName",
+    "DueDate",
+    "UnitNumber",
+  ],
+  onInsert,
 }: VariableBadgeListProps) {
   return (
     <div className="flex flex-wrap gap-1.5">
       <span className="text-xs text-muted-foreground">Insert:</span>
-      {variables.map(variable => (
+      {variables.map((variable) => (
         <Badge
           key={variable}
           variant="outline"

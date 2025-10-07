@@ -1,7 +1,7 @@
 import { ActionButton } from "@/components/ui/action-button";
 import { Button } from "@/components/ui/button";
 import { Pencil, Trash2 } from "lucide-react";
-import deleteTemplate from "../actions/delete-template";
+import deleteTemplate from "../../actions/delete-template";
 import { EditTemplateDialog } from "./edit-template-dialog";
 import type { SmsTemplate } from "@prisma/client";
 
@@ -19,16 +19,16 @@ export function TemplateCard({ template }: TemplateCardProps) {
           </h3>
           <div className="flex items-center gap-1 shrink-0">
             <EditTemplateDialog template={template}>
-              <Button 
-                variant="ghost" 
-                size="icon" 
+              <Button
+                variant="ghost"
+                size="icon"
                 className="h-8 w-8 hover:bg-accent"
                 aria-label="Edit template"
               >
                 <Pencil className="h-3.5 w-3.5" />
               </Button>
             </EditTemplateDialog>
-            
+
             <ActionButton
               requireAreYouSure
               areYouSureDescription="You are about to delete this template. This action cannot be undone."
@@ -47,7 +47,7 @@ export function TemplateCard({ template }: TemplateCardProps) {
           </div>
         </div>
       </div>
-      
+
       <div className="px-4 pb-4">
         <div className="rounded-md bg-muted/50 p-3 border border-border">
           <p className="text-sm text-foreground leading-relaxed whitespace-pre-wrap break-words">

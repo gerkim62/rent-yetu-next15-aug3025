@@ -1,19 +1,32 @@
 "use client";
 
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import { VariableBadgeList } from "./variable-badge-list";
-import { createTemplate } from "../actions/create-template";
-import { createTemplateSchema } from "../schemas/template-schema";
-import type { VariableType } from "../types";
-import type { z } from "zod";
 import { toast } from "sonner";
+import type { z } from "zod";
+import { createTemplate } from "../../actions/create-template";
+import { createTemplateSchema } from "../../schemas/template-schema";
+import { MessageTextarea } from "../ui/message-textarea";
 
 interface CreateTemplateDialogProps {
   children: React.ReactNode;
@@ -44,11 +57,6 @@ export function CreateTemplateDialog({ children }: CreateTemplateDialogProps) {
     }
   };
 
-  const insertVariable = (variable: VariableType) => {
-    const currentContent = form.getValues("content");
-    form.setValue("content", `${currentContent}[${variable}]`);
-  };
-
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>{children}</DialogTrigger>
@@ -61,7 +69,10 @@ export function CreateTemplateDialog({ children }: CreateTemplateDialogProps) {
         </DialogHeader>
 
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 py-2">
+          <form
+            onSubmit={form.handleSubmit(onSubmit)}
+            className="space-y-4 py-2"
+          >
             <FormField
               control={form.control}
               name="name"
@@ -83,13 +94,13 @@ export function CreateTemplateDialog({ children }: CreateTemplateDialogProps) {
                 <FormItem>
                   <FormLabel>Template Content</FormLabel>
                   <FormControl>
-                    <Textarea
-                      placeholder="Dear [TenantName], your arrears are [TenantArrears]..."
+                    <MessageTextarea
+                      value={field.value}
+                      onChange={field.onChange}
                       rows={5}
-                      {...field}
+                      placeholder="Dear [TenantName], your arrears are [TenantArrears]..."
                     />
                   </FormControl>
-                  <VariableBadgeList onInsert={insertVariable} />
                   <FormMessage />
                 </FormItem>
               )}
@@ -105,7 +116,9 @@ export function CreateTemplateDialog({ children }: CreateTemplateDialogProps) {
                 Cancel
               </Button>
               <Button type="submit" disabled={form.formState.isSubmitting}>
-                {form.formState.isSubmitting ? "Creating..." : "Create Template"}
+                {form.formState.isSubmitting
+                  ? "Creating..."
+                  : "Create Template"}
               </Button>
             </DialogFooter>
           </form>

@@ -7,10 +7,10 @@ import {
     CardTitle,
 } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { CreateTemplateDialog } from "@/features/sms/components/create-template-dialog";
-import { MessageCard } from "@/features/sms/components/message-card";
-import { SendMessageDialog } from "@/features/sms/components/send-message-dialog";
-import { TemplateCard } from "@/features/sms/components/template-card";
+import { CreateTemplateDialog } from "@/features/sms/components/template/create-template-dialog";
+import { MessageCard } from "@/features/sms/components/message/message-card";
+import { SendMessageDialog } from "@/features/sms/components/message/send-message-dialog";
+import { TemplateCard } from "@/features/sms/components/template/template-card";
 import { getSentMessages } from "@/features/sms/server/get-sent-messages";
 import { getTemplates } from "@/features/sms/server/get-templates";
 import { Copy, MessageSquare, Plus } from "lucide-react";

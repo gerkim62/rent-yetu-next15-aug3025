@@ -1,7 +1,7 @@
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { User } from "lucide-react";
-import { MessageWithDetails } from "../types";
+import { MessageWithDetails } from "../../types";
 import { formatDateTime } from "@/lib/format";
 
 interface MessageCardProps {

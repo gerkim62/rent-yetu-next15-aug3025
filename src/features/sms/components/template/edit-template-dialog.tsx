@@ -4,17 +4,16 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
+import updateTemplate from "@/features/sms/actions/update-template";
+import { MessageTextarea } from "@/features/sms/components/ui/message-textarea";
+import { updateTemplateSchema } from "@/features/sms/schemas/template-schema";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { SmsTemplate } from "@prisma/client";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import type { z } from "zod";
-import { updateTemplate } from "../actions/update-template";
-import { updateTemplateSchema } from "../schemas/template-schema";
-import type { VariableType } from "../types";
-import { VariableBadgeList } from "./variable-badge-list";
+
 
 interface EditTemplateDialogProps {
   children: React.ReactNode;
@@ -23,8 +22,12 @@ interface EditTemplateDialogProps {
 
 type UpdateTemplateFormData = z.infer<typeof updateTemplateSchema>;
 
-export function EditTemplateDialog({ children, template }: EditTemplateDialogProps) {
+export function EditTemplateDialog({
+  children,
+  template,
+}: EditTemplateDialogProps) {
   const [open, setOpen] = useState(false);
+
 
   const form = useForm<UpdateTemplateFormData>({
     resolver: zodResolver(updateTemplateSchema),
@@ -57,26 +60,20 @@ export function EditTemplateDialog({ children, template }: EditTemplateDialogPro
     }
   };
 
-  const insertVariable = (variable: VariableType) => {
-    const currentContent = form.getValues("content");
-    form.setValue("content", `${currentContent}[${variable}]`);
-  };
-
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
-        {children}
-      </DialogTrigger>
+      <DialogTrigger asChild>{children}</DialogTrigger>
       <DialogContent className="max-w-2xl">
         <DialogHeader>
           <DialogTitle>Edit Template</DialogTitle>
-          <DialogDescription>
-            Update your SMS template
-          </DialogDescription>
+          <DialogDescription>Update your SMS template</DialogDescription>
         </DialogHeader>
 
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 py-2">
+          <form
+            onSubmit={form.handleSubmit(onSubmit)}
+            className="space-y-4 py-2"
+          >
             <FormField
               control={form.control}
               name="name"
@@ -98,25 +95,30 @@ export function EditTemplateDialog({ children, template }: EditTemplateDialogPro
                 <FormItem>
                   <FormLabel>Template Content</FormLabel>
                   <FormControl>
-                    <Textarea rows={5} {...field} />
+                    <MessageTextarea
+                      value={field.value}
+                      onChange={field.onChange}
+                      rows={5}
+                    />
                   </FormControl>
-                  <VariableBadgeList onInsert={insertVariable} />
                   <FormMessage />
                 </FormItem>
               )}
             />
 
             <DialogFooter>
-              <Button 
-                type="button" 
-                variant="outline" 
-                onClick={() => setOpen(false)} 
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setOpen(false)}
                 disabled={form.formState.isSubmitting}
               >
                 Cancel
               </Button>
               <Button type="submit" disabled={form.formState.isSubmitting}>
-                {form.formState.isSubmitting ? "Updating..." : "Update Template"}
+                {form.formState.isSubmitting
+                  ? "Updating..."
+                  : "Update Template"}
               </Button>
             </DialogFooter>
           </form>

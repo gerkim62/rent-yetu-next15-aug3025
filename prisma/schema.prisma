@@ -93,7 +93,7 @@ model Organization {
   maintenanceRequests  MaintenanceRequest[]
   smsTemplates         SmsTemplate[]
   smsSent              SmsSent[]
-  smsSettings          SmsSettings[]
+  smsSettings          SmsSetting[]
   // my_fields_end
 
   @@unique([slug])

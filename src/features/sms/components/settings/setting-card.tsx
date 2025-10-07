@@ -4,59 +4,42 @@ import {
   Accordion,
   AccordionContent,
   AccordionItem,
+  AccordionTrigger,
 } from "@/components/ui/accordion";
+import { ActionButton } from "@/components/ui/action-button";
 import { Label } from "@/components/ui/label";
 import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
-import { useState } from "react";
-import { MessageTextarea } from "../ui/message-textarea";
+import { toggleSmsSetting } from "@/features/sms/actions/toggle-sms-setting";
+import { cn } from "@/lib/utils";
+import { SmsSetting, SmsTemplate } from "@prisma/client";
 
-type TemplateType = "default" | "friendly" | "formal" | "custom";
-
-interface Templates {
-  default: string;
-  friendly: string;
-  formal: string;
-}
-
-export interface SettingConfig {
-  id: string;
-  value: string;
-  title: string;
-  description: string;
-  type: string;
-  templates?: Templates;
-}
+type SmsSettingWithTemplate = SmsSetting & {
+  template: SmsTemplate;
+};
 
 interface SettingCardProps {
-  config: SettingConfig;
+  setting: SmsSettingWithTemplate;
+  availableTemplates: SmsTemplate[];
 }
 
-export const SettingCard = ({ config }: SettingCardProps) => {
-  const [enabled, setEnabled] = useState<boolean>(config.value === "enabled");
-  const [template, setTemplate] = useState<TemplateType>("default");
-  const [customMessage, setCustomMessage] = useState<string>("");
+export const SettingCard = ({
+  setting,
+  availableTemplates,
+}: SettingCardProps) => {
+  const enabled = setting.enabled;
 
-  const handleToggle = () => {
-    const newValue = !enabled;
-    setEnabled(newValue);
-    console.log(`[${config.id}] Toggle:`, newValue ? "enabled" : "disabled");
-  };
+  const handleTemplateChange = (id: string) => {
+    const idNum = parseInt(id, 10);
+    if (isNaN(idNum)) return alert("Invalid template ID");
 
-  const handleTemplateChange = (value: TemplateType) => {
-    setTemplate(value);
-    console.log(`[${config.id}] Template changed to:`, value);
-  };
-
-  const handleCustomMessageChange = (value: string) => {
-    setCustomMessage(value);
-    console.log(`[${config.id}] Custom message updated:`, value);
+    console.log(`[${setting.id}] Template changed to:`, id);
   };
 
   return (
@@ -64,47 +47,62 @@ export const SettingCard = ({ config }: SettingCardProps) => {
       <div className="p-4">
         <div className="flex items-center justify-between gap-3">
           <div className="space-y-0.5 flex-1">
-            <h3 className="text-base font-semibold">{config.title}</h3>
-            <p className="text-sm text-muted-foreground">{config.description}</p>
+            <h3 className="text-base font-semibold">{setting.title}</h3>
+            <p className="text-sm text-muted-foreground">
+              {setting.description}
+            </p>
           </div>
-          <Switch checked={enabled} onCheckedChange={handleToggle} />
+          <ActionButton
+            action={toggleSmsSetting.bind(null, {
+              newEnabled: !setting.enabled,
+              id: setting.id,
+            })}
+            asChild
+          >
+            <Switch checked={enabled} />
+          </ActionButton>
         </div>
       </div>
-      
-      <Accordion type="single" collapsible value={enabled ? "settings" : ""}>
+
+      <Accordion type="single" collapsible>
         <AccordionItem value="settings" className="border-0">
-          <AccordionContent className="px-4 pb-4">
+          <AccordionTrigger className="px-4 py-0 pb-4 hover:no-underline">
+            <span className="text-sm font-medium">Configure Settings</span>
+          </AccordionTrigger>
+          <AccordionContent
+            className={cn(
+              "px-4 pt-0 pb-4",
+              !enabled && "opacity-50 pointer-events-none"
+            )}
+          >
             <div className="space-y-3">
               <div className="space-y-1.5">
                 <Label className="text-sm">Message Template</Label>
-                <Select value={template} onValueChange={handleTemplateChange}>
+                <Select
+                  value={setting.template.id.toString()}
+                  onValueChange={handleTemplateChange}
+                >
                   <SelectTrigger>
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="default">Default</SelectItem>
-                    <SelectItem value="friendly">Friendly</SelectItem>
-                    <SelectItem value="formal">Formal</SelectItem>
-                    <SelectItem value="custom">Custom Message</SelectItem>
+                    {availableTemplates.map((template) => (
+                      <SelectItem
+                        key={template.id}
+                        value={template.id.toString()}
+                      >
+                        {template.name}
+                      </SelectItem>
+                    ))}
                   </SelectContent>
                 </Select>
               </div>
-              
-              {template === "custom" ? (
-                <div className="space-y-1.5">
-                  <Label className="text-sm">Custom Message</Label>
-                  <MessageTextarea
-                    placeholder="Type your custom message here..."
-                    value={customMessage}
-                    onChange={handleCustomMessageChange}
-                    rows={4}
-                  />
-                </div>
-              ) : (
+
+              {setting.template && (
                 <div className="space-y-1.5">
                   <Label className="text-sm">Preview</Label>
                   <div className="rounded-md border border-border bg-muted p-2.5 text-sm text-muted-foreground">
-                    {config.templates?.[template] || "Template preview"}
+                    {setting.template.content}
                   </div>
                 </div>
               )}

@@ -1,19 +1,16 @@
 import { Button } from "@/components/ui/button";
 import {
-    Card,
-    CardContent,
-    CardDescription,
-    CardHeader,
-    CardTitle,
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
 } from "@/components/ui/card";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { CreateTemplateDialog } from "@/features/sms/components/template/create-template-dialog";
 import { MessageCard } from "@/features/sms/components/message/message-card";
 import { SendMessageDialog } from "@/features/sms/components/message/send-message-dialog";
-import { TemplateCard } from "@/features/sms/components/template/template-card";
 import { getSentMessages } from "@/features/sms/server/get-sent-messages";
 import { getTemplates } from "@/features/sms/server/get-templates";
-import { Copy, MessageSquare, Plus } from "lucide-react";
+import { Plus } from "lucide-react";
 
 export default async function SMSManagement() {
   // Fetch data on the server
@@ -33,84 +30,37 @@ export default async function SMSManagement() {
     <div className="min-h-full bg-background">
       <div className="max-w-7xl mx-auto">
         <div className="mb-6">
-          <h1 className="text-3xl font-bold text-foreground mb-1">
-            SMS Management
-          </h1>
+          <h1 className="text-3xl font-bold text-foreground mb-1">Messages</h1>
           <p className="text-muted-foreground text-sm">
-            Send messages and manage templates
+            View sent messages and send new SMS
           </p>
         </div>
 
-        <Tabs defaultValue="messages" className="w-full space-y-4">
-          <TabsList className="grid w-full max-w-md grid-cols-2">
-            <TabsTrigger value="messages">
-              <MessageSquare className="w-4 h-4 mr-2" />
-              Messages
-            </TabsTrigger>
-            <TabsTrigger value="templates">
-              <Copy className="w-4 h-4 mr-2" />
-              Templates
-            </TabsTrigger>
-          </TabsList>
-
-          {/* Messages Tab */}
-          <TabsContent value="messages" className="mt-0">
-            <Card className="border-none shadow-lg">
-              <CardHeader className="pb-4">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <CardTitle className="text-xl">Sent Messages</CardTitle>
-                    <CardDescription className="text-sm">
-                      View message history
-                    </CardDescription>
-                  </div>
-                  <SendMessageDialog templates={templates}>
-                    <Button variant="secondary" size="sm">
-                      <Plus className="w-4 h-4 mr-2" />
-                      Send SMS
-                    </Button>
-                  </SendMessageDialog>
-                </div>
-              </CardHeader>
-              <CardContent className="pt-4">
-                <div className="space-y-3">
-                  {messages.map((message) => (
-                    <MessageCard key={message.id} message={message} />
-                  ))}
-                </div>
-              </CardContent>
-            </Card>
-          </TabsContent>
-
-          {/* Templates Tab */}
-          <TabsContent value="templates" className="mt-0">
-            <Card className="border-none shadow-lg">
-              <CardHeader className="pb-4">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <CardTitle className="text-xl">SMS Templates</CardTitle>
-                    <CardDescription className="text-sm">
-                      Manage reusable templates
-                    </CardDescription>
-                  </div>
-                  <CreateTemplateDialog>
-                    <Button variant="secondary" size="sm">
-                      <Plus className="w-4 h-4 mr-2" />
-                      New Template
-                    </Button>
-                  </CreateTemplateDialog>
-                </div>
-              </CardHeader>
-              <CardContent className="pt-4">
-                <div className="grid gap-3 md:grid-cols-2">
-                  {templates.map((template) => (
-                    <TemplateCard template={template} />
-                  ))}
-                </div>
-              </CardContent>
-            </Card>
-          </TabsContent>
-        </Tabs>
+        <Card className="border-none shadow-lg">
+          <CardHeader className="pb-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <CardTitle className="text-xl">Sent Messages</CardTitle>
+                <CardDescription className="text-sm">
+                  View message history
+                </CardDescription>
+              </div>
+              <SendMessageDialog templates={templates}>
+                <Button variant="secondary" size="sm">
+                  <Plus className="w-4 h-4 mr-2" />
+                  Send SMS
+                </Button>
+              </SendMessageDialog>
+            </div>
+          </CardHeader>
+          <CardContent className="pt-4">
+            <div className="space-y-3">
+              {messages.map((message) => (
+                <MessageCard key={message.id} message={message} />
+              ))}
+            </div>
+          </CardContent>
+        </Card>
       </div>
     </div>
   );

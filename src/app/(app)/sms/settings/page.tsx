@@ -1,10 +1,25 @@
 import { Button } from "@/components/ui/button";
 import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import {
   SettingCard,
   SettingConfig,
 } from "@/features/sms/components/settings/setting-card";
-import { Save } from "lucide-react";
-export default function MessagingSettings() {
+import { CreateTemplateDialog } from "@/features/sms/components/template/create-template-dialog";
+import { TemplateCard } from "@/features/sms/components/template/template-card";
+import { getTemplates } from "@/features/sms/server/get-templates";
+import { Copy, Plus, Save, Settings } from "lucide-react";
+export default async function MessagingSettings() {
+  const templatesResult = await getTemplates({ page: 1, limit: 50 });
+  const templates = templatesResult.data?.success
+    ? templatesResult.data?.payload
+    : [];
   const settingsConfig: SettingConfig[] = [
     {
       id: "welcomeMessage",
@@ -90,22 +105,65 @@ export default function MessagingSettings() {
           <div className="flex items-center gap-3 mb-2">
             <h1 className="text-3xl font-bold">Messaging Settings</h1>
           </div>
-          <p>Configure automatic messages sent to your tenants</p>
+          <p>Configure automatic messages and manage templates</p>
         </div>
 
-        <div className="space-y-4">
-          {settingsConfig.map((config) => (
-            <SettingCard key={config.id} config={config} />
-          ))}
-        </div>
+        <Tabs defaultValue="settings" className="w-full space-y-4">
+          <TabsList className="grid w-full max-w-md grid-cols-2">
+            <TabsTrigger value="settings">
+              <Settings className="w-4 h-4 mr-2" />
+              Settings
+            </TabsTrigger>
+            <TabsTrigger value="templates">
+              <Copy className="w-4 h-4 mr-2" />
+              Templates
+            </TabsTrigger>
+          </TabsList>
 
-        <div className="mt-8 flex justify-end gap-3">
-          <Button variant="outline">Cancel</Button>
-          <Button>
-            <Save className="w-4 h-4 mr-2" />
-            Save Settings
-          </Button>
-        </div>
+          <TabsContent value="settings" className="mt-0">
+            <div className="space-y-4">
+              {settingsConfig.map((config) => (
+                <SettingCard key={config.id} config={config} />
+              ))}
+            </div>
+
+            <div className="mt-8 flex justify-end gap-3">
+              <Button variant="outline">Cancel</Button>
+              <Button>
+                <Save className="w-4 h-4 mr-2" />
+                Save Settings
+              </Button>
+            </div>
+          </TabsContent>
+
+          <TabsContent value="templates" className="mt-0">
+            <Card className="border-none shadow-lg">
+              <CardHeader className="pb-4">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <CardTitle className="text-xl">SMS Templates</CardTitle>
+                    <CardDescription className="text-sm">
+                      Manage reusable templates
+                    </CardDescription>
+                  </div>
+                  <CreateTemplateDialog>
+                    <Button variant="secondary" size="sm">
+                      <Plus className="w-4 h-4 mr-2" />
+                      New Template
+                    </Button>
+                  </CreateTemplateDialog>
+                </div>
+              </CardHeader>
+              <CardContent className="pt-4">
+                <div className="grid gap-3 md:grid-cols-2">
+                  {templates.map((template) => (
+                    <TemplateCard key={template.id} template={template} />
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
+        </Tabs>
       </div>
     </div>
   );

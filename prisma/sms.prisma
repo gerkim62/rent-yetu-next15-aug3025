@@ -24,7 +24,7 @@ model SmsTemplate {
     organization   Organization @relation(fields: [organizationId], references: [id])
     organizationId String
 
-    associatedSetting SmsSettings[]
+    associatedSetting SmsSetting[]
 
     @@unique([name, organizationId])
 
@@ -32,7 +32,7 @@ model SmsTemplate {
     updatedAt DateTime @updatedAt
 }
 
-model SmsSettings {
+model SmsSetting {
     id Int @id @default(autoincrement())
 
     title       String

@@ -20,7 +20,7 @@ export default function Layout({ children }: LayoutProps) {
         <AppHeader />
         <div
           vaul-drawer-wrapper=""
-          className="flex flex-1 flex-col gap-4 p-2 px-4 pb-4 pt-4 md:p-4 bg-background container mx-auto"
+          className="flex flex-1 flex-col gap-4 p-2 px-4 pb-4 pt-4 md:p-4 bg-background sm:container mx-auto"
         >
           <OrgSwitcherModal />
           {children}

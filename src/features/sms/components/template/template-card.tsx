@@ -18,7 +18,9 @@ export function TemplateCard({ template }: TemplateCardProps) {
             {template.name}
           </h3>
           <div className="flex items-center gap-1 shrink-0">
-            <EditTemplateDialog template={template}>
+            <EditTemplateDialog
+            
+            template={template}>
               <Button
                 variant="ghost"
                 size="icon"

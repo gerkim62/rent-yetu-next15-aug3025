@@ -27,14 +27,16 @@ import type { z } from "zod";
 import { createTemplate } from "../../actions/create-template";
 import { createTemplateSchema } from "../../schemas/template-schema";
 import { MessageTextarea } from "../ui/message-textarea";
+import { TemplateEvent } from "@prisma/client";
 
 interface CreateTemplateDialogProps {
   children: React.ReactNode;
+  templateEvent: TemplateEvent;
 }
 
 type CreateTemplateFormData = z.infer<typeof createTemplateSchema>;
 
-export function CreateTemplateDialog({ children }: CreateTemplateDialogProps) {
+export function CreateTemplateDialog({ children, templateEvent }: CreateTemplateDialogProps) {
   const [open, setOpen] = useState(false);
 
   const form = useForm<CreateTemplateFormData>({
@@ -95,10 +97,11 @@ export function CreateTemplateDialog({ children }: CreateTemplateDialogProps) {
                   <FormLabel>Template Content</FormLabel>
                   <FormControl>
                     <MessageTextarea
+                      event={templateEvent}
                       value={field.value}
                       onChange={field.onChange}
                       rows={5}
-                      placeholder="Dear [TenantName], your arrears are [TenantArrears]..."
+                      placeholder="Dear [TenantName]..."
                     />
                   </FormControl>
                   <FormMessage />

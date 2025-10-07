@@ -91,7 +91,9 @@ export default async function MessagingSettings() {
                       Manage reusable templates
                     </CardDescription>
                   </div>
-                  <CreateTemplateDialog>
+                  <CreateTemplateDialog
+                    templateEvent="general"
+                  >
                     <Button variant="secondary" size="sm">
                       <Plus className="w-4 h-4 mr-2" />
                       New Template

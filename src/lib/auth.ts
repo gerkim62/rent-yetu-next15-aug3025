@@ -5,6 +5,8 @@ import { organization } from "better-auth/plugins";
 import { ac, roles } from "./permissions";
 import { prisma } from "./prisma";
 import { sendEmail } from "@/services/email/send-email";
+import { populateDefaultSmsSettings } from "@/shared/server/populate-default-sms-settings";
+import type { Organization, Member, User } from "@prisma/client";
 
 export const auth = betterAuth({
   database: prismaAdapter(prisma, {
@@ -23,6 +25,17 @@ export const auth = betterAuth({
   },
   plugins: [
     organization({
+      organizationHooks: {
+        afterCreateOrganization: async ({
+          organization,
+        }: {
+          organization: Organization;
+          member: Member;
+          user: User;
+        }) => {
+          await populateDefaultSmsSettings(organization.id);
+        },
+      },
       ac,
       roles,
       allowUserToCreateOrganization: true,
@@ -48,7 +61,7 @@ This invitation will expire in 48 hours.
 If you did not expect this invitation, you can safely ignore this email.
 
 Best regards,
-The Rent Yetu Team`,
+The RentYetu Team`,
           html: `
             <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
               <h2>You've been invited!</h2>

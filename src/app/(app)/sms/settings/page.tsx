@@ -9,94 +9,42 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   SettingCard,
-  SettingConfig,
 } from "@/features/sms/components/settings/setting-card";
 import { CreateTemplateDialog } from "@/features/sms/components/template/create-template-dialog";
 import { TemplateCard } from "@/features/sms/components/template/template-card";
+import { getSmsSettings } from "@/features/sms/server/get-sms-settings";
 import { getTemplates } from "@/features/sms/server/get-templates";
-import { Copy, Plus, Save, Settings } from "lucide-react";
+import { getReadableActionResult } from "@/lib/safe-action";
+import { ErrorLoading } from "@/shared/components";
+import { Copy, Plus, Settings } from "lucide-react";
 export default async function MessagingSettings() {
-  const templatesResult = await getTemplates({ page: 1, limit: 50 });
+  const templatesResult = await getTemplates();
   const templates = templatesResult.data?.success
     ? templatesResult.data?.payload
     : [];
-  const settingsConfig: SettingConfig[] = [
-    {
-      id: "welcomeMessage",
-      value: "enabled",
-      title: "Welcome Message",
-      description: "Send when adding a new tenant",
-      type: "toggle",
-      templates: {
-        default:
-          "Welcome to [Property Name]! We're excited to have you as our tenant. Your lease begins on [Start Date]. If you have any questions, feel free to reach out.",
-        friendly:
-          "Hi [Tenant Name]! 👋 Welcome to your new home at [Property Name]! We're here to help make your stay comfortable. Don't hesitate to contact us anytime!",
-        formal:
-          "Dear [Tenant Name], Welcome to [Property Name]. Your tenancy commences on [Start Date]. Should you require any assistance, please contact our office during business hours.",
-      },
-    },
-    {
-      id: "paymentAdded",
-      value: "enabled",
-      title: "Payment Added Notification",
-      description: "Notify tenant when you add a payment to their account",
-      type: "toggle",
-      templates: {
-        default:
-          "Your payment of [Amount] for [Month] has been recorded in our system. Due date: [Due Date]. Thank you!",
-        friendly:
-          "Hey [Tenant Name]! Just a heads up - your rent payment of [Amount] for [Month] is due on [Due Date]. Thanks for being awesome!",
-        formal:
-          "Dear [Tenant Name], This is to inform you that a payment of [Amount] has been added to your account for [Month], due on [Due Date].",
-      },
-    },
-    {
-      id: "paymentConfirmation",
-      value: "enabled",
-      title: "Payment Confirmation",
-      description: "Confirm when tenant pays online",
-      type: "toggle",
-      templates: {
-        default:
-          "Payment received! Thank you for your payment of [Amount] on [Date]. Your account is now up to date.",
-        friendly:
-          "Got it! 🎉 Thanks for your payment of [Amount]. You're all set for [Month]!",
-        formal:
-          "Dear [Tenant Name], We acknowledge receipt of your payment of [Amount] on [Date]. Thank you for your prompt payment.",
-      },
-    },
-    {
-      id: "moveOutReminder",
-      value: "enabled",
-      title: "Move-Out Reminder",
-      description: "Send SMS reminder before tenant's lease ends",
-      type: "toggle",
-      templates: {
-        default:
-          "This is a reminder that your lease at [Property Name] ends on [End Date]. Please ensure the property is cleaned and all keys are returned. Contact us to schedule a move-out inspection.",
-        friendly:
-          "Hey [Tenant Name]! Just a reminder that your move-out date is [End Date]. Let us know when you'd like to schedule your final walk-through. Thanks for being a great tenant! 🏠",
-        formal:
-          "Dear [Tenant Name], This is to remind you that your tenancy at [Property Name] will end on [End Date]. Please schedule a move-out inspection and ensure all obligations are fulfilled.",
-      },
-    },
-    {
-      id: "rentChanged",
-      value: "enabled",
-      title: "Rent Changed Notification",
-      description: "Notify tenant when their rent amount changes",
-      type: "toggle",
-      templates: {
-        default:
-          "Your rent at [Property Name] will change from [Old Amount] to [New Amount], effective [Effective Date]. If you have any questions, please contact us.",
-        friendly:
-          "Hi [Tenant Name]! We wanted to let you know that your rent will be [New Amount] starting [Effective Date] (currently [Old Amount]). Reach out if you have any questions!",
-        formal:
-          "Dear [Tenant Name], Please be advised that your rent at [Property Name] will be adjusted from [Old Amount] to [New Amount], effective [Effective Date].",
-      },
-    },
-  ];
+  const settingsRes = await getSmsSettings()
+  const settings = settingsRes.data?.success ? settingsRes.data.payload : [];
+  const readableSettingsResult = getReadableActionResult(settingsRes)
+  const readableTemplatesResult = getReadableActionResult(templatesResult)
+
+  const success = readableSettingsResult.success && readableTemplatesResult.success
+  const message = !readableSettingsResult.success ? readableSettingsResult.message : readableTemplatesResult.message
+
+  const isEmpty = success && settings.length === 0
+
+  if (isEmpty) {
+    return <ErrorLoading
+      title="Oh no!"
+      subtitle="There don't seem to be any SMS settings configured yet. Please contact support for assistance."
+    />
+  }
+
+  if (!success) {
+    return <ErrorLoading
+      title="Failed to load SMS settings"
+      subtitle={message || "An error occurred while fetching SMS settings."}
+    />
+  }
 
   return (
     <div className="min-h-full">
@@ -122,18 +70,15 @@ export default async function MessagingSettings() {
 
           <TabsContent value="settings" className="mt-0">
             <div className="space-y-4">
-              {settingsConfig.map((config) => (
-                <SettingCard key={config.id} config={config} />
+              {settings.map((setting) => (
+                <SettingCard key={setting.id}
+                  setting={setting}
+                  availableTemplates={templates}
+                />
               ))}
             </div>
 
-            <div className="mt-8 flex justify-end gap-3">
-              <Button variant="outline">Cancel</Button>
-              <Button>
-                <Save className="w-4 h-4 mr-2" />
-                Save Settings
-              </Button>
-            </div>
+
           </TabsContent>
 
           <TabsContent value="templates" className="mt-0">

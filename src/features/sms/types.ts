@@ -10,7 +10,6 @@ export type MessageWithDetails = SmsSent & {
   };
 };
 
-export type VariableType = 'TenantName' | 'TenantArrears' | 'PropertyName' | 'DueDate' | 'UnitNumber';
 
 export type RecipientType =
   | 'all-tenants'
@@ -24,4 +23,3 @@ export type RecipientType =
 
 export type AmountOperator = 'gt' | 'lt' | 'eq';
 
-export type MessageType = 'template' | 'custom';

@@ -1,22 +1,15 @@
 "use client";
 
 import { Badge } from "@/components/ui/badge";
-import { VariableType } from "../../types";
-
+import { TemplatePlaceholder } from "@/features/sms/constants/template-variables";
 interface VariableBadgeListProps {
-  variables?: VariableType[];
-  onInsert: (variable: VariableType) => void;
+  onInsert: (variable: TemplatePlaceholder) => void;
+  variables: TemplatePlaceholder[];
 }
 
 export function VariableBadgeList({
-  variables = [
-    "TenantName",
-    "TenantArrears",
-    "PropertyName",
-    "DueDate",
-    "UnitNumber",
-  ],
   onInsert,
+  variables,
 }: VariableBadgeListProps) {
   return (
     <div className="flex flex-wrap gap-1.5">

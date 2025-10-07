@@ -1,18 +1,10 @@
-import actionClient from "@/lib/safe-action";
-import "server-only";
-import { authorize } from "@/lib/safe-action/middlewares";
 import { prisma } from "@/lib/prisma";
+import actionClient from "@/lib/safe-action";
+import { authorize } from "@/lib/safe-action/middlewares";
 import { enrollToCaching } from "@/services/caching/utils";
-import { PaginationInputSchema } from "@/shared/schemas/pagination";
-import { createPaginationMeta } from "@/shared/utils/pagination";
-import z from "zod";
-
-const Schema = z.object({
-  ...PaginationInputSchema.in.shape,
-});
+import "server-only";
 
 export const getTemplates = actionClient
-  .inputSchema(Schema)
   .use(
     authorize(
       {
@@ -21,24 +13,20 @@ export const getTemplates = actionClient
       { showForbiddenPage: true }
     )
   )
-  .action(async ({ parsedInput: { page, limit }, ctx }) => {
+  .action(async ({ ctx }) => {
     try {
-      const [templates, count] = await fetchTemplatesWithCaching({
-        page,
-        limit,
+      const [templates] = await fetchTemplatesWithCaching({
         organizationId: ctx.organization.organizationId,
       });
+
+      console.log("Fetched SMS templates:", templates);
 
       return {
         success: true as const,
         message: "Templates fetched successfully",
         logged: false as const,
         payload: templates,
-        pagination: createPaginationMeta({
-          page,
-          limit,
-          total: count,
-        }),
+        pagination: false as const,
       };
     } catch (error) {
       console.error("Error fetching SMS templates:", error);
@@ -52,12 +40,8 @@ export const getTemplates = actionClient
   });
 
 async function fetchTemplatesWithCaching({
-  page,
-  limit,
   organizationId,
 }: {
-  page: number;
-  limit: number;
   organizationId: string;
 }) {
   "use cache";
@@ -66,23 +50,16 @@ async function fetchTemplatesWithCaching({
     orgId: organizationId,
   });
 
-  const [templates, count] = await Promise.all([
+  const [templates] = await Promise.all([
     prisma.smsTemplate.findMany({
-      take: limit,
-      skip: (page - 1) * limit,
       where: {
         organizationId,
       },
       orderBy: { createdAt: "desc" },
     }),
-    prisma.smsTemplate.count({
-      where: {
-        organizationId,
-      },
-    }),
   ]);
 
-  return [templates, count] as const;
+  return [templates] as const;
 }
 
 export default getTemplates;

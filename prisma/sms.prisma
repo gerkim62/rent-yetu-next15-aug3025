@@ -1,15 +1,15 @@
 model SmsSent {
     id Int @id @default(autoincrement())
 
-    recipient Tenant @relation(fields: [recipientId], references: [id])
+    recipient   Tenant @relation(fields: [recipientId], references: [id])
     recipientId Int
-    
+
     message String
 
-    sentBy User @relation(fields: [sentById], references: [id])
+    sentBy   User   @relation(fields: [sentById], references: [id])
     sentById String
 
-     organization Organization @relation(fields: [organizationId], references: [id])
+    organization   Organization @relation(fields: [organizationId], references: [id])
     organizationId String
 
     createdAt DateTime @default(now())
@@ -17,12 +17,36 @@ model SmsSent {
 }
 
 model SmsTemplate {
-    id Int @id @default(autoincrement())
-    name String @unique
+    id      Int    @id @default(autoincrement())
+    name    String @unique
     content String
 
-    organization Organization @relation(fields: [organizationId], references: [id])
+    organization   Organization @relation(fields: [organizationId], references: [id])
     organizationId String
+
+    associatedSetting SmsSettings[]
+
+    @@unique([name, organizationId])
+
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+}
+
+model SmsSettings {
+    id Int @id @default(autoincrement())
+
+    title       String
+    description String
+
+    enabled Boolean @default(false)
+
+    template   SmsTemplate @relation(fields: [templateId], references: [id])
+    templateId Int
+
+    organization   Organization @relation(fields: [organizationId], references: [id])
+    organizationId String
+
+    @@unique([title, organizationId])
 
     createdAt DateTime @default(now())
     updatedAt DateTime @updatedAt

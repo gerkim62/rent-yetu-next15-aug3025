@@ -1,23 +1,21 @@
 "use client";
 
 import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+} from "@/components/ui/accordion";
 import { Label } from "@/components/ui/label";
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
-import { Textarea } from "@/components/ui/textarea";
 import { useState } from "react";
+import { MessageTextarea } from "../ui/message-textarea";
 
 type TemplateType = "default" | "friendly" | "formal" | "custom";
 
@@ -62,57 +60,58 @@ export const SettingCard = ({ config }: SettingCardProps) => {
   };
 
   return (
-    <Card className="mb-4">
-      <CardHeader>
-        <div className="flex items-center justify-between">
-          <div>
-            <CardTitle className="text-lg">{config.title}</CardTitle>
-            <CardDescription>{config.description}</CardDescription>
+    <div className="mb-3 rounded-lg border border-border bg-card shadow-sm">
+      <div className="p-4">
+        <div className="flex items-center justify-between gap-3">
+          <div className="space-y-0.5 flex-1">
+            <h3 className="text-base font-semibold">{config.title}</h3>
+            <p className="text-sm text-muted-foreground">{config.description}</p>
           </div>
           <Switch checked={enabled} onCheckedChange={handleToggle} />
         </div>
-      </CardHeader>
-      {enabled && (
-        <CardContent className="space-y-4">
-          <div className="space-y-2">
-            <Label>Message Template</Label>
-            <Select value={template} onValueChange={handleTemplateChange}>
-              <SelectTrigger>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="default">Default</SelectItem>
-                <SelectItem value="friendly">Friendly</SelectItem>
-                <SelectItem value="formal">Formal</SelectItem>
-                <SelectItem value="custom">Custom Message</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-          {template === "custom" ? (
-            <div className="space-y-2">
-              <Label>Custom Message</Label>
-              <Textarea
-                placeholder="Type your custom message here..."
-                value={customMessage}
-                onChange={(e) => handleCustomMessageChange(e.target.value)}
-                rows={4}
-              />
-              <p className="text-xs text-muted-foreground">
-                Available variables: [Tenant Name], [Property Name], [Amount],
-                [Date], [Due Date], [Month], [Start Date], [End Date], [Old
-                Amount], [New Amount], [Effective Date]
-              </p>
-            </div>
-          ) : (
-            <div className="space-y-2">
-              <Label>Preview</Label>
-              <div className="p-3 bg-muted rounded-md text-sm">
-                {config.templates?.[template] || "Template preview"}
+      </div>
+      
+      <Accordion type="single" collapsible value={enabled ? "settings" : ""}>
+        <AccordionItem value="settings" className="border-0">
+          <AccordionContent className="px-4 pb-4">
+            <div className="space-y-3">
+              <div className="space-y-1.5">
+                <Label className="text-sm">Message Template</Label>
+                <Select value={template} onValueChange={handleTemplateChange}>
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="default">Default</SelectItem>
+                    <SelectItem value="friendly">Friendly</SelectItem>
+                    <SelectItem value="formal">Formal</SelectItem>
+                    <SelectItem value="custom">Custom Message</SelectItem>
+                  </SelectContent>
+                </Select>
               </div>
+              
+              {template === "custom" ? (
+                <div className="space-y-1.5">
+                  <Label className="text-sm">Custom Message</Label>
+                  <MessageTextarea
+                    placeholder="Type your custom message here..."
+                    value={customMessage}
+                    onChange={handleCustomMessageChange}
+                    rows={4}
+                  />
+                </div>
+              ) : (
+                <div className="space-y-1.5">
+                  <Label className="text-sm">Preview</Label>
+                  <div className="rounded-md border border-border bg-muted p-2.5 text-sm text-muted-foreground">
+                    {config.templates?.[template] || "Template preview"}
+                  </div>
+                </div>
+              )}
             </div>
-          )}
-        </CardContent>
-      )}
-    </Card>
+          </AccordionContent>
+        </AccordionItem>
+      </Accordion>
+    </div>
   );
 };

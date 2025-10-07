@@ -1,23 +1,33 @@
+const GENERAL_EVENT_PLACEHOLDERS = [
+  "TenantName",
+  "PropertyName",
+  "UnitName",
+] as const;
+
 const TEMPLATE_VARIABLES = [
   {
     event: "new_tenant",
-    placeholders: ["TenantName", "PropertyName"],
+    placeholders: [...GENERAL_EVENT_PLACEHOLDERS],
   },
   {
     event: "payment_added",
-    placeholders: ["TenantName", "PaymentAmount"],
+    placeholders: ["PaymentAmount", ...GENERAL_EVENT_PLACEHOLDERS],
   },
   {
-    event: "online_payment_receipt",
-    placeholders: ["TenantName", "PaymentAmount", "TransactionCode"],
+    event: "online_payment",
+    placeholders: ["PaymentAmount", "TransactionCode", ...GENERAL_EVENT_PLACEHOLDERS],
   },
   {
     event: "move_out",
-    placeholders: ["TenantName", "PropertyName"],
+    placeholders: [...GENERAL_EVENT_PLACEHOLDERS],
   },
   {
     event: "rent_change",
-    placeholders: ["TenantName", "PropertyName", "NewRentAmount", "EffectiveDate"],
+    placeholders: ["NewRentAmount", "EffectiveDate", ...GENERAL_EVENT_PLACEHOLDERS],
+  },
+  {
+    event: "general",
+    placeholders: [...GENERAL_EVENT_PLACEHOLDERS],
   },
 ] as const;
 
@@ -25,8 +35,9 @@ type TemplateVariableConfig = (typeof TEMPLATE_VARIABLES)[number];
 type TemplatePlaceholder = TemplateVariableConfig["placeholders"][number];
 type TemplateEvent = TemplateVariableConfig["event"];
 
-const TEMPLATE_PLACEHOLDERS: TemplatePlaceholder[] =
-  TEMPLATE_VARIABLES.flatMap((v) => v.placeholders);
+const TEMPLATE_PLACEHOLDERS: TemplatePlaceholder[] = Array.from(
+  new Set(TEMPLATE_VARIABLES.flatMap((v) => v.placeholders))
+);
 
 export {
   TEMPLATE_VARIABLES,

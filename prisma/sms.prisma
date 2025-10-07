@@ -21,6 +21,8 @@ model SmsTemplate {
     name    String @unique
     content String
 
+    event TemplateEvent @default(general)
+
     organization   Organization @relation(fields: [organizationId], references: [id])
     organizationId String
 
@@ -50,4 +52,13 @@ model SmsSetting {
 
     createdAt DateTime @default(now())
     updatedAt DateTime @updatedAt
+}
+
+enum TemplateEvent {
+    new_tenant
+    payment_added
+    online_payment
+    move_out
+    rent_change
+    general
 }

@@ -11,7 +11,7 @@ export type SmsSettingWithTemplate = Omit<
 > & {
   template: Omit<
     SmsTemplate,
-    "id" | "organizationId" | "createdAt" | "updatedAt"
+    "id" | "organizationId" | "createdAt" | "updatedAt" | "event"
   > & {
     content: string;
   };
@@ -50,7 +50,7 @@ export const SMS_SETTINGS_WITH_TEMPLATES: SmsSettingWithTemplate[] = [
       name: "Online Payment Receipt",
       content: `Hi [TenantName], we’ve received your online payment of [PaymentAmount]. Receipt #[TransactionCode].`,
     },
-    event: "online_payment_receipt",
+    event: "online_payment",
   },
   {
     title: "Move-out Notification",

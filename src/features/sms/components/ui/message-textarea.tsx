@@ -1,14 +1,15 @@
 "use client";
 
 import { Textarea } from "@/components/ui/textarea";
+import { TEMPLATE_VARIABLES, TemplateEvent, TemplatePlaceholder } from "@/features/sms/constants/template-variables";
 import { useRef, type ComponentProps } from "react";
-import type { VariableType } from "../../types";
 import { VariableBadgeList } from "./variable-badge-list";
 
 interface MessageTextareaProps
   extends Omit<ComponentProps<typeof Textarea>, "value" | "onChange"> {
   value: string;
   onChange: (value: string) => void;
+  event: TemplateEvent
 }
 
 function getSmsLengthLimitMessage(text: string) {
@@ -27,11 +28,12 @@ export function MessageTextarea({
   value,
   onChange,
   rows = 5,
+  event,
   ...textareaProps
 }: MessageTextareaProps) {
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
-  const insertVariable = (variable: VariableType) => {
+  const insertVariable = (variable: TemplatePlaceholder) => {
     const textarea = textareaRef.current;
     if (!textarea) return;
 
@@ -50,6 +52,10 @@ export function MessageTextarea({
     }, 0);
   };
 
+  const placeholders: readonly TemplatePlaceholder[] = TEMPLATE_VARIABLES.find(
+    (v) => v.event === event
+  )?.placeholders || [];
+
   const lengthMessage = getSmsLengthLimitMessage(value);
 
   return (
@@ -62,7 +68,10 @@ export function MessageTextarea({
         {...textareaProps}
       />
       <div className="flex flex-col items-start justify-between gap-2">
-        <VariableBadgeList onInsert={insertVariable} />
+        <VariableBadgeList
+          variables={placeholders}
+
+          onInsert={insertVariable} />
         <p className="text-sm text-primary italic">{lengthMessage}</p>
       </div>
     </div>

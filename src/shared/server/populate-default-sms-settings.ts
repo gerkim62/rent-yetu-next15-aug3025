@@ -22,6 +22,7 @@ export async function populateDefaultSmsSettings(organizationId: string) {
             name: setting.template.name,
             content: setting.template.content,
             organizationId,
+            event: setting.event,
           },
         });
 

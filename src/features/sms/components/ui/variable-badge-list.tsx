@@ -4,7 +4,7 @@ import { Badge } from "@/components/ui/badge";
 import { TemplatePlaceholder } from "@/features/sms/constants/template-variables";
 interface VariableBadgeListProps {
   onInsert: (variable: TemplatePlaceholder) => void;
-  variables: TemplatePlaceholder[];
+  variables: readonly TemplatePlaceholder[];
 }
 
 export function VariableBadgeList({

@@ -53,13 +53,15 @@ export const SettingCard = ({
             </p>
           </div>
           <ActionButton
+            onClick={() => console.log(`[${setting.id}] Edit clicked`)}
+            variant="ghost"
             action={toggleSmsSetting.bind(null, {
               newEnabled: !setting.enabled,
               id: setting.id,
             })}
-            asChild
           >
-            <Switch checked={enabled} />
+            <Switch
+              checked={enabled} />
           </ActionButton>
         </div>
       </div>

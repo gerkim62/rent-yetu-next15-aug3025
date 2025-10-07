@@ -1,12 +1,11 @@
 import env from "@/env";
+import { sendEmail } from "@/services/email/send-email";
+import { populateDefaultSmsSettings } from "@/shared/server/populate-default-sms-settings";
 import { betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import { organization } from "better-auth/plugins";
 import { ac, roles } from "./permissions";
 import { prisma } from "./prisma";
-import { sendEmail } from "@/services/email/send-email";
-import { populateDefaultSmsSettings } from "@/shared/server/populate-default-sms-settings";
-import type { Organization, Member, User } from "@prisma/client";
 
 export const auth = betterAuth({
   database: prismaAdapter(prisma, {

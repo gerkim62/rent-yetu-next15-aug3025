@@ -65,7 +65,7 @@ export const toggleSmsSetting = actionClient
 
       return {
         success: true,
-        message: `${setting.title} is now ${newEnabled ? "on" : "off"}`,
+        message: `Setting ${newEnabled ? "enabled" : "disabled"} successfully`,
         payload: setting,
         pagination: false,
         logged: true,

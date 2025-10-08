@@ -1,280 +1,309 @@
 "use client";
 
-import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { Send } from "lucide-react";
-import { useState } from "react";
-import { toast } from "sonner";
-import { getRecipients } from "../../actions/get-recipients";
-import { sendMessage } from "../../actions/send-message";
-import { AmountOperator, MessageType, RecipientType } from "../../types";
-import { MessageTextarea } from "../ui/message-textarea";
+import { Button } from '@/components/ui/button';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { MessageTextarea } from '@/features/sms/components/ui/message-textarea';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { ChevronLeft, ChevronRight, Filter, MessageSquare, Send } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { Controller, useForm } from 'react-hook-form';
+import * as z from 'zod';
+
+// Define Zod schemas for each step
+const step1Schema = z.object({
+  property: z.string(),
+  arrearsOp: z.string().optional(),
+  arrearsAmount: z.string().optional(),
+  daysJoined: z.string().optional(),
+}).refine(
+  (data) => {
+    // If arrearsOp is set, arrearsAmount should be provided
+    if (data.arrearsOp && data.arrearsOp !== '' && (!data.arrearsAmount || data.arrearsAmount === '')) {
+      return false;
+    }
+    return true;
+  },
+  {
+    message: "Amount is required when operator is selected",
+    path: ["arrearsAmount"],
+  }
+);
+
+const step2Schema = z.object({
+  templateId: z.string().optional(),
+  message: z.string().min(1, "Message cannot be empty").max(1000, "Message is too long"),
+});
+
+const formSchema = step1Schema.extend(step2Schema.shape);
+
+type FormData = z.infer<typeof formSchema>;
 
 interface SendMessageDialogProps {
   children: React.ReactNode;
   templates: Array<{ id: number; name: string; content: string }>;
 }
 
-export function SendMessageDialog({
-  children,
-  templates,
-}: SendMessageDialogProps) {
+export function SendMessageDialog({ children, templates }: SendMessageDialogProps) {
   const [open, setOpen] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
-  const [recipientCount, setRecipientCount] = useState<number | null>(null);
+  const [step, setStep] = useState(1);
 
-  const [formData, setFormData] = useState({
-    recipientType: "tenants-with-arrears" as RecipientType,
-    amountOperator: "gt" as AmountOperator,
-    amount: "",
-    messageType: "template" as MessageType,
-    selectedTemplate: "",
-    customMessage: "",
+  const {
+    control,
+    handleSubmit,
+    watch,
+    setValue,
+    reset,
+    formState: { errors },
+    trigger,
+  } = useForm<FormData>({
+    resolver: zodResolver(formSchema),
+    mode: 'onChange',
+    defaultValues: {
+      property: 'all',
+      arrearsOp: '',
+      arrearsAmount: '',
+      daysJoined: '',
+      templateId: '',
+      message: '',
+    },
   });
 
-  const recipientOptions = [
-    { value: "all-tenants", label: "All Tenants" },
-    { value: "tenants-with-arrears", label: "Tenants with Arrears" },
-    {
-      value: "tenants-arrears-amount",
-      label: "Tenants with Specific Arrears Amount",
-    },
-    { value: "new-tenants", label: "New Tenants (Last 30 days)" },
-    { value: "active-tenants", label: "Active Tenants" },
-    { value: "tenants-expiring-lease", label: "Tenants with Expiring Lease" },
-    { value: "specific-property", label: "Tenants in Specific Property" },
-    { value: "vacant-properties", label: "Vacant Properties (Owners)" },
-  ];
+  const watchedFields = watch();
+  const { templateId, message, arrearsOp } = watchedFields;
 
-  const handleSubmit = async () => {
-    setIsLoading(true);
-    try {
-      const result = await sendMessage(formData);
-
-      if (result.data?.success) {
-        toast.success(result.data.message);
-        setOpen(false);
-        // Reset form
-        setFormData({
-          recipientType: "tenants-with-arrears",
-          amountOperator: "gt",
-          amount: "",
-          messageType: "template",
-          selectedTemplate: "",
-          customMessage: "",
-        });
-        setRecipientCount(null);
-      } else {
-        toast.error(result.data?.message || "Failed to send message");
+  // Handle template selection
+  useEffect(() => {
+    if (templateId && templateId !== 'none') {
+      const selected = templates.find(t => t.id.toString() === templateId);
+      if (selected) {
+        setValue('message', selected.content, { shouldValidate: true });
       }
-    } catch (error) {
-      toast.error("Failed to send message");
-    } finally {
-      setIsLoading(false);
+    } else if (templateId === 'none') {
+      setValue('message', '', { shouldValidate: true });
+    }
+  }, [templateId, templates, setValue]);
+
+  const handleNext = async () => {
+    const isStepValid = await trigger(['property', 'arrearsOp', 'arrearsAmount', 'daysJoined']);
+    if (isStepValid) {
+      setStep(2);
     }
   };
 
-  const handlePreviewRecipients = async () => {
-    try {
-      const result = await getRecipients(formData);
-      if (result.data?.success) {
-        setRecipientCount(result.data.payload.length);
-      }
-    } catch (error) {
-      console.error("Error fetching recipients:", error);
-    }
+  const onSubmit = (data: FormData) => {
+    console.log('Form data:', data);
+    setOpen(false);
+    resetForm();
   };
+
+  const resetForm = () => {
+    setStep(1);
+    reset();
+  };
+
+  const canProceedToStep2 = !errors.arrearsAmount;
+  const canSend = message.trim().length > 0 && !errors.message;
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>{children}</DialogTrigger>
-      <DialogContent className="max-w-2xl max-h-[85vh] overflow-y-auto">
+    <Dialog open={open} onOpenChange={(isOpen) => {
+      setOpen(isOpen);
+      if (!isOpen) resetForm();
+    }}>
+      <DialogTrigger asChild>
+        {children}
+      </DialogTrigger>
+      <DialogContent className="sm:max-w-[480px]">
         <DialogHeader>
-          <DialogTitle>Send SMS to Tenants</DialogTitle>
+          <DialogTitle className="flex items-center gap-2">
+            {step === 1 ? (
+              <>
+                <Filter className="h-4 w-4" />
+                Filter Recipients
+              </>
+            ) : (
+              <>
+                <MessageSquare className="h-4 w-4" />
+                Compose Message
+              </>
+            )}
+          </DialogTitle>
           <DialogDescription>
-            Select recipients and compose your message
+            {step === 1 ? 'Select which tenants will receive the message' : 'Write or select a template message'}
           </DialogDescription>
         </DialogHeader>
 
-        <div className="space-y-4 py-2">
-          <div className="space-y-2">
-            <Label className="text-sm font-semibold">Recipients</Label>
-            <Select
-              value={formData.recipientType}
-              onValueChange={(value: RecipientType) =>
-                setFormData((prev) => ({ ...prev, recipientType: value }))
-              }
-            >
-              <SelectTrigger>
-                <SelectValue placeholder="Select recipients" />
-              </SelectTrigger>
-              <SelectContent>
-                {recipientOptions.map((option) => (
-                  <SelectItem key={option.value} value={option.value}>
-                    {option.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            {recipientCount !== null && (
-              <p className="text-sm text-muted-foreground">
-                {recipientCount} recipient(s) will receive this message
-              </p>
+        <form onSubmit={handleSubmit(onSubmit)}>
+          <div className="py-3">
+            {step === 1 ? (
+              <div className="space-y-3">
+                <div className="space-y-1">
+                  <Label htmlFor="property" className="text-xs text-muted-foreground">
+                    Filter by Property
+                  </Label>
+                  <Controller
+                    name="property"
+                    control={control}
+                    render={({ field }) => (
+                      <Select value={field.value} onValueChange={field.onChange}>
+                        <SelectTrigger id="property" className="h-9 w-full">
+                          <SelectValue placeholder="Select property" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="all">All Properties</SelectItem>
+                          <SelectItem value="sunset-apartments">Sunset Apartments</SelectItem>
+                          <SelectItem value="riverside-complex">Riverside Complex</SelectItem>
+                          <SelectItem value="downtown-towers">Downtown Towers</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    )}
+                  />
+                </div>
+
+                <div className="space-y-1">
+                  <Label className="text-xs text-muted-foreground">Filter by Arrears</Label>
+                  <div className="flex gap-2">
+                    <Controller
+                      name="arrearsOp"
+                      control={control}
+                      render={({ field }) => (
+                        <Select value={field.value} onValueChange={field.onChange}>
+                          <SelectTrigger className="w-36 h-9">
+                            <SelectValue placeholder="Any" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="gt">Greater than(&gt;)</SelectItem>
+                            <SelectItem value="eq">Equal to(=)</SelectItem>
+                            <SelectItem value="lt">Less than(&lt;)</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      )}
+                    />
+                    <Controller
+                      name="arrearsAmount"
+                      control={control}
+                      render={({ field }) => (
+                        <Input
+                          type="number"
+                          placeholder="Amount (optional)"
+                          value={field.value}
+                          onChange={field.onChange}
+                          className="flex-1 h-9"
+                          disabled={!arrearsOp}
+                        />
+                      )}
+                    />
+                  </div>
+                  {errors.arrearsAmount && (
+                    <p className="text-xs text-red-500 mt-1">{errors.arrearsAmount.message}</p>
+                  )}
+                </div>
+
+                <div className="space-y-1">
+                  <Label htmlFor="days" className="text-xs text-muted-foreground">
+                    Minimum Days as Tenant
+                  </Label>
+                  <Controller
+                    name="daysJoined"
+                    control={control}
+                    render={({ field }) => (
+                      <Input
+                        id="days"
+                        type="number"
+                        placeholder="Leave blank for all"
+                        value={field.value}
+                        onChange={field.onChange}
+                        className="h-9"
+                      />
+                    )}
+                  />
+                </div>
+
+              </div>
+            ) : (
+              <div className="space-y-3">
+                <div className="space-y-1">
+                  <Label htmlFor="template" className="text-xs text-muted-foreground">
+                    Use Template (Optional)
+                  </Label>
+                  <Controller
+                    name="templateId"
+                    control={control}
+                    render={({ field }) => (
+                      <Select value={field.value} onValueChange={field.onChange}>
+                        <SelectTrigger id="template" className="h-9 w-full">
+                          <SelectValue placeholder="None - write custom message" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="none">None</SelectItem>
+                          {templates.map((template) => (
+                            <SelectItem key={template.id} value={template.id.toString()}>
+                              {template.name}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    )}
+                    />
+                  </div>
+
+                  <div className="space-y-1">
+                    <Label htmlFor="message" className="text-xs text-muted-foreground">
+                      Message Content
+                    </Label>
+                    <Controller
+                      name="message"
+                      control={control}
+                      render={({ field }) => (
+                        <MessageTextarea
+                        event='general'
+                        id="message"
+                        placeholder="Type your message here..."
+                        value={field.value}
+                        onChange={field.onChange}
+                        className="min-h-[120px] resize-none text-sm"
+                      />
+                      )}
+                    />
+                    {errors.message && (
+                      <p className="text-xs text-red-500 mt-1">{errors.message.message}</p>
+                    )}
+                  </div>
+
+                  <div className="rounded-md bg-muted/50 p-3 text-sm">
+                    {message.length} characters
+                  </div>
+              </div>
             )}
           </div>
 
-          {formData.recipientType === "tenants-arrears-amount" && (
-            <div className="grid grid-cols-2 gap-3 p-3 bg-muted rounded-lg">
-              <div className="space-y-1.5">
-                <Label className="text-sm">Condition</Label>
-                <Select
-                  value={formData.amountOperator}
-                  onValueChange={(value: AmountOperator) =>
-                    setFormData((prev) => ({ ...prev, amountOperator: value }))
-                  }
-                >
-                  <SelectTrigger>
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="gt">Greater than</SelectItem>
-                    <SelectItem value="lt">Less than</SelectItem>
-                    <SelectItem value="eq">Equal to</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-              <div className="space-y-1.5">
-                <Label className="text-sm">Amount (KES)</Label>
-                <Input
-                  type="number"
-                  placeholder="10000"
-                  value={formData.amount}
-                  onChange={(e) =>
-                    setFormData((prev) => ({ ...prev, amount: e.target.value }))
-                  }
-                />
-              </div>
-            </div>
-          )}
-
-          <div className="space-y-2">
-            <Label className="text-sm font-semibold">Message Type</Label>
-            <RadioGroup
-              value={formData.messageType}
-              onValueChange={(value: MessageType) =>
-                setFormData((prev) => ({ ...prev, messageType: value }))
-              }
-            >
-              <div className="flex items-center space-x-2 p-2.5 border rounded-lg hover:bg-accent">
-                <RadioGroupItem value="template" id="template" />
-                <Label
-                  htmlFor="template"
-                  className="cursor-pointer flex-1 text-sm"
-                >
-                  Use Template
-                </Label>
-              </div>
-              <div className="flex items-center space-x-2 p-2.5 border rounded-lg hover:bg-accent">
-                <RadioGroupItem value="custom" id="custom" />
-                <Label
-                  htmlFor="custom"
-                  className="cursor-pointer flex-1 text-sm"
-                >
-                  Write Custom Message
-                </Label>
-              </div>
-            </RadioGroup>
-          </div>
-
-          {formData.messageType === "template" ? (
-            <div className="space-y-2">
-              <Label className="text-sm">Select Template</Label>
-              <Select
-                value={formData.selectedTemplate}
-                onValueChange={(value) =>
-                  setFormData((prev) => ({ ...prev, selectedTemplate: value }))
-                }
-              >
-                <SelectTrigger>
-                  <SelectValue placeholder="Choose a template" />
-                </SelectTrigger>
-                <SelectContent>
-                  {templates.map((template) => (
-                    <SelectItem
-                      key={template.id}
-                      value={template.id.toString()}
-                    >
-                      {template.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-
-              {formData.selectedTemplate && (
-                <div className="p-3 bg-muted border border-border rounded-lg">
-                  <p className="text-sm text-foreground">
-                    {
-                      templates.find(
-                        (t) => t.id === parseInt(formData.selectedTemplate)
-                      )?.content
-                    }
-                  </p>
-                </div>
-              )}
-            </div>
-          ) : (
-            <div className="space-y-2">
-              <Label className="text-sm">Custom Message</Label>
-              <MessageTextarea
-                value={formData.customMessage}
-                onChange={(value) =>
-                  setFormData((prev) => ({ ...prev, customMessage: value }))
-                }
-                rows={4}
-                placeholder="Type your message here..."
-              />
-            </div>
-          )}
-        </div>
-
-        <DialogFooter>
-          <Button
-            variant="outline"
-            onClick={() => setOpen(false)}
-            disabled={isLoading}
-          >
-            Cancel
-          </Button>
-          <Button
-            variant="outline"
-            onClick={handlePreviewRecipients}
-            disabled={isLoading}
-          >
-            Preview Recipients
-          </Button>
-          <Button onClick={handleSubmit} disabled={isLoading}>
-            <Send className="w-4 h-4 mr-2" />
-            {isLoading ? "Sending..." : "Send Message"}
-          </Button>
-        </DialogFooter>
+          <DialogFooter>
+            {step === 1 ? (
+              <>
+                <Button type="button" variant="outline" onClick={() => setOpen(false)}>
+                  Cancel
+                </Button>
+                <Button type="button" onClick={handleNext} disabled={!canProceedToStep2}>
+                  Next
+                  <ChevronRight className="ml-1 h-4 w-4" />
+                </Button>
+              </>
+            ) : (
+              <>
+                <Button type="button" variant="outline" onClick={() => setStep(1)}>
+                  <ChevronLeft className="mr-1 h-4 w-4" />
+                  Back
+                </Button>
+                <Button type="submit" disabled={!canSend}>
+                  <Send className="mr-1.5 h-3.5 w-3.5" />
+                  Send Message
+                </Button>
+              </>
+            )}
+          </DialogFooter>
+        </form>
       </DialogContent>
     </Dialog>
   );

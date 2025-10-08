@@ -54,7 +54,7 @@ export default async function SMSManagement() {
                     unit: "testunit"
                   }
                 ]}
-                templates={templates}>
+                templates={templates.filter(t => t.event === "general")}>
                 <Button variant="secondary" size="sm">
                   <Plus className="w-4 h-4 mr-2" />
                   Send SMS

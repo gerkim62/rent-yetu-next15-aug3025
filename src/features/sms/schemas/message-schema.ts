@@ -1,13 +1,6 @@
 import { z } from "zod";
 
-// --- Arrears Filter ---
-const arrearsFilterSchema = z.union([
-  z.object({ op: z.literal("any") }),
-  z.object({
-    op: z.enum(["gt", "lt", "eq"]),
-    amount: z.number(),
-  }),
-]);
+
 // --- Recipients Config ---
 const recipientsSchema = z.union([
   // List of recipient IDs
@@ -21,8 +14,7 @@ const recipientsSchema = z.union([
     type: z.literal("filters"),
     filters: z.object({
       propertyId: z.number().or(z.literal("all")),
-      arrearsFilter: arrearsFilterSchema,
-      daysJoined: z.string().optional(),
+      daysJoined: z.number().optional().default(0),
     }),
   }),
 ]);

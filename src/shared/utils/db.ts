@@ -49,3 +49,10 @@ export function getConflictingRentWhereClause(validFrom: Date) {
     ],
   };
 }
+
+export function getActiveTenancyWhereClause(date: Date = new Date()) {
+  return {
+    assignedAt: { lte: startOfDay(date) },
+    OR: [{ removedAt: null }, { removedAt: { gte: startOfDay(date) } }],
+  };
+}

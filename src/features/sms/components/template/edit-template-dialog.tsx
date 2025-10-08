@@ -6,7 +6,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { Input } from "@/components/ui/input";
 import updateTemplate from "@/features/sms/actions/update-template";
 import { MessageTextarea } from "@/features/sms/components/ui/message-textarea";
-import { createTemplateSchema, UpdateTemplateInput } from "@/features/sms/schemas/template-schema";
+import { buildUpdateTemplateSchema, UpdateTemplateInput } from "@/features/sms/schemas/template-schema";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { SmsTemplate } from "@prisma/client";
 import { useEffect, useState } from "react";
@@ -26,10 +26,7 @@ export function EditTemplateDialog({
 }: EditTemplateDialogProps) {
   const [open, setOpen] = useState(false);
 
-  const updateTemplateSchema = createTemplateSchema({
-    event: template.event,
-    type: "update",
-  });
+  const updateTemplateSchema = buildUpdateTemplateSchema(template.event);
 
   const form = useForm<UpdateTemplateInput>({
     resolver: zodResolver(updateTemplateSchema),

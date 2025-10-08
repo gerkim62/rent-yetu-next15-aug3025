@@ -1,59 +1,71 @@
-import {
-  TEMPLATE_VARIABLES,
-  TemplateEvent,
-} from "@/features/sms/constants/template-variables";
+import { z } from "zod";
+import { TEMPLATE_VARIABLES } from "@/features/sms/constants/template-variables";
 import {
   validateTemplateContent,
   getSmsLengthLimitMessage,
 } from "@/features/sms/utils";
-import { z } from "zod";
+import { TemplateEvent } from "@prisma/client";
 
-export const newTemplateSchema = z.object({
-  name: z.string().min(1, "Template name is required"),
-  content: z.string().min(1, "Template content is required"),
-});
+// Common reusable schema parts
+const nameSchema = z.string().min(1, "Template name is required");
 
-export const updateTemplateSchema = z.object({
-  id: z.number(),
-  name: z.string().min(1, "Template name is required"),
-  content: z.string().min(1, "Template content is required"),
-});
-
-export type CreateTemplateInput = z.input<typeof newTemplateSchema>;
-export type UpdateTemplateInput = z.infer<typeof updateTemplateSchema>;
-
-export function createTemplateSchema({
-  event,
-  type,
-}: {
-  event: TemplateEvent;
-  type: "create" | "update";
-}) {
+// Build content validation schema
+function buildContentSchema(event: TemplateEvent) {
   const allowedPlaceholders =
     TEMPLATE_VARIABLES.find((v) => v.event === event)?.placeholders || [];
 
-  let contentSchema = z
+  return z
     .string()
     .min(1, "Template content is required")
-    .refine((content) => {
-      validateTemplateContent({
+    .superRefine((content, ctx) => {
+      // --- variables validation ---
+      const isValid = validateTemplateContent({
         content,
         validVariables: allowedPlaceholders,
         shouldThrow: false,
-      }),
-        {
-          message: `Template content contains invalid placeholders.`,
-        };
+      });
 
-        
-    });
+      if (!isValid) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: `Template content contains invalid placeholders. Valid placeholders: ${allowedPlaceholders
+            .map((v) => `[${v}]`)
+            .join(", ")}`,
+        });
+      }
 
-  if (type === "update") {
-    return updateTemplateSchema.extend({
-      content: contentSchema,
+      // --- SMS length validation ---
+      const { message, maxLength } = getSmsLengthLimitMessage(content);
+      if (content.length > maxLength) {
+        ctx.addIssue({
+          code: "custom",
+          message: `${message} (Current length: ${content.length}/${maxLength})`,
+        });
+      }
     });
-  }
-  return newTemplateSchema.extend({
-    content: contentSchema,
+}
+
+// CREATE builder
+export function buildCreateTemplateSchema(event: TemplateEvent) {
+  return z.object({
+    name: nameSchema,
+    content: buildContentSchema(event),
   });
 }
+
+// UPDATE builder
+export function buildUpdateTemplateSchema(event: TemplateEvent) {
+  return z.object({
+    id: z.number(),
+    name: nameSchema,
+    content: buildContentSchema(event),
+  });
+}
+
+// Types
+export type CreateTemplateInput = z.input<
+  ReturnType<typeof buildCreateTemplateSchema>
+>;
+export type UpdateTemplateInput = z.infer<
+  ReturnType<typeof buildUpdateTemplateSchema>
+>;

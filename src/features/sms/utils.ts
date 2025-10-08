@@ -48,7 +48,7 @@ export function validateTemplateContent({
 }
 
 
-function getSmsLengthLimitMessage(text: string) {
+export function getSmsLengthLimitMessage(text: string) {
   const GSM_7_REGEX =
     /^[\n\r -~€£¥èéùìòÇØøÅåΔ_ΦΓΛΩΠΨΣΘΞÆæßÉ!"#¤%&'()*+,\-./0-9:;<=>?@A-ZÄÖÑÜ§¿a-zäöñüà]*$/;
   const isGsm7 = GSM_7_REGEX.test(text);
@@ -57,11 +57,15 @@ function getSmsLengthLimitMessage(text: string) {
     return {
       message:
         "SMS messages can have up to 160 characters. Longer messages will be split into multiple SMS.",
+      minLength: 1,
+      maxLength: 160,
     };
   } else {
     return {
       message:
         "This message includes emojis or special characters, so the limit is 70 characters. Longer messages will be split into multiple SMS.",
+      minLength: 1,
+      maxLength: 70,
     };
   }
 }

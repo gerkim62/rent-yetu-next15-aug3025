@@ -25,7 +25,7 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { createTemplate } from "../../actions/create-template";
-import { CreateTemplateInput, createTemplateSchema } from "../../schemas/template-schema";
+import { CreateTemplateInput, buildCreateTemplateSchema } from "../../schemas/template-schema";
 import { MessageTextarea } from "../ui/message-textarea";
 
 interface CreateTemplateDialogProps {
@@ -36,10 +36,7 @@ interface CreateTemplateDialogProps {
 
 export function CreateTemplateDialog({ children, templateEvent }: CreateTemplateDialogProps) {
 
-  const newTemplateSchema = createTemplateSchema({
-    event: templateEvent,
-    type: "create",
-  });
+  const newTemplateSchema = buildCreateTemplateSchema(templateEvent);
 
   const [open, setOpen] = useState(false);
 

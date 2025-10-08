@@ -12,6 +12,7 @@ import { StepRecipientMode } from './step-recipient-mode';
 import { StepSingleTenant } from './step-single-tenant';
 import { StepMultipleTenants } from './step-multiple-tenants';
 import { StepComposeMessage } from './step-compose-message';
+import sendMessage from '@/features/sms/actions/send-message';
 
 interface SendMessageDialogProps {
     children: React.ReactNode;
@@ -49,7 +50,7 @@ export function SendMessageDialog({ children, templates, tenants }: SendMessageD
     });
 
     const watchedFields = watch();
-    const { recipientMode, templateId, message, arrearsOp, selectionType, selectedTenantIds, selectedTenantId } = watchedFields;
+    const { recipientMode, templateId, message, arrearsOp, selectionType, selectedTenantIds } = watchedFields;
 
     // Determine if we can send the message
     const canSend = message && message.trim().length > 0;
@@ -99,6 +100,10 @@ export function SendMessageDialog({ children, templates, tenants }: SendMessageD
 
     const onSubmit = (data: FormData) => {
         console.log('Form data:', data);
+
+        sendMessage(data)
+
+
         setOpen(false);
         resetForm();
     };

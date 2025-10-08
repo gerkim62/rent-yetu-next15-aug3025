@@ -1,31 +1,38 @@
-import { z } from 'zod';
+import { z } from "zod";
 
-export const sendMessageSchema = z.object({
-  recipientType: z.enum([
-    'all-tenants',
-    'tenants-with-arrears',
-    'tenants-arrears-amount',
-    'new-tenants',
-    'active-tenants',
-    'tenants-expiring-lease',
-    'specific-property',
-    'vacant-properties'
-  ]),
-  amountOperator: z.enum(['gt', 'lt', 'eq']).optional(),
-  amount: z.string().optional(),
-  messageType: z.enum(['template', 'custom']),
-  selectedTemplate: z.string().optional(),
-  customMessage: z.string().optional(),
-  propertyId: z.string().optional(), // for specific-property
-}).refine((data) => {
-  if (data.messageType === 'template') {
-    return data.selectedTemplate && data.selectedTemplate.length > 0;
-  } else {
-    return data.customMessage && data.customMessage.length > 0;
-  }
-}, {
-  message: "Either a template must be selected or a custom message must be provided",
-  path: ["messageType"],
+// --- Arrears Filter ---
+const arrearsFilterSchema = z.union([
+  z.object({ op: z.literal("any") }),
+  z.object({
+    op: z.enum(["gt", "lt", "eq"]),
+    amount: z.number(),
+  }),
+]);
+// --- Recipients Config ---
+const recipientsSchema = z.union([
+  // List of recipient IDs
+  z.object({
+    type: z.literal("list"),
+    recipients: z.array(z.number()),
+  }),
+
+  // Filter-based selection
+  z.object({
+    type: z.literal("filters"),
+    filters: z.object({
+      propertyId: z.number().or(z.literal("all")),
+      arrearsFilter: arrearsFilterSchema,
+      daysJoined: z.string().optional(),
+    }),
+  }),
+]);
+
+// --- Full Message Schema ---
+export const messageInputSchema = z.object({
+  recipients: recipientsSchema,
+  template: z.string().min(1, "Message content is required"),
 });
 
-export type SendMessageInput = z.infer<typeof sendMessageSchema>;
+// --- Type Inference ---
+export type MessageInput = z.input<typeof messageInputSchema>;
+export type RecipientsInput = MessageInput["recipients"];

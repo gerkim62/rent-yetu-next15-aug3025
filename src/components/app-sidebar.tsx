@@ -29,6 +29,7 @@ import {
   DollarSign,
   HistoryIcon,
   Home,
+  MessageSquare,
   Percent,
   Receipt,
   Shield,
@@ -74,24 +75,14 @@ const financialNavigation: NavigationItem[] = [
 // Operations items
 const operationsNavigation: NavigationItem[] = [
   { title: "Maintenance", url: "/maintenance-requests", icon: Wrench },
-  // {
-  //   title: "Communications",
-  //   icon: MessageSquare,
-  //   items: [
-  //     { title: "Send Messages", url: "/communications/send" },
-  //     { title: "Rent Reminders", url: "/communications/reminders" },
-  //     { title: "Templates", url: "/communications/templates" },
-  //   ],
-  // },
-  // {
-  //   title: "Maintenance",
-  //   icon: Wrench,
-  //   items: [
-  //     { title: "Requests", url: "/maintenance/requests" },
-  //     { title: "Create Request", url: "/maintenance/create" },
-  //     { title: "Scheduled", url: "/maintenance/scheduled" },
-  //   ],
-  // },
+  {
+    title: "Communications",
+    icon: MessageSquare,
+    items: [
+      { title: "Messages", url: "/sms" },
+      { title: "Settings", url: "/sms/settings" },
+    ],
+  },
 ];
 
 // System items
@@ -106,7 +97,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   const isActive = (url: string | undefined) => {
     if (!url) return false;
     if (url === "/" && pathname === "/") return true;
-    if (url !== "/" && pathname.startsWith(url)) return true;
+    if (url !== "/" && pathname.endsWith(url)) return true;
     return false;
   };
 

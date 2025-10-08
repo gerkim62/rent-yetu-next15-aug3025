@@ -59,6 +59,16 @@ const breadcrumbConfig: BreadcrumbConfig = [
     displayName: "Maintenance Requests",
   }),
   staticRoute({
+    pathSegment: "sms",
+    displayName: "Messages",
+    subRoutes: [
+      staticRoute({
+        pathSegment: "settings",
+        displayName: "Settings",
+      }),
+    ],
+  }),
+  staticRoute({
     pathSegment: "profile",
     displayName: "Profile",
   }),

@@ -1,4 +1,4 @@
-import { Controller, Control } from 'react-hook-form';
+import { Controller, Control, FieldErrors } from 'react-hook-form';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -10,6 +10,8 @@ interface StepMultipleTenantsProps {
     selectionType?: 'filter' | 'manual';
     selectedTenantIds: string[];
     onToggleSelection: (id: string) => void;
+    errors: FieldErrors<FormData>;
+    arrearsOp?: string;
 }
 
 export function StepMultipleTenants({
@@ -17,7 +19,9 @@ export function StepMultipleTenants({
     tenants,
     selectionType,
     selectedTenantIds,
-    onToggleSelection
+    onToggleSelection,
+    errors,
+    arrearsOp
 }: StepMultipleTenantsProps) {
     return (
         <div className="space-y-3">
@@ -82,11 +86,18 @@ export function StepMultipleTenants({
                                 name="arrearsOp"
                                 control={control}
                                 render={({ field }) => (
-                                    <Select value={field.value} onValueChange={field.onChange}>
+                                    <Select value={field.value} onValueChange={(value) => {
+                                        field.onChange(value);
+                                        // Clear amount when selecting "Any"
+                                        if (value === 'any') {
+                                            // We could clear the amount here, but let's keep it for now
+                                        }
+                                    }}>
                                         <SelectTrigger className="w-36 h-9">
                                             <SelectValue placeholder="Any" />
                                         </SelectTrigger>
                                         <SelectContent>
+                                            <SelectItem value="any">Any</SelectItem>
                                             <SelectItem value="gt">Greater than(&gt;)</SelectItem>
                                             <SelectItem value="eq">Equal to(=)</SelectItem>
                                             <SelectItem value="lt">Less than(&lt;)</SelectItem>
@@ -100,15 +111,18 @@ export function StepMultipleTenants({
                                 render={({ field }) => (
                                     <Input
                                         type="number"
-                                        placeholder="Amount (optional)"
+                                        placeholder="Amount"
                                         value={field.value}
                                         onChange={field.onChange}
+                                        disabled={!arrearsOp || arrearsOp === 'any'}
                                         className="flex-1 h-9"
-                                        disabled={!field.value}
                                     />
                                 )}
                             />
                         </div>
+                        {errors.arrearsAmount && (
+                            <p className="text-red-500 text-xs">{errors.arrearsAmount.message}</p>
+                        )}
                     </div>
 
                     <div className="space-y-1">
@@ -132,11 +146,16 @@ export function StepMultipleTenants({
                     </div>
                 </div>
             ) : (
-                <ManualTenantSelector
-                    tenants={tenants}
-                    selectedTenantIds={selectedTenantIds}
-                    onToggleSelection={onToggleSelection}
-                />
+                <div className="space-y-1">
+                    <ManualTenantSelector
+                        tenants={tenants}
+                        selectedTenantIds={selectedTenantIds}
+                        onToggleSelection={onToggleSelection}
+                    />
+                    {errors.selectedTenantIds && (
+                        <p className="text-red-500 text-xs">{errors.selectedTenantIds.message}</p>
+                    )}
+                </div>
             )}
         </div>
     );

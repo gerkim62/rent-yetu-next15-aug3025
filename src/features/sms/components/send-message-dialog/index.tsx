@@ -39,7 +39,7 @@ export function SendMessageDialog({ children, templates, tenants }: SendMessageD
             selectedTenantId: '',
             selectionType: 'filter',
             property: 'all',
-            arrearsOp: '',
+            arrearsOp: 'any',
             arrearsAmount: '',
             daysJoined: '',
             selectedTenantIds: [],
@@ -50,6 +50,9 @@ export function SendMessageDialog({ children, templates, tenants }: SendMessageD
 
     const watchedFields = watch();
     const { recipientMode, templateId, message, arrearsOp, selectionType, selectedTenantIds, selectedTenantId } = watchedFields;
+
+    // Determine if we can send the message
+    const canSend = message && message.trim().length > 0;
 
     // Handle template selection
     useEffect(() => {
@@ -113,13 +116,6 @@ export function SendMessageDialog({ children, templates, tenants }: SendMessageD
         setValue('selectedTenantIds', updated, { shouldValidate: true });
     };
 
-    const canProceedFromStep0 = recipientMode !== undefined;
-    const canProceedFromStep1 =
-        (recipientMode === 'single' && !errors.selectedTenantId) ||
-        (recipientMode === 'multiple' && selectionType === 'filter' && !errors.arrearsAmount) ||
-        (recipientMode === 'multiple' && selectionType === 'manual' && (selectedTenantIds?.length || 0) > 0);
-    const canSend = message.trim().length > 0 && !errors.message;
-
     const header = StepHeader({ step, recipientMode, selectionType });
 
     return (
@@ -149,7 +145,7 @@ export function SendMessageDialog({ children, templates, tenants }: SendMessageD
 
                         {/* Step 1: Single tenant selection */}
                         {step === 1 && recipientMode === 'single' && (
-                            <StepSingleTenant control={control} tenants={tenants} />
+                            <StepSingleTenant control={control} tenants={tenants} errors={errors} />
                         )}
 
                         {/* Step 1: Multiple tenant selection */}
@@ -160,6 +156,8 @@ export function SendMessageDialog({ children, templates, tenants }: SendMessageD
                                 selectionType={selectionType}
                                 selectedTenantIds={selectedTenantIds || []}
                                 onToggleSelection={toggleTenantSelection}
+                                errors={errors}
+                                arrearsOp={arrearsOp}
                             />
                         )}
 
@@ -180,7 +178,7 @@ export function SendMessageDialog({ children, templates, tenants }: SendMessageD
                                 <Button type="button" variant="outline" onClick={() => setOpen(false)}>
                                     Cancel
                                 </Button>
-                                <Button type="button" onClick={handleNextFromStep0} disabled={!canProceedFromStep0}>
+                                <Button type="button" onClick={handleNextFromStep0}>
                                     Next
                                     <ChevronRight className="ml-1 h-4 w-4" />
                                 </Button>
@@ -191,7 +189,7 @@ export function SendMessageDialog({ children, templates, tenants }: SendMessageD
                                     <ChevronLeft className="mr-1 h-4 w-4" />
                                     Back
                                 </Button>
-                                <Button type="button" onClick={handleNextFromStep1} disabled={!canProceedFromStep1}>
+                                <Button type="button" onClick={handleNextFromStep1}>
                                     Next
                                     <ChevronRight className="ml-1 h-4 w-4" />
                                 </Button>

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Controller, Control } from 'react-hook-form';
+import { Controller, Control, FieldErrors } from 'react-hook-form';
 import { Button } from '@/components/ui/button';
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/ui/command';
 import { Label } from '@/components/ui/label';
@@ -11,9 +11,10 @@ import { FormData, Tenant } from './schema/form-schema';
 interface StepSingleTenantProps {
     control: Control<FormData>;
     tenants: Tenant[];
+    errors: FieldErrors<FormData>;
 }
 
-export function StepSingleTenant({ control, tenants }: StepSingleTenantProps) {
+export function StepSingleTenant({ control, tenants, errors }: StepSingleTenantProps) {
     const [comboboxOpen, setComboboxOpen] = useState(false);
 
     return (
@@ -79,6 +80,9 @@ export function StepSingleTenant({ control, tenants }: StepSingleTenantProps) {
                         );
                     }}
                 />
+                {errors.selectedTenantId && (
+                    <p className="text-red-500 text-xs">{errors.selectedTenantId.message}</p>
+                )}
             </div>
         </div>
     );

@@ -37,7 +37,7 @@ const step2Schema = z.object({
   message: z.string().min(1, "Message cannot be empty").max(1000, "Message is too long"),
 });
 
-const formSchema = step1Schema.extend(step2Schema.shape);
+const formSchema = step1Schema.safeExtend(step2Schema.shape);
 
 type FormData = z.infer<typeof formSchema>;
 

@@ -55,6 +55,14 @@ export const deleteTemplate = actionClient
         } as const;
       }
 
+      if (existingTemplate.event !== "general") {
+        return {
+          success: false,
+          message: "Selected template cannot be deleted",
+          logged: false,
+        } as const;
+      }
+
      const deleted = await prisma.smsTemplate.delete({
        where: { id: parsedInput.id },
      });

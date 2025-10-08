@@ -3,10 +3,7 @@ import {
   TEMPLATE_PLACEHOLDERS,
   TEMPLATE_VARIABLES,
 } from "@/features/sms/constants/template-variables";
-import {
-  validateTemplateContent,
-  getSmsLengthLimitMessage,
-} from "@/features/sms/utils";
+import { validateSms, validateTemplateContent } from "@/features/sms/utils";
 import { TemplateEvent } from "@prisma/client";
 
 // Common reusable schema parts
@@ -21,33 +18,21 @@ function buildContentSchema(event: TemplateEvent | null) {
   return z
     .string()
     .min(1, "Template content is required")
-    .superRefine((content, ctx) => {
-      // --- variables validation ---
-      const isValid = validateTemplateContent({
-        content,
-        validVariables: allowedPlaceholders,
-        shouldThrow: false,
-      });
-
-      if (!isValid) {
-        ctx.addIssue({
-          code: z.ZodIssueCode.custom,
-          message: `Template content contains invalid placeholders. Valid placeholders: ${allowedPlaceholders
-            .map((v) => `[${v}]`)
-            .join(", ")}`,
-        });
-      }
-
-      // --- SMS length validation ---
-      const { message, maxLength } = getSmsLengthLimitMessage(content);
-      if (content.length > maxLength) {
-        ctx.addIssue({
-          code: "custom",
-          message: `${message} (Current length: ${content.length}/${maxLength})`,
-        });
-      }
+    .max(150, "Maximum 150 characters allowed")
+    .refine(
+      (content) =>
+        validateTemplateContent({
+          content,
+          validVariables: allowedPlaceholders,
+          shouldThrow: false,
+        }),
+      { message: "Template content contains invalid placeholders." }
+    )
+    .refine((content) => validateSms(content), {
+      message: "Do not include emojis or special characters",
     });
 }
+
 
 // CREATE builder
 export function buildCreateTemplateSchema(event: TemplateEvent) {

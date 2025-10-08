@@ -26,7 +26,7 @@ export const auth = betterAuth({
     organization({
       organizationCreation: {
         disabled: false,
-        afterCreate: async ({ organization, member, user }) => {
+        afterCreate: async ({ organization }) => {
           console.log("New organization created:", organization);
           try {
             // Populate default SMS settings for the new organization

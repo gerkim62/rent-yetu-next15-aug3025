@@ -32,6 +32,7 @@ export function TemplateCard({ template }: TemplateCardProps) {
             </EditTemplateDialog>
 
             <ActionButton
+              disabled={template.event !== "general"}
               requireAreYouSure
               areYouSureDescription="You are about to delete this template. This action cannot be undone."
               cancelText="Cancel"

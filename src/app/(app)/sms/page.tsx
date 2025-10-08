@@ -7,7 +7,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { MessageCard } from "@/features/sms/components/message/message-card";
-import { SendMessageDialog } from "@/features/sms/components/message/send-message-dialog";
+import { SendMessageDialog } from "@/features/sms/components/send-message-dialog";
 import { getSentMessages } from "@/features/sms/server/get-sent-messages";
 import { getTemplates } from "@/features/sms/server/get-templates";
 import { Plus } from "lucide-react";

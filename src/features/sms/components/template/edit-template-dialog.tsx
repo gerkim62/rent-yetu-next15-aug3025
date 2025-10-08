@@ -6,13 +6,12 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { Input } from "@/components/ui/input";
 import updateTemplate from "@/features/sms/actions/update-template";
 import { MessageTextarea } from "@/features/sms/components/ui/message-textarea";
-import { updateTemplateSchema } from "@/features/sms/schemas/template-schema";
+import { createTemplateSchema, UpdateTemplateInput } from "@/features/sms/schemas/template-schema";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { SmsTemplate } from "@prisma/client";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
-import type { z } from "zod";
 
 
 interface EditTemplateDialogProps {
@@ -20,17 +19,19 @@ interface EditTemplateDialogProps {
   template: SmsTemplate;
 }
 
-type UpdateTemplateFormData = z.infer<typeof updateTemplateSchema>;
 
 export function EditTemplateDialog({
   children,
   template,
-
 }: EditTemplateDialogProps) {
   const [open, setOpen] = useState(false);
 
+  const updateTemplateSchema = createTemplateSchema({
+    event: template.event,
+    type: "update",
+  });
 
-  const form = useForm<UpdateTemplateFormData>({
+  const form = useForm<UpdateTemplateInput>({
     resolver: zodResolver(updateTemplateSchema),
     defaultValues: {
       id: template.id,
@@ -49,7 +50,7 @@ export function EditTemplateDialog({
     }
   }, [template, open, form]);
 
-  const onSubmit = async (data: UpdateTemplateFormData) => {
+  const onSubmit = async (data: UpdateTemplateInput) => {
     const result = await updateTemplate(data);
 
     if (result?.data?.success) {

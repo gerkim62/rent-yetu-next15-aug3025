@@ -12,17 +12,7 @@ interface MessageTextareaProps
   event: TemplateEvent
 }
 
-function getSmsLengthLimitMessage(text: string) {
-  const GSM_7_REGEX =
-    /^[\n\r -~€£¥èéùìòÇØøÅåΔ_ΦΓΛΩΠΨΣΘΞÆæßÉ!"#¤%&'()*+,\-./0-9:;<=>?@A-ZÄÖÑÜ§¿a-zäöñüà]*$/;
-  const isGsm7 = GSM_7_REGEX.test(text);
 
-  if (isGsm7) {
-    return "SMS messages can have up to 160 characters. Longer messages will be split into multiple SMS.";
-  } else {
-    return "This message includes emojis or special characters, so the limit is 70 characters. Longer messages will be split into multiple SMS.";
-  }
-}
 
 export function MessageTextarea({
   value,
@@ -56,7 +46,6 @@ export function MessageTextarea({
     (v) => v.event === event
   )?.placeholders || [];
 
-  const lengthMessage = getSmsLengthLimitMessage(value);
 
   return (
     <div className="space-y-2">
@@ -72,7 +61,7 @@ export function MessageTextarea({
           variables={placeholders}
 
           onInsert={insertVariable} />
-        <p className="text-sm text-primary italic">{lengthMessage}</p>
+
       </div>
     </div>
   );

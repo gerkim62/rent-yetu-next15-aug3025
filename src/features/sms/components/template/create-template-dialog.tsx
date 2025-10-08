@@ -20,34 +20,38 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { TemplateEvent } from "@prisma/client";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
-import type { z } from "zod";
 import { createTemplate } from "../../actions/create-template";
-import { createTemplateSchema } from "../../schemas/template-schema";
+import { CreateTemplateInput, createTemplateSchema } from "../../schemas/template-schema";
 import { MessageTextarea } from "../ui/message-textarea";
-import { TemplateEvent } from "@prisma/client";
 
 interface CreateTemplateDialogProps {
   children: React.ReactNode;
   templateEvent: TemplateEvent;
 }
 
-type CreateTemplateFormData = z.infer<typeof createTemplateSchema>;
 
 export function CreateTemplateDialog({ children, templateEvent }: CreateTemplateDialogProps) {
+
+  const newTemplateSchema = createTemplateSchema({
+    event: templateEvent,
+    type: "create",
+  });
+
   const [open, setOpen] = useState(false);
 
-  const form = useForm<CreateTemplateFormData>({
-    resolver: zodResolver(createTemplateSchema),
+  const form = useForm<CreateTemplateInput>({
+    resolver: zodResolver(newTemplateSchema),
     defaultValues: {
       name: "",
       content: "",
     },
   });
 
-  const onSubmit = async (data: CreateTemplateFormData) => {
+  const onSubmit = async (data: CreateTemplateInput) => {
     const result = await createTemplate(data);
 
     if (result?.data?.success) {

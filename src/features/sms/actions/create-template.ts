@@ -6,7 +6,7 @@ import { prisma } from "@/lib/prisma";
 import { after } from "next/server";
 import { logActivity } from "@/shared/server/logging";
 import { purgeCache } from "@/services/caching/utils";
-import { createTemplateSchema } from "../schemas/template-schema";
+import { newTemplateSchema } from "../schemas/template-schema";
 
 export const createTemplate = actionClient
   .use(
@@ -14,7 +14,7 @@ export const createTemplate = actionClient
       sms: ["manage"],
     })
   )
-  .inputSchema(createTemplateSchema)
+  .inputSchema(newTemplateSchema)
   .action(async ({ parsedInput, ctx }) => {
     if (!ctx.permitted || !ctx.organization?.organizationId) {
       after(async () => {

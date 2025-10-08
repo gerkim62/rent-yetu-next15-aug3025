@@ -15,7 +15,7 @@ import { Plus } from "lucide-react";
 export default async function SMSManagement() {
   // Fetch data on the server
   const [templatesResult, messagesResult] = await Promise.all([
-    getTemplates({ page: 1, limit: 50 }),
+    getTemplates(),
     getSentMessages({ page: 1, limit: 20 }),
   ]);
 
@@ -45,7 +45,16 @@ export default async function SMSManagement() {
                   View message history
                 </CardDescription>
               </div>
-              <SendMessageDialog templates={templates}>
+              <SendMessageDialog
+                tenants={[
+                  {
+                    id: "all", name: "All Tenants",
+                    phone: "testphone",
+                    property: "testprop",
+                    unit: "testunit"
+                  }
+                ]}
+                templates={templates}>
                 <Button variant="secondary" size="sm">
                   <Plus className="w-4 h-4 mr-2" />
                   Send SMS

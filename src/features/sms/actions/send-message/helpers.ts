@@ -1,20 +1,12 @@
-import { RecipientsInput } from "@/features/sms/schemas/message-schema";
-
-
-function getTemplateContent(template: string) {
-  return "example";
-}
+import { MessageInput } from "@/features/sms/schemas/message-schema";
 
 type Recipient = {
   id: string;
   phoneNumber: string;
   message: string;
 };
-function getRecipients(
-  recipientsInput: RecipientsInput,
-  template: string
-): Recipient[] {
+function getRecipients(messageInput: MessageInput, organizationId: string): Recipient[] {
   return [];
 }
 
-export { getRecipients, getTemplateContent };
+export { getRecipients };

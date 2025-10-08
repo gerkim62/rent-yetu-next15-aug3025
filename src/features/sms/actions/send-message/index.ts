@@ -16,8 +16,20 @@ export const sendMessage = actionClient
   )
   .inputSchema(messageInputSchema)
   .action(async ({ parsedInput, ctx }) => {
-    const templateContent = getTemplateContent(parsedInput.template);
-    const recipients = getRecipients(parsedInput.recipients, templateContent);
+
+    if (!ctx.permitted || !ctx.organization?.organizationId) {
+      return {
+        success: false as const,
+        message: "You are not authorized to perform this action",
+        logged: false as const,
+        pagination: false as const,
+      };
+    }
+
+    const recipients = getRecipients(
+      parsedInput,
+      ctx.organization.organizationId
+    );
   });
 
 export default sendMessage;

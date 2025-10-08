@@ -35,4 +35,3 @@ export const messageInputSchema = z.object({
 
 // --- Type Inference ---
 export type MessageInput = z.input<typeof messageInputSchema>;
-export type RecipientsInput = MessageInput["recipients"];

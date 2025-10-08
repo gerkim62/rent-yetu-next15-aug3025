@@ -14,7 +14,7 @@ export const updateTemplate = actionClient
       sms: ["manage"],
     })
   )
-  .inputSchema(buildUpdateTemplateSchema)
+  .inputSchema(buildUpdateTemplateSchema(null))
   .action(async ({ parsedInput, ctx }) => {
     if (!ctx.permitted || !ctx.organization?.organizationId) {
       after(async () => {
@@ -48,6 +48,19 @@ export const updateTemplate = actionClient
         return {
           success: false,
           message: "Template not found",
+          logged: false,
+          pagination: false,
+        } as const;
+      }
+
+      const { event } = existingTemplate;
+      const updateTemplateSchema = buildUpdateTemplateSchema(event);
+      const validation = updateTemplateSchema.safeParse(parsedInput);
+      if (!validation.success) {
+        return {
+          success: false,
+          message:
+            "This event type does not support some of the provided placeholders",
           logged: false,
           pagination: false,
         } as const;

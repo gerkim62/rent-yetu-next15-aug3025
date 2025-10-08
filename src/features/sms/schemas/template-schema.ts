@@ -1,5 +1,8 @@
 import { z } from "zod";
-import { TEMPLATE_VARIABLES } from "@/features/sms/constants/template-variables";
+import {
+  TEMPLATE_PLACEHOLDERS,
+  TEMPLATE_VARIABLES,
+} from "@/features/sms/constants/template-variables";
 import {
   validateTemplateContent,
   getSmsLengthLimitMessage,
@@ -10,9 +13,10 @@ import { TemplateEvent } from "@prisma/client";
 const nameSchema = z.string().min(1, "Template name is required");
 
 // Build content validation schema
-function buildContentSchema(event: TemplateEvent) {
-  const allowedPlaceholders =
-    TEMPLATE_VARIABLES.find((v) => v.event === event)?.placeholders || [];
+function buildContentSchema(event: TemplateEvent | null) {
+  const allowedPlaceholders = event
+    ? TEMPLATE_VARIABLES.find((v) => v.event === event)?.placeholders || []
+    : TEMPLATE_PLACEHOLDERS;
 
   return z
     .string()
@@ -54,7 +58,7 @@ export function buildCreateTemplateSchema(event: TemplateEvent) {
 }
 
 // UPDATE builder
-export function buildUpdateTemplateSchema(event: TemplateEvent) {
+export function buildUpdateTemplateSchema(event: TemplateEvent | null) {
   return z.object({
     id: z.number(),
     name: nameSchema,

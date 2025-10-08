@@ -7,8 +7,6 @@ type Recipient = {
   id: string;
   phoneNumber: string;
   message: string;
-  propertyName: string;
-  unitName: string;
 };
 
 async function getRecipients(
@@ -56,6 +54,7 @@ async function getRecipients(
         select: {
           id: true,
           phone: true,
+          name: true,
         },
       },
       unit: {
@@ -74,9 +73,10 @@ async function getRecipients(
   return tenancies.map((tenancy) => ({
     id: tenancy.tenant.id.toString(),
     phoneNumber: tenancy.tenant.phone,
-    message: messageInput.template,
-    propertyName: tenancy.unit.property.name,
-    unitName: tenancy.unit.name,
+    message: messageInput.template
+      .replaceAll("[TenantName]", tenancy.tenant.name)
+      .replaceAll("[PropertyName]", tenancy.unit.property.name)
+      .replaceAll("[UnitName]", tenancy.unit.name),
   }));
 }
 

@@ -23,6 +23,10 @@ const getSmsSettings = actionClient
       include: {
         template: true,
       },
+      orderBy: {
+        // just to have a consistent order
+        title: "asc",
+      },
     });
 
     return {

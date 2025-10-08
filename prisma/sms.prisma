@@ -18,7 +18,7 @@ model SmsSent {
 
 model SmsTemplate {
     id      Int    @id @default(autoincrement())
-    name    String @unique
+    name    String 
     content String
 
     event TemplateEvent @default(general)

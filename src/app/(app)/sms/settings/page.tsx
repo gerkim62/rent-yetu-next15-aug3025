@@ -73,7 +73,6 @@ export default async function MessagingSettings() {
               {settings.map((setting) => (
                 <SettingCard key={setting.id}
                   setting={setting}
-                  availableTemplates={templates}
                 />
               ))}
             </div>

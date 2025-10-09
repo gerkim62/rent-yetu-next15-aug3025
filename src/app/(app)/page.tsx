@@ -22,8 +22,8 @@ export default async function HomePage() {
 
     return (
         <div className="space-y-6">
-            <div className="container mx-auto px-4">
-                <div className="rounded-lg bg-card/60 p-6 shadow-sm backdrop-blur">
+            <div className="">
+                <div className="">
                     <div>
                         <h1 className="text-2xl sm:text-3xl font-extrabold leading-tight">{firstName ? `Welcome back, ${firstName}` : "Welcome to RentYetu"}</h1>
                         <p className="text-muted-foreground mt-1">A modern property management experience — quick access to the features you use most.</p>
@@ -31,7 +31,7 @@ export default async function HomePage() {
                 </div>
             </div>
 
-            <div className="container mx-auto px-4">
+            <div className="">
                 <h2 className="text-lg font-semibold">Quick links</h2>
                 <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
                     {sections.map((s) => (

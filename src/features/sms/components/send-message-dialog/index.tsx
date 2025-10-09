@@ -4,7 +4,16 @@ import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Button } from '@/components/ui/button';
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { 
+    Credenza, 
+    CredenzaContent, 
+    CredenzaDescription, 
+    CredenzaFooter, 
+    CredenzaHeader, 
+    CredenzaTitle, 
+    CredenzaTrigger,
+    CredenzaBody 
+} from '@/components/credenza';
 import { ChevronLeft, ChevronRight, Send } from 'lucide-react';
 import { FormData, formSchema, Template, TenantWithPropertyAndUnit } from './schema/form-schema';
 import { StepHeader } from './step-header';
@@ -147,26 +156,28 @@ export function SendMessageDialog({ children, templates, tenants, properties }: 
     const header = StepHeader({ step, recipientMode, selectionType });
 
     return (
-        <Dialog open={open} onOpenChange={(isOpen) => {
+        <Credenza open={open} onOpenChange={(isOpen) => {
             if (isLoading) return;
             setOpen(isOpen);
             if (!isOpen) resetForm();
         }}>
-            <DialogTrigger asChild>
+            <CredenzaTrigger asChild>
                 {children}
-            </DialogTrigger>
-            <DialogContent className="sm:max-w-[480px]">
-                <DialogHeader>
-                    <DialogTitle>
+            </CredenzaTrigger>
+            <CredenzaContent className="sm:max-w-[480px]">
+                <CredenzaHeader>
+                    <CredenzaTitle
+                    className='flex sm:block items-center justify-center'
+                    >
                         {header.title}
-                    </DialogTitle>
-                    <DialogDescription>
+                    </CredenzaTitle>
+                    <CredenzaDescription>
                         {header.description}
-                    </DialogDescription>
-                </DialogHeader>
+                    </CredenzaDescription>
+                </CredenzaHeader>
 
                 <form onSubmit={(e) => { e.preventDefault(); handleSubmit(onSubmit)(e); }}>
-                    <div className="py-3">
+                    <CredenzaBody className="py-3">
                         {/* Step 0: Choose recipient mode */}
                         {step === 0 && (
                             <StepRecipientMode control={control} />
@@ -199,9 +210,9 @@ export function SendMessageDialog({ children, templates, tenants, properties }: 
                                 errors={errors}
                             />
                         )}
-                    </div>
+                    </CredenzaBody>
 
-                    <DialogFooter>
+                    <CredenzaFooter>
                         {step === 0 ? (
                             <>
                                 <Button type="button" variant="outline" onClick={() => setOpen(false)} disabled={isLoading}>
@@ -235,9 +246,9 @@ export function SendMessageDialog({ children, templates, tenants, properties }: 
                                 </Button>
                             </>
                         )}
-                    </DialogFooter>
+                    </CredenzaFooter>
                 </form>
-            </DialogContent>
-        </Dialog>
+            </CredenzaContent>
+        </Credenza>
     );
 }

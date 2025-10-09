@@ -10,7 +10,7 @@ import { TemplateEvent } from "@prisma/client";
 const nameSchema = z.string().min(1, "Template name is required");
 
 // Build content validation schema
-function buildContentSchema(event: TemplateEvent | null) {
+export function buildContentSchema(event: TemplateEvent | null) {
   const allowedPlaceholders = event
     ? TEMPLATE_VARIABLES.find((v) => v.event === event)?.placeholders || []
     : TEMPLATE_PLACEHOLDERS;

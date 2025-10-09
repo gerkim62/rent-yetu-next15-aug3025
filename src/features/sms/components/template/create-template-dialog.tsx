@@ -2,14 +2,15 @@
 
 import { Button } from "@/components/ui/button";
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
+  Credenza,
+  CredenzaContent,
+  CredenzaDescription,
+  CredenzaFooter,
+  CredenzaHeader,
+  CredenzaTitle,
+  CredenzaTrigger,
+  CredenzaBody,
+} from "@/components/credenza";
 import {
   Form,
   FormControl,
@@ -32,7 +33,6 @@ interface CreateTemplateDialogProps {
   children: React.ReactNode;
   templateEvent: TemplateEvent;
 }
-
 
 export function CreateTemplateDialog({ children, templateEvent }: CreateTemplateDialogProps) {
 
@@ -61,56 +61,58 @@ export function CreateTemplateDialog({ children, templateEvent }: CreateTemplate
   };
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>{children}</DialogTrigger>
-      <DialogContent className="max-w-2xl">
-        <DialogHeader>
-          <DialogTitle>Create SMS Template</DialogTitle>
-          <DialogDescription>
+    <Credenza open={open} onOpenChange={setOpen}>
+      <CredenzaTrigger asChild>{children}</CredenzaTrigger>
+      <CredenzaContent className="max-w-2xl">
+        <CredenzaHeader>
+          <CredenzaTitle>Create SMS Template</CredenzaTitle>
+          <CredenzaDescription>
             Create a reusable template with dynamic variables
-          </DialogDescription>
-        </DialogHeader>
+          </CredenzaDescription>
+        </CredenzaHeader>
 
         <Form {...form}>
           <form
             onSubmit={form.handleSubmit(onSubmit)}
-            className="space-y-4 py-2"
+            className="space-y-4"
           >
-            <FormField
-              control={form.control}
-              name="name"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Template Name</FormLabel>
-                  <FormControl>
-                    <Input placeholder="e.g., Payment Reminder" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+            <CredenzaBody className="space-y-4 py-2">
+              <FormField
+                control={form.control}
+                name="name"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Template Name</FormLabel>
+                    <FormControl>
+                      <Input placeholder="e.g., Payment Reminder" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
 
-            <FormField
-              control={form.control}
-              name="content"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Template Content</FormLabel>
-                  <FormControl>
-                    <MessageTextarea
-                      event={templateEvent}
-                      value={field.value}
-                      onChange={field.onChange}
-                      rows={5}
-                      placeholder="Dear [TenantName]..."
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+              <FormField
+                control={form.control}
+                name="content"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Template Content</FormLabel>
+                    <FormControl>
+                      <MessageTextarea
+                        event={templateEvent}
+                        value={field.value}
+                        onChange={field.onChange}
+                        rows={5}
+                        placeholder="Dear [TenantName]..."
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </CredenzaBody>
 
-            <DialogFooter>
+            <CredenzaFooter>
               <Button
                 type="button"
                 variant="outline"
@@ -124,10 +126,10 @@ export function CreateTemplateDialog({ children, templateEvent }: CreateTemplate
                   ? "Creating..."
                   : "Create Template"}
               </Button>
-            </DialogFooter>
+            </CredenzaFooter>
           </form>
         </Form>
-      </DialogContent>
-    </Dialog>
+      </CredenzaContent>
+    </Credenza>
   );
 }

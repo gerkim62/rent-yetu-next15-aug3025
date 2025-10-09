@@ -1,5 +1,6 @@
 import * as z from "zod";
 import { Tenant, SmsTemplate } from '@prisma/client';
+import { buildContentSchema } from "@/features/sms/schemas/template-schema";
 
 type TenantWithPropertyAndUnit = Pick<
   Tenant,
@@ -17,7 +18,6 @@ type TenantWithPropertyAndUnit = Pick<
 
 export type { TenantWithPropertyAndUnit, SmsTemplate as Template };
 
-
 export const formSchema = z
   .object({
     recipientMode: z.enum(["single", "multiple"]),
@@ -27,10 +27,7 @@ export const formSchema = z
     daysJoined: z.number().optional(),
     selectedTenantIds: z.array(z.number()).optional(),
     templateId: z.number().optional(),
-    message: z
-      .string()
-      .min(1, "Message cannot be empty")
-      .max(1000, "Message is too long"),
+    message: buildContentSchema("general"),
   })
   .refine(
     (data) => {

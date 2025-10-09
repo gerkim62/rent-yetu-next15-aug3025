@@ -10,40 +10,36 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { MessageTextarea } from '@/features/sms/components/ui/message-textarea';
 import { cn } from '@/lib/utils';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { SmsTemplate, Tenant } from '@prisma/client';
 import { Check, ChevronLeft, ChevronRight, ChevronsUpDown, Filter, MessageSquare, Send, User, Users } from 'lucide-react';
 import React, { useEffect, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import * as z from 'zod';
 
-
-// Mock tenant data type
-interface Tenant {
-  id: string;
-  name: string;
-  unit: string;
-  property: string;
-  phone: string;
-}
-
 const formSchema = z.object({
   recipientMode: z.enum(['single', 'multiple']),
-  selectedTenantId: z.string().optional(),
+  selectedTenantId: z.number().optional(),
   selectionType: z.enum(['filter', 'manual']).optional(),
   property: z.string().optional(),
   arrearsOp: z.string().optional(),
   arrearsAmount: z.string().optional(),
   daysJoined: z.string().optional(),
-  selectedTenantIds: z.array(z.string()).optional(),
-  templateId: z.string().optional(),
+  selectedTenantIds: z.array(z.number()).optional(),
+  templateId: z.number().optional(),
   message: z.string().min(1, "Message cannot be empty").max(1000, "Message is too long"),
 });
 
 type FormData = z.infer<typeof formSchema>;
 
+type TenantWithUnitNameAndPropertyName = Tenant & {
+  unitName: string;
+  propertyName: string;
+};
+
 interface SendMessageDialogProps {
   children: React.ReactNode;
-  templates: Array<{ id: number; name: string; content: string }>;
-  tenants: Tenant[];
+  templates: SmsTemplate[];
+  tenants: TenantWithUnitNameAndPropertyName[];
 }
 
 // Searchable Manual Tenant Selector Component
@@ -52,9 +48,9 @@ function ManualTenantSelector({
   selectedTenantIds,
   onToggleSelection
 }: {
-  tenants: Tenant[];
-  selectedTenantIds: string[];
-  onToggleSelection: (id: string) => void;
+    tenants: TenantWithUnitNameAndPropertyName[];
+    selectedTenantIds: number[];
+    onToggleSelection: (id: number) => void;
 }) {
   const [searchQuery, setSearchQuery] = useState('');
 
@@ -62,8 +58,8 @@ function ManualTenantSelector({
     const query = searchQuery.toLowerCase();
     return (
       tenant.name.toLowerCase().includes(query) ||
-      tenant.unit.toLowerCase().includes(query) ||
-      tenant.property.toLowerCase().includes(query)
+      tenant.unitName.toLowerCase().includes(query) ||
+      tenant.propertyName.toLowerCase().includes(query)
     );
   });
 
@@ -99,7 +95,7 @@ function ManualTenantSelector({
               <div className="flex-1 text-sm">
                 <div className="font-medium">{tenant.name}</div>
                 <div className="text-xs text-muted-foreground">
-                  {tenant.unit} • {tenant.property}
+                  {tenant.unitName} • {tenant.propertyName}
                 </div>
               </div>
             </label>
@@ -128,14 +124,14 @@ export function SendMessageDialog({ children, templates, tenants }: SendMessageD
     mode: 'onChange',
     defaultValues: {
       recipientMode: 'single',
-      selectedTenantId: '',
+      selectedTenantId: undefined,
       selectionType: 'filter',
-      property: 'all',
+      property: undefined,
       arrearsOp: '',
       arrearsAmount: '',
       daysJoined: '',
       selectedTenantIds: [],
-      templateId: '',
+      templateId: undefined,
       message: '',
     },
   });
@@ -145,12 +141,12 @@ export function SendMessageDialog({ children, templates, tenants }: SendMessageD
 
   // Handle template selection
   useEffect(() => {
-    if (templateId && templateId !== 'none') {
-      const selected = templates.find(t => t.id.toString() === templateId);
+    if (templateId) {
+      const selected = templates.find(t => t.id === templateId);
       if (selected) {
         setValue('message', selected.content, { shouldValidate: true });
       }
-    } else if (templateId === 'none') {
+    } else {
       setValue('message', '', { shouldValidate: true });
     }
   }, [templateId, templates, setValue]);
@@ -197,7 +193,7 @@ export function SendMessageDialog({ children, templates, tenants }: SendMessageD
     reset();
   };
 
-  const toggleTenantSelection = (tenantId: string) => {
+  const toggleTenantSelection = (tenantId: number) => {
     const current = selectedTenantIds || [];
     const updated = current.includes(tenantId)
       ? current.filter(id => id !== tenantId)
@@ -327,7 +323,7 @@ export function SendMessageDialog({ children, templates, tenants }: SendMessageD
                             className="w-full justify-between h-9"
                           >
                             {field.value && selectedTenant
-                              ? `${selectedTenant.name} - ${selectedTenant.unit} (${selectedTenant.property})`
+                              ? `${selectedTenant.name} - ${selectedTenant.unitName} (${selectedTenant.propertyName})`
                               : "Search and select tenant..."}
                             <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
                           </Button>
@@ -341,7 +337,7 @@ export function SendMessageDialog({ children, templates, tenants }: SendMessageD
                                 {tenants.map((tenant) => (
                                   <CommandItem
                                     key={tenant.id}
-                                    value={`${tenant.name} ${tenant.unit} ${tenant.property}`}
+                                    value={`${tenant.name} ${tenant.unitName} ${tenant.propertyName}`}
                                     onSelect={() => {
                                       field.onChange(tenant.id);
                                       setComboboxOpen(false);
@@ -356,7 +352,7 @@ export function SendMessageDialog({ children, templates, tenants }: SendMessageD
                                     <div className="flex flex-col">
                                       <span className="font-medium">{tenant.name}</span>
                                       <span className="text-xs text-muted-foreground">
-                                        {tenant.unit} • {tenant.property}
+                                        {tenant.unitName} • {tenant.propertyName}
                                       </span>
                                     </div>
                                   </CommandItem>
@@ -512,7 +508,13 @@ export function SendMessageDialog({ children, templates, tenants }: SendMessageD
                     name="templateId"
                     control={control}
                     render={({ field }) => (
-                      <Select value={field.value} onValueChange={field.onChange}>
+                      <Select value={field.value ? field.value.toString() : 'none'} onValueChange={(value) => {
+                        if (value === 'none') {
+                          field.onChange(undefined);
+                        } else {
+                          field.onChange(parseInt(value));
+                        }
+                      }}>
                         <SelectTrigger id="template" className="h-9 w-full">
                           <SelectValue placeholder="None - write custom message" />
                         </SelectTrigger>

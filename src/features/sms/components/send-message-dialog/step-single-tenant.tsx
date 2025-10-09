@@ -38,7 +38,7 @@ export function StepSingleTenant({ control, tenants, errors }: StepSingleTenantP
                                         className="w-full justify-between h-9"
                                     >
                                         {field.value && selectedTenant
-                                            ? `${selectedTenant.name} - ${selectedTenant.unit} (${selectedTenant.property})`
+                                            ? `${selectedTenant.name} - ${selectedTenant.unit.name} (${selectedTenant.property.name})`
                                             : "Search and select tenant..."}
                                         <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
                                     </Button>

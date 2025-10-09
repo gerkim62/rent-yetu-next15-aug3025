@@ -2,23 +2,59 @@
 
 import { Button } from "@/components/ui/button";
 import { BulkUploadWizard } from "@/shared/components/bulk-upload-wizard";
-import { UploadCloud } from "lucide-react";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { UploadCloud, ChevronDown } from "lucide-react";
+import { useState } from "react";
 
-export default function BulkUpload() {
+type Props = {
+    properties: Array<{ id: number; name: string }>;
+};
+export default function BulkUpload({ properties }: Props) {
+
+    const [selectedPropertyId, setSelectedPropertyId] = useState(properties[0]?.id || "");
+
+    const selectedProperty = properties.find(p => p.id === selectedPropertyId) || properties[0];
+
     return (
-        <BulkUploadWizard
-            headers={[
-                "test1", "test2"
-            ]}
-            title="Bulk Upload Units"
+        <div className="space-y-4">
+            <div className="flex items-center gap-4">
+                <div className="flex">
+                    <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                            <Button variant="outline" size="icon" className="rounded-r-none border-r-0">
+                                <ChevronDown className="h-4 w-4" />
+                            </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent>
+                            {properties.map((property) => (
+                                <DropdownMenuItem
+                                    key={property.id}
+                                    onClick={() => setSelectedPropertyId(property.id)}
+                                >
+                                    {property.name}
+                                </DropdownMenuItem>
+                            ))}
+                        </DropdownMenuContent>
+                    </DropdownMenu>
 
-            onUpload={(data) => { console.log(data); }}
+                    <BulkUploadWizard
+                        headers={[
+                            "unit_name", "rent_amount"
+                        ]}
+                        title="Bulk Upload Units"
+                        description={`Upload units for ${selectedProperty?.name || "selected property"}`}
+                        templatename={`${selectedProperty?.name?.toLowerCase().replace(/\s+/g, '-') || "property"}-units-template.csv`}
 
-        >
-            <Button variant="secondary">
-                <UploadCloud className="mr-2" />
-                Import Units
-            </Button>
-        </BulkUploadWizard>
+                        onUpload={(data) => { console.log(data, selectedPropertyId); }}
+
+                    >
+                        <Button variant="outline" disabled={!selectedPropertyId} className="rounded-l-none">
+                            <UploadCloud className="mr-2 h-4 w-4" />
+                            Upload Units
+                        </Button>
+                    </BulkUploadWizard>
+                </div>
+            </div>
+        </div>
     );
 }

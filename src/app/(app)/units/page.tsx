@@ -157,7 +157,7 @@ export default async function UnitsPage({ searchParams }: PageProps<"/units">) {
         <div className="flex items-center justify-between gap-4 w-full">
           <h1 className="text-3xl font-bold tracking-tight">Units</h1>
           <div className="flex items-center gap-2">
-            <BulkUpload />
+            <BulkUpload properties={propertyOptions} />
             <UpsertUnitModal properties={propertyOptions}>
               <Button className="gap-2">
                 <Plus className="h-4 w-4" />

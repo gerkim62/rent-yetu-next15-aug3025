@@ -80,7 +80,7 @@ const eslintConfig = [{
         rules: [
           {
             from: ["shared"],
-            allow: ["shared"],
+            allow: ["shared", "feature"],
           },
           {
             from: ["feature"],

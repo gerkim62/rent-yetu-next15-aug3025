@@ -52,7 +52,7 @@ export default function BulkUpload({ properties }: Props) {
                             <UploadCloud className="mr-2 h-4 w-4" />
                             {
                                 selectedPropertyId
-                                    ? `Upload Units to ${selectedProperty?.name}`
+                                    ? `Upload to ${selectedProperty?.name?.slice(0, 15)}${selectedProperty?.name && selectedProperty.name.length > 15 ? '...' : ''}`
                                     : "Select Property"
                             }
                         </Button>

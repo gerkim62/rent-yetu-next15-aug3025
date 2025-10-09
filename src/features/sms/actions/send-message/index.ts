@@ -29,26 +29,33 @@ export const sendMessage = actionClient
       ctx.organization.organizationId
     );
 
-    let sentCount = 0;
-
-    for (const recipient of recipients) {
-      const sendResult = await sendSMS({
-        phone: recipient.phoneNumber,
-        message: recipient.message,
-      });
-
-      if (sendResult.success) {
-        await prisma.smsSent.create({
-          data: {
-            recipientId: parseInt(recipient.id),
-            message: recipient.message,
-            sentById: ctx.organization.userId,
-            organizationId: ctx.organization.organizationId,
-          },
+    // Send all messages in parallel
+    const results = await Promise.allSettled(
+      recipients.map(async (recipient) => {
+        const sendResult = await sendSMS({
+          phone: recipient.phoneNumber,
+          message: recipient.message,
         });
-        sentCount++;
-      }
-    }
+
+        if (sendResult.success) {
+          await prisma.smsSent.create({
+            data: {
+              recipientId: parseInt(recipient.id),
+              message: recipient.message,
+              sentById: ctx.organization.userId,
+              organizationId: ctx.organization.organizationId,
+            },
+          });
+          return true;
+        }
+        return false;
+      })
+    );
+
+    // Count successful sends
+    const sentCount = results.filter(
+      (result) => result.status === "fulfilled" && result.value === true
+    ).length;
 
     return {
       success: true as const,

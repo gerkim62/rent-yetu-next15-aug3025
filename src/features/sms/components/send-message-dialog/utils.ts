@@ -5,7 +5,7 @@ const ALL_PROPERTIES = "all" as const;
 
 export function transformFormDataToMessageInput(data: FormData): MessageInput {
   let recipients;
-  if (data.recipientMode === "single") {
+  if (data.recipientMode === "single" && data.selectedTenantId) {
     recipients = {
       type: "list" as const,
       recipients: [data.selectedTenantId],
@@ -14,7 +14,9 @@ export function transformFormDataToMessageInput(data: FormData): MessageInput {
     if (data.selectionType === "manual") {
       const ids = data.selectedTenantIds;
       if (!ids || ids.length === 0) {
-        throw new Error("Invalid data: selectedTenantIds is required for manual selection");
+        throw new Error(
+          "Invalid data: selectedTenantIds is required for manual selection"
+        );
       }
       recipients = {
         type: "list" as const,

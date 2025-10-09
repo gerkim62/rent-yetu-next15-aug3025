@@ -46,6 +46,8 @@ export default async function SMSManagement({
     ? propertiesResult.data?.payload
     : [];
 
+  const hasFilters = search || (pagination && pagination.page > 1);
+
   return (
     <div className="min-h-full bg-background">
       <div className="max-w-7xl mx-auto">
@@ -92,13 +94,13 @@ export default async function SMSManagement({
                   </EmptyMedia>
                   <EmptyTitle>No messages found</EmptyTitle>
                   <EmptyDescription>
-                    {search || (pagination && pagination.page > 1)
+                    {hasFilters
                       ? "Try adjusting your search."
                       : "No SMS messages have been sent yet."}
                   </EmptyDescription>
                 </EmptyHeader>
                 <EmptyContent>
-                  {search || (pagination && pagination.page > 1) ? (
+                  {hasFilters ? (
                     <Button asChild variant="link" size="sm">
                       <Link scroll={false} href={"/sms"}>
                         Clear Filters

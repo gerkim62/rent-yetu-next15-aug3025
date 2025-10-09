@@ -12,12 +12,13 @@ export function transformFormDataToMessageInput(data: FormData): MessageInput {
     };
   } else {
     if (data.selectionType === "manual") {
-      if (!data.selectedTenantIds) {
+      const ids = data.selectedTenantIds;
+      if (!ids || ids.length === 0) {
         throw new Error("Invalid data: selectedTenantIds is required for manual selection");
       }
       recipients = {
         type: "list" as const,
-        recipients: data.selectedTenantIds,
+        recipients: ids,
       };
     } else {
       recipients = {

@@ -1,16 +1,16 @@
 import "server-only";
 
 interface SendSMSParams {
-  to: string;
+  phone: string;
   message: string;
 }
 
-export async function sendSMS({ to, message }: SendSMSParams): Promise<{
+export async function sendSMS({ phone, message }: SendSMSParams): Promise<{
   success: boolean;
   message: string;
 }> {
   console.log("📱 SMS Service:");
-  console.log(`  To: ${to}`);
+  console.log(`  Phone: ${phone}`);
   console.log(`  Message: ${message}`);
   console.log("  Status: ✅ Logged (not sent - console mode)");
 

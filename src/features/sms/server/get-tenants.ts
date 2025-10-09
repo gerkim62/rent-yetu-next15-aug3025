@@ -4,6 +4,24 @@ import { authorize } from "@/lib/safe-action/middlewares";
 import { getActiveTenancyWhereClause } from "@/shared/utils/db";
 import "server-only";
 
+function hasValidTenancy(t: {
+  tenancies: { unit?: { property?: unknown } }[];
+}): t is typeof t & {
+  tenancies: [
+    {
+      unit: {
+        property: {};
+      };
+    }
+  ];
+} {
+  return Boolean(
+    t.tenancies.length > 0 &&
+      t.tenancies[0]?.unit &&
+      t.tenancies[0]?.unit?.property
+  );
+}
+
 const getTenants = actionClient
   .use(
     authorize({
@@ -50,21 +68,31 @@ const getTenants = actionClient
       orderBy: { name: "asc" },
     });
 
+    const validTenants = tenants.filter(hasValidTenancy);
+
+    const payload = validTenants
+      .map((t) => {
+        const tenancy = t.tenancies[0];
+        if (!tenancy?.unit || !tenancy?.unit?.property) {
+          return null;
+        }
+        return {
+          id: t.id,
+          name: t.name,
+          property: tenancy.unit.property,
+          unit: tenancy.unit,
+          email: t.email,
+          phone: t.phone,
+        };
+      })
+      .filter((t): t is NonNullable<typeof t> => t !== null);
+
     return {
       success: true,
       pagination: false,
       logged: false,
       message: "Tenants fetched successfully",
-      payload: tenants
-        .map((t) => ({
-          id: t.id,
-          name: t.name,
-          property: t.tenancies[0]?.unit.property,
-          unit: t.tenancies[0]?.unit,
-          email: t.email,
-          phone: t.phone,
-        }))
-        .filter((t) => t.property && t.unit),
+      payload,
     };
   });
 export default getTenants;

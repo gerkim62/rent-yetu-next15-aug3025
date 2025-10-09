@@ -5,8 +5,8 @@
     ✔ Fix inability to add maintenance requests (mobile + desktop) @done(25-10-10 01:19)
 ✔ Monthly Rent Input @done(25-10-10 01:22)
     ✔ Fix Zod validation error when adding a new unit @done(25-10-10 01:22)
-☐ Access Control
-    ☐ Show user name or email instead of user ID in pending invites
+✔ Access Control @done(25-10-10 01:44)
+    ✔ Show user name or email instead of user ID in pending invites @done(25-10-10 01:44)
 ☐ Record Payment Form
     ☐ Fix time input overflow on smaller screens
     ☐ Remove time input if unnecessary

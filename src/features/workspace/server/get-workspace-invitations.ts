@@ -2,11 +2,10 @@
 
 import actionClient from "@/lib/safe-action";
 import { authorize } from "@/lib/safe-action/middlewares";
-import { auth } from "@/lib/auth";
 import { z } from "zod";
-import { headers } from "next/headers";
 import { after } from "next/server";
 import { logActivity } from "@/shared/server/logging";
+import { prisma } from "@/lib/prisma";
 
 const getWorkspaceInvitationsSchema = z.object({
   organizationId: z.string().optional(),
@@ -24,20 +23,28 @@ export const getWorkspaceInvitations = actionClient
   .inputSchema(getWorkspaceInvitationsSchema)
   .action(async ({ parsedInput, ctx }) => {
     try {
-      const headersList = await headers();
-      const result = await auth.api.listInvitations({
-        query: {
-          organizationId:
-            parsedInput.organizationId || ctx.organization.organizationId,
+      const organizationId =ctx.organization.organizationId;
+
+      const invitations = await prisma.invitation.findMany({
+        where: {
+          organizationId,
         },
-        headers: headersList,
+        include: {
+          user: {
+            select: {
+              id: true,
+              name: true,
+              email: true,
+            },
+          },
+        },
       });
 
       return {
         success: true,
         message: "Workspace invitations retrieved successfully",
         logged: false,
-        payload: result || [],
+        payload: invitations || [],
         pagination: false,
       } as const;
     } catch (error) {

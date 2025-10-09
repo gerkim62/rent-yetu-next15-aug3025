@@ -26,10 +26,15 @@ type Member = {
 type Invitation = {
   id: string;
   email: string;
-  role: string;
+  role: string | null;
   status: string;
   expiresAt: Date;
   inviterId: string;
+  user: {
+    id: string;
+    name: string;
+    email: string;
+  };
 };
 
 export default async function AccessControlPage() {

@@ -20,10 +20,15 @@ interface Member {
 interface Invitation {
   id: string;
   email: string;
-  role: string;
+  role: string | null;
   status: string;
   expiresAt: Date;
   inviterId: string;
+  user: {
+    id: string;
+    name: string;
+    email: string;
+  };
 }
 
 interface AccessControlProps {

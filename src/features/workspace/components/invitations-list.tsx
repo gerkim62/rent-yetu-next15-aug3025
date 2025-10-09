@@ -1,7 +1,7 @@
 "use client";
 
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { ActionButton } from "@/components/ui/action-button";
 import {
   Card,
   CardContent,
@@ -26,20 +26,23 @@ import {
   EmptyTitle,
 } from "@/components/ui/empty";
 import { formatDistanceToNow } from "date-fns";
-import { Loader2, Mail, X } from "lucide-react";
-import { useState } from "react";
-import { toast } from "sonner";
-import { cancelInvitation } from "../actions/cancel-invitation";
+import { Mail, X } from "lucide-react";
 import { InviteMemberDialog } from "./invite-member-dialog";
 import { getRoleBadgeVariant } from "@/lib/permissions";
+import { cancelInvitation } from "@/features/workspace/actions/cancel-invitation";
 
 interface Invitation {
   id: string;
   email: string;
-  role: string;
+  role: string | null;
   status: string;
   expiresAt: Date;
   inviterId: string;
+  user: {
+    id: string;
+    name: string;
+    email: string;
+  };
 }
 
 interface InvitationsListProps {
@@ -51,40 +54,12 @@ export function InvitationsList({
   invitations,
   onUpdate,
 }: InvitationsListProps) {
-  const [loadingInvitationId, setLoadingInvitationId] = useState<string | null>(
-    null
-  );
-
   // Filter to only show pending (non-expired) invitations
   const pendingInvitations = invitations.filter(
     (invitation) =>
       invitation.status === "pending" &&
       new Date(invitation.expiresAt) >= new Date()
   );
-
-  const handleCancelInvitation = async (invitationId: string) => {
-    if (!confirm("Are you sure you want to cancel this invitation?")) {
-      return;
-    }
-
-    setLoadingInvitationId(invitationId);
-    try {
-      const result = await cancelInvitation({ invitationId });
-
-      if (result?.data?.success) {
-        toast.success(result.data.message);
-        onUpdate?.();
-      } else {
-        toast.error(result?.data?.message || "Failed to cancel invitation");
-      }
-    } catch (error) {
-      toast.error(
-        error instanceof Error ? error.message : "An unexpected error occurred"
-      );
-    } finally {
-      setLoadingInvitationId(null);
-    }
-  };
 
   return (
     <Card>
@@ -124,39 +99,37 @@ export function InvitationsList({
             </TableHeader>
             <TableBody>
               {pendingInvitations.map((invitation) => {
-                const isLoading = loadingInvitationId === invitation.id;
-
                 return (
                   <TableRow key={invitation.id}>
                     <TableCell className="font-medium">
                       {invitation.email}
                     </TableCell>
                     <TableCell>
-                      <Badge variant={getRoleBadgeVariant(invitation.role)}>
-                        {invitation.role}
+
+                      <Badge variant={getRoleBadgeVariant(invitation.role || "unknown")}>
+                        {invitation.role || "Unknown"}
                       </Badge>
                     </TableCell>
                     <TableCell>
                       <Badge variant="secondary">pending</Badge>
                     </TableCell>
-                    <TableCell>{invitation.inviterId}</TableCell>
+                    <TableCell>{invitation.user.name} ({invitation.user.email})</TableCell>
                     <TableCell className="text-muted-foreground text-sm">
                       {formatDistanceToNow(new Date(invitation.expiresAt), {
                         addSuffix: true,
                       })}
                     </TableCell>
                     <TableCell className="text-right">
-                      {isLoading ? (
-                        <Loader2 className="h-4 w-4 animate-spin ml-auto" />
-                      ) : (
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => handleCancelInvitation(invitation.id)}
-                        >
-                          <X className="h-4 w-4" />
-                        </Button>
-                      )}
+                      <ActionButton
+                        action={cancelInvitation.bind(null, { invitationId: invitation.id })}
+                        requireAreYouSure
+                        areYouSureDescription="This will cancel the invitation and the person will not be able to accept it."
+                        variant="ghost"
+                        size="sm"
+                        onClick={onUpdate}
+                      >
+                        <X className="h-4 w-4" />
+                      </ActionButton>
                     </TableCell>
                   </TableRow>
                 );

@@ -30,9 +30,12 @@ export default async function SMSManagement() {
     <div className="min-h-full bg-background">
       <div className="max-w-7xl mx-auto">
         <div className="flex items-center justify-between mb-8">
-          <div className="flex items-center gap-3">
-            <MessageSquare className="w-8 h-8 text-primary" />
-            <h1 className="text-3xl font-bold text-foreground">Messages</h1>
+          <div className="flex items-start gap-3">
+            <MessageSquare className="w-8 h-8 text-primary mt-1.5" />
+            <div>
+              <h1 className="text-2xl xs:text-3xl font-bold text-foreground">Messages</h1>
+              <p className="text-sm text-muted-foreground">SMS to tenants</p>
+            </div>
           </div>
           <SendMessageDialog
             tenants={tenantsResult.data?.success ? tenantsResult.data?.payload : []}

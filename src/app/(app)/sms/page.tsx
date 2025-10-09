@@ -7,7 +7,16 @@ import getTenants from "@/features/sms/server/get-tenants";
 import { getProperties } from "@/shared/server/properties";
 import Pagination from "@/shared/components/pagination";
 import { loadPaginationSearchParams } from "@/shared/search-params/pagination";
+import {
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from "@/components/ui/empty";
 import { MessageSquare, Plus } from "lucide-react";
+import Link from "next/link";
 
 export default async function SMSManagement({
   searchParams,
@@ -57,9 +66,42 @@ export default async function SMSManagement({
         </div>
 
         <div className="space-y-4">
-          {messages.map((message) => (
-            <MessageCard key={message.id} message={message} />
-          ))}
+          {pagination && (
+            <div className="flex items-center justify-between">
+              <p className="text-sm text-muted-foreground">
+                Showing {((pagination.page - 1) * pagination.limit) + 1}-
+                {Math.min(pagination.page * pagination.limit, pagination.total)} of{" "}
+                {pagination.total} messages
+              </p>
+            </div>
+          )}
+
+          {messages.length === 0 ? (
+            <div className="py-8">
+              <Empty>
+                <EmptyHeader>
+                  <EmptyMedia variant="icon">
+                    <MessageSquare />
+                  </EmptyMedia>
+                  <EmptyTitle>No messages found</EmptyTitle>
+                  <EmptyDescription>
+                    No SMS messages have been sent yet.
+                  </EmptyDescription>
+                </EmptyHeader>
+                <EmptyContent>
+                  <Button asChild variant="link" size="sm">
+                    <Link scroll={false} href={"/sms"}>
+                      Clear Filters
+                    </Link>
+                  </Button>
+                </EmptyContent>
+              </Empty>
+            </div>
+          ) : (
+            messages.map((message) => (
+              <MessageCard key={message.id} message={message} />
+            ))
+          )}
         </div>
 
         {pagination && (

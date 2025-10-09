@@ -10,7 +10,7 @@ function hasValidTenancy(t: {
   tenancies: [
     {
       unit: {
-        property: {};
+        property: object;
       };
     }
   ];

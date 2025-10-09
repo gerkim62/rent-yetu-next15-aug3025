@@ -13,7 +13,7 @@ async function getRecipients(
   messageInput: MessageInput,
   organizationId: string
 ): Promise<Recipient[]> {
-  let whereTenant: Prisma.TenantWhereInput = {};
+  const whereTenant: Prisma.TenantWhereInput = {};
 
   if (messageInput.recipients.type === "list") {
     whereTenant.id = { in: messageInput.recipients.recipients };

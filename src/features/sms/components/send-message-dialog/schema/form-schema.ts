@@ -18,11 +18,19 @@ type TenantWithPropertyAndUnit = Pick<
 export type { TenantWithPropertyAndUnit, SmsTemplate as Template };
 
 
-export const formSchema = z
-  .object({
-    recipientMode: z.enum(["single", "multiple"]),
-    selectedTenantId: z.number().optional(),
-    selectionType: z.enum(["filter", "manual"]).optional(),
+export const formSchema = z.discriminatedUnion("recipientMode", [
+  z.object({
+    recipientMode: z.literal("single"),
+    selectedTenantId: z.number(),
+    templateId: z.number().optional(),
+    message: z
+      .string()
+      .min(1, "Message cannot be empty")
+      .max(1000, "Message is too long"),
+  }),
+  z.object({
+    recipientMode: z.literal("multiple"),
+    selectionType: z.enum(["filter", "manual"]),
     property: z.number().optional(),
     daysJoined: z.number().optional(),
     selectedTenantIds: z.array(z.number()).optional(),
@@ -31,25 +39,9 @@ export const formSchema = z
       .string()
       .min(1, "Message cannot be empty")
       .max(1000, "Message is too long"),
-  })
-  .refine(
+  }).refine(
     (data) => {
-      if (data.recipientMode === "single") {
-        return data.selectedTenantId !== undefined;
-      }
-      return true;
-    },
-    {
-      message: "Please select a tenant",
-      path: ["selectedTenantId"],
-    }
-  )
-  .refine(
-    (data) => {
-      if (
-        data.recipientMode === "multiple" &&
-        data.selectionType === "manual"
-      ) {
+      if (data.selectionType === "manual") {
         return data.selectedTenantIds && data.selectedTenantIds.length > 0;
       }
       return true;
@@ -58,6 +50,7 @@ export const formSchema = z
       message: "Please select at least one tenant",
       path: ["selectedTenantIds"],
     }
-  );
+  ),
+]);
 
 export type FormData = z.infer<typeof formSchema>;

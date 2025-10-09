@@ -5,13 +5,20 @@ import { getSentMessages } from "@/features/sms/server/get-sent-messages";
 import { getTemplates } from "@/features/sms/server/get-templates";
 import getTenants from "@/features/sms/server/get-tenants";
 import { getProperties } from "@/shared/server/properties";
+import Pagination from "@/shared/components/pagination";
+import { loadPaginationSearchParams } from "@/shared/search-params/pagination";
 import { MessageSquare, Plus } from "lucide-react";
 
-export default async function SMSManagement() {
+export default async function SMSManagement({
+  searchParams,
+}: PageProps<"/sms">) {
+  const awaitedSearchParams = await searchParams;
+  const { page, limit } = loadPaginationSearchParams(awaitedSearchParams);
+
   // Fetch data on the server
   const [templatesResult, messagesResult, propertiesResult, tenantsResult] = await Promise.all([
     getTemplates(),
-    getSentMessages({ page: 1, limit: 20 }),
+    getSentMessages({ page, limit }),
     getProperties(),
     getTenants()
   ]);
@@ -22,6 +29,7 @@ export default async function SMSManagement() {
   const messages = messagesResult.data?.success
     ? messagesResult.data?.payload
     : [];
+  const pagination = messagesResult?.data?.pagination;
   const properties = propertiesResult.data?.success
     ? propertiesResult.data?.payload
     : [];
@@ -53,6 +61,15 @@ export default async function SMSManagement() {
             <MessageCard key={message.id} message={message} />
           ))}
         </div>
+
+        {pagination && (
+          <div className="mt-8">
+            <Pagination
+              {...pagination}
+              existingSearchParams={awaitedSearchParams}
+            />
+          </div>
+        )}
       </div>
     </div>
   );

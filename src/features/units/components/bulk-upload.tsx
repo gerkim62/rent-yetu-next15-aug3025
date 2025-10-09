@@ -5,6 +5,9 @@ import { BulkUploadWizard } from "@/shared/components/bulk-upload-wizard";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { UploadCloud, ChevronDown } from "lucide-react";
 import { useState } from "react";
+import { bulkAddUnit } from "../actions/bulk-add-unit";
+import { getReadableActionResult } from "@/lib/safe-action";
+import LoadingProgress from "@/shared/components/loading-progress";
 
 type Props = {
     properties: Array<{ id: number; name: string }>;
@@ -14,6 +17,11 @@ export default function BulkUpload({ properties }: Props) {
     const [selectedPropertyId, setSelectedPropertyId] = useState<number | null>(null);
 
     const selectedProperty = properties.find(p => p.id === selectedPropertyId)
+
+    const [isUploading, setIsUploading] = useState(false);
+    const [uploadProgress, setUploadProgress] = useState(0);
+    const [uploadMessage, setUploadMessage] = useState("");
+    
 
     return (
         <div className="space-y-4 hidden sm:block">
@@ -45,7 +53,46 @@ export default function BulkUpload({ properties }: Props) {
                         description={`Upload units for ${selectedProperty?.name || "selected property"}`}
                         templatename={`${selectedProperty?.name?.toLowerCase().replace(/\s+/g, '-') || "property"}-units-template`}
 
-                        onUpload={(data) => { console.log(data, selectedPropertyId); }}
+                        onUpload={async (data) => {
+                            if (!selectedPropertyId) return;
+
+                            const units = data.map((row: Record<string, unknown>) => ({
+                                name: String(row['unit_name'] || ''),
+                                propertyId: selectedPropertyId,
+                                rent: { amount: parseFloat(String(row['rent_amount'] || '0')) }
+                            }));
+
+                            const chunkSize = 20;
+                            const chunks = [];
+                            for (let i = 0; i < units.length; i += chunkSize) {
+                                chunks.push(units.slice(i, i + chunkSize));
+                            }
+
+                            setIsUploading(true);
+                            setUploadProgress(0);
+                            setUploadMessage("Uploading units...");
+
+                            let processed = 0;
+                            let hasError = false;
+                            for (const chunk of chunks) {
+                                const result = await bulkAddUnit({ units: chunk });
+                                const readable = getReadableActionResult(result);
+                                if (!readable.success) {
+                                    setUploadMessage(readable.message);
+                                    hasError = true;
+                                    break;
+                                }
+                                processed += chunk.length;
+                                setUploadProgress((processed / units.length) * 100);
+                            }
+
+                            if (!hasError) {
+                                setUploadMessage("Upload complete!");
+                                setTimeout(() => setIsUploading(false), 2000);
+                            } else {
+                                setIsUploading(false);
+                            }
+                        }}
 
                     >
                         <Button variant="outline" disabled={!selectedPropertyId} className="rounded-l-none">
@@ -59,6 +106,11 @@ export default function BulkUpload({ properties }: Props) {
                     </BulkUploadWizard>
                 </div>
             </div>
+            <LoadingProgress
+                isOpen={isUploading}
+                percentage={uploadProgress}
+                message={uploadMessage}
+            />
         </div>
     );
 }

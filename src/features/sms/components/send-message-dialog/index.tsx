@@ -15,6 +15,8 @@ import { StepComposeMessage } from './step-compose-message';
 import sendMessage from '@/features/sms/actions/send-message';
 import { transformFormDataToMessageInput } from './utils';
 import { Property } from '@prisma/client';
+import { useAction } from 'next-safe-action/hooks';
+import { toast } from 'sonner';
 
 interface SendMessageDialogProps {
     children: React.ReactNode;
@@ -48,6 +50,27 @@ export function SendMessageDialog({ children, templates, tenants, properties }: 
             templateId: undefined,
             message: '',
         },
+    });
+
+    const {
+        execute,
+        isPending: isLoading
+    } = useAction(sendMessage, {
+        onSuccess({ data }) {
+            console.log('Message sent successfully:', data);
+            setOpen(false);
+            resetForm();
+
+            if (data.success) {
+                toast.success("Success", { description: data.message || "Message sent successfully." });
+            } else {
+                toast.error("Error", { description: data.message || "Failed to send message." });
+            }
+        },
+        onError(error) {
+            console.log('Error sending message:', error);
+            toast.error("Error", { description: "An unexpected error occurred while sending the message." });
+        }
     });
 
     const watchedFields = watch();
@@ -106,10 +129,7 @@ export function SendMessageDialog({ children, templates, tenants, properties }: 
 
         console.log('Sending message:', messageInput);
 
-        await sendMessage(messageInput);
-
-        setOpen(false);
-        resetForm();
+        execute(messageInput);
     };
 
     const resetForm = () => {
@@ -129,6 +149,7 @@ export function SendMessageDialog({ children, templates, tenants, properties }: 
 
     return (
         <Dialog open={open} onOpenChange={(isOpen) => {
+            if (isLoading) return;
             setOpen(isOpen);
             if (!isOpen) resetForm();
         }}>
@@ -145,7 +166,7 @@ export function SendMessageDialog({ children, templates, tenants, properties }: 
                     </DialogDescription>
                 </DialogHeader>
 
-                <form onSubmit={handleSubmit(onSubmit)}>
+                <form onSubmit={(e) => { e.preventDefault(); handleSubmit(onSubmit)(e); }}>
                     <div className="py-3">
                         {/* Step 0: Choose recipient mode */}
                         {step === 0 && (
@@ -184,7 +205,7 @@ export function SendMessageDialog({ children, templates, tenants, properties }: 
                     <DialogFooter>
                         {step === 0 ? (
                             <>
-                                <Button type="button" variant="outline" onClick={() => setOpen(false)}>
+                                <Button type="button" variant="outline" onClick={() => setOpen(false)} disabled={isLoading}>
                                     Cancel
                                 </Button>
                                 <Button type="button" onClick={handleNextFromStep0}>
@@ -194,7 +215,7 @@ export function SendMessageDialog({ children, templates, tenants, properties }: 
                             </>
                         ) : step === 1 ? (
                             <>
-                                <Button type="button" variant="outline" onClick={handleBack}>
+                                    <Button type="button" variant="outline" onClick={handleBack} disabled={isLoading}>
                                     <ChevronLeft className="mr-1 h-4 w-4" />
                                     Back
                                 </Button>
@@ -205,13 +226,13 @@ export function SendMessageDialog({ children, templates, tenants, properties }: 
                             </>
                         ) : (
                             <>
-                                <Button type="button" variant="outline" onClick={handleBack}>
+                                        <Button type="button" variant="outline" onClick={handleBack} disabled={isLoading}>
                                     <ChevronLeft className="mr-1 h-4 w-4" />
                                     Back
                                 </Button>
-                                <Button type="submit" disabled={!canSend}>
+                                        <Button type="submit" disabled={!canSend || isLoading}>
                                     <Send className="mr-1.5 h-3.5 w-3.5" />
-                                    Send Message
+                                            {isLoading ? "Sending..." : "Send Message"}
                                 </Button>
                             </>
                         )}

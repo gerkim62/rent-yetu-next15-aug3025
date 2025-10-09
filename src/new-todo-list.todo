@@ -2,7 +2,7 @@
 
 ## 🐛 Bugs & Fixes
 ☐ Maintenance Requests
-    ☐ Fix inability to add maintenance requests (mobile + desktop)
+    ✔ Fix inability to add maintenance requests (mobile + desktop) @done(25-10-10 01:19)
 ☐ Monthly Rent Input
     ☐ Fix Zod validation error when adding a new unit
 ☐ Access Control

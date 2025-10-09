@@ -12,6 +12,7 @@ import {
   CredenzaContent,
   CredenzaHeader,
   CredenzaTitle,
+  CredenzaBody,
   CredenzaFooter,
 } from "@/components/credenza";
 import { Button } from "@/components/ui/button";
@@ -61,6 +62,7 @@ export function EditMaintenanceRequestModal({
   const [open, setOpen] = React.useState(false);
   const form = useForm({
     resolver: zodResolver(editMaintenanceRequestSchema),
+    mode: "onChange",
     defaultValues: {
       id: maintenanceRequest.id,
       title: maintenanceRequest.title,
@@ -127,13 +129,14 @@ export function EditMaintenanceRequestModal({
         >
           {children}
         </CredenzaTrigger>
-        <CredenzaContent className="max-w-lg max-h-[85vh] overflow-y-auto">
+        <CredenzaContent className="max-w-lg ">
           <CredenzaHeader>
             <CredenzaTitle>Edit Maintenance Request</CredenzaTitle>
           </CredenzaHeader>
 
-          <Form {...form}>
-            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+          <CredenzaBody>
+            <Form {...form}>
+              <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
               {/* Title */}
               <FormField
                 control={form.control}
@@ -168,63 +171,65 @@ export function EditMaintenanceRequestModal({
                 )}
               />
 
-              {/* Cost */}
-              <FormField
-                control={form.control}
-                name="cost"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Cost (Optional)</FormLabel>
-                    <FormControl>
-                      <Input
-                        type="number"
-                        placeholder="Enter estimated cost"
-                        value={
-                          field.value !== undefined ? String(field.value) : ""
-                        }
-                        onChange={(e) => {
-                          const value = e.target.value;
-                          field.onChange(
-                            value === "" ? undefined : Number(value)
-                          );
-                        }}
-                      />
-                    </FormControl>
-                    <FormDescription>
-                      Estimated cost for this maintenance request
-                    </FormDescription>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+                {/* Cost and Status */}
+                <div className="grid grid-cols-2 gap-4">
+                  {/* Cost */}
+                  <FormField
+                    control={form.control}
+                    name="cost"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Cost (Optional)</FormLabel>
+                        <FormControl>
+                          <Input
+                            type="number"
+                            placeholder="Enter estimated cost"
+                            value={
+                              field.value !== undefined ? String(field.value) : ""
+                            }
+                            onChange={(e) => {
+                              const value = e.target.value;
+                              field.onChange(
+                                value === "" ? undefined : Number(value)
+                              );
+                            }}
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
 
-              {/* Status */}
-              <FormField
-                control={form.control}
-                name="status"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Status</FormLabel>
-                    <Select
-                      onValueChange={field.onChange}
-                      defaultValue={field.value}
-                    >
-                      <FormControl>
-                        <SelectTrigger>
-                          <SelectValue placeholder="Select status" />
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent>
-                        <SelectItem value="PENDING">Pending</SelectItem>
-                        <SelectItem value="IN_PROGRESS">In Progress</SelectItem>
-                        <SelectItem value="COMPLETED">Completed</SelectItem>
-                        <SelectItem value="CANCELLED">Cancelled</SelectItem>
-                      </SelectContent>
-                    </Select>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+                  {/* Status */}
+                  <FormField
+                    control={form.control}
+                    name="status"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Status</FormLabel>
+                        <Select
+                          onValueChange={field.onChange}
+                          defaultValue={field.value}
+                        >
+                          <FormControl>
+                            <SelectTrigger
+                              className="w-full"
+                            >
+                              <SelectValue placeholder="Select status" />
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                            <SelectItem value="PENDING">Pending</SelectItem>
+                            <SelectItem value="IN_PROGRESS">In Progress</SelectItem>
+                            <SelectItem value="COMPLETED">Completed</SelectItem>
+                            <SelectItem value="CANCELLED">Cancelled</SelectItem>
+                          </SelectContent>
+                        </Select>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
 
               {/* Affected Properties */}
               <FormField
@@ -357,14 +362,18 @@ export function EditMaintenanceRequestModal({
                   );
                 }}
               />
+              </form>
+            </Form>
+          </CredenzaBody>
 
-              <CredenzaFooter>
-                <Button type="submit" disabled={isPending}>
-                  {isPending ? "Updating..." : "Save Changes"}
-                </Button>
-              </CredenzaFooter>
-            </form>
-          </Form>
+          <CredenzaFooter>
+            <Button
+              onClick={form.handleSubmit(onSubmit)}
+              disabled={isPending}
+            >
+              {isPending ? "Updating..." : "Save Changes"}
+            </Button>
+          </CredenzaFooter>
         </CredenzaContent>
       </Credenza>
     </div>

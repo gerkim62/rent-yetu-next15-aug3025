@@ -11,12 +11,12 @@ type Props = {
 };
 export default function BulkUpload({ properties }: Props) {
 
-    const [selectedPropertyId, setSelectedPropertyId] = useState(properties[0]?.id || "");
+    const [selectedPropertyId, setSelectedPropertyId] = useState<number | null>(null);
 
-    const selectedProperty = properties.find(p => p.id === selectedPropertyId) || properties[0];
+    const selectedProperty = properties.find(p => p.id === selectedPropertyId)
 
     return (
-        <div className="space-y-4">
+        <div className="space-y-4 hidden sm:block">
             <div className="flex items-center gap-4">
                 <div className="flex">
                     <DropdownMenu>
@@ -43,14 +43,18 @@ export default function BulkUpload({ properties }: Props) {
                         ]}
                         title="Bulk Upload Units"
                         description={`Upload units for ${selectedProperty?.name || "selected property"}`}
-                        templatename={`${selectedProperty?.name?.toLowerCase().replace(/\s+/g, '-') || "property"}-units-template.csv`}
+                        templatename={`${selectedProperty?.name?.toLowerCase().replace(/\s+/g, '-') || "property"}-units-template`}
 
                         onUpload={(data) => { console.log(data, selectedPropertyId); }}
 
                     >
                         <Button variant="outline" disabled={!selectedPropertyId} className="rounded-l-none">
                             <UploadCloud className="mr-2 h-4 w-4" />
-                            Upload Units
+                            {
+                                selectedPropertyId
+                                    ? `Upload Units to ${selectedProperty?.name}`
+                                    : "Select Property"
+                            }
                         </Button>
                     </BulkUploadWizard>
                 </div>

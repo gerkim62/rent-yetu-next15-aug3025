@@ -27,15 +27,15 @@ export default async function MessagingSettings() {
 
   if (isEmpty) {
     return <ErrorLoading
-      title="Oh no!"
-      subtitle="There don't seem to be any SMS settings configured yet. Please contact support for assistance."
+      title="No settings found"
+      subtitle="No SMS settings configured. Contact support for assistance."
     />
   }
 
   if (!success) {
     return <ErrorLoading
-      title="Failed to load SMS settings"
-      subtitle={message || "An error occurred while fetching SMS settings."}
+      title="Error loading settings"
+      subtitle={message || "An error occurred."}
     />
   }
 
@@ -43,12 +43,9 @@ export default async function MessagingSettings() {
     <div className="min-h-full">
       <div className="mx-auto">
         <div className="mb-8">
-          <div className="flex items-center gap-3 mb-2">
-            <Settings className="w-8 h-8 text-primary" />
-            <h1 className="text-3xl font-bold text-foreground">Messaging Settings</h1>
-          </div>
-          <p className="text-muted-foreground text-sm ml-11">
-            Configure automatic messages and manage templates
+          <h1 className="text-3xl font-bold text-foreground mb-2">Messaging Settings</h1>
+          <p className="text-muted-foreground text-sm">
+            Manage SMS messages and templates
           </p>
         </div>
 
@@ -65,6 +62,11 @@ export default async function MessagingSettings() {
           </TabsList>
 
           <TabsContent value="settings" className="mt-0">
+            <div className="flex items-center justify-between mb-6">
+              <div>
+                <h2 className="text-xl font-semibold text-foreground">Settings</h2>
+              </div>
+            </div>
             <div className="space-y-4">
               {settings.map((setting) => (
                 <SettingCard key={setting.id}
@@ -72,17 +74,12 @@ export default async function MessagingSettings() {
                 />
               ))}
             </div>
-
-
           </TabsContent>
 
           <TabsContent value="templates" className="mt-0">
             <div className="flex items-center justify-between mb-6">
               <div>
-                <h2 className="text-xl font-semibold text-foreground">SMS Templates</h2>
-                <p className="text-sm text-muted-foreground">
-                  Manage reusable templates
-                </p>
+                <h2 className="text-xl font-semibold text-foreground">Templates</h2>
               </div>
               <CreateTemplateDialog
                 templateEvent="general"

@@ -1,10 +1,10 @@
 # 🔴 High Priority
 
 ## 🐛 Bugs & Fixes
-☐ Maintenance Requests
+✔ Maintenance Requests @done(25-10-10 01:23)
     ✔ Fix inability to add maintenance requests (mobile + desktop) @done(25-10-10 01:19)
-☐ Monthly Rent Input
-    ☐ Fix Zod validation error when adding a new unit
+✔ Monthly Rent Input @done(25-10-10 01:22)
+    ✔ Fix Zod validation error when adding a new unit @done(25-10-10 01:22)
 ☐ Access Control
     ☐ Show user name or email instead of user ID in pending invites
 ☐ Record Payment Form

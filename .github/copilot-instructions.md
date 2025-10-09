@@ -1,4 +1,5 @@
 <!-- IMPORTANT, IGNORING WILL THROW ERRORS -->
+DO NOT EDIT ESLINT.CONFIG FILE AT ANY COST, WITHOUT ASKING
 
 🚨 STRICT CODING RULES — NON-NEGOTIABLE 🚨
 
@@ -174,3 +175,6 @@ Accurate auditing
 Easier searching and filtering
 
 Clear visibility into all system activities
+
+
+DO NOT EDIT ESLINT.CONFIG FILE AT ANY COST, WITHOUT ASKING

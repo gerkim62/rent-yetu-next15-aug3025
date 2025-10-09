@@ -6,11 +6,11 @@ import { Label } from '@/components/ui/label';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Check, ChevronsUpDown } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { FormData, Tenant } from './schema/form-schema';
+import { FormData, TenantWithPropertyAndUnit } from './schema/form-schema';
 
 interface StepSingleTenantProps {
     control: Control<FormData>;
-    tenants: Tenant[];
+    tenants: TenantWithPropertyAndUnit[];
     errors: FieldErrors<FormData>;
 }
 
@@ -67,7 +67,7 @@ export function StepSingleTenant({ control, tenants, errors }: StepSingleTenantP
                                                         <div className="flex flex-col">
                                                             <span className="font-medium">{tenant.name}</span>
                                                             <span className="text-xs text-muted-foreground">
-                                                                {tenant.unit} • {tenant.property}
+                                                                {tenant.unit.name} • {tenant.property.name}
                                                             </span>
                                                         </div>
                                                     </CommandItem>

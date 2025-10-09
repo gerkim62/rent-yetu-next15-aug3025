@@ -6,7 +6,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { ChevronLeft, ChevronRight, Send } from 'lucide-react';
-import { FormData, formSchema, Template, Tenant } from './schema/form-schema';
+import { FormData, formSchema, Template, TenantWithPropertyAndUnit } from './schema/form-schema';
 import { StepHeader } from './step-header';
 import { StepRecipientMode } from './step-recipient-mode';
 import { StepSingleTenant } from './step-single-tenant';
@@ -14,14 +14,16 @@ import { StepMultipleTenants } from './step-multiple-tenants';
 import { StepComposeMessage } from './step-compose-message';
 import sendMessage from '@/features/sms/actions/send-message';
 import { transformFormDataToMessageInput } from './utils';
+import { Property } from '@prisma/client';
 
 interface SendMessageDialogProps {
     children: React.ReactNode;
     templates: Template[];
-    tenants: Tenant[];
+    tenants: TenantWithPropertyAndUnit[];
+    properties: Pick<Property, 'id' | 'name'>[];
 }
 
-export function SendMessageDialog({ children, templates, tenants }: SendMessageDialogProps) {
+export function SendMessageDialog({ children, templates, tenants, properties }: SendMessageDialogProps) {
     const [open, setOpen] = useState(false);
     const [step, setStep] = useState(0);
 
@@ -102,6 +104,8 @@ export function SendMessageDialog({ children, templates, tenants }: SendMessageD
 
         const messageInput = transformFormDataToMessageInput(data);
 
+        console.log('Sending message:', messageInput);
+
         await sendMessage(messageInput);
 
         setOpen(false);
@@ -156,6 +160,7 @@ export function SendMessageDialog({ children, templates, tenants }: SendMessageD
                         {/* Step 1: Multiple tenant selection */}
                         {step === 1 && recipientMode === 'multiple' && (
                             <StepMultipleTenants
+                                properties={properties}
                                 control={control}
                                 tenants={tenants}
                                 selectionType={selectionType}

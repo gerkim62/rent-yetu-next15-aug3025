@@ -22,7 +22,7 @@ export function StepComposeMessage({ control, templates, message, errors }: Step
                     name="templateId"
                     control={control}
                     render={({ field }) => (
-                        <Select value={field.value} onValueChange={field.onChange}>
+                        <Select value={field.value || "all"} onValueChange={field.onChange}>
                             <SelectTrigger id="template" className="h-9 w-full">
                                 <SelectValue placeholder="None - write custom message" />
                             </SelectTrigger>

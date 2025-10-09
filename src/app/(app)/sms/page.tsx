@@ -10,13 +10,17 @@ import { MessageCard } from "@/features/sms/components/message/message-card";
 import { SendMessageDialog } from "@/features/sms/components/send-message-dialog";
 import { getSentMessages } from "@/features/sms/server/get-sent-messages";
 import { getTemplates } from "@/features/sms/server/get-templates";
+import getTenants from "@/features/sms/server/get-tenants";
+import { getProperties } from "@/shared/server/properties";
 import { Plus } from "lucide-react";
 
 export default async function SMSManagement() {
   // Fetch data on the server
-  const [templatesResult, messagesResult] = await Promise.all([
+  const [templatesResult, messagesResult, propertiesResult, tenantsResult] = await Promise.all([
     getTemplates(),
     getSentMessages({ page: 1, limit: 20 }),
+    getProperties(),
+    getTenants()
   ]);
 
   const templates = templatesResult.data?.success
@@ -24,6 +28,9 @@ export default async function SMSManagement() {
     : [];
   const messages = messagesResult.data?.success
     ? messagesResult.data?.payload
+    : [];
+  const properties = propertiesResult.data?.success
+    ? propertiesResult.data?.payload
     : [];
 
   return (
@@ -46,15 +53,8 @@ export default async function SMSManagement() {
                 </CardDescription>
               </div>
               <SendMessageDialog
-                tenants={[
-                  {
-                    id: 0, name: "All Tenants",
-                    email: "",
-                    phone: "",
-                    createdAt: new Date(),
-                    updatedAt: new Date(),
-                  }
-                ]}
+                tenants={tenantsResult.data?.success ? tenantsResult.data?.payload : []}
+                properties={properties}
                 templates={templates.filter(t => t.event === "general")}>
                 <Button variant="secondary" size="sm">
                   <Plus className="w-4 h-4 mr-2" />

@@ -1,7 +1,21 @@
 import * as z from "zod";
 import { Tenant, SmsTemplate } from '@prisma/client';
 
-export type { Tenant, SmsTemplate as Template };
+type TenantWithPropertyAndUnit = Pick<
+  Tenant,
+  "id" | "name" | "email" | "phone"
+> & {
+  property: {
+    id: number;
+    name: string;
+  };
+  unit: {
+    id: number;
+    name: string;
+  };
+};
+
+export type { TenantWithPropertyAndUnit, SmsTemplate as Template };
 
 
 export const formSchema = z

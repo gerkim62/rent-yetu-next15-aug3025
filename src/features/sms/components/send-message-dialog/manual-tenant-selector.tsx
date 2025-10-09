@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Tenant } from './schema/form-schema';
+import { TenantWithPropertyAndUnit } from './schema/form-schema';
 
 interface ManualTenantSelectorProps {
-    tenants: Tenant[];
+    tenants: TenantWithPropertyAndUnit[];
     selectedTenantIds: number[];
     onToggleSelection: (id: number) => void;
 }

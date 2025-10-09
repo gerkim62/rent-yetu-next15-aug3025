@@ -415,7 +415,7 @@ export function SendMessageDialog({ children, templates, tenants }: SendMessageD
                         render={({ field }) => (
                           <Select value={field.value} onValueChange={field.onChange}>
                             <SelectTrigger id="property" className="h-9 w-full">
-                              <SelectValue placeholder="Select property" />
+                              <SelectValue placeholder="All properties" />
                             </SelectTrigger>
                             <SelectContent>
                               <SelectItem value="all">All Properties</SelectItem>

@@ -2,11 +2,13 @@ import { Controller, Control, FieldErrors } from 'react-hook-form';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { FormData, Tenant } from './schema/form-schema';
+import { FormData, TenantWithPropertyAndUnit } from './schema/form-schema';
 import { ManualTenantSelector } from '@/features/sms/components/send-message-dialog/manual-tenant-selector';
+import { Property } from '@prisma/client';
 interface StepMultipleTenantsProps {
     control: Control<FormData>;
-    tenants: Tenant[];
+    tenants: TenantWithPropertyAndUnit[];
+    properties: Pick<Property, 'id' | 'name'>[];
     selectionType?: 'filter' | 'manual';
     selectedTenantIds: number[];
     onToggleSelection: (id: number) => void;
@@ -20,6 +22,7 @@ export function StepMultipleTenants({
     selectedTenantIds,
     onToggleSelection,
     errors,
+    properties
 }: StepMultipleTenantsProps) {
     return (
         <div className="space-y-3">
@@ -64,13 +67,14 @@ export function StepMultipleTenants({
                             render={({ field }) => (
                                 <Select value={field.value?.toString()} onValueChange={(value) => field.onChange(value === 'all' ? undefined : parseInt(value))}>
                                     <SelectTrigger id="property" className="h-9 w-full">
-                                        <SelectValue placeholder="Select property" />
+                                        <SelectValue placeholder="All properties" />
                                     </SelectTrigger>
                                     <SelectContent>
-                                        <SelectItem value="all">All Properties</SelectItem>
-                                        <SelectItem value="sunset-apartments">Sunset Apartments</SelectItem>
-                                        <SelectItem value="riverside-complex">Riverside Complex</SelectItem>
-                                        <SelectItem value="downtown-towers">Downtown Towers</SelectItem>
+                                        {properties.map((property) => (
+                                            <SelectItem key={property.id} value={property.id.toString()}>
+                                                {property.name}
+                                            </SelectItem>
+                                        ))}
                                     </SelectContent>
                                 </Select>
                             )}

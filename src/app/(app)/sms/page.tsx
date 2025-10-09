@@ -7,6 +7,8 @@ import getTenants from "@/features/sms/server/get-tenants";
 import { getProperties } from "@/shared/server/properties";
 import Pagination from "@/shared/components/pagination";
 import { loadPaginationSearchParams } from "@/shared/search-params/pagination";
+import { loadSearchQuerySearchParams } from "@/shared/search-params/search-query";
+import SearchInput from "@/shared/components/search-input";
 import {
   Empty,
   EmptyContent,
@@ -23,11 +25,12 @@ export default async function SMSManagement({
 }: PageProps<"/sms">) {
   const awaitedSearchParams = await searchParams;
   const { page, limit } = loadPaginationSearchParams(awaitedSearchParams);
+  const { q: search } = loadSearchQuerySearchParams(awaitedSearchParams);
 
   // Fetch data on the server
   const [templatesResult, messagesResult, propertiesResult, tenantsResult] = await Promise.all([
     getTemplates(),
-    getSentMessages({ page, limit }),
+    getSentMessages({ page, limit, search }),
     getProperties(),
     getTenants()
   ]);
@@ -65,6 +68,10 @@ export default async function SMSManagement({
           </SendMessageDialog>
         </div>
 
+        <div className="mb-6">
+          <SearchInput placeholder="Search messages, senders, receivers..." />
+        </div>
+
         <div className="space-y-4">
           {pagination && (
             <div className="flex items-center justify-between">
@@ -85,15 +92,19 @@ export default async function SMSManagement({
                   </EmptyMedia>
                   <EmptyTitle>No messages found</EmptyTitle>
                   <EmptyDescription>
-                    No SMS messages have been sent yet.
+                    {search
+                      ? "Try adjusting your search."
+                      : "No SMS messages have been sent yet."}
                   </EmptyDescription>
                 </EmptyHeader>
                 <EmptyContent>
-                  <Button asChild variant="link" size="sm">
-                    <Link scroll={false} href={"/sms"}>
-                      Clear Filters
-                    </Link>
-                  </Button>
+                  {search ? (
+                    <Button asChild variant="link" size="sm">
+                      <Link scroll={false} href={"/sms"}>
+                        Clear Filters
+                      </Link>
+                    </Button>
+                  ) : null}
                 </EmptyContent>
               </Empty>
             </div>

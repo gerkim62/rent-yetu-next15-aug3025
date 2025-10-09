@@ -4,11 +4,13 @@ import { authorize } from "@/lib/safe-action/middlewares";
 import { enrollToCaching } from "@/services/caching/utils";
 import { PaginationInputSchema } from "@/shared/schemas/pagination";
 import { createPaginationMeta } from "@/shared/utils/pagination";
+import { MessageWithDetails } from "../types";
 import "server-only";
 import z from "zod";
 
 const Schema = z.object({
   ...PaginationInputSchema.in.shape,
+  search: z.string().optional(),
 });
 
 export const getSentMessages = actionClient
@@ -21,7 +23,7 @@ export const getSentMessages = actionClient
       { showForbiddenPage: true }
     )
   )
-  .action(async ({ parsedInput: { page, limit }, ctx }) => {
+  .action(async ({ parsedInput: { page, limit, search }, ctx }) => {
     try {
       if (!ctx.permitted || !ctx.organization?.organizationId) {
         return {
@@ -35,6 +37,7 @@ export const getSentMessages = actionClient
         page,
         limit,
         organizationId: ctx.organization.organizationId,
+        search,
       });
 
       return {
@@ -58,25 +61,42 @@ async function fetchSentMessagesWithCaching({
   page,
   limit,
   organizationId,
+  search,
 }: {
   page: number;
   limit: number;
   organizationId: string;
-}) {
+  search?: string;
+}): Promise<[MessageWithDetails[], number]> {
   "use cache";
   enrollToCaching({
     model: "SmsSent",
     orgId: organizationId,
   });
 
+  const where = {
+    organizationId,
+    ...(search && {
+      OR: [
+        { message: { contains: search, mode: "insensitive" as const } },
+        {
+          sentBy: { name: { contains: search, mode: "insensitive" as const } },
+        },
+        {
+          recipient: {
+            name: { contains: search, mode: "insensitive" as const },
+          },
+        },
+      ],
+    }),
+  };
+
   const [messages, count] = await Promise.all([
     prisma.smsSent.findMany({
       take: limit,
       skip: (page - 1) * limit,
       orderBy: { createdAt: "desc" },
-      where: {
-        organizationId,
-      },
+      where,
       include: {
         sentBy: {
           select: {
@@ -112,9 +132,7 @@ async function fetchSentMessagesWithCaching({
       },
     }),
     prisma.smsSent.count({
-      where: {
-        organizationId,
-      },
+      where,
     }),
   ]);
 

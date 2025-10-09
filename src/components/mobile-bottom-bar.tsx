@@ -50,7 +50,7 @@ export default function MobileBottomBar() {
   return (
     <nav className="fixed bottom-0 left-0 right-0 bg-card/95 backdrop-blur-xl border-t border-border sm:hidden z-50">
       <div className="px-4 py-4">
-        <div className="flex items-center justify-between max-w-screen-xl mx-auto">
+        <div className="grid grid-cols-5 items-center max-w-screen-xl mx-auto">
           {navItems.map((item) => {
             const Icon = item.icon;
             const isActive = pathname === item.href;

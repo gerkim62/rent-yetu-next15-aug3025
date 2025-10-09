@@ -1,7 +1,11 @@
-import { ActionButton } from "@/components/ui/action-button";
+"use client";
+
 import { Switch } from "@/components/ui/switch";
 import { toggleSmsSetting } from "@/features/sms/actions/toggle-sms-setting";
 import { SmsSetting, SmsTemplate } from "@prisma/client";
+import { useAction } from "next-safe-action/hooks";
+import { toast } from "sonner";
+import { LoadingSwap } from "@/components/ui/loading-swap";
 
 type SmsSettingWithTemplate = SmsSetting & {
   template: SmsTemplate;
@@ -14,7 +18,23 @@ interface SettingCardProps {
 export const SettingCard = ({
   setting,
 }: SettingCardProps) => {
+  const { execute, isPending } = useAction(toggleSmsSetting, {
+    onSuccess: ({ data }) => {
+      if (data?.success) toast.success(data?.message || "Setting updated successfully");
+      else toast.error(data?.message || "Failed to update setting");
+    },
+    onError: ({ error }) => {
+      toast.error(error.serverError || "Failed to update setting");
+    },
+  });
   const enabled = setting.enabled;
+
+  const handleToggle = (checked: boolean) => {
+    execute({
+      id: setting.id,
+      newEnabled: checked,
+    });
+  };
 
   return (
     <div className="rounded-xl border border-border bg-card/30 hover:shadow-lg transition-all duration-200 hover:bg-card/50 p-5">
@@ -25,15 +45,13 @@ export const SettingCard = ({
             {setting.description}
           </p>
         </div>
-        <ActionButton
-          variant="ghost"
-          action={toggleSmsSetting.bind(null, {
-            newEnabled: !setting.enabled,
-            id: setting.id,
-          })}
-        >
-          <Switch checked={enabled} />
-        </ActionButton>
+        <LoadingSwap isLoading={isPending}>
+          <Switch
+            checked={enabled}
+            onCheckedChange={handleToggle}
+            disabled={isPending}
+          />
+        </LoadingSwap>
       </div>
     </div>
   );

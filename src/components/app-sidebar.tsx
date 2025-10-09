@@ -1,11 +1,6 @@
 "use client";
 
 import {
-  Collapsible,
-  CollapsibleContent,
-  CollapsibleTrigger,
-} from "@/components/ui/collapsible";
-import {
   Sidebar,
   SidebarContent,
   SidebarGroup,
@@ -24,7 +19,6 @@ import {
 import { cn } from "@/lib/utils";
 import {
   Building2,
-  ChevronRight,
   CreditCard,
   DollarSign,
   HistoryIcon,
@@ -101,67 +95,51 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
     return false;
   };
 
-  const isParentActive = (items: NavigationSubItem[]) => {
-    return items.some((item) => isActive(item.url));
-  };
-
   const renderNavigationGroup = (items: NavigationItem[]) => (
     <SidebarMenu className="gap-1">
       {items.map((item) => (
         <SidebarMenuItem key={item.title}>
           {item.items ? (
-            <Collapsible
-              defaultOpen={isParentActive(item.items)}
-              className="group/collapsible"
-            >
-              <CollapsibleTrigger asChild>
-                <SidebarMenuButton
-                  tooltip={item.title}
-                  className={cn(
-                    "w-full justify-between font-medium",
-                    isParentActive(item.items) &&
-                      "bg-sidebar-accent text-sidebar-accent-foreground"
-                  )}
-                >
-                  <div className="flex items-center gap-3">
-                    <item.icon className="size-4" />
-                    <span>{item.title}</span>
-                  </div>
-                  <ChevronRight className="size-4 transition-transform duration-200 group-data-[state=open]/collapsible:rotate-90" />
-                </SidebarMenuButton>
-              </CollapsibleTrigger>
-              <CollapsibleContent>
-                <SidebarMenuSub className="ml-6 mt-1 space-y-0.5 border-l border-sidebar-border/50 pl-4">
-                  {item.items.map((subItem) => (
-                    <SidebarMenuSubItem key={subItem.title}>
-                      <SidebarMenuSubButton
-                        asChild
-                        className={cn(
-                          "h-8 text-sm font-normal",
-                          isActive(subItem.url) &&
-                            "bg-sidebar-accent text-sidebar-accent-foreground font-medium"
-                        )}
+            <>
+              <SidebarMenuButton
+                tooltip={item.title}
+                className="w-full justify-start font-medium"
+              >
+                <div className="flex items-center gap-3">
+                  <item.icon className="size-4" />
+                  <span>{item.title}</span>
+                </div>
+              </SidebarMenuButton>
+              <SidebarMenuSub className="ml-6 mt-1 space-y-0.5 border-l border-sidebar-border/50 pl-4">
+                {item.items.map((subItem) => (
+                  <SidebarMenuSubItem key={subItem.title}>
+                    <SidebarMenuSubButton
+                      asChild
+                      className={cn(
+                        "h-8 text-sm font-normal",
+                        isActive(subItem.url) &&
+                        "bg-sidebar-accent text-sidebar-accent-foreground font-medium"
+                      )}
+                    >
+                      <Link
+                        href={subItem.url}
+                        className="flex items-center gap-3"
                       >
-                        <Link
-                          href={subItem.url}
-                          className="flex items-center gap-3"
-                        >
-                          {subItem.icon && (
-                            <subItem.icon className="size-3.5" />
-                          )}
-                          <span>{subItem.title}</span>
-                          {subItem.badge && (
-                            <span className="ml-auto text-xs bg-sidebar-accent px-1.5 py-0.5 rounded-full">
-                              {subItem.badge}
-                            </span>
-                          )}
-                        </Link>
-                      </SidebarMenuSubButton>
-                    </SidebarMenuSubItem>
-                  ))}
-                </SidebarMenuSub>
-              </CollapsibleContent>
-            </Collapsible>
+                        {subItem.icon && (
+                          <subItem.icon className="size-3.5" />
+                        )}
+                        <span>{subItem.title}</span>
+                        {subItem.badge && (
+                          <span className="ml-auto text-xs bg-sidebar-accent px-1.5 py-0.5 rounded-full">
+                            {subItem.badge}
+                          </span>
+                        )}
+                      </Link>
+                    </SidebarMenuSubButton>
+                  </SidebarMenuSubItem>
+                ))}
+              </SidebarMenuSub>
+            </>
           ) : (
             <SidebarMenuButton
               asChild

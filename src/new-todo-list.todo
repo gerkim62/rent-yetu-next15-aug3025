@@ -1,0 +1,56 @@
+# 🔴 High Priority
+
+## 🐛 Bugs & Fixes
+☐ Maintenance Requests
+    ☐ Fix inability to add maintenance requests (mobile + desktop)
+☐ Monthly Rent Input
+    ☐ Fix Zod validation error when adding a new unit
+☐ Access Control
+    ☐ Show user name or email instead of user ID in pending invites
+☐ Record Payment Form
+    ☐ Fix time input overflow on smaller screens
+    ☐ Remove time input if unnecessary
+☐ Expense Form
+    ☐ Calendar input should close when a date is selected
+☐ Activity Log Viewer
+    ☐ Replace AlertDialog with Dialog
+    ☐ Add max-width for better mobile readability
+☐ Revoke All Sessions Button
+    ☐ Fix mobile layout and visual appearance
+
+## 🧩 UI & UX Improvements
+☐ Activity Logs
+    ☐ Show actor (user) on mobile view
+    ☐ Remove non-useful or vague log messages
+☐ Mobile Layouts
+    ☐ Optimize for Units page
+    ☐ Optimize for Tenants page
+    ☐ Review and fix spacing/overflow issues in other key pages
+☐ Checklist
+    ☐ Add missing link to Checklist page
+☐ Color Palette
+    ☐ Remove any non-ShadCN colors throughout the app
+
+## ⚙️ Data & Functionality Enhancements
+☐ Bulk Import
+    ☐ Accept array of objects with a required flag for each row
+    ☐ Add tenant details when performing bulk unit add
+☐ SMS Settings
+    ☐ Auto-populate defaults if missing or failed during workspace creation
+
+# 🟡 Medium Priority
+
+## 🧩 UI & UX Improvements
+☐ Settings
+    ☐ Consolidate all configuration options into a single unified Settings page
+☐ Terminology
+    ☐ Rename all instances of “Properties Portfolio” → “Properties”
+
+# 🟢 Low Priority
+
+## 🚀 Unimplemented Features
+☐ Actual SMS Sending
+☐ Actual Email Sending
+☐ M-Pesa Payments Integration
+☐ Invoice Generation (low priority)
+☐ Other Bills Management (complex; defer implementation)

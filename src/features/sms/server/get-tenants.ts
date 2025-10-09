@@ -38,40 +38,8 @@ const getTenants = actionClient
       };
     }
 
-    enrollToCaching({
-      model: "Tenant",
-      orgId: ctx.organization.organizationId,
-    });
-
-    const tenants = await prisma.tenant.findMany({
-      where: {
-        tenancies: {
-          some: {
-            unit: {
-              property: {
-                organizationId: ctx.organization.organizationId,
-              },
-            },
-          },
-        },
-      },
-      include: {
-        tenancies: {
-          where: {
-            ...getActiveTenancyWhereClause(),
-          },
-          include: {
-            unit: {
-              select: {
-                id: true,
-                name: true,
-                property: { select: { id: true, name: true } },
-              },
-            },
-          },
-        },
-      },
-      orderBy: { name: "asc" },
+    const tenants = await fetchTenantsWithCaching({
+      organizationId: ctx.organization.organizationId,
     });
 
     const validTenants = tenants.filter(hasValidTenancy);
@@ -101,4 +69,50 @@ const getTenants = actionClient
       payload,
     };
   });
+
+async function fetchTenantsWithCaching({
+  organizationId,
+}: {
+  organizationId: string;
+}) {
+  "use cache";
+  enrollToCaching({
+    model: "Tenant",
+    orgId: organizationId,
+  });
+
+  const tenants = await prisma.tenant.findMany({
+    where: {
+      tenancies: {
+        some: {
+          unit: {
+            property: {
+              organizationId,
+            },
+          },
+        },
+      },
+    },
+    include: {
+      tenancies: {
+        where: {
+          ...getActiveTenancyWhereClause(),
+        },
+        include: {
+          unit: {
+            select: {
+              id: true,
+              name: true,
+              property: { select: { id: true, name: true } },
+            },
+          },
+        },
+      },
+    },
+    orderBy: { name: "asc" },
+  });
+
+  return tenants;
+}
+
 export default getTenants;

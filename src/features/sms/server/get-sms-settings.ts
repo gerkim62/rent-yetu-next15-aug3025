@@ -16,23 +16,8 @@ const getSmsSettings = actionClient
   .action(async ({ ctx }) => {
     const organizationId = ctx.organization?.organizationId;
 
-    enrollToCaching({
-      model: "SmsSetting",
-      orgId: organizationId,
-    });
-
-    // Fetch SMS settings from the database or another source
-    const settings = await prisma.smsSetting.findMany({
-      where: {
-        organizationId,
-      },
-      include: {
-        template: true,
-      },
-      orderBy: {
-        // just to have a consistent order
-        title: "asc",
-      },
+    const settings = await fetchSmsSettingsWithCaching({
+      organizationId,
     });
 
     return {
@@ -43,5 +28,33 @@ const getSmsSettings = actionClient
       pagination: false,
     };
   });
+
+async function fetchSmsSettingsWithCaching({
+  organizationId,
+}: {
+  organizationId: string;
+}) {
+  "use cache";
+  enrollToCaching({
+    model: "SmsSetting",
+    orgId: organizationId,
+  });
+
+  // Fetch SMS settings from the database or another source
+  const settings = await prisma.smsSetting.findMany({
+    where: {
+      organizationId,
+    },
+    include: {
+      template: true,
+    },
+    orderBy: {
+      // just to have a consistent order
+      title: "asc",
+    },
+  });
+
+  return settings;
+}
 
 export { getSmsSettings };

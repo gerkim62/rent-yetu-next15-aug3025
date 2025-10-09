@@ -49,7 +49,7 @@ export default function MobileBottomBar() {
 
   return (
     <nav className="fixed bottom-0 left-0 right-0 bg-card/95 backdrop-blur-xl border-t border-border sm:hidden z-50">
-      <div className="px-4 py-4">
+      <div className="px-4 py-2">
         <div className="grid grid-cols-5 items-center max-w-screen-xl mx-auto">
           {navItems.map((item) => {
             const Icon = item.icon;
@@ -61,14 +61,14 @@ export default function MobileBottomBar() {
                 key={item.href}
                 href={item.href}
                 className={`flex flex-col items-center justify-center transition-all duration-300 ${
-                  isCenter ? 'relative -mt-8' : ''
+                  isCenter ? 'relative -mt-6' : ''
                 }`}
               >
                 {isCenter ? (
-                  <div className={`w-14 h-14 rounded-full bg-primary flex items-center justify-center shadow-lg transition-transform duration-300 ${
+                  <div className={`size-12 rounded-full ${isActive ? 'bg-primary' : 'bg-muted'} flex items-center justify-center shadow-lg transition-transform duration-300 ${
                     isActive ? 'scale-110 shadow-xl' : 'scale-100'
                   }`}>
-                    <Icon className="w-7 h-7 text-primary-foreground" />
+                    <Icon className={`w-6 h-6 ${isActive ? 'text-primary-foreground' : 'text-muted-foreground'}`} />
                   </div>
                 ) : (
                   <>

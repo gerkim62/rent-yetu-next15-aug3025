@@ -1,11 +1,4 @@
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   SettingCard,
@@ -51,9 +44,12 @@ export default async function MessagingSettings() {
       <div className="mx-auto">
         <div className="mb-8">
           <div className="flex items-center gap-3 mb-2">
-            <h1 className="text-3xl font-bold">Messaging Settings</h1>
+            <Settings className="w-8 h-8 text-primary" />
+            <h1 className="text-3xl font-bold text-foreground">Messaging Settings</h1>
           </div>
-          <p>Configure automatic messages and manage templates</p>
+          <p className="text-muted-foreground text-sm ml-11">
+            Configure automatic messages and manage templates
+          </p>
         </div>
 
         <Tabs defaultValue="settings" className="w-full space-y-4">
@@ -81,33 +77,27 @@ export default async function MessagingSettings() {
           </TabsContent>
 
           <TabsContent value="templates" className="mt-0">
-            <Card className="border-none shadow-lg">
-              <CardHeader className="pb-4">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <CardTitle className="text-xl">SMS Templates</CardTitle>
-                    <CardDescription className="text-sm">
-                      Manage reusable templates
-                    </CardDescription>
-                  </div>
-                  <CreateTemplateDialog
-                    templateEvent="general"
-                  >
-                    <Button variant="secondary" size="sm">
-                      <Plus className="w-4 h-4 mr-2" />
-                      New Template
-                    </Button>
-                  </CreateTemplateDialog>
-                </div>
-              </CardHeader>
-              <CardContent className="pt-4">
-                <div className="grid gap-3 md:grid-cols-2">
-                  {templates.map((template) => (
-                    <TemplateCard key={template.id} template={template} />
-                  ))}
-                </div>
-              </CardContent>
-            </Card>
+            <div className="flex items-center justify-between mb-6">
+              <div>
+                <h2 className="text-xl font-semibold text-foreground">SMS Templates</h2>
+                <p className="text-sm text-muted-foreground">
+                  Manage reusable templates
+                </p>
+              </div>
+              <CreateTemplateDialog
+                templateEvent="general"
+              >
+                <Button variant="default" size="sm" className="shadow-sm">
+                  <Plus className="w-4 h-4 mr-2" />
+                  New Template
+                </Button>
+              </CreateTemplateDialog>
+            </div>
+            <div className="grid gap-4 md:grid-cols-2">
+              {templates.map((template) => (
+                <TemplateCard key={template.id} template={template} />
+              ))}
+            </div>
           </TabsContent>
         </Tabs>
       </div>

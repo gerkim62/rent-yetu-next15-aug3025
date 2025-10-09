@@ -6,6 +6,7 @@ import { authorize } from "@/lib/safe-action/middlewares";
 import { messageInputSchema } from "../../schemas/message-schema";
 import { sendSMS } from "@/services/sms";
 import { prisma } from "@/lib/prisma";
+import { purgeCache } from "@/services/caching/utils";
 
 export const sendMessage = actionClient
   .use(
@@ -56,6 +57,15 @@ export const sendMessage = actionClient
     const sentCount = results.filter(
       (result) => result.status === "fulfilled" && result.value === true
     ).length;
+
+    if (sentCount > 0) {
+      purgeCache([
+        {
+          model: "SmsSent",
+          orgId: ctx.organization.organizationId,
+        },
+      ]);
+    }
 
     return {
       success: true as const,

@@ -5,6 +5,7 @@ import { authorize } from "@/lib/safe-action/middlewares";
 import { prisma } from "@/lib/prisma";
 import { after } from "next/server";
 import { logActivity } from "@/shared/server/logging";
+import { purgeCache } from "@/services/caching/utils";
 import z from "zod";
 
 export const toggleSmsSetting = actionClient
@@ -62,6 +63,13 @@ export const toggleSmsSetting = actionClient
           userId: ctx.organization?.userId,
         });
       });
+
+      purgeCache([
+        {
+          model: "SmsSetting",
+          orgId: ctx.organization.organizationId,
+        },
+      ]);
 
       return {
         success: true,

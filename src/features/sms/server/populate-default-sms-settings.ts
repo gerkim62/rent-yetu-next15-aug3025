@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { SMS_SETTINGS_WITH_TEMPLATES } from "../constants/default-settings";
+import { purgeCache } from "@/services/caching/utils";
 import "server-only";
 
 export async function populateDefaultSmsSettings(organizationId: string) {
@@ -47,5 +48,17 @@ export async function populateDefaultSmsSettings(organizationId: string) {
     "Default SMS settings population result:",
     JSON.stringify(result)
   );
+
+  purgeCache([
+    {
+      model: "SmsTemplate",
+      orgId: organizationId,
+    },
+    {
+      model: "SmsSetting",
+      orgId: organizationId,
+    },
+  ]);
+
   return result;
 }

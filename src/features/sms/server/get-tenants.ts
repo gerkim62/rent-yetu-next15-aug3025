@@ -2,6 +2,7 @@ import { prisma } from "@/lib/prisma";
 import actionClient from "@/lib/safe-action";
 import { authorize } from "@/lib/safe-action/middlewares";
 import { getActiveTenancyWhereClause } from "@/shared/utils/db";
+import { enrollToCaching } from "@/services/caching/utils";
 import "server-only";
 
 function hasValidTenancy(t: {
@@ -36,6 +37,11 @@ const getTenants = actionClient
         logged: false,
       };
     }
+
+    enrollToCaching({
+      model: "Tenant",
+      orgId: ctx.organization.organizationId,
+    });
 
     const tenants = await prisma.tenant.findMany({
       where: {

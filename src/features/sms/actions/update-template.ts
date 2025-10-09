@@ -93,6 +93,10 @@ export const updateTemplate = actionClient
           orgId: ctx.organization.organizationId,
           id: template.id,
         },
+        {
+          model: "SmsSetting",
+          orgId: ctx.organization.organizationId,
+        },
       ]);
 
       return {

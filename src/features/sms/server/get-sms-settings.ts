@@ -1,6 +1,7 @@
 import actionClient from "@/lib/safe-action";
 import { authorize } from "@/lib/safe-action/middlewares";
 import { prisma } from "@/lib/prisma";
+import { enrollToCaching } from "@/services/caching/utils";
 import "server-only";
 
 const getSmsSettings = actionClient
@@ -14,6 +15,11 @@ const getSmsSettings = actionClient
   )
   .action(async ({ ctx }) => {
     const organizationId = ctx.organization?.organizationId;
+
+    enrollToCaching({
+      model: "SmsSetting",
+      orgId: organizationId,
+    });
 
     // Fetch SMS settings from the database or another source
     const settings = await prisma.smsSetting.findMany({

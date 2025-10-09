@@ -3,6 +3,7 @@
 import actionClient from "@/lib/safe-action";
 import { authorize } from "@/lib/safe-action/middlewares";
 import { prisma } from "@/lib/prisma";
+import { enrollToCaching } from "@/services/caching/utils";
 
 export const getRecipients = actionClient
   .use(
@@ -20,14 +21,8 @@ export const getRecipients = actionClient
     }
 
     try {
-      const recipients = await prisma.tenancy.findMany({
-        where: {
-         unit:{
-            property:{
-      organizationId: ctx.organization.organizationId,          
-            }
-         }
-        },
+      const recipients = await fetchRecipientsWithCaching({
+        organizationId: ctx.organization.organizationId,
       });
 
       return {
@@ -48,3 +43,27 @@ export const getRecipients = actionClient
   });
 
 export default getRecipients;
+
+async function fetchRecipientsWithCaching({
+  organizationId,
+}: {
+  organizationId: string;
+}) {
+  "use cache";
+  enrollToCaching({
+    model: "Tenancy",
+    orgId: organizationId,
+  });
+
+  const recipients = await prisma.tenancy.findMany({
+    where: {
+      unit: {
+        property: {
+          organizationId,
+        },
+      },
+    },
+  });
+
+  return recipients;
+}

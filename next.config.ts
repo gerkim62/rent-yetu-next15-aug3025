@@ -12,6 +12,7 @@ const nextConfig: NextConfig = {
   logging: {
     incomingRequests: true,
   },
+  turbopack: {},
   // Ensure Prisma engines and schema are available in server bundle/build
   webpack: (config, { isServer }) => {
     if (isServer) {

@@ -124,6 +124,8 @@ export function InvitationsList({
                         action={cancelInvitation.bind(null, { invitationId: invitation.id })}
                         requireAreYouSure
                         areYouSureDescription="This will cancel the invitation and the person will not be able to accept it."
+                        yesText="Cancel Invitation"
+                        cancelText="Keep Invitation"
                         variant="ghost"
                         size="sm"
                         onClick={onUpdate}

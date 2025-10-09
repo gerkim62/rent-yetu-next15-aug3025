@@ -41,8 +41,7 @@ export function SendMessageDialog({ children, templates, tenants, properties }: 
         resolver: zodResolver(formSchema),
         mode: 'onChange',
         defaultValues: {
-            recipientMode: 'single',
-            selectedTenantId: undefined,
+            recipientMode: 'multiple',
             selectionType: 'filter',
             property: undefined,
             daysJoined: undefined,
@@ -140,7 +139,7 @@ export function SendMessageDialog({ children, templates, tenants, properties }: 
     const toggleTenantSelection = (tenantId: number) => {
         const current = selectedTenantIds || [];
         const updated = current.includes(tenantId)
-            ? current.filter(id => id !== tenantId)
+            ? current.filter((id: number) => id !== tenantId)
             : [...current, tenantId];
         setValue('selectedTenantIds', updated, { shouldValidate: true });
     };
@@ -215,7 +214,7 @@ export function SendMessageDialog({ children, templates, tenants, properties }: 
                             </>
                         ) : step === 1 ? (
                             <>
-                                    <Button type="button" variant="outline" onClick={handleBack} disabled={isLoading}>
+                                <Button type="button" variant="outline" onClick={handleBack} disabled={isLoading}>
                                     <ChevronLeft className="mr-1 h-4 w-4" />
                                     Back
                                 </Button>
@@ -226,13 +225,13 @@ export function SendMessageDialog({ children, templates, tenants, properties }: 
                             </>
                         ) : (
                             <>
-                                        <Button type="button" variant="outline" onClick={handleBack} disabled={isLoading}>
+                                <Button type="button" variant="outline" onClick={handleBack} disabled={isLoading}>
                                     <ChevronLeft className="mr-1 h-4 w-4" />
                                     Back
                                 </Button>
-                                        <Button type="submit" disabled={!canSend || isLoading}>
+                                <Button type="submit" disabled={!canSend || isLoading}>
                                     <Send className="mr-1.5 h-3.5 w-3.5" />
-                                            {isLoading ? "Sending..." : "Send Message"}
+                                    {isLoading ? "Sending..." : "Send Message"}
                                 </Button>
                             </>
                         )}

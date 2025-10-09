@@ -122,8 +122,7 @@ export function DiscountsGroupedTable({
         <TableRow>
           <TableHead className="w-12"></TableHead>
           <TableHead>Tenant</TableHead>
-          <TableHead>Unit</TableHead>
-          <TableHead>Property</TableHead>
+          <TableHead>Unit Occupied</TableHead>
           <TableHead>Total Discount</TableHead>
           <TableHead>Discounts</TableHead>
         </TableRow>
@@ -153,9 +152,8 @@ export function DiscountsGroupedTable({
                 </div>
               </TableCell>
               <TableCell>
-                <Badge variant="outline">{group.unit.name}</Badge>
+                <Badge variant="outline">{group.unit.name}</Badge> - <span className="italic text-sm">{group.unit.property.name}</span>
               </TableCell>
-              <TableCell>{group.unit.property.name}</TableCell>
               <TableCell className="font-semibold text-primary">
                 {formatCurrency(group.totalDiscount, "Ksh")}
               </TableCell>

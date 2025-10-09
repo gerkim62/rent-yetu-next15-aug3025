@@ -8,8 +8,8 @@
 ✔ Access Control @done(25-10-10 01:44)
     ✔ Show user name or email instead of user ID in pending invites @done(25-10-10 01:44)
 ☐ Record Payment Form
-    ☐ Fix time input overflow on smaller screens
-    ☐ Remove time input if unnecessary
+    ✔ Fix time input overflow on smaller screens @done(25-10-10 02:08)
+    ✔ Remove time input if unnecessary @done(25-10-10 02:08)
 ☐ Expense Form
     ☐ Calendar input should close when a date is selected
 ☐ Activity Log Viewer

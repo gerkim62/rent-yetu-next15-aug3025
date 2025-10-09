@@ -235,25 +235,61 @@ export function UpsertPaymentModal({
                   )}
                 />
 
-                <FormField
-                  control={form.control}
-                  name="amount"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Amount</FormLabel>
-                      <FormControl>
-                        <NumberInput
-                          step="0.01"
-                          placeholder="0.00"
-                          disabled={isLoading}
-                          value={field.value || undefined}
-                          onChange={(v) => field.onChange(Number(v))}
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
+                <div className="flex gap-4">
+                  <div className="flex-1">
+                    <FormField
+                      control={form.control}
+                      name="amount"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Amount</FormLabel>
+                          <FormControl>
+                            <NumberInput
+                              step="0.01"
+                              placeholder="0.00"
+                              disabled={isLoading}
+                              value={field.value || undefined}
+                              onChange={(v) => field.onChange(Number(v))}
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
+                  <div className="flex-1">
+                    <FormField
+                      control={form.control}
+                      name="method"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Method</FormLabel>
+                          <FormControl>
+                            <Select
+                              disabled={isLoading}
+                              value={String(field.value)}
+                              onValueChange={(v) => {
+                                if (isTransactionMethod(v)) field.onChange(v);
+                              }}
+                            >
+                              <SelectTrigger className="w-full">
+                                <SelectValue placeholder="Select a method" />
+                              </SelectTrigger>
+                              <SelectContent>
+                                {Object.keys(TransactionMethod).map((m) => (
+                                  <SelectItem key={m} value={m}>
+                                    {m.replaceAll("_", " ")}
+                                  </SelectItem>
+                                ))}
+                              </SelectContent>
+                            </Select>
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
+                </div>
 
                 <FormField
                   control={form.control}
@@ -306,17 +342,17 @@ export function UpsertPaymentModal({
                             <div className="relative">
                               {/* <Clock3 className="absolute left-2 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" /> */}
                               <Input
-                                className="pl-8 w-[120px]"
+                                className="pl-8 w-[160px]"
                                 type="time"
                                 step={60}
                                 disabled={isLoading}
                                 value={
                                   field.value
                                     ? `${String(
-                                        field.value.getHours()
-                                      ).padStart(2, "0")}:${String(
-                                        field.value.getMinutes()
-                                      ).padStart(2, "0")}`
+                                      field.value.getHours()
+                                    ).padStart(2, "0")}:${String(
+                                      field.value.getMinutes()
+                                    ).padStart(2, "0")}`
                                     : ""
                                 }
                                 onChange={(e) =>
@@ -332,37 +368,6 @@ export function UpsertPaymentModal({
                           </div>
                         </FormControl>
                       </div>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-                <FormField
-                  control={form.control}
-                  name="method"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Method</FormLabel>
-                      <FormControl>
-                        <Select
-                          disabled={isLoading}
-                          value={String(field.value)}
-                          onValueChange={(v) => {
-                            if (isTransactionMethod(v)) field.onChange(v);
-                          }}
-                        >
-                          <SelectTrigger className="w-full">
-                            <SelectValue placeholder="Select a method" />
-                          </SelectTrigger>
-                          <SelectContent>
-                            {Object.keys(TransactionMethod).map((m) => (
-                              <SelectItem key={m} value={m}>
-                                {m.replaceAll("_", " ")}
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                      </FormControl>
                       <FormMessage />
                     </FormItem>
                   )}

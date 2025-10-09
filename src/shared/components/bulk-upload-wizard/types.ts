@@ -1,6 +1,8 @@
 export interface BulkUploadWizardProps {
   headers: string[];
   title: string;
+  description: string;
+  templatename: string;
   children: React.ReactNode;
   onUpload: (data: Record<string, unknown>[]) => void;
 }
@@ -69,6 +71,7 @@ export interface ValidationErrorsProps {
 
 export interface StepProps {
   headers?: string[];
+  templatename?: string;
   wizardState: WizardState;
   onNext: () => void;
   onBack: () => void;

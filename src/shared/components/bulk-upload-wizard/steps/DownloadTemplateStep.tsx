@@ -3,7 +3,7 @@ import { Button } from '@/components/ui/button';
 import { RequiredHeaders } from '../components/RequiredHeaders';
 import { StepProps } from '../types';
 
-export const DownloadTemplateStep = ({ headers = [], onNext }: StepProps) => {
+export const DownloadTemplateStep = ({ headers = [], templatename, onNext }: StepProps) => {
 
     const downloadTemplate = (): void => {
         // This logic will be moved to a utility function or hook
@@ -12,7 +12,7 @@ export const DownloadTemplateStep = ({ headers = [], onNext }: StepProps) => {
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = `template.csv`;
+        a.download = `${templatename || 'template'}.csv`;
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);

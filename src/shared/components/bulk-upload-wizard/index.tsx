@@ -17,6 +17,8 @@ import { BulkUploadWizardProps } from './types';
 export const BulkUploadWizard = ({
     headers,
     title,
+    description,
+    templatename,
     children,
     onUpload
 }: BulkUploadWizardProps) => {
@@ -52,6 +54,7 @@ export const BulkUploadWizard = ({
     const renderCurrentStep = () => {
         const stepProps = {
             headers,
+            templatename,
             wizardState,
             onNext: goToNext,
             onBack: goToPrevious,
@@ -79,7 +82,7 @@ export const BulkUploadWizard = ({
                 <DialogHeader>
                     <DialogTitle>{title}</DialogTitle>
                     <DialogDescription>
-                        Follow the steps below to upload your data
+                        {description}
                     </DialogDescription>
                 </DialogHeader>
 

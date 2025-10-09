@@ -38,32 +38,30 @@ export function SendMessageDialog({ children, templates, tenants }: SendMessageD
         mode: 'onChange',
         defaultValues: {
             recipientMode: 'single',
-            selectedTenantId: '',
+            selectedTenantId: undefined,
             selectionType: 'filter',
-            property: 'all',
-            arrearsOp: 'any',
-            arrearsAmount: '',
-            daysJoined: '',
+            property: undefined,
+            daysJoined: undefined,
             selectedTenantIds: [],
-            templateId: '',
+            templateId: undefined,
             message: '',
         },
     });
 
     const watchedFields = watch();
-    const { recipientMode, templateId, message, arrearsOp, selectionType, selectedTenantIds } = watchedFields;
+    const { recipientMode, templateId, message, selectionType, selectedTenantIds } = watchedFields;
 
     // Determine if we can send the message
     const canSend = message && message.trim().length > 0;
 
     // Handle template selection
     useEffect(() => {
-        if (templateId && templateId !== 'none') {
-            const selected = templates.find(t => t.id.toString() === templateId);
+        if (templateId) {
+            const selected = templates.find(t => t.id === templateId);
             if (selected) {
                 setValue('message', selected.content, { shouldValidate: true });
             }
-        } else if (templateId === 'none') {
+        } else {
             setValue('message', '', { shouldValidate: true });
         }
     }, [templateId, templates, setValue]);
@@ -82,7 +80,7 @@ export function SendMessageDialog({ children, templates, tenants }: SendMessageD
             isValid = await trigger(['selectedTenantId']);
         } else {
             if (selectionType === 'filter') {
-                isValid = await trigger(['property', 'arrearsOp', 'arrearsAmount', 'daysJoined']);
+                isValid = await trigger(['property', 'daysJoined']);
             } else {
                 isValid = await trigger(['selectedTenantIds']);
             }
@@ -115,7 +113,7 @@ export function SendMessageDialog({ children, templates, tenants }: SendMessageD
         reset();
     };
 
-    const toggleTenantSelection = (tenantId: string) => {
+    const toggleTenantSelection = (tenantId: number) => {
         const current = selectedTenantIds || [];
         const updated = current.includes(tenantId)
             ? current.filter(id => id !== tenantId)
@@ -164,7 +162,6 @@ export function SendMessageDialog({ children, templates, tenants }: SendMessageD
                                 selectedTenantIds={selectedTenantIds || []}
                                 onToggleSelection={toggleTenantSelection}
                                 errors={errors}
-                                arrearsOp={arrearsOp}
                             />
                         )}
 

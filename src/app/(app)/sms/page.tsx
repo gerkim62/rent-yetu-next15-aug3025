@@ -48,10 +48,11 @@ export default async function SMSManagement() {
               <SendMessageDialog
                 tenants={[
                   {
-                    id: "all", name: "All Tenants",
-                    phone: "testphone",
-                    property: "testprop",
-                    unit: "testunit"
+                    id: 0, name: "All Tenants",
+                    email: "",
+                    phone: "",
+                    createdAt: new Date(),
+                    updatedAt: new Date(),
                   }
                 ]}
                 templates={templates.filter(t => t.event === "general")}>

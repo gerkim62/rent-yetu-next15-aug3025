@@ -8,10 +8,9 @@ interface StepMultipleTenantsProps {
     control: Control<FormData>;
     tenants: Tenant[];
     selectionType?: 'filter' | 'manual';
-    selectedTenantIds: string[];
-    onToggleSelection: (id: string) => void;
+    selectedTenantIds: number[];
+    onToggleSelection: (id: number) => void;
     errors: FieldErrors<FormData>;
-    arrearsOp?: string;
 }
 
 export function StepMultipleTenants({
@@ -21,7 +20,6 @@ export function StepMultipleTenants({
     selectedTenantIds,
     onToggleSelection,
     errors,
-    arrearsOp
 }: StepMultipleTenantsProps) {
     return (
         <div className="space-y-3">
@@ -64,7 +62,7 @@ export function StepMultipleTenants({
                             name="property"
                             control={control}
                             render={({ field }) => (
-                                <Select value={field.value} onValueChange={field.onChange}>
+                                <Select value={field.value?.toString()} onValueChange={(value) => field.onChange(value === 'all' ? undefined : parseInt(value))}>
                                     <SelectTrigger id="property" className="h-9 w-full">
                                         <SelectValue placeholder="Select property" />
                                     </SelectTrigger>
@@ -80,52 +78,6 @@ export function StepMultipleTenants({
                     </div>
 
                     <div className="space-y-1">
-                        <Label className="text-xs text-muted-foreground">Filter by Arrears</Label>
-                        <div className="flex gap-2">
-                            <Controller
-                                name="arrearsOp"
-                                control={control}
-                                render={({ field }) => (
-                                    <Select value={field.value} onValueChange={(value) => {
-                                        field.onChange(value);
-                                        // Clear amount when selecting "Any"
-                                        if (value === 'any') {
-                                            // We could clear the amount here, but let's keep it for now
-                                        }
-                                    }}>
-                                        <SelectTrigger className="w-36 h-9">
-                                            <SelectValue placeholder="Any" />
-                                        </SelectTrigger>
-                                        <SelectContent>
-                                            <SelectItem value="any">Any</SelectItem>
-                                            <SelectItem value="gt">Greater than(&gt;)</SelectItem>
-                                            <SelectItem value="eq">Equal to(=)</SelectItem>
-                                            <SelectItem value="lt">Less than(&lt;)</SelectItem>
-                                        </SelectContent>
-                                    </Select>
-                                )}
-                            />
-                            <Controller
-                                name="arrearsAmount"
-                                control={control}
-                                render={({ field }) => (
-                                    <Input
-                                        type="number"
-                                        placeholder="Amount"
-                                        value={field.value}
-                                        onChange={field.onChange}
-                                        disabled={!arrearsOp || arrearsOp === 'any'}
-                                        className="flex-1 h-9"
-                                    />
-                                )}
-                            />
-                        </div>
-                        {errors.arrearsAmount && (
-                            <p className="text-red-500 text-xs">{errors.arrearsAmount.message}</p>
-                        )}
-                    </div>
-
-                    <div className="space-y-1">
                         <Label htmlFor="days" className="text-xs text-muted-foreground">
                             Minimum Days as Tenant
                         </Label>
@@ -137,8 +89,8 @@ export function StepMultipleTenants({
                                     id="days"
                                     type="number"
                                     placeholder="Leave blank for all"
-                                    value={field.value}
-                                    onChange={field.onChange}
+                                    value={field.value || ''}
+                                    onChange={(e) => field.onChange(e.target.value ? parseInt(e.target.value) : undefined)}
                                     className="h-9"
                                 />
                             )}

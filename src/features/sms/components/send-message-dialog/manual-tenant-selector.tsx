@@ -5,8 +5,8 @@ import { Tenant } from './schema/form-schema';
 
 interface ManualTenantSelectorProps {
     tenants: Tenant[];
-    selectedTenantIds: string[];
-    onToggleSelection: (id: string) => void;
+    selectedTenantIds: number[];
+    onToggleSelection: (id: number) => void;
 }
 
 export function ManualTenantSelector({
@@ -20,8 +20,8 @@ export function ManualTenantSelector({
         const query = searchQuery.toLowerCase();
         return (
             tenant.name.toLowerCase().includes(query) ||
-            tenant.unit.toLowerCase().includes(query) ||
-            tenant.property.toLowerCase().includes(query)
+            tenant.email.toLowerCase().includes(query) ||
+            tenant.phone.includes(query)
         );
     });
 
@@ -57,7 +57,7 @@ export function ManualTenantSelector({
                             <div className="flex-1 text-sm">
                                 <div className="font-medium">{tenant.name}</div>
                                 <div className="text-xs text-muted-foreground">
-                                    {tenant.unit} • {tenant.property}
+                                    {tenant.email} • {tenant.phone}
                                 </div>
                             </div>
                         </label>

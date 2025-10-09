@@ -1,6 +1,6 @@
 import env from "@/env";
 import { sendEmail } from "@/services/email/send-email";
-import { populateDefaultSmsSettings } from "@/shared/server/populate-default-sms-settings";
+import { populateDefaultSmsSettings } from "@/features/sms/server/populate-default-sms-settings";
 import { betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import { organization } from "better-auth/plugins";

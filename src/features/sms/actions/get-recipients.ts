@@ -2,7 +2,6 @@
 
 import actionClient from "@/lib/safe-action";
 import { authorize } from "@/lib/safe-action/middlewares";
-import { sendMessageSchema } from "../schemas/message-schema";
 import { prisma } from "@/lib/prisma";
 
 export const getRecipients = actionClient
@@ -11,8 +10,7 @@ export const getRecipients = actionClient
       sms: ["read"],
     })
   )
-  .inputSchema(sendMessageSchema)
-  .action(async ({ parsedInput, ctx }) => {
+  .action(async ({ ctx }) => {
     if (!ctx.permitted || !ctx.organization?.organizationId) {
       return {
         success: false,

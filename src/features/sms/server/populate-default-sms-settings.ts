@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/prisma";
-import { SMS_SETTINGS_WITH_TEMPLATES } from "../../features/sms/constants/default-settings";
+import { SMS_SETTINGS_WITH_TEMPLATES } from "../constants/default-settings";
 import "server-only";
 
 export async function populateDefaultSmsSettings(organizationId: string) {

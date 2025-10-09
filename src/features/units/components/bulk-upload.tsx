@@ -7,7 +7,9 @@ import { UploadCloud } from "lucide-react";
 export default function BulkUpload() {
     return (
         <BulkUploadWizard
-            headers={['Property Name', 'Unit Name', 'Unit Type', 'Bedrooms', 'Bathrooms', 'Square Footage', 'Rent Amount', 'Lease Start Date', 'Lease End Date', 'Tenant First Name', 'Tenant Last Name', 'Tenant Email', 'Tenant Phone']}
+            headers={[
+                "test1", "test2"
+            ]}
             title="Bulk Upload Units"
 
             onUpload={(data) => { console.log(data); }}

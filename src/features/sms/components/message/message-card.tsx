@@ -1,6 +1,5 @@
 import { Badge } from "@/components/ui/badge";
-import { Card } from "@/components/ui/card";
-import { User } from "lucide-react";
+import { CheckCircle, User } from "lucide-react";
 import { MessageWithDetails } from "../../types";
 import { formatDateTime } from "@/lib/format";
 
@@ -10,11 +9,12 @@ interface MessageCardProps {
 
 export function MessageCard({ message }: MessageCardProps) {
   return (
-    <Card className="p-3 border rounded-lg hover:shadow-md transition-shadow bg-background">
-      <div className="flex items-start justify-between gap-3">
+    <div className="p-4 border rounded-xl hover:shadow-lg transition-all duration-200 bg-card/30 hover:bg-card/50">
+      <div className="flex items-start gap-4">
+        <CheckCircle className="w-5 h-5 text-green-500 mt-1 flex-shrink-0" />
         <div className="flex-1 min-w-0">
-          <div className="flex items-center gap-2 mb-2 flex-wrap">
-            <Badge variant="secondary" className="text-xs">
+          <div className="flex items-center gap-2 mb-3 flex-wrap">
+            <Badge variant="outline" className="text-xs bg-primary/10 text-primary border-primary/20">
               <User className="w-3 h-3 mr-1" />
               {message.recipient.name}
             </Badge>
@@ -30,6 +30,6 @@ export function MessageCard({ message }: MessageCardProps) {
           </p>
         </div>
       </div>
-    </Card>
+    </div>
   );
 }

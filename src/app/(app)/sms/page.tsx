@@ -69,7 +69,7 @@ export default async function SMSManagement({
         </div>
 
         <div className="mb-6">
-          <SearchInput placeholder="Search messages, senders, receivers..." />
+          <SearchInput placeholder="Search messages, senders, recipients..." />
         </div>
 
         <div className="space-y-4">
@@ -92,13 +92,13 @@ export default async function SMSManagement({
                   </EmptyMedia>
                   <EmptyTitle>No messages found</EmptyTitle>
                   <EmptyDescription>
-                    {search
+                    {search || (pagination && pagination.page > 1)
                       ? "Try adjusting your search."
                       : "No SMS messages have been sent yet."}
                   </EmptyDescription>
                 </EmptyHeader>
                 <EmptyContent>
-                  {search ? (
+                  {search || (pagination && pagination.page > 1) ? (
                     <Button asChild variant="link" size="sm">
                       <Link scroll={false} href={"/sms"}>
                         Clear Filters

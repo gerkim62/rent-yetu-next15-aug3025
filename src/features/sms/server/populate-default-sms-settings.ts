@@ -9,39 +9,40 @@ export async function populateDefaultSmsSettings(organizationId: string) {
     organizationId
   );
   const result = await prisma.$transaction(async (tx) => {
-    await Promise.all(
-      SMS_SETTINGS_WITH_TEMPLATES.map(async (setting) => {
-        const template = await tx.smsTemplate.upsert({
-          where: {
-            name_organizationId: {
-              name: setting.template.name,
-              organizationId,
-            },
-          },
-          update: {},
-          create: {
-            name: setting.template.name,
-            content: setting.template.content,
-            organizationId,
-            event: setting.event,
-          },
-        });
+   return await Promise.all(
+     SMS_SETTINGS_WITH_TEMPLATES.map(async (setting) => {
+       const template = await tx.smsTemplate.upsert({
+         where: {
+           name_organizationId: {
+             name: setting.template.name,
+             organizationId,
+           },
+         },
+         update: {},
+         create: {
+           name: setting.template.name,
+           content: setting.template.content,
+           organizationId,
+           event: setting.event,
+         },
+       });
 
-        await tx.smsSetting.upsert({
-          where: {
-            title_organizationId: { title: setting.title, organizationId },
-          },
-          update: {},
-          create: {
-            title: setting.title,
-            description: setting.description,
-            enabled: setting.enabled,
-            templateId: template.id,
-            organizationId,
-          },
-        });
-      })
-    );
+       return await tx.smsSetting.upsert({
+         where: {
+           title_organizationId: { title: setting.title, organizationId },
+         },
+         update: {},
+         create: {
+           title: setting.title,
+           description: setting.description,
+           enabled: setting.enabled,
+           templateId: template.id,
+           organizationId,
+         },
+         include: { template: true },
+       });
+     })
+   );
   });
 
   console.log(

@@ -3,6 +3,7 @@ import { authorize } from "@/lib/safe-action/middlewares";
 import { prisma } from "@/lib/prisma";
 import { enrollToCaching } from "@/services/caching/utils";
 import "server-only";
+import { populateDefaultSmsSettings } from "@/features/sms/server/populate-default-sms-settings";
 
 const getSmsSettings = actionClient
   .use(
@@ -19,6 +20,19 @@ const getSmsSettings = actionClient
     const settings = await fetchSmsSettingsWithCaching({
       organizationId,
     });
+
+    if (settings.length === 0) {
+      // populate default settings
+      const settings = await populateDefaultSmsSettings(organizationId);
+
+      return {
+        success: true,
+        message: "Default SMS settings populated",
+        logged: false as const,
+        payload: settings,
+        pagination: false,
+      };
+    }
 
     return {
       success: true,

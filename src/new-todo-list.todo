@@ -39,8 +39,8 @@
 ☐ Bulk Import
     ☐ Accept array of objects with a required flag for each row
     ☐ Add tenant details when performing bulk unit add
-☐ SMS Settings
-    ☐ Auto-populate defaults if missing or failed during workspace creation
+✔ SMS Settings @done(25-10-10 17:04)
+    ✔ Auto-populate defaults if missing or failed during workspace creation @done(25-10-10 17:04)
 
 # 🟡 Medium Priority
 

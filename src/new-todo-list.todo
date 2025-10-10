@@ -10,8 +10,8 @@
 ☐ Record Payment Form
     ✔ Fix time input overflow on smaller screens @done(25-10-10 02:08)
     ✔ Remove time input if unnecessary @done(25-10-10 02:08)
-☐ Expense Form
-    ☐ Calendar input should close when a date is selected
+✔ Expense Form @done(25-10-10 08:56)
+    ✔ Calendar input should close when a date is selected @done(25-10-10 08:56)
 ☐ Activity Log Viewer
     ☐ Replace AlertDialog with Dialog
     ☐ Add max-width for better mobile readability

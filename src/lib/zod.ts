@@ -17,3 +17,16 @@ export const isValidPrismaId = (value: string): boolean => {
 
   return valid;
 };
+
+export const PhoneNumberSchema = z
+  .string()
+  .transform((val) => val.replace(/[+\-().\s]/g, "")) // remove +, spaces, dashes, dots, parentheses
+  .transform((val) => {
+    // Normalize leading 07 or 01 → 2547 / 2541
+    if (/^0[71]/.test(val)) {
+      return "254" + val.slice(1); // remove only leading 0
+    }
+    // Already starts with 254 → keep it
+    return val;
+  })
+  .refine((val) => /^254(7|1)\d{8}$/.test(val), "Invalid phone number");

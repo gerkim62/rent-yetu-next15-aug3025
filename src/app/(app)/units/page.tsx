@@ -26,7 +26,7 @@ import {
   EmptyTitle,
 } from "@/components/ui/empty";
 import { EndTenancyModal } from "@/features/tenants/components/end-tenancy-modal";
-import { UpsertTenantModal } from "@/features/tenants/components/upsert";
+import { AddTenantModal } from "@/features/tenants/components/add-tenant-modal";
 import { deleteUnit } from "@/features/units/actions/delete-unit";
 import { ExportUnits } from "@/features/units/components/export-units";
 import { UpsertUnitModal } from "@/features/units/components/upsert";
@@ -376,7 +376,7 @@ export default async function UnitsPage({ searchParams }: PageProps<"/units">) {
                                 <Users className="h-3 w-3" />
                                 No tenant
                               </div>
-                              <UpsertTenantModal
+                                <AddTenantModal
                                 units={[
                                   {
                                     id: unit.id,
@@ -392,7 +392,7 @@ export default async function UnitsPage({ searchParams }: PageProps<"/units">) {
                                   <Plus className="h-3 w-3 mr-1" />
                                   Add Tenant
                                 </Button>
-                              </UpsertTenantModal>
+                                </AddTenantModal>
                             </div>
                           )}
                         </TableCell>

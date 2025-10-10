@@ -37,20 +37,22 @@ import { toast } from "sonner";
 import { addTenant } from "../actions/add-tenant";
 import Link from "next/link";
 import { Loader2 } from "lucide-react";
-import { DatePicker } from "@/components/date-picker";
-import { startOfMonth } from "date-fns";
+import { NumberInput } from "@/components/ui/number-input";
+import { PhoneNumberSchema } from "@/lib/zod";
 const schema = z.object({
   name: z.string().min(1, "Required"),
-  phone: z.string().min(3, "Required"),
+  phone: PhoneNumberSchema,
   unitId: z.number().int().positive(),
-  movedInAt: z.date(),
+  openingBalance: z.number({
+    error: "Required"
+  }),
 });
 
-type InputType = z.infer<typeof schema>;
+type InputType = z.input<typeof schema>;
 
 type UnitOption = { id: number; label: string };
 
-export function UpsertTenantModal({
+export function AddTenantModal({
   children,
   units,
 }: {
@@ -64,8 +66,7 @@ export function UpsertTenantModal({
     defaultValues: {
       name: "",
       phone: "",
-      unitId: units?.[0]?.id,
-      movedInAt: startOfMonth(new Date()),
+      unitId: units?.[0]?.id
     },
   });
 
@@ -77,7 +78,7 @@ export function UpsertTenantModal({
           name: "",
           phone: "",
           unitId: units?.[0]?.id,
-          movedInAt: startOfMonth(new Date()),
+          openingBalance: NaN,
         });
         setOpen(false);
       } else {
@@ -165,7 +166,7 @@ export function UpsertTenantModal({
                     name="name"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Name</FormLabel>
+                        <FormLabel>Tenant Name</FormLabel>
                         <FormControl>
                           <Input
                             placeholder="Full name"
@@ -182,7 +183,7 @@ export function UpsertTenantModal({
                     name="phone"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Phone</FormLabel>
+                        <FormLabel>Tenant Phone</FormLabel>
                         <FormControl>
                           <Input
                             placeholder="Phone number"
@@ -196,17 +197,18 @@ export function UpsertTenantModal({
                   />
                   <FormField
                     control={form.control}
-                    name="movedInAt"
+                    name="openingBalance"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Moved In Date</FormLabel>
+                        <FormLabel>
+                         Amount Paid this Month
+                        </FormLabel>
                         <FormControl>
-                          <DatePicker
-                          
-                            date={field.value}
-                            onDateChange={field.onChange}
-                            placeholder="Select moved in date"
+                          <NumberInput
                             disabled={isPending}
+                            {...field}
+                            onChange={field.onChange}
+                            placeholder="Negative if tenant owes money"
                           />
                         </FormControl>
                         <FormMessage />

@@ -1,18 +1,23 @@
 "use server";
 
+import { prisma } from "@/lib/prisma";
 import actionClient from "@/lib/safe-action";
 import { authorize } from "@/lib/safe-action/middlewares";
-import { z } from "zod";
-import { prisma } from "@/lib/prisma";
-import { after } from "next/server";
-import { logActivity } from "@/shared/server/logging";
+import { PhoneNumberSchema } from "@/lib/zod";
 import { purgeCache } from "@/services/caching/utils";
+import { app } from "@/shared/constants/app";
+import { logActivity } from "@/shared/server/logging";
+import { startOfMonth } from "date-fns";
+import { after } from "next/server";
+import { z } from "zod";
 
 const AddTenantSchema = z.object({
   name: z.string().min(1, "Name is required"),
-  phone: z.string().min(3, "Phone is required"),
+  phone: PhoneNumberSchema,
   unitId: z.number().int().positive(),
-  movedInAt: z.date(),
+  openingBalance: z.number({
+    error: "Opening balance must be a number",
+  }),
 });
 
 export const addTenant = actionClient
@@ -76,11 +81,20 @@ export const addTenant = actionClient
       data: {
         tenantId: tenant.id,
         unitId: parsedInput.unitId,
-        assignedAt: parsedInput.movedInAt,
+        assignedAt: startOfMonth(new Date()),
+        transactions: {
+          create: {
+            amount: parsedInput.openingBalance,
+            type: "REAL",
+            description: `Initial balance when tenant added to ${app.name} system`,
+            method: "CASH",
+            reference: "Opening Balance",
+          },
+        },
       },
     });
 
-    const actionDescription = `Created tenant '${tenant.name}' (#${tenant.id}) for unit '${unit?.name}' (property '${unit?.property.name}')`;
+    const actionDescription = `Created tenant '${tenant.name}' (#${tenant.id}) for unit '${unit?.name}' (property '${unit?.property.name}') with opening balance of ${parsedInput.openingBalance}`;
     after(async () => {
       await logActivity({
         action: actionDescription,

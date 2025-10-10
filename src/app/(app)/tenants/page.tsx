@@ -26,7 +26,7 @@ import {
 import { UpsertPaymentModal } from "@/features/payments/components/upsert";
 import TenantsFilters from "@/features/tenants/components/filters";
 import { ExportTenants } from "@/features/tenants/components/export-tenants";
-import { UpsertTenantModal } from "@/features/tenants/components/upsert";
+import { AddTenantModal } from "@/features/tenants/components/add-tenant-modal";
 import { EndTenancyModal } from "@/features/tenants/components/end-tenancy-modal";
 import { getTenants } from "@/features/tenants/server/get-tenants";
 import { formatCurrency } from "@/lib/format";
@@ -98,12 +98,12 @@ export default async function TenantsPage({
       <div className="flex flex-col items-center justify-between">
         <div className="flex items-center justify-between gap-4 w-full">
           <h1 className="text-3xl font-bold tracking-tight">Tenants</h1>
-          <UpsertTenantModal units={unitOptions}>
+            <AddTenantModal units={unitOptions}>
             <Button>
               <Plus className="mr-2 h-4 w-4" />
               Add Tenant
             </Button>
-          </UpsertTenantModal>
+            </AddTenantModal>
         </div>
         <p className="hidden md:block text-muted-foreground mt-1 w-full">
           Manage tenants
@@ -213,12 +213,12 @@ export default async function TenantsPage({
                           <Link href={"/tenants"}>Clear Filters</Link>
                         </Button>
                       ) : (
-                        <UpsertTenantModal units={unitOptions}>
+                              <AddTenantModal units={unitOptions}>
                           <Button>
                             <Plus className="mr-2 h-4 w-4" />
                             Add Tenant
                           </Button>
-                        </UpsertTenantModal>
+                              </AddTenantModal>
                       )}
                     </EmptyContent>
                   </Empty>
@@ -303,7 +303,7 @@ export default async function TenantsPage({
                               {tenancy && (
                                 <p className={cn("text-xs text-muted-foreground flex items-center gap-1", !t.email && "italic")}>
                                   <Mail className="h-3 w-3" />
-                                  {t.email || "No email provided"}
+                                  {t.email || "N/A"}
                                 </p>
                               )}
                             </div>

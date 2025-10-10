@@ -7,7 +7,7 @@
     ✔ Fix Zod validation error when adding a new unit @done(25-10-10 01:22)
 ✔ Access Control @done(25-10-10 01:44)
     ✔ Show user name or email instead of user ID in pending invites @done(25-10-10 01:44)
-☐ Record Payment Form
+✔ Record Payment Form @done(25-10-10 09:12)
     ✔ Fix time input overflow on smaller screens @done(25-10-10 02:08)
     ✔ Remove time input if unnecessary @done(25-10-10 02:08)
 ✔ Expense Form @done(25-10-10 08:56)

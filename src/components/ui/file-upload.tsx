@@ -1085,8 +1085,7 @@ function FileUploadItemPreview(props: FileUploadItemPreviewProps) {
 
         return (
           // biome-ignore lint/performance/noImgElement: dynamic file URLs from user uploads don't work well with Next.js Image optimization
-          // above but for eslint
-          // eslint-disable-next-line @next/next/no-img-element see above
+          // eslint-disable-next-line @next/next/no-img-element
           <img src={url} alt={file.name} className="size-full object-cover" />
         );
       }

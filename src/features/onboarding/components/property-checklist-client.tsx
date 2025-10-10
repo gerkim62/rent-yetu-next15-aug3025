@@ -36,7 +36,7 @@ export default function PropertyChecklistClient() {
     const progress = (completedCount / totalCount) * 100;
 
     return (
-        <div className="min-h-full bg-background sm:p-6 lg:p-8">
+        <div className="min-h-full bg-background">
             <div className="">
                 <div className="bg-card rounded-xl sm:shadow-sm sm:border overflow-hidden">
                     <div className="sm:p-6 lg:p-8">

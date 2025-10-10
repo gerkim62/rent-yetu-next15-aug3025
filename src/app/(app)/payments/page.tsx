@@ -170,7 +170,7 @@ export default async function PaymentsPage({
         </div>
         <p className="text-muted-foreground mt-1 w-full">
           Track payments{" "}
-          <span className="hidden md:inline">made by tenants</span>
+          <span className="hidden sm:inline">made by tenants</span>
         </p>
       </div>
 
@@ -205,36 +205,39 @@ export default async function PaymentsPage({
       </StatsGrid>
 
       {/* Filters (presentational only; unchanged per request) */}
-        <Card className="bg-card rounded-xl shadow-none border-none sm:shadow-sm sm:border overflow-hidden py-0">
-          <div className="">
-        <CardHeader>
-          <div className="flex items-center justify-between">
-            <div>
-              <CardTitle>Payment Management</CardTitle>
-              <CardDescription>Track rent payments</CardDescription>
+        <Card className="bg-card rounded-xl shadow-none border-0 sm:shadow-sm sm:border py-0 sm:py-4">
+          <CardHeader
+            className="px-0 sm:px-4"
+          >
+            <div className="flex items-center justify-between">
+              <div>
+                <CardTitle
+                  className=""
+                >Payment Management</CardTitle>
+                <CardDescription>Track rent payments</CardDescription>
+              </div>
+              <ExportPayments
+                visibleData={payments.map((p) => {
+                  const paidAtDate = new Date(p.paidAt);
+                  return {
+                    "Transaction ID": p.id,
+                    "Tenant Name": p.tenantName,
+                    "Tenant Email": p.tenantEmail,
+                    "Property Name": p.propertyName,
+                    "Unit Name": p.unitName,
+                    "Amount (Ksh)": p.amount.toFixed(2),
+                    "Paid At (Date)": paidAtDate.toISOString().split("T")[0],
+                    "Paid At (Time)": paidAtDate.toTimeString().split(" ")[0],
+                    "Payment Method": String(p.method).replaceAll("_", " "),
+                    Reference: p.reference ?? "",
+                    Description: p.description ?? "",
+                  };
+                })}
+              />
             </div>
-            <ExportPayments
-              visibleData={payments.map((p) => {
-                const paidAtDate = new Date(p.paidAt);
-                return {
-                  "Transaction ID": p.id,
-                  "Tenant Name": p.tenantName,
-                  "Tenant Email": p.tenantEmail,
-                  "Property Name": p.propertyName,
-                  "Unit Name": p.unitName,
-                  "Amount (Ksh)": p.amount.toFixed(2),
-                  "Paid At (Date)": paidAtDate.toISOString().split("T")[0],
-                  "Paid At (Time)": paidAtDate.toTimeString().split(" ")[0],
-                  "Payment Method": String(p.method).replaceAll("_", " "),
-                  Reference: p.reference ?? "",
-                  Description: p.description ?? "",
-                };
-              })}
-            />
-          </div>
-        </CardHeader>
-            <CardContent className="px-0">
-          <div className="flex flex-col gap-4 md:flex-row md:items-center md:gap-4">
+          </CardHeader>
+          <CardContent className="p-0 sm:py-4 sm:px-4 pt-0 sm:-mt-6">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-4">
             <div className="flex-1">
               <SearchInput placeholder="Search by tenant, unit, property, reference..." />
             </div>
@@ -258,16 +261,14 @@ export default async function PaymentsPage({
               ]}
             />
           </div>
-        </CardContent>
-          </div>
+          </CardContent>
       </Card>
 
       {/* Payments Table */}
-        <Card className="bg-card rounded-xl shadow-none border-none sm:shadow-sm sm:border overflow-hidden py-0">
-          <div className="">
-            <CardContent className="px-0">
+        <Card className="bg-card rounded-xl shadow-none border-0 sm:shadow-sm sm:border py-0 sm:py-4">
+          <CardContent className="p-0 sm:px-4 border sm:border-0 rounded ">
           <div className="flex items-center justify-between mt-4">
-            <p className="text-sm text-muted-foreground">
+              <p className="text-sm text-muted-foreground px-2">
               Showing {payments.length} payments
             </p>
           </div>
@@ -446,8 +447,7 @@ export default async function PaymentsPage({
               {...pagination}
             />
           )}
-        </CardContent>
-          </div>
+          </CardContent>
       </Card>
       </div>
     </div>

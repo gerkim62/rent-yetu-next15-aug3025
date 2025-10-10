@@ -107,7 +107,7 @@ export default async function ActivityLogPage({
   ];
 
   return (
-    <div className="min-h-full bg-background sm:p-6 lg:p-8">
+    <div className="min-h-full bg-background">
       <div className="w-full mx-auto space-y-4 sm:space-y-6">
       {/* Page Header */}
       <div className="flex flex-col items-center justify-between">

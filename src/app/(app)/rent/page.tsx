@@ -96,9 +96,9 @@ export default async function RentPage({
       </Card>
 
       {/* Active Rents Table */}
-      <Card>
-        <CardHeader>
-          <div className="flex items-center justify-between">
+      <Card className="rounded px-0 shadow-none w-full sm:border border-0 sm:shadow">
+        <CardHeader className="px-0">
+          <div className="flex items-center justify-between sm:px-4 px-0">
             <div>
               <CardTitle>Active Rents</CardTitle>
               <CardDescription className="hidden sm:block">
@@ -124,19 +124,23 @@ export default async function RentPage({
             />
           </div>
         </CardHeader>
-        <CardContent>
+        <CardContent className="border sm:border-0 rounded sm:px-4 px-0">
           <ActiveRentsTable
             rents={activeRents}
             hasFilters={filters.property !== "all"}
             propertyId={filters.property}
           />
-          {pagination && (
+
+          {pagination.totalPages > 1 && (
+            <div className="mt-6 border-t pt-4">
             <Pagination
               {...pagination}
               existingSearchParams={awaitedSearchParams}
             />
+            </div>
           )}
         </CardContent>
+
       </Card>
     </div>
   );

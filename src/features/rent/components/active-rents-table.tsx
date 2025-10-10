@@ -60,7 +60,9 @@ export function ActiveRentsTable({ rents, hasFilters = false, propertyId }: Acti
   }
 
   return (
-    <Table>
+    <Table
+    className=""
+    >
       <TableHeader>
         <TableRow>
           <TableHead>Unit</TableHead>

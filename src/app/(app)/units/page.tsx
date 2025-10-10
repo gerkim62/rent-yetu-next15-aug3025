@@ -151,7 +151,7 @@ export default async function UnitsPage({ searchParams }: PageProps<"/units">) {
     unitsResult.data.stats;
 
   return (
-    <div className="min-h-full bg-background sm:p-6 lg:p-8">
+    <div className="min-h-full bg-background">
       <div className="space-y-8">
       {/* Header Section */}
       <div className="flex flex-col items-center justify-between">
@@ -207,7 +207,7 @@ export default async function UnitsPage({ searchParams }: PageProps<"/units">) {
       </StatsGrid>
 
       {/* Units Directory */}
-        <Card className="bg-card rounded-xl shadow-none border-none sm:shadow-sm sm:border py-0">
+        <Card className="bg-card rounded-xl shadow-none border-0 sm:shadow-sm sm:border py-0">
           <div className="sm:p-6 lg:p-8">
             <CardHeader className="px-0">
           <div className="flex items-center justify-between">
@@ -243,7 +243,7 @@ export default async function UnitsPage({ searchParams }: PageProps<"/units">) {
           </div>
 
           {/* Units Table */}
-              <div className="rounded border">
+              <div className="rounded border sm:border-0">
             <div className="w-full overflow-auto">
               {units.length === 0 ? (
                 <div className="py-8">

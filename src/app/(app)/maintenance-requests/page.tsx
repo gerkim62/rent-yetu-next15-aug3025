@@ -79,7 +79,7 @@ export default async function MaintenanceRequestsPage({
   const maintenanceRequests = result.data.payload.maintenanceRequests;
 
   return (
-    <div className="min-h-full bg-background sm:p-6 lg:p-8">
+    <div className="min-h-full bg-background">
       <div className="space-y-8">
       <div className="flex flex-col items-center justify-between">
         <div className="flex items-center justify-between gap-4 w-full">
@@ -104,7 +104,7 @@ export default async function MaintenanceRequestsPage({
       <MaintenanceRequestsFilters />
 
       {/* Maintenance Requests Table */}
-      <Card className="bg-card rounded-xl shadow-none border-none sm:shadow-sm sm:border overflow-hidden py-0">
+        <Card className="bg-card rounded-xl shadow-none border-0 sm:shadow-sm sm:border  py-0">
         <div className="sm:p-6 lg:p-8">
         <CardHeader className="px-0">
           <div className="flex items-center justify-between">
@@ -173,7 +173,7 @@ export default async function MaintenanceRequestsPage({
               </Empty>
             </div>
           ) : (
-            <div className="rounded border">
+            <div className="rounded border sm:border-0">
               <div className="overflow-x-auto">
               <Table>
                 <TableHeader>

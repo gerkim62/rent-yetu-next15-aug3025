@@ -32,8 +32,8 @@
     ☐ Review and fix spacing/overflow issues in other key pages
 ☐ Checklist
     ☐ Add missing link to Checklist page
-☐ Color Palette
-    ☐ Remove any non-ShadCN colors throughout the app
+✔ Color Palette @done(25-10-10 12:20)
+    ✔ Remove any non-ShadCN colors throughout the app @done(25-10-10 12:20)
 
 ## ⚙️ Data & Functionality Enhancements
 ☐ Bulk Import

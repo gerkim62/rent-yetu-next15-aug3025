@@ -133,7 +133,7 @@ export default async function PropertiesPage() {
         <StatCard
           title="Total Properties"
           value={totalProperties}
-          description="Active portfolio properties"
+          description="Active properties"
           icon={Building}
         />
         <StatCard
@@ -165,7 +165,7 @@ export default async function PropertiesPage() {
             <div>
               <CardTitle>Properties ({totalProperties})</CardTitle>
               <CardDescription>
-                Overview of your property portfolio
+                Overview of your properties
               </CardDescription>
             </div>
             <ExportProperties

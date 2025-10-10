@@ -26,6 +26,7 @@
 ☐ remove usage of error.message since it can be technical and not user friendly
 ☐ FIX ANY TODOS OR FIXME OR IMPLEMENT LATER COMMENTS IN THE CODE
 [] any logs during update to use diff.ts
+[] add custom error logging to save errors to db
 ☐ Mobile Layouts
     ☐ Optimize for Units page
     ☐ Optimize for Tenants page

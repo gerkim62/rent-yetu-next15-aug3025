@@ -15,8 +15,8 @@
 ✔ Activity Log Viewer @done(25-10-10 09:07)
     ✔ Replace AlertDialog with Dialog @done(25-10-10 09:07)
     ✔ Add max-width for better mobile readability @done(25-10-10 09:07)
-☐ Revoke All Sessions Button
-    ☐ Fix mobile layout and visual appearance
+✔ Revoke All Sessions Button @done(25-10-10 09:11)
+    ✔ Fix mobile layout and visual appearance @done(25-10-10 09:11)
 
 ## 🧩 UI & UX Improvements
 ☐ Activity Logs

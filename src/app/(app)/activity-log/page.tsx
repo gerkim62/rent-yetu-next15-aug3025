@@ -286,11 +286,14 @@ export default async function ActivityLogPage({
                                     View
                                   </Button>
                                 </DialogTrigger>
-                                <DialogContent className="max-w-lg">
+                                <DialogContent className="max-w-lg w-[90vw]">
                                   <DialogHeader>
                                     <DialogTitle>
                                       Full Action Message
                                     </DialogTitle>
+                                    <div className="text-sm text-muted-foreground">
+                                      Performed by {activity.user?.name || activity.user?.email || "Unknown"} on {new Date(activity.createdAt).toLocaleString()}
+                                    </div>
                                     <DialogDescription asChild>
                                       <div className="whitespace-pre-wrap break-words text-left text-sm max-h-[60vh] overflow-auto border rounded-md p-3 bg-muted/40 font-mono">
                                         {activity.action}

@@ -1,5 +1,5 @@
 "use client";
-import { useState } from 'react';
+import { useLocalStorage } from '@uidotdev/usehooks';
 import { Check, ChevronRight } from 'lucide-react';
 
 interface ChecklistItem {
@@ -9,7 +9,7 @@ interface ChecklistItem {
 }
 
 export default function PropertyChecklistClient() {
-    const [checkedItems, setCheckedItems] = useState<Record<number, boolean>>({});
+    const [checkedItems, setCheckedItems] = useLocalStorage<Record<number, boolean>>("checkedItems", {});
 
     const checklistItems: ChecklistItem[] = [
         { id: 1, text: 'Add Property', link: '/properties' },

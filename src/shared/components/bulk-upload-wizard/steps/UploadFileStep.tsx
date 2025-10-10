@@ -60,7 +60,7 @@ export const UploadFileStep = ({ wizardState, onNext, onBack, onUpdateState }: S
         // Only show errors for actual file issues, not max files limit
         if (!message.includes('Maximum') && !message.includes('maximum')) {
             console.error(`File rejected: ${file.name} - ${message}`);
-            let userFriendlyMessage = message;
+            const userFriendlyMessage = message;
             onUpdateState({
                 files: [],
                 parsedData: null,

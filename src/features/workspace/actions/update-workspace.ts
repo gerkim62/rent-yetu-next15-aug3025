@@ -7,6 +7,7 @@ import { updateWorkspaceSchema } from "../schemas";
 import { after } from "next/server";
 import { logActivity } from "@/shared/server/logging";
 import { headers } from "next/headers";
+import { APIError } from "better-auth/api";
 
 export const updateWorkspace = actionClient
   .use(
@@ -64,12 +65,10 @@ export const updateWorkspace = actionClient
         pagination: false,
       } as const;
     } catch (error) {
+      console.error("Error updating workspace:", error);
       return {
         success: false,
-        message:
-          error instanceof Error
-            ? error.message
-            : "An unexpected error occurred",
+        message: error instanceof APIError ? error.message : "An unexpected error occurred",
         logged: false,
       } as const;
     }

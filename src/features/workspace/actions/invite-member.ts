@@ -7,6 +7,7 @@ import { inviteMemberSchema } from "../schemas";
 import { after } from "next/server";
 import { logActivity } from "@/shared/server/logging";
 import { headers } from "next/headers";
+import { APIError } from "better-auth/api";
 
 export const inviteMember = actionClient
   .use(
@@ -59,12 +60,10 @@ export const inviteMember = actionClient
         pagination: false,
       } as const;
     } catch (error) {
+      console.error("Error inviting member:", error);
       return {
         success: false,
-        message:
-          error instanceof Error
-            ? error.message
-            : "An unexpected error occurred",
+        message: error instanceof APIError ? error.message : "An unexpected error occurred",
         logged: false,
       } as const;
     }

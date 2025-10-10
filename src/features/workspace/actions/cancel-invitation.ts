@@ -8,6 +8,7 @@ import { after } from "next/server";
 import { logActivity } from "@/shared/server/logging";
 import { headers } from "next/headers";
 import { prisma } from "@/lib/prisma";
+import { APIError } from "better-auth/api";
 
 export const cancelInvitation = actionClient
   .use(
@@ -67,12 +68,10 @@ export const cancelInvitation = actionClient
         pagination: false,
       } as const;
     } catch (error) {
+      console.error("Error canceling invitation:", error);
       return {
         success: false,
-        message:
-          error instanceof Error
-            ? error.message
-            : "An unexpected error occurred",
+        message: error instanceof APIError ? error.message : "An unexpected error occurred",
         logged: false,
       } as const;
     }

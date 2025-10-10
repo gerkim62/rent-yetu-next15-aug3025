@@ -39,12 +39,10 @@ export const getWorkspaceMembers = actionClient
         pagination: false,
       } as const;
     } catch (error) {
+      console.error("Error fetching workspace members:", error);
       return {
         success: false,
-        message:
-          error instanceof Error
-            ? error.message
-            : "An unexpected error occurred",
+        message: "An unexpected error occurred",
         logged: false,
         payload: [],
         pagination: false,

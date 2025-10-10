@@ -8,6 +8,7 @@ import { after } from "next/server";
 import { logActivity } from "@/shared/server/logging";
 import { headers } from "next/headers";
 import { APIError } from "better-auth/api";
+import { diffObjects } from "@/lib/diff";
 
 export const updateWorkspace = actionClient
   .use(
@@ -26,7 +27,20 @@ export const updateWorkspace = actionClient
     }
 
     try {
+      // Get current organization details before update
       const headersList = await headers();
+      const currentOrg = await auth.api.getFullOrganization({
+        headers: headersList,
+      });
+
+      if (!currentOrg) {
+        return {
+          success: false,
+          message: "Failed to get current organization details",
+          logged: false,
+        } as const;
+      }
+
       const result = await auth.api.updateOrganization({
         body: {
           data: {
@@ -46,12 +60,16 @@ export const updateWorkspace = actionClient
         } as const;
       }
 
+      const before = { name: currentOrg.name };
+      const afterData = { name: result.name };
+      const diffText = diffObjects(before, afterData) || "no changes";
+
       after(async () => {
         await logActivity({
-          action: `Updated workspace name to "${parsedInput.name}"`,
+          action: `Updated workspace name changes => ${diffText}`,
           status: "SUCCEEDED",
           entityType: "Organization",
-          metadata: parsedInput,
+          metadata: { before, after: afterData, changes: parsedInput },
           organizationId: ctx.organization?.organizationId || null,
           userId: ctx.organization?.userId || null,
         });

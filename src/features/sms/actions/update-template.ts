@@ -7,6 +7,7 @@ import { after } from "next/server";
 import { logActivity } from "@/shared/server/logging";
 import { purgeCache } from "@/services/caching/utils";
 import { buildUpdateTemplateSchema } from "../schemas/template-schema";
+import { diffObjects } from "@/lib/diff";
 
 export const updateTemplate = actionClient
   .use(
@@ -64,14 +65,17 @@ export const updateTemplate = actionClient
         },
       });
 
-      const actionDescription = `Updated SMS template '${template.name}' (#${template.id})`;
+      const before = { name: existingTemplate.name, content: existingTemplate.content };
+      const afterData = { name: template.name, content: template.content };
+      const diffText = diffObjects(before, afterData) || "no changes";
+      const actionDescription = `Updated SMS template '${template.name}' (#${template.id}) changes => ${diffText}`;
       after(async () => {
         await logActivity({
           action: actionDescription,
           status: "SUCCEEDED",
           entityType: "SmsTemplate",
           entityId: String(template.id),
-          metadata: { input: parsedInput },
+          metadata: { before, after: afterData, changes: parsedInput },
           organizationId: ctx.organization?.organizationId || null,
           userId: ctx.organization?.userId || null,
         });

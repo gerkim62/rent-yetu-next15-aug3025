@@ -26,9 +26,8 @@
 ✔ remove usage of error.message since it can be technical and not user friendly @done(25-10-10 11:00)
 ✔ FIX ANY TODOS OR FIXME OR IMPLEMENT LATER COMMENTS IN THE CODE @done(25-10-10 11:13)
 [] any logs during update to use diff.ts
-[] add custom error logging to save errors to db
 ☐ Mobile Layouts
-    ☐ Optimize for Units page
+☐ Optimize for Units page
     ☐ Optimize for Tenants page
     ☐ Review and fix spacing/overflow issues in other key pages
 ☐ Checklist
@@ -59,3 +58,5 @@
 ☐ M-Pesa Payments Integration
 ☐ Invoice Generation (low priority)
 ☐ Other Bills Management (complex; defer implementation)
+
+[] add custom error logging to save errors to db

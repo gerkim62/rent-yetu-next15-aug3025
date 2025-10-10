@@ -7,6 +7,7 @@ import { after } from "next/server";
 import { logActivity } from "@/shared/server/logging";
 import { purgeCache } from "@/services/caching/utils";
 import { editRentSchema } from "../schemas/rent";
+import { diffObjects } from "@/lib/diff";
 
 export const editRent = actionClient
   .use(
@@ -49,14 +50,17 @@ export const editRent = actionClient
       data: { amount },
     });
 
-    const actionDescription = `Edited rent amount to ${amount} for unit '${rent.unit.name}' (property '${rent.unit.property.name}')`;
+    const before = { amount: rent.amount };
+    const afterData = { amount: updatedRent.amount };
+    const diffText = diffObjects(before, afterData) || "no changes";
+    const actionDescription = `Edited rent for unit '${rent.unit.name}' (property '${rent.unit.property.name}') changes => ${diffText}`;
     after(async () => {
       await logActivity({
         action: actionDescription,
         status: "SUCCEEDED",
         entityType: "Rent",
         entityId: String(id),
-        metadata: { input: parsedInput },
+        metadata: { before, after: afterData, changes: parsedInput },
         organizationId: ctx.organization?.organizationId || null,
         userId: ctx.organization?.userId || null,
       });

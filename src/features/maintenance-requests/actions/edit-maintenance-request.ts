@@ -8,6 +8,7 @@ import { after } from "next/server";
 import "server-only";
 import { editMaintenanceRequestSchema } from "../schemas/edit-maintenance-request";
 import { purgeCache } from "@/services/caching/utils";
+import { diffObjects } from "@/lib/diff";
 
 export const editMaintenanceRequest = actionClient
   .inputSchema(editMaintenanceRequestSchema)
@@ -93,13 +94,30 @@ export const editMaintenanceRequest = actionClient
         data: updateData,
       });
 
+      const before = {
+        title: existing.title,
+        description: existing.description,
+        status: existing.status,
+        cost: existing.cost,
+      };
+      const afterData = {
+        title: maintenanceRequest.title,
+        description: maintenanceRequest.description,
+        status: maintenanceRequest.status,
+        cost: maintenanceRequest.cost,
+      };
+      const diffText = diffObjects(before, afterData) || "no changes";
+      const actionDescription = `Edited maintenance request (#${maintenanceRequest.id}) '${maintenanceRequest.title}' changes => ${diffText}`;
+
       after(() => {
         logActivity({
-          action: `Edited maintenance request (#${maintenanceRequest.id}) '${maintenanceRequest.title}'`,
+          action: actionDescription,
           status: "SUCCEEDED",
           entityType: "MaintenanceRequest",
           entityId: maintenanceRequest.id.toString(),
           metadata: {
+            before,
+            after: afterData,
             changes: parsedInput,
           },
           organizationId: ctx.organization?.organizationId || null,

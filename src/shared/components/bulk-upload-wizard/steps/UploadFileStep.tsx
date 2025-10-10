@@ -21,10 +21,13 @@ export const UploadFileStep = ({ wizardState, onNext, onBack, onUpdateState }: S
         // Prevent processing if already processing
         if (wizardState.isProcessing) return;
 
-        if (newFiles.length > 0 && newFiles[0]) {
-            onUpdateState({ isProcessing: true, files: newFiles, errorMessage: undefined });
+        // If multiple files are selected, only keep the last one
+        const fileToProcess = newFiles.length > 1 ? newFiles[newFiles.length - 1] : newFiles[0];
 
-            const result = await processFile(newFiles[0]);
+        if (fileToProcess) {
+            onUpdateState({ isProcessing: true, files: [fileToProcess], errorMessage: undefined });
+
+            const result = await processFile(fileToProcess);
 
             if (result.success && result.data) {
                 onUpdateState({
@@ -54,15 +57,18 @@ export const UploadFileStep = ({ wizardState, onNext, onBack, onUpdateState }: S
     }, [processFile, onUpdateState, wizardState.isProcessing]);
 
     const handleFileReject = useCallback((file: File, message: string): void => {
-        console.error(`File rejected: ${file.name} - ${message}`);
-        let userFriendlyMessage = message;
-        onUpdateState({
-            files: [],
-            parsedData: null,
-            isProcessing: false,
-            canProceed: false,
-            errorMessage: userFriendlyMessage,
-        });
+        // Only show errors for actual file issues, not max files limit
+        if (!message.includes('Maximum') && !message.includes('maximum')) {
+            console.error(`File rejected: ${file.name} - ${message}`);
+            let userFriendlyMessage = message;
+            onUpdateState({
+                files: [],
+                parsedData: null,
+                isProcessing: false,
+                canProceed: false,
+                errorMessage: userFriendlyMessage,
+            });
+        }
     }, [onUpdateState]);
 
     return (
@@ -74,7 +80,7 @@ export const UploadFileStep = ({ wizardState, onNext, onBack, onUpdateState }: S
                     onValueChange={handleValueChange}
                     onFileReject={handleFileReject}
                     accept=".csv,.xlsx,.xls"
-                    maxFiles={1}
+                    maxFiles={10}
                     maxSize={10 * 1024 * 1024} // 10MB
                     disabled={wizardState.isProcessing}
                 >

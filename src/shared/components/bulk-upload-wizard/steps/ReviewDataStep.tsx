@@ -33,8 +33,10 @@ export const ReviewDataStep = <T,>({ wizardState, onBack, validate, onUpload }: 
 
     return (
         <div className="space-y-4">
-            {/* Data Preview */}
-            <DataPreviewTable data={data} maxRows={5} />
+            {/* Data Preview - only show if no validation errors */}
+            {validationErrors.length === 0 && (
+                <DataPreviewTable data={data} maxRows={5} />
+            )}
 
             {/* Validation Errors */}
             {validationErrors.length > 0 && (

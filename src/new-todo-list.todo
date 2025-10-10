@@ -24,6 +24,7 @@
     ☐ Remove non-useful or vague log messages
 ☐ store tenant email as null not empty string when not provided
 ☐ remove usage of error.message since it can be technical and not user friendly
+☐ FIX ANY TODOS OR FIXME OR IMPLEMENT LATER COMMENTS IN THE CODE
 ☐ Mobile Layouts
     ☐ Optimize for Units page
     ☐ Optimize for Tenants page

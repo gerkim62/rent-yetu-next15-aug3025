@@ -53,7 +53,7 @@ import {
 } from "lucide-react";
 import BulkUpload from "@/features/units/components/bulk-upload";
 
-// TODO: impplement rent editing,
+// TODO: implement rent editing,
 export default async function UnitsPage({ searchParams }: PageProps<"/units">) {
   const awaitedSearchParams = await searchParams;
   const { page, limit } = loadPaginationSearchParams(awaitedSearchParams);

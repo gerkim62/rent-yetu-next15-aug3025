@@ -53,7 +53,14 @@ export const UploadFileStep = ({ wizardState, onNext, onBack, onUpdateState }: S
     const handleFileReject = useCallback((file: File, message: string): void => {
         console.error(`File rejected: ${file.name} - ${message}`);
         // TODO: Show user-friendly error message
-    }, []);
+        onUpdateState({
+            files: [],
+            parsedData: null,
+            isProcessing: false,
+            canProceed: false,
+            errorMessage: `File "${file.name}" was rejected: ${message}`,
+        });
+    }, [onUpdateState]);
 
     return (
         <div className="space-y-4">

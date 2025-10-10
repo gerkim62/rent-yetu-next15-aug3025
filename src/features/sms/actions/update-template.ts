@@ -17,20 +17,10 @@ export const updateTemplate = actionClient
   .inputSchema(buildUpdateTemplateSchema(null))
   .action(async ({ parsedInput, ctx }) => {
     if (!ctx.permitted || !ctx.organization?.organizationId) {
-      after(async () => {
-        await logActivity({
-          action: "Tried to update SMS template without permission",
-          status: "UNAUTHORIZED",
-          entityType: "SmsTemplate",
-          metadata: ctx,
-          organizationId: ctx.organization?.organizationId || null,
-          userId: ctx.organization?.userId || null,
-        });
-      });
       return {
         success: false,
         message: "You are not authorized to perform this action",
-        logged: true,
+        logged: false,
         pagination: false,
       } as const;
     }
@@ -108,23 +98,10 @@ export const updateTemplate = actionClient
       } as const;
     } catch (error) {
       console.error("Error updating SMS template:", error);
-      after(async () => {
-        await logActivity({
-          action: `Failed to update SMS template #${parsedInput.id}`,
-          status: "FAILED",
-          entityType: "SmsTemplate",
-          metadata: {
-            input: parsedInput,
-            error: error instanceof Error ? error.message : String(error),
-          },
-          organizationId: ctx.organization?.organizationId || null,
-          userId: ctx.organization?.userId || null,
-        });
-      });
       return {
         success: false,
         message: "Failed to update template",
-        logged: true,
+        logged: false,
         pagination: false,
       } as const;
     }

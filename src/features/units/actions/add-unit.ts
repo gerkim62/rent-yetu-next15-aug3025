@@ -29,40 +29,10 @@ export const addUnit = actionClient
   .inputSchema(addUnitSchema)
   .action(async ({ parsedInput, ctx }) => {
     if (!ctx.permitted) {
-      after(async () => {
-        await logActivity({
-          action: "Tried to add unit without permission",
-          status: "UNAUTHORIZED",
-          entityType: "Unit",
-          metadata: parsedInput,
-          organizationId: ctx.organization?.organizationId || null,
-          userId: ctx.organization?.userId || null,
-        });
-      });
-
       return {
         success: false,
         message: "You are not authorized to perform this action",
-        logged: true,
-      } as const;
-    }
-
-    if (!ctx.organization) {
-      after(async () => {
-        await logActivity({
-          action: "Tried to add unit without organizationId",
-          status: "FAILED",
-          entityType: "Unit",
-          metadata: parsedInput,
-          organizationId: ctx.organization?.organizationId || null,
-          userId: ctx.organization?.userId || null,
-        });
-      });
-
-      return {
-        success: false,
-        message: "Organization not found",
-        logged: true,
+        logged: false,
       } as const;
     }
 
@@ -105,26 +75,11 @@ export const addUnit = actionClient
 
       if (!isUniqueConstraintsError) throw error;
 
-      after(async () => {
-        await logActivity({
-          action: `Tried to add unit '${
-            parsedInput.name
-          }' with existing name in property '${
-            property?.name ?? parsedInput.propertyId
-          }'`,
-          status: "FAILED",
-          entityType: "Unit",
-          metadata: parsedInput,
-          organizationId: ctx.organization?.organizationId || null,
-          userId: ctx.organization?.userId || null,
-        });
-      });
-
       return {
         success: false,
         message:
           "A unit with this name already exists in the selected property",
-        logged: true,
+        logged: false,
       } as const;
     }
 

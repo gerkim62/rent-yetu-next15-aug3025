@@ -20,20 +20,10 @@ export const addRent = actionClient
   .inputSchema(addRentSchema)
   .action(async ({ parsedInput, ctx }) => {
     if (!ctx.permitted || !ctx.organization?.organizationId) {
-      after(async () => {
-        await logActivity({
-          action: "Tried to add rent without permission",
-          status: "UNAUTHORIZED",
-          entityType: "Rent",
-          metadata: ctx,
-          organizationId: ctx.organization?.organizationId || null,
-          userId: ctx.organization?.userId || null,
-        });
-      });
       return {
         success: false,
         message: "You are not authorized to perform this action",
-        logged: true,
+        logged: false,
       } as const;
     }
 
@@ -50,23 +40,11 @@ export const addRent = actionClient
       },
     });
     if (conflictingRent) {
-      after(async () => {
-        await logActivity({
-          action: `Tried to add rent but conflicting rent exists for unit ${unitId} on ${
-            effectiveDateObj.toISOString().split("T")[0]
-          }`,
-          status: "FAILED",
-          entityType: "Rent",
-          metadata: { unitId, effectiveDate, amount },
-          organizationId: ctx.organization?.organizationId || null,
-          userId: ctx.organization?.userId || null,
-        });
-      });
       return {
         success: false,
         message:
           "A rent already exists for this unit starting on the specified effective date",
-        logged: true,
+        logged: false,
       } as const;
     }
 
@@ -84,20 +62,10 @@ export const addRent = actionClient
     });
 
     if (!unit) {
-      after(async () => {
-        await logActivity({
-          action: `Tried to add rent to unit with ID ${unitId} but unit not found`,
-          status: "FAILED",
-          entityType: "Rent",
-          metadata: { unitId },
-          organizationId: ctx.organization?.organizationId || null,
-          userId: ctx.organization?.userId || null,
-        });
-      });
       return {
         success: false,
         message: "Unit not found or not accessible",
-        logged: true,
+        logged: false,
       } as const;
     }
 

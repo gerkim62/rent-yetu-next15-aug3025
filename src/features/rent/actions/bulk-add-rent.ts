@@ -19,20 +19,10 @@ export const bulkAddRent = actionClient
   .inputSchema(bulkAddRentSchema)
   .action(async ({ parsedInput, ctx }) => {
     if (!ctx.permitted || !ctx.organization?.organizationId) {
-      after(async () => {
-        await logActivity({
-          action: "Tried to bulk add rent without permission",
-          status: "UNAUTHORIZED",
-          entityType: "Rent",
-          metadata: ctx,
-          organizationId: ctx.organization?.organizationId || null,
-          userId: ctx.organization?.userId || null,
-        });
-      });
       return {
         success: false,
         message: "You are not authorized to perform this action",
-        logged: true,
+        logged: false,
       } as const;
     }
 
@@ -52,22 +42,10 @@ export const bulkAddRent = actionClient
     });
 
     if (units.length !== unitIds.length) {
-      after(async () => {
-        await logActivity({
-          action: `Tried to bulk add rent to units ${unitIds.join(
-            ", "
-          )} but some units not found`,
-          status: "FAILED",
-          entityType: "Rent",
-          metadata: { unitIds },
-          organizationId: ctx.organization?.organizationId || null,
-          userId: ctx.organization?.userId || null,
-        });
-      });
       return {
         success: false,
         message: "Some units not found or not accessible",
-        logged: true,
+        logged: false,
       } as const;
     }
 
@@ -81,27 +59,12 @@ export const bulkAddRent = actionClient
         ...getConflictingRentWhereClause(effectiveDateObj),
       },
     });
-    console.log(conflictingRents, "conflicting rents count");   
+    console.log(conflictingRents, "conflicting rents count");
     if (conflictingRents > 0) {
-      after(async () => {
-        await logActivity({
-          action: `Tried to bulk add rent but conflicting rents exist for units ${unitIds.join(
-            ", "
-          )} on ${effectiveDateObj.toISOString().split("T")[0]}`,
-          status: "FAILED",
-          entityType: "Rent",
-          metadata: {
-            unitIds,
-            effectiveDate,
-          },
-          organizationId: ctx.organization?.organizationId || null,
-          userId: ctx.organization?.userId || null,
-        });
-      });
       return {
         success: false,
         message: `Found ${conflictingRents} rent entries that overlap with the specified effective date.`,
-        logged: true,
+        logged: false,
       } as const;
     }
 

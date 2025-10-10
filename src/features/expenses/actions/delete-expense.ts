@@ -65,21 +65,10 @@ export const deleteExpense = actionClient
       });
 
       if (!existingExpense) {
-        after(() => {
-          logActivity({
-            action: `Tried to delete expense (#${parsedInput.id}) that doesn't exist or doesn't belong to organization`,
-            status: "FAILED",
-            entityType: "Expense",
-            entityId: parsedInput.id.toString(),
-            metadata: ctx,
-            organizationId: ctx.organization?.organizationId || null,
-            userId: ctx.organization?.userId || null,
-          });
-        });
         return {
           success: false,
           message: "Expense not found or you don't have access to it.",
-          logged: true,
+          logged: false,
         };
       }
 

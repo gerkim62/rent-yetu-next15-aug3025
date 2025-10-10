@@ -22,21 +22,10 @@ export const deleteUnit = actionClient
   )
   .action(async ({ parsedInput, ctx }) => {
     if (!ctx.permitted || !ctx.organization?.organizationId) {
-      after(async () => {
-        await logActivity({
-          action: "Tried to delete unit without permission",
-          status: "UNAUTHORIZED",
-          entityType: "Unit",
-          metadata: parsedInput,
-          organizationId: ctx.organization?.organizationId || null,
-          userId: ctx.organization?.userId || null,
-        });
-      });
-
       return {
         success: false,
         message: "You do not have permission to delete this unit.",
-        logged: true,
+        logged: false,
       } as const;
     }
 
@@ -59,21 +48,10 @@ export const deleteUnit = actionClient
         error instanceof Prisma.PrismaClientKnownRequestError &&
         error.code === "P2025"
       ) {
-        after(async () => {
-          await logActivity({
-            action: `Tried to delete non-existing unit #${id}`,
-            status: "FAILED",
-            entityType: "Unit",
-            metadata: { id, error: JSON.stringify(error) },
-            organizationId: ctx.organization?.organizationId || null,
-            userId: ctx.organization?.userId || null,
-          });
-        });
-
         return {
           success: false,
           message: "Unit not found or already deleted.",
-          logged: true,
+          logged: false,
         } as const;
       }
 
@@ -82,35 +60,13 @@ export const deleteUnit = actionClient
         error instanceof Prisma.PrismaClientKnownRequestError &&
         error.code === "P2003"
       ) {
-        after(async () => {
-          await logActivity({
-            action: `Blocked deletion of unit #${id} due to existing related records (FK constraint)`,
-            status: "FAILED",
-            entityType: "Unit",
-            metadata: { id, error: JSON.stringify(error) },
-            organizationId: ctx.organization?.organizationId || null,
-            userId: ctx.organization?.userId || null,
-          });
-        });
-
         return {
           success: false,
           message:
             "It is not possible to delete a unit which has ever had a tenant, even if the tenant has been removed.",
-          logged: true,
+          logged: false,
         } as const;
       }
-
-      after(async () => {
-        await logActivity({
-          action: `Unexpected error deleting unit #${id}`,
-          status: "FAILED",
-          entityType: "Unit",
-          metadata: { id, error: JSON.stringify(error) },
-          organizationId: ctx.organization?.organizationId || null,
-          userId: ctx.organization?.userId || null,
-        });
-      });
 
       throw error;
     }

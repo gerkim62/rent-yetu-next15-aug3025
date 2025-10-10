@@ -27,40 +27,18 @@ export const editUnit = actionClient
   .inputSchema(editUnitSchema)
   .action(async ({ parsedInput, ctx }) => {
     if (!ctx.permitted) {
-      after(async () => {
-        await logActivity({
-          action: "Tried to edit unit without permission",
-          status: "UNAUTHORIZED",
-          entityType: "Unit",
-          metadata: parsedInput,
-          organizationId: ctx.organization?.organizationId || null,
-          userId: ctx.organization?.userId || null,
-        });
-      });
-
       return {
         success: false,
-        logged: true,
+        logged: false,
         message: "You are not authorized to perform this action",
       } as const;
     }
 
     if (!ctx.organization) {
-      after(async () => {
-        await logActivity({
-          action: "Tried to edit unit without organizationId",
-          status: "FAILED",
-          entityType: "Unit",
-          metadata: parsedInput,
-          organizationId: ctx.organization?.organizationId || null,
-          userId: ctx.organization?.userId || null,
-        });
-      });
-
       return {
         success: false,
         message: "Organization not found",
-        logged: true,
+        logged: false,
       } as const;
     }
 
@@ -78,22 +56,10 @@ export const editUnit = actionClient
     });
 
     if (!existingUnit) {
-      after(async () => {
-        await logActivity({
-          action: `Tried to edit non-existent or unauthorized unit #${id}`,
-          status: "FAILED",
-          entityType: "Unit",
-          metadata: parsedInput,
-          entityId: id.toString(),
-          organizationId: ctx.organization?.organizationId || null,
-          userId: ctx.organization?.userId || null,
-        });
-      });
-
       return {
         success: false,
         message: "Unit not found or you don't have permission to edit it",
-        logged: true,
+        logged: false,
       } as const;
     }
 
@@ -108,20 +74,10 @@ export const editUnit = actionClient
         select: { id: true },
       });
       if (!targetProp) {
-        after(async () => {
-          await logActivity({
-            action: `Tried to edit unit with ID ${id} by changing property to ID ${propertyId} but target property not found`,
-            status: "FAILED",
-            entityType: "Unit",
-            metadata: { unitId: id, targetPropertyId: propertyId },
-            organizationId: ctx.organization?.organizationId || null,
-            userId: ctx.organization?.userId || null,
-          });
-        });
         return {
           success: false,
           message: "Selected property not found in your organization",
-          logged: true,
+          logged: false,
         } as const;
       }
       validatedPropertyId = targetProp.id;
@@ -184,23 +140,11 @@ export const editUnit = actionClient
         error instanceof Prisma.PrismaClientKnownRequestError &&
         error.code === "P2002"
       ) {
-        after(async () => {
-          await logActivity({
-            action: `Tried to edit unit '${existingUnit.name}' (#${existingUnit.id}) to conflicting name '${parsedInput.name}'`,
-            status: "FAILED",
-            entityType: "Unit",
-            metadata: parsedInput,
-            entityId: id.toString(),
-            organizationId: ctx.organization?.organizationId || null,
-            userId: ctx.organization?.userId || null,
-          });
-        });
-
         return {
           success: false,
           message:
             "A unit with this name already exists in the selected property",
-          logged: true,
+          logged: false,
         } as const;
       }
       throw error;

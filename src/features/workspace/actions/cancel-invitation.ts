@@ -18,21 +18,10 @@ export const cancelInvitation = actionClient
   .inputSchema(cancelInvitationSchema)
   .action(async ({ parsedInput, ctx }) => {
     if (!ctx.permitted || !ctx.organization?.organizationId) {
-      after(async () => {
-        await logActivity({
-          action: "Tried to cancel invitation without permission",
-          status: "UNAUTHORIZED",
-          entityType: "Invitation",
-          metadata: parsedInput,
-          organizationId: ctx.organization?.organizationId || null,
-          userId: ctx.organization?.userId || null,
-        });
-      });
-
       return {
         success: false,
         message: "You do not have permission to cancel invitations",
-        logged: true,
+        logged: false,
       } as const;
     }
 
@@ -78,27 +67,13 @@ export const cancelInvitation = actionClient
         pagination: false,
       } as const;
     } catch (error) {
-      after(async () => {
-        await logActivity({
-          action: "Failed to cancel workspace invitation",
-          status: "FAILED",
-          entityType: "Invitation",
-          metadata: {
-            input: parsedInput,
-            error: error instanceof Error ? error.message : String(error),
-          },
-          organizationId: ctx.organization?.organizationId || null,
-          userId: ctx.organization?.userId || null,
-        });
-      });
-
       return {
         success: false,
         message:
           error instanceof Error
             ? error.message
             : "An unexpected error occurred",
-        logged: true,
+        logged: false,
       } as const;
     }
   });

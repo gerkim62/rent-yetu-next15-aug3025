@@ -3,8 +3,6 @@ import "server-only";
 import { unitsFilterSchema } from "../schemas/filters";
 import { PaginationInputSchema } from "@/shared/schemas/pagination";
 import { authorize } from "@/lib/safe-action/middlewares";
-import { after } from "next/server";
-import { logActivity } from "@/shared/server/logging";
 import { prisma } from "@/lib/prisma";
 import { createPaginationMeta } from "@/shared/utils/pagination";
 import { enrollToCaching } from "@/services/caching/utils";
@@ -158,23 +156,10 @@ export const getUnits = actionClient
         };
       } catch (error) {
         console.error("Error fetching units:", error);
-        after(async () => {
-          await logActivity({
-            action: "Failed to retrieve units list due to database error",
-            status: "FAILED",
-            entityType: "Unit",
-            metadata: {
-              filters: { property, search, status },
-              error: error instanceof Error ? error.message : String(error),
-            },
-            organizationId: ctx.organization?.organizationId || null,
-            userId: ctx.organization?.userId || null,
-          });
-        });
         return {
           success: false,
           message: "Failed to fetch units",
-          logged: true,
+          logged: false,
         };
       }
     }

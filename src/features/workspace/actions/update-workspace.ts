@@ -17,21 +17,10 @@ export const updateWorkspace = actionClient
   .inputSchema(updateWorkspaceSchema)
   .action(async ({ parsedInput, ctx }) => {
     if (!ctx.permitted || !ctx.organization?.organizationId) {
-      after(async () => {
-        await logActivity({
-          action: "Tried to update workspace without permission",
-          status: "UNAUTHORIZED",
-          entityType: "Organization",
-          metadata: parsedInput,
-          organizationId: ctx.organization?.organizationId || null,
-          userId: ctx.organization?.userId || null,
-        });
-      });
-
       return {
         success: false,
         message: "You do not have permission to update this workspace",
-        logged: true,
+        logged: false,
       } as const;
     }
 
@@ -49,21 +38,10 @@ export const updateWorkspace = actionClient
       });
 
       if (!result) {
-        after(async () => {
-          await logActivity({
-            action: "Failed to update workspace",
-            status: "FAILED",
-            entityType: "Organization",
-            metadata: parsedInput,
-            organizationId: ctx.organization?.organizationId || null,
-            userId: ctx.organization?.userId || null,
-          });
-        });
-
         return {
           success: false,
           message: "Failed to update workspace",
-          logged: true,
+          logged: false,
         } as const;
       }
 
@@ -86,27 +64,13 @@ export const updateWorkspace = actionClient
         pagination: false,
       } as const;
     } catch (error) {
-      after(async () => {
-        await logActivity({
-          action: `Failed to update workspace name to "${parsedInput.name}"`,
-          status: "FAILED",
-          entityType: "Organization",
-          metadata: {
-            input: parsedInput,
-            error: error instanceof Error ? error.message : String(error),
-          },
-          organizationId: ctx.organization?.organizationId || null,
-          userId: ctx.organization?.userId || null,
-        });
-      });
-
       return {
         success: false,
         message:
           error instanceof Error
             ? error.message
             : "An unexpected error occurred",
-        logged: true,
+        logged: false,
       } as const;
     }
   });

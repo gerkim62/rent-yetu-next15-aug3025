@@ -18,21 +18,10 @@ export const removeMember = actionClient
   .inputSchema(removeMemberSchema)
   .action(async ({ parsedInput, ctx }) => {
     if (!ctx.permitted || !ctx.organization?.organizationId) {
-      after(async () => {
-        await logActivity({
-          action: "Tried to remove member without permission",
-          status: "UNAUTHORIZED",
-          entityType: "Member",
-          metadata: parsedInput,
-          organizationId: ctx.organization?.organizationId || null,
-          userId: ctx.organization?.userId || null,
-        });
-      });
-
       return {
         success: false,
         message: "You do not have permission to remove members",
-        logged: true,
+        logged: false,
       } as const;
     }
 
@@ -67,21 +56,10 @@ export const removeMember = actionClient
           .includes("super-admin");
 
         if (isSelfRemoval && isSuperAdmin) {
-          after(async () => {
-            await logActivity({
-              action: "Attempted to remove own super-admin account",
-              status: "FAILED",
-              entityType: "Member",
-              metadata: parsedInput,
-              organizationId: ctx.organization?.organizationId || null,
-              userId: ctx.organization?.userId || null,
-            });
-          });
-
           return {
             success: false,
             message: "Super-admin cannot remove themselves from the workspace",
-            logged: true,
+            logged: false,
           } as const;
         }
       }
@@ -117,27 +95,13 @@ export const removeMember = actionClient
         pagination: false,
       } as const;
     } catch (error) {
-      after(async () => {
-        await logActivity({
-          action: "Failed to remove member from workspace",
-          status: "FAILED",
-          entityType: "Member",
-          metadata: {
-            input: parsedInput,
-            error: error instanceof Error ? error.message : String(error),
-          },
-          organizationId: ctx.organization?.organizationId || null,
-          userId: ctx.organization?.userId || null,
-        });
-      });
-
       return {
         success: false,
         message:
           error instanceof Error
             ? error.message
             : "An unexpected error occurred",
-        logged: true,
+        logged: false,
       } as const;
     }
   });

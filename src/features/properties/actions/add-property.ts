@@ -21,83 +21,48 @@ export const addProperty = actionClient
     
 
     if (!ctx.permitted) {
-      after(async () => {
-        await logActivity({
-          action: "Tried to add property without permission",
-          status: "UNAUTHORIZED",
-          entityType: "Property",
-          metadata: parsedInput,
-          organizationId: ctx.organization?.organizationId || null,
-          userId: ctx.organization?.userId || null,
-        });
-      });
-
       return {
         success: false,
         message: "You are not authorized to perform this action",
-        logged: true,
+        logged: false,
       };
     }
 
     if (!ctx.organization) {
-      after(async () => {
-        await logActivity({
-          action: "Tried to add property without organizationId",
-          status: "FAILED",
-          entityType: "Property",
-          metadata: parsedInput,
-          organizationId: ctx.organization?.organizationId || null,
-          userId: ctx.organization?.userId || null,
-        });
-      });
-
       return {
         success: false,
         message: "Organization not found",
-        logged: true,
+        logged: false,
       };
     }
 
-  let property: Property;
+    let property: Property;
 
-  try {
-   
-    const {  ...propertyData } =
-      parsedInput
+    try {
+      const { ...propertyData } = parsedInput;
 
-    property = await prisma.property.create({
-      data: {
-        ...propertyData,
-        organizationId: ctx.organization.organizationId,
-      },
-    });
-  } catch (error) {
-    // if unique constraint fails,
-    const isUniqueConstraintsError =
-      error instanceof Prisma.PrismaClientKnownRequestError &&
-      error.code === "P2002";
-
-    if (!isUniqueConstraintsError) {
-      throw error;
-    }
-
-    after(async () => {
-      await logActivity({
-        action: `Tried to add property '${parsedInput.name}' with existing name at '${parsedInput.location}'`,
-        status: "FAILED",
-        entityType: "Property",
-        metadata: parsedInput,
-        organizationId: ctx.organization?.organizationId || null,
-        userId: ctx.organization?.userId || null,
+      property = await prisma.property.create({
+        data: {
+          ...propertyData,
+          organizationId: ctx.organization.organizationId,
+        },
       });
-    });
+    } catch (error) {
+      // if unique constraint fails,
+      const isUniqueConstraintsError =
+        error instanceof Prisma.PrismaClientKnownRequestError &&
+        error.code === "P2002";
 
-    return {
-      success: false,
-      message: "Failed. Property with this name and location already exists",
-      logged: true,
-    };
-  }
+      if (!isUniqueConstraintsError) {
+        throw error;
+      }
+
+      return {
+        success: false,
+        message: "Failed. Property with this name and location already exists",
+        logged: false,
+      };
+    }
 
     const actionDescription = `Created property '${property.name}' (#${property.id}) at '${property.location}'`;
     after(async () => {

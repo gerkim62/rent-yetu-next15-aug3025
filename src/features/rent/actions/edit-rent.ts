@@ -17,20 +17,10 @@ export const editRent = actionClient
   .inputSchema(editRentSchema)
   .action(async ({ parsedInput, ctx }) => {
     if (!ctx.permitted || !ctx.organization?.organizationId) {
-      after(async () => {
-        await logActivity({
-          action: "Tried to edit rent without permission",
-          status: "UNAUTHORIZED",
-          entityType: "Rent",
-          metadata: ctx,
-          organizationId: ctx.organization?.organizationId || null,
-          userId: ctx.organization?.userId || null,
-        });
-      });
       return {
         success: false,
         message: "You are not authorized to perform this action",
-        logged: true,
+        logged: false,
       } as const;
     }
 
@@ -46,20 +36,10 @@ export const editRent = actionClient
     });
 
     if (!rent) {
-      after(async () => {
-        await logActivity({
-          action: `Tried to edit rent with ID ${id} but rent not found`,
-          status: "FAILED",
-          entityType: "Rent",
-          metadata: { rentId: id },
-          organizationId: ctx.organization?.organizationId || null,
-          userId: ctx.organization?.userId || null,
-        });
-      });
       return {
         success: false,
         message: "Rent not found or not accessible",
-        logged: true,
+        logged: false,
       } as const;
     }
 

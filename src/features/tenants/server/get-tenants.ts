@@ -2,8 +2,6 @@ import actionClient from "@/lib/safe-action";
 import "server-only";
 import { PaginationInputSchema } from "@/shared/schemas/pagination";
 import { authorize } from "@/lib/safe-action/middlewares";
-import { after } from "next/server";
-import { logActivity } from "@/shared/server/logging";
 import { prisma } from "@/lib/prisma";
 import { createPaginationMeta } from "@/shared/utils/pagination";
 import { Prisma } from "@prisma/client";
@@ -72,23 +70,10 @@ export const getTenants = actionClient
       };
     } catch (error) {
       console.error("Error fetching tenants:", error);
-      after(async () => {
-        await logActivity({
-          action: "Failed to retrieve tenants list due to database error",
-          status: "FAILED",
-          entityType: "Tenant",
-          metadata: {
-            filters: { page, limit, q, withArrears },
-            error: error instanceof Error ? error.message : String(error),
-          },
-          organizationId: ctx.organization?.organizationId || null,
-          userId: ctx.organization?.userId || null,
-        });
-      });
       return {
         success: false as const,
         message: "Failed to fetch tenants",
-        logged: true as const,
+        logged: false as const,
       };
     }
   });

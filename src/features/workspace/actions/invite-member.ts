@@ -17,21 +17,10 @@ export const inviteMember = actionClient
   .inputSchema(inviteMemberSchema)
   .action(async ({ parsedInput, ctx }) => {
     if (!ctx.permitted || !ctx.organization?.organizationId) {
-      after(async () => {
-        await logActivity({
-          action: "Tried to invite member without permission",
-          status: "UNAUTHORIZED",
-          entityType: "Invitation",
-          metadata: parsedInput,
-          organizationId: ctx.organization?.organizationId || null,
-          userId: ctx.organization?.userId || null,
-        });
-      });
-
       return {
         success: false,
         message: "You do not have permission to invite members",
-        logged: true,
+        logged: false,
       } as const;
     }
 
@@ -70,33 +59,13 @@ export const inviteMember = actionClient
         pagination: false,
       } as const;
     } catch (error) {
-      after(async () => {
-        await logActivity({
-          action: `Failed to send invitation to ${
-            parsedInput.email
-          } for roles: ${
-            Array.isArray(parsedInput.role)
-              ? parsedInput.role.join(", ")
-              : parsedInput.role
-          }`,
-          status: "FAILED",
-          entityType: "Invitation",
-          metadata: {
-            input: parsedInput,
-            error: error instanceof Error ? error.message : String(error),
-          },
-          organizationId: ctx.organization?.organizationId || null,
-          userId: ctx.organization?.userId || null,
-        });
-      });
-
       return {
         success: false,
         message:
           error instanceof Error
             ? error.message
             : "An unexpected error occurred",
-        logged: true,
+        logged: false,
       } as const;
     }
   });

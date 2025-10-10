@@ -1,9 +1,7 @@
-import { logActivity } from "@/shared/server/logging";
 import { prisma } from "@/lib/prisma";
 import actionClient from "@/lib/safe-action";
 import { authorize } from "@/lib/safe-action/middlewares";
 import { enrollToCaching } from "@/services/caching/utils";
-import { after } from "next/server";
 import "server-only";
 import { Prisma } from "@prisma/client";
 import { createPaginationMeta } from "@/shared/utils/pagination";
@@ -66,24 +64,10 @@ export const getMaintenanceRequests = actionClient
       };
     } catch (error) {
       console.error("Error fetching maintenance requests:", error);
-      after(() => {
-        logActivity({
-          action:
-            "Unable to retrieve maintenance requests due to a system error",
-          status: "FAILED",
-          entityType: "MaintenanceRequest",
-          metadata: {
-            ...ctx,
-            error: JSON.stringify(error),
-          },
-          organizationId: ctx.organization?.organizationId || null,
-          userId: ctx.organization?.userId || null,
-        });
-      });
       return {
         success: false,
         message: "Failed to fetch maintenance requests",
-        logged: true,
+        logged: false,
       };
     }
   });

@@ -17,20 +17,10 @@ export const createTemplate = actionClient
   .inputSchema(buildCreateTemplateSchema("general"))
   .action(async ({ parsedInput, ctx }) => {
     if (!ctx.permitted || !ctx.organization?.organizationId) {
-      after(async () => {
-        await logActivity({
-          action: "Tried to create SMS template without permission",
-          status: "UNAUTHORIZED",
-          entityType: "SmsTemplate",
-          metadata: ctx,
-          organizationId: ctx.organization?.organizationId || null,
-          userId: ctx.organization?.userId || null,
-        });
-      });
       return {
         success: false,
         message: "You are not authorized to perform this action",
-        logged: true,
+        logged: false,
         pagination: false,
       } as const;
     }
@@ -73,23 +63,10 @@ export const createTemplate = actionClient
       } as const;
     } catch (error) {
       console.error("Error creating SMS template:", error);
-      after(async () => {
-        await logActivity({
-          action: `Failed to create SMS template '${parsedInput.name}'`,
-          status: "FAILED",
-          entityType: "SmsTemplate",
-          metadata: {
-            input: parsedInput,
-            error: error instanceof Error ? error.message : String(error),
-          },
-          organizationId: ctx.organization?.organizationId || null,
-          userId: ctx.organization?.userId || null,
-        });
-      });
       return {
         success: false,
         message: "Failed to create template",
-        logged: true,
+        logged: false,
         pagination: false,
       } as const;
     }

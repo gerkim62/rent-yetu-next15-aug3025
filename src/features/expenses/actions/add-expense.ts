@@ -18,38 +18,10 @@ export const addExpense = actionClient
   )
   .action(async ({ ctx, parsedInput }) => {
     if (!ctx.permitted) {
-      after(() => {
-        logActivity({
-          action: "Tried to add expense without permission",
-          status: "UNAUTHORIZED",
-          entityType: "Expense",
-          metadata: ctx,
-          organizationId: ctx.organization?.organizationId || null,
-          userId: ctx.organization?.userId || null,
-        });
-      });
       return {
         success: false,
         message: "You do not have permission to add expenses.",
-        logged: true,
-      };
-    }
-
-    if (!ctx.organization?.organizationId) {
-      after(() => {
-        logActivity({
-          action: "Tried to add expense without active organization",
-          status: "UNAUTHORIZED",
-          entityType: "Expense",
-          metadata: ctx,
-          organizationId: ctx.organization?.organizationId || null,
-          userId: ctx.organization?.userId || null,
-        });
-      });
-      return {
-        success: false,
-        message: "No organization found. Unable to add expense.",
-        logged: true,
+        logged: false,
       };
     }
 

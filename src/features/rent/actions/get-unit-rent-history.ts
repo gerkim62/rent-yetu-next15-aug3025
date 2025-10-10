@@ -2,7 +2,6 @@
 
 import actionClient from "@/lib/safe-action";
 import { authorize } from "@/lib/safe-action/middlewares";
-import { logActivity } from "@/shared/server/logging";
 import { prisma } from "@/lib/prisma";
 import z from "zod";
 import { enrollToCaching } from "@/services/caching/utils";
@@ -20,18 +19,10 @@ export const getUnitRentHistory = actionClient
   )
   .action(async ({ parsedInput: { unitId }, ctx }) => {
     if (!ctx.permitted || !ctx.organization?.organizationId) {
-      await logActivity({
-        action: "Tried to access unit rent history without permission",
-        status: "UNAUTHORIZED",
-        entityType: "Rent",
-        metadata: ctx,
-        organizationId: ctx.organization?.organizationId || null,
-        userId: ctx.organization?.userId || null,
-      });
       return {
         success: false as const,
         message: "You do not have permission to view rent history.",
-        logged: true as const,
+        logged: false as const,
       };
     }
 
@@ -50,22 +41,10 @@ export const getUnitRentHistory = actionClient
       };
     } catch (error) {
       console.error("Error fetching rent history:", error);
-      await logActivity({
-        action:
-          "Failed to retrieve rent history for unit due to database error",
-        status: "FAILED",
-        entityType: "Rent",
-        metadata: {
-          unitId,
-          error: error instanceof Error ? error.message : String(error),
-        },
-        organizationId: ctx.organization?.organizationId || null,
-        userId: ctx.organization?.userId || null,
-      });
       return {
         success: false as const,
         message: "Failed to fetch rent history",
-        logged: true as const,
+        logged: false as const,
       };
     }
   });

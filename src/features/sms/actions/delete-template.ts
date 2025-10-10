@@ -21,20 +21,10 @@ export const deleteTemplate = actionClient
   .inputSchema(deleteTemplateSchema)
   .action(async ({ parsedInput, ctx }) => {
     if (!ctx.permitted || !ctx.organization?.organizationId) {
-      after(async () => {
-        await logActivity({
-          action: "Tried to delete SMS template without permission",
-          status: "UNAUTHORIZED",
-          entityType: "SmsTemplate",
-          metadata: ctx,
-          organizationId: ctx.organization?.organizationId || null,
-          userId: ctx.organization?.userId || null,
-        });
-      });
       return {
         success: false,
         message: "You are not authorized to perform this action",
-        logged: true,
+        logged: false,
       } as const;
     }
 
@@ -63,53 +53,43 @@ export const deleteTemplate = actionClient
         } as const;
       }
 
-     const deleted = await prisma.smsTemplate.delete({
-       where: { id: parsedInput.id },
-     });
+      const deleted = await prisma.smsTemplate.delete({
+        where: { id: parsedInput.id },
+      });
 
-     const actionDescription = `Deleted SMS template '${existingTemplate.name}' (#${parsedInput.id})`;
-     after(async () => {
-       await logActivity({
-         action: actionDescription,
-         status: "SUCCEEDED",
-         entityType: "SmsTemplate",
-         entityId: String(parsedInput.id),
-         metadata: { templateName: existingTemplate.name },
-         organizationId: ctx.organization?.organizationId || null,
-         userId: ctx.organization?.userId || null,
-       });
-     });
-
-     purgeCache([
-       {
-         model: "SmsTemplate",
-         orgId: ctx.organization.organizationId,
-       },
-     ]);
-
-     return {
-       success: true,
-       message: "Template deleted successfully",
-       logged: true,
-       pagination: false,
-       payload: deleted,
-     } as const;
-    } catch (error) {
-      console.error("Error deleting SMS template:", error);
+      const actionDescription = `Deleted SMS template '${existingTemplate.name}' (#${parsedInput.id})`;
       after(async () => {
         await logActivity({
-          action: `Failed to delete SMS template #${parsedInput.id}`,
-          status: "FAILED",
+          action: actionDescription,
+          status: "SUCCEEDED",
           entityType: "SmsTemplate",
-          metadata: { id: parsedInput.id, error: error instanceof Error ? error.message : String(error) },
+          entityId: String(parsedInput.id),
+          metadata: { templateName: existingTemplate.name },
           organizationId: ctx.organization?.organizationId || null,
           userId: ctx.organization?.userId || null,
         });
       });
+
+      purgeCache([
+        {
+          model: "SmsTemplate",
+          orgId: ctx.organization.organizationId,
+        },
+      ]);
+
+      return {
+        success: true,
+        message: "Template deleted successfully",
+        logged: true,
+        pagination: false,
+        payload: deleted,
+      } as const;
+    } catch (error) {
+      console.error("Error deleting SMS template:", error);
       return {
         success: false,
         message: "Failed to delete template",
-        logged: true,
+        logged: false,
       } as const;
     }
   });

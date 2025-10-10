@@ -18,21 +18,10 @@ export const updateMemberRole = actionClient
   .inputSchema(updateMemberRoleSchema)
   .action(async ({ parsedInput, ctx }) => {
     if (!ctx.permitted || !ctx.organization?.organizationId) {
-      after(async () => {
-        await logActivity({
-          action: "Tried to update member role without permission",
-          status: "UNAUTHORIZED",
-          entityType: "Member",
-          metadata: parsedInput,
-          organizationId: ctx.organization?.organizationId || null,
-          userId: ctx.organization?.userId || null,
-        });
-      });
-
       return {
         success: false,
         message: "You do not have permission to update member roles",
-        logged: true,
+        logged: false,
       } as const;
     }
 
@@ -64,21 +53,10 @@ export const updateMemberRole = actionClient
 
     // Prevent users from changing their own role
     if (member.userId === ctx.organization.userId) {
-      after(async () => {
-        await logActivity({
-          action: "Tried to update own role",
-          status: "UNAUTHORIZED",
-          entityType: "Member",
-          metadata: parsedInput,
-          organizationId: ctx.organization?.organizationId || null,
-          userId: ctx.organization?.userId || null,
-        });
-      });
-
       return {
         success: false,
         message: "You cannot change your own role",
-        logged: true,
+        logged: false,
       } as const;
     }
 
@@ -116,35 +94,13 @@ export const updateMemberRole = actionClient
         pagination: false,
       } as const;
     } catch (error) {
-      const newRoles = Array.isArray(parsedInput.role)
-        ? parsedInput.role.join(", ")
-        : parsedInput.role;
-
-      after(async () => {
-        await logActivity({
-          action: `Failed to update role for ${member.user.name} (${member.user.email}) from '${member.role}' to '${newRoles}'`,
-          status: "FAILED",
-          entityType: "Member",
-          metadata: {
-            input: parsedInput,
-            memberName: member.user.name,
-            memberEmail: member.user.email,
-            oldRole: member.role,
-            newRole: newRoles,
-            error: error instanceof Error ? error.message : String(error),
-          },
-          organizationId: ctx.organization?.organizationId || null,
-          userId: ctx.organization?.userId || null,
-        });
-      });
-
       return {
         success: false,
         message:
           error instanceof Error
             ? error.message
             : "An unexpected error occurred",
-        logged: true,
+        logged: false,
       } as const;
     }
   });

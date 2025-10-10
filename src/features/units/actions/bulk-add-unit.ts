@@ -33,45 +33,17 @@ export const bulkAddUnit = actionClient
   .inputSchema(bulkAddUnitSchema)
   .action(async ({ parsedInput, ctx }) => {
     if (!ctx.permitted) {
-      after(async () => {
-        await logActivity({
-          action: "Tried to bulk add units without permission",
-          status: "UNAUTHORIZED",
-          entityType: "Unit",
-          metadata: parsedInput,
-          organizationId: ctx.organization?.organizationId || null,
-          userId: ctx.organization?.userId || null,
-        });
-      });
-
       return {
         success: false,
         message: "You are not authorized to perform this action",
-        logged: true,
-      } as const;
-    }
-
-    if (!ctx.organization) {
-      after(async () => {
-        await logActivity({
-          action: "Tried to bulk add units without organizationId",
-          status: "FAILED",
-          entityType: "Unit",
-          metadata: parsedInput,
-          organizationId: ctx.organization?.organizationId || null,
-          userId: ctx.organization?.userId || null,
-        });
-      });
-
-      return {
-        success: false,
-        message: "Organization not found",
-        logged: true,
+        logged: false,
       } as const;
     }
 
     // Get unique property IDs
-    const propertyIds = [...new Set(parsedInput.units.map(u => u.propertyId))];
+    const propertyIds = [
+      ...new Set(parsedInput.units.map((u) => u.propertyId)),
+    ];
 
     // Ensure all properties belong to the organization
     const properties = await prisma.property.findMany({
@@ -82,26 +54,16 @@ export const bulkAddUnit = actionClient
       select: { id: true, name: true },
     });
 
-    const propertyMap = new Map(properties.map(p => [p.id, p]));
+    const propertyMap = new Map(properties.map((p) => [p.id, p]));
 
     // Check if all properties exist
-    const missingProperties = propertyIds.filter(id => !propertyMap.has(id));
+    const missingProperties = propertyIds.filter((id) => !propertyMap.has(id));
     if (missingProperties.length > 0) {
-      after(async () => {
-        await logActivity({
-          action: `Tried to bulk add units to non-existent properties: ${missingProperties.join(", ")}`,
-          status: "FAILED",
-          entityType: "Unit",
-          metadata: parsedInput,
-          organizationId: ctx.organization.organizationId,
-          userId: ctx.organization.userId,
-        });
-      });
-
       return {
         success: false,
-        message: "One or more selected properties not found in your organization",
-        logged: true,
+        message:
+          "One or more selected properties not found in your organization",
+        logged: false,
       } as const;
     }
 
@@ -133,21 +95,11 @@ export const bulkAddUnit = actionClient
         error.code === "P2002";
 
       if (isUniqueConstraintsError) {
-        after(async () => {
-          await logActivity({
-            action: "Tried to bulk add units with duplicate names in properties",
-            status: "FAILED",
-            entityType: "Unit",
-            metadata: parsedInput,
-            organizationId: ctx.organization.organizationId,
-            userId: ctx.organization.userId,
-          });
-        });
-
         return {
           success: false,
-          message: "One or more units with these names already exist in the selected properties",
-          logged: true,
+          message:
+            "One or more units with these names already exist in the selected properties",
+          logged: false,
         } as const;
       }
 

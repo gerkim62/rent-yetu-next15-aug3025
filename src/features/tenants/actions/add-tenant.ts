@@ -24,20 +24,10 @@ export const addTenant = actionClient
   .inputSchema(AddTenantSchema)
   .action(async ({ parsedInput, ctx }) => {
     if (!ctx.permitted || !ctx.organization?.organizationId) {
-      after(async () => {
-        await logActivity({
-          action: "Tried to add tenant without permission",
-          status: "UNAUTHORIZED",
-          entityType: "Tenant",
-          metadata: ctx,
-          organizationId: ctx.organization?.organizationId || null,
-          userId: ctx.organization?.userId || null,
-        });
-      });
       return {
         success: false,
         message: "You are not authorized to perform this action",
-        logged: true,
+        logged: false,
       } as const;
     }
 
@@ -51,20 +41,10 @@ export const addTenant = actionClient
     });
 
     if (!unit) {
-      after(async () => {
-        await logActivity({
-          action: `Tried to add tenant '${parsedInput.name}' to unit with ID ${parsedInput.unitId} but unit not found`,
-          status: "FAILED",
-          entityType: "Tenant",
-          metadata: { unitId: parsedInput.unitId },
-          organizationId: ctx.organization?.organizationId || null,
-          userId: ctx.organization?.userId || null,
-        });
-      });
       return {
         success: false,
         message: "Unit not found or not accessible",
-        logged: true,
+        logged: false,
       } as const;
     }
 
@@ -75,24 +55,11 @@ export const addTenant = actionClient
     });
 
     if (activeTenancy) {
-      after(async () => {
-        await logActivity({
-          action: `Tried to add tenant '${parsedInput.name}' to unit with ID ${parsedInput.unitId} but unit is already occupied (active tenancy ID ${activeTenancy.id})`,
-          status: "FAILED",
-          entityType: "Tenant",
-          metadata: {
-            unitId: parsedInput.unitId,
-            activeTenancyId: activeTenancy.id,
-          },
-          organizationId: ctx.organization?.organizationId || null,
-          userId: ctx.organization?.userId || null,
-        });
-      });
       return {
         success: false,
         message:
           "This unit is already occupied. End the current tenancy first.",
-        logged: true,
+        logged: false,
       } as const;
     }
 

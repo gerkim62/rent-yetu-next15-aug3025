@@ -3,8 +3,6 @@
 import actionClient from "@/lib/safe-action";
 import { authorize } from "@/lib/safe-action/middlewares";
 import { z } from "zod";
-import { after } from "next/server";
-import { logActivity } from "@/shared/server/logging";
 import { prisma } from "@/lib/prisma";
 
 const getWorkspaceInvitationsSchema = z.object({
@@ -21,9 +19,9 @@ export const getWorkspaceInvitations = actionClient
     )
   )
   .inputSchema(getWorkspaceInvitationsSchema)
-  .action(async ({ parsedInput, ctx }) => {
+  .action(async ({ ctx }) => {
     try {
-      const organizationId =ctx.organization.organizationId;
+      const organizationId = ctx.organization.organizationId;
 
       const invitations = await prisma.invitation.findMany({
         where: {
@@ -48,27 +46,13 @@ export const getWorkspaceInvitations = actionClient
         pagination: false,
       } as const;
     } catch (error) {
-      after(async () => {
-        await logActivity({
-          action: "Failed to retrieve workspace invitations list",
-          status: "FAILED",
-          entityType: "Invitation",
-          metadata: {
-            input: parsedInput,
-            error: error instanceof Error ? error.message : String(error),
-          },
-          organizationId: ctx.organization?.organizationId || null,
-          userId: ctx.organization?.userId || null,
-        });
-      });
-
       return {
         success: false,
         message:
           error instanceof Error
             ? error.message
             : "An unexpected error occurred",
-        logged: true,
+        logged: false,
         payload: [],
         pagination: false,
       } as const;

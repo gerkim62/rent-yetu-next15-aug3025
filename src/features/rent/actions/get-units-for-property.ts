@@ -2,7 +2,6 @@
 
 import actionClient from "@/lib/safe-action";
 import { authorize } from "@/lib/safe-action/middlewares";
-import { logActivity } from "@/shared/server/logging";
 import { prisma } from "@/lib/prisma";
 import z from "zod";
 import { getActiveRentWhereClause } from "@/shared/utils/db";
@@ -21,18 +20,10 @@ export const getUnitsForProperty = actionClient
   )
   .action(async ({ parsedInput: { propertyId }, ctx }) => {
     if (!ctx.permitted || !ctx.organization?.organizationId) {
-      await logActivity({
-        action: "Tried to access units without permission",
-        status: "UNAUTHORIZED",
-        entityType: "Unit",
-        metadata: ctx,
-        organizationId: ctx.organization?.organizationId || null,
-        userId: ctx.organization?.userId || null,
-      });
       return {
         success: false as const,
         message: "You do not have permission to view units.",
-        logged: true as const,
+        logged: false as const,
       };
     }
 
@@ -51,21 +42,10 @@ export const getUnitsForProperty = actionClient
       };
     } catch (error) {
       console.error("Error fetching units:", error);
-      await logActivity({
-        action: "Failed to retrieve units for property due to database error",
-        status: "FAILED",
-        entityType: "Unit",
-        metadata: {
-          propertyId,
-          error: error instanceof Error ? error.message : String(error),
-        },
-        organizationId: ctx.organization?.organizationId || null,
-        userId: ctx.organization?.userId || null,
-      });
       return {
         success: false as const,
         message: "Failed to fetch units",
-        logged: true as const,
+        logged: false as const,
       };
     }
   });

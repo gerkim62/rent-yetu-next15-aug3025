@@ -20,20 +20,10 @@ export const endTenancy = actionClient
   }))
   .action(async ({ parsedInput: { tenancyId, removedAt }, ctx }) => {
     if (!ctx.permitted || !ctx.organization?.organizationId) {
-      after(async () => {
-        await logActivity({
-          action: "Tried to end tenancy without permission",
-          status: "UNAUTHORIZED",
-          entityType: "Tenancy",
-          metadata: ctx,
-          organizationId: ctx.organization?.organizationId || null,
-          userId: ctx.organization?.userId || null,
-        });
-      });
       return {
         success: false,
         message: "You are not authorized to perform this action",
-        logged: true,
+        logged: false,
       } as const;
     }
 
@@ -56,20 +46,10 @@ export const endTenancy = actionClient
     });
 
     if (!tenancy) {
-      after(async () => {
-        await logActivity({
-          action: `Tried to end tenancy with ID ${tenancyId} but tenancy not found`,
-          status: "FAILED",
-          entityType: "Tenancy",
-          metadata: { tenancyId },
-          organizationId: ctx.organization?.organizationId || null,
-          userId: ctx.organization?.userId || null,
-        });
-      });
       return {
         success: false,
         message: "This tenancy does not exist or has already been ended",
-        logged: true,
+        logged: false,
       } as const;
     }
 

@@ -58,4 +58,17 @@
 ☐ M-Pesa Payments Integration
 ☐ Invoice Generation (low priority)
 ☐ Other Bills Management (complex; defer implementation)
+☐ landing and docs pages
+☐ subscriptions and payments
 ☐ add custom error logging to save errors to db
+
+
+☐ smaller px on mobile layout
+☐ fix payment modal ui issue on mobile smaller screens
+☐ implement pwa installability
+☐ show units instead of profile since more useful on mobile bottom nav
+☐ hide workspace floating ui if only one workspace
+☐ hide pagination in rent history if pages = 1
+☐ use useSafeAction for all actions calling in client
+☐ fix breadcrumbs config missing routes
+☐ fix invalidate pending invitations on cancel workspace invite

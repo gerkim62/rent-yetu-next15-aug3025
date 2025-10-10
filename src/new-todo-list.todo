@@ -19,9 +19,9 @@
     ✔ Fix mobile layout and visual appearance @done(25-10-10 09:11)
 
 ## 🧩 UI & UX Improvements
-☐ Activity Logs
+✔ Activity Logs @done(25-10-10 10:33)
     ✔ Show actor (user) on mobile view @done(25-10-10 09:11)
-    ☐ Remove non-useful or vague log messages
+    ✔ Remove non-useful or vague log messages @done(25-10-10 10:33)
 ☐ store tenant email as null not empty string when not provided
 ☐ remove usage of error.message since it can be technical and not user friendly
 ☐ FIX ANY TODOS OR FIXME OR IMPLEMENT LATER COMMENTS IN THE CODE

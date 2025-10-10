@@ -26,10 +26,10 @@
 ✔ remove usage of error.message since it can be technical and not user friendly @done(25-10-10 11:00)
 ✔ FIX ANY TODOS OR FIXME OR IMPLEMENT LATER COMMENTS IN THE CODE @done(25-10-10 11:13)
 ✔ any logs during update to use diff.ts @done(25-10-10 11:42)
-☐ Mobile Layouts
-☐ Optimize for Units page
+✔ Mobile Layouts @done(25-10-10 16:42)
+✔ Optimize for Units page @done(25-10-10 16:42)
     ✔ Optimize for Tenants page @done(25-10-10 13:26)
-    ☐ Review and fix spacing/overflow issues in other key pages
+    ✔ Review and fix spacing/overflow issues in other key pages @done(25-10-10 16:42)
 ✔ Checklist @done(25-10-10 13:12)
     ✔ Add missing link to Checklist page @done(25-10-10 13:12)
 ✔ Color Palette @done(25-10-10 12:20)
@@ -58,5 +58,4 @@
 ☐ M-Pesa Payments Integration
 ☐ Invoice Generation (low priority)
 ☐ Other Bills Management (complex; defer implementation)
-
-[] add custom error logging to save errors to db
+☐ add custom error logging to save errors to db

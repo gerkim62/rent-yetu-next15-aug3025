@@ -22,6 +22,7 @@
 ☐ Activity Logs
     ✔ Show actor (user) on mobile view @done(25-10-10 09:11)
     ☐ Remove non-useful or vague log messages
+☐ store tenant email as null not empty string when not provided
 ☐ Mobile Layouts
     ☐ Optimize for Units page
     ☐ Optimize for Tenants page

@@ -20,7 +20,7 @@ export function ManualTenantSelector({
         const query = searchQuery.toLowerCase();
         return (
             tenant.name.toLowerCase().includes(query) ||
-            tenant.email.toLowerCase().includes(query) ||
+            (tenant.email || "").toLowerCase().includes(query) ||
             tenant.phone.includes(query)
         );
     });

@@ -48,6 +48,7 @@ import Pagination from "@/shared/components/pagination";
 import { loadTenantsFiltersSearchParams } from "@/features/tenants/search-params/filters";
 import Link from "next/link";
 import { ErrorLoading } from "@/shared/components";
+import { cn } from "@/lib/utils";
 
 export default async function TenantsPage({
   searchParams,
@@ -298,9 +299,9 @@ export default async function TenantsPage({
                                 {t.phone}
                               </p>
                               {tenancy && (
-                                <p className="text-xs text-muted-foreground flex items-center gap-1">
+                                <p className={cn("text-xs text-muted-foreground flex items-center gap-1", !t.email && "italic")}>
                                   <Mail className="h-3 w-3" />
-                                  {t.email}
+                                  {t.email || "No email provided"}
                                 </p>
                               )}
                             </div>

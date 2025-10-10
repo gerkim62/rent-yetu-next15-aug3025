@@ -68,7 +68,7 @@ export const addTenant = actionClient
       data: {
         name: parsedInput.name,
         phone: parsedInput.phone,
-        email: "",
+        email: null,
       },
     });
 

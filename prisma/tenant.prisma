@@ -3,7 +3,7 @@ model Tenant {
 
     name String  
     phone String
-    email String
+    email String? 
 
     attributes AttributeValue[]
 

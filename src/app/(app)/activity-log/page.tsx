@@ -1,13 +1,13 @@
 import {
-  AlertDialog,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from "@/components/ui/alert-dialog";
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -276,8 +276,8 @@ export default async function ActivityLogPage({
                                 : activity.action}
                             </p>
                             {activity.action && (
-                              <AlertDialog>
-                                <AlertDialogTrigger asChild>
+                              <Dialog>
+                                <DialogTrigger asChild>
                                   <Button
                                     variant="outline"
                                     size="sm"
@@ -285,23 +285,23 @@ export default async function ActivityLogPage({
                                   >
                                     View
                                   </Button>
-                                </AlertDialogTrigger>
-                                <AlertDialogContent className="max-w-lg">
-                                  <AlertDialogHeader>
-                                    <AlertDialogTitle>
+                                </DialogTrigger>
+                                <DialogContent className="max-w-lg">
+                                  <DialogHeader>
+                                    <DialogTitle>
                                       Full Action Message
-                                    </AlertDialogTitle>
-                                    <AlertDialogDescription asChild>
+                                    </DialogTitle>
+                                    <DialogDescription asChild>
                                       <div className="whitespace-pre-wrap break-words text-left text-sm max-h-[60vh] overflow-auto border rounded-md p-3 bg-muted/40 font-mono">
                                         {activity.action}
                                       </div>
-                                    </AlertDialogDescription>
-                                  </AlertDialogHeader>
-                                  <AlertDialogFooter>
-                                    <AlertDialogCancel>Close</AlertDialogCancel>
-                                  </AlertDialogFooter>
-                                </AlertDialogContent>
-                              </AlertDialog>
+                                    </DialogDescription>
+                                  </DialogHeader>
+                                  <DialogFooter>
+                                    <DialogClose>Close</DialogClose>
+                                  </DialogFooter>
+                                </DialogContent>
+                              </Dialog>
                             )}
                           </div>
                         </TableCell>

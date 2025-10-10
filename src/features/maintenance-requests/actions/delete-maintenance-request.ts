@@ -18,39 +18,18 @@ export const deleteMaintenanceRequest = actionClient
   )
   .action(async ({ ctx, parsedInput }) => {
     if (!ctx.permitted) {
-      after(() => {
-        logActivity({
-          action: "Tried to delete maintenance request without permission",
-          status: "UNAUTHORIZED",
-          entityType: "MaintenanceRequest",
-          metadata: ctx,
-          organizationId: ctx.organization?.organizationId || null,
-          userId: ctx.organization?.userId || null,
-        });
-      });
       return {
         success: false,
         message: "You do not have permission to delete maintenance requests.",
-        logged: true,
+        logged: false,
       };
     }
 
     if (!ctx.organization?.organizationId) {
-      after(() => {
-        logActivity({
-          action:
-            "Tried to delete maintenance request without active organization",
-          status: "UNAUTHORIZED",
-          entityType: "MaintenanceRequest",
-          metadata: ctx,
-          organizationId: ctx.organization?.organizationId || null,
-          userId: ctx.organization?.userId || null,
-        });
-      });
       return {
         success: false,
         message: "No organization found. Unable to delete maintenance request.",
-        logged: true,
+        logged: false,
       };
     }
 
@@ -107,24 +86,10 @@ export const deleteMaintenanceRequest = actionClient
       };
     } catch (error) {
       console.error("Error deleting maintenance request:", error);
-      after(() => {
-        logActivity({
-          action: `Failed to delete maintenance request (#${parsedInput.id}) due to database error`,
-          status: "FAILED",
-          entityType: "MaintenanceRequest",
-          metadata: {
-            ...ctx,
-            error: error instanceof Error ? error.message : String(error),
-            input: parsedInput,
-          },
-          organizationId: ctx.organization?.organizationId || null,
-          userId: ctx.organization?.userId || null,
-        });
-      });
       return {
         success: false,
         message: "Failed to delete maintenance request",
-        logged: true,
+        logged: false,
       };
     }
   });

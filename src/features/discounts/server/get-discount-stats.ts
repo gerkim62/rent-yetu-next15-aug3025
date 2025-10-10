@@ -1,8 +1,6 @@
 import actionClient from "@/lib/safe-action";
 import "server-only";
 import { authorize } from "@/lib/safe-action/middlewares";
-import { after } from "next/server";
-import { logActivity } from "@/shared/server/logging";
 import { prisma } from "@/lib/prisma";
 import { startOfMonth, endOfMonth } from "date-fns";
 import { enrollToCaching } from "@/services/caching/utils";
@@ -32,24 +30,10 @@ export const getDiscountStats = actionClient
       } as const;
     } catch (error) {
       console.error("Error fetching discount stats:", error);
-      after(async () => {
-        await logActivity({
-          action:
-            "Failed to retrieve discount statistics due to database error",
-          status: "FAILED",
-          entityType: "Transaction",
-          metadata: {
-            ...ctx,
-            error: error instanceof Error ? error.message : String(error),
-          },
-          organizationId: ctx.organization?.organizationId || null,
-          userId: ctx.organization?.userId || null,
-        });
-      });
       return {
         success: false,
         message: "Failed to fetch discount stats",
-        logged: true,
+        logged: false,
       } as const;
     }
   });

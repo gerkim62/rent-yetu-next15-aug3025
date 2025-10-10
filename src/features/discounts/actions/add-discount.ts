@@ -18,20 +18,10 @@ export const addDiscount = actionClient
   .inputSchema(addDiscountSchema)
   .action(async ({ parsedInput, ctx }) => {
     if (!ctx.permitted || !ctx.organization?.organizationId) {
-      after(async () => {
-        await logActivity({
-          action: "Tried to add discount without permission",
-          status: "UNAUTHORIZED",
-          entityType: "Transaction",
-          metadata: parsedInput,
-          organizationId: ctx.organization?.organizationId || null,
-          userId: ctx.organization?.userId || null,
-        });
-      });
       return {
         success: false,
         message: "You are not authorized to perform this action",
-        logged: true,
+        logged: false,
       } as const;
     }
 

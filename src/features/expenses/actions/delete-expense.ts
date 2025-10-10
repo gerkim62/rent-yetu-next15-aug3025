@@ -18,40 +18,18 @@ export const deleteExpense = actionClient
   )
   .action(async ({ ctx, parsedInput }) => {
     if (!ctx.permitted) {
-      after(() => {
-        logActivity({
-          action: "Tried to delete expense without permission",
-          status: "UNAUTHORIZED",
-          entityType: "Expense",
-          entityId: parsedInput.id.toString(),
-          metadata: ctx,
-          organizationId: ctx.organization?.organizationId || null,
-          userId: ctx.organization?.userId || null,
-        });
-      });
       return {
         success: false,
         message: "You do not have permission to delete expenses.",
-        logged: true,
+        logged: false,
       };
     }
 
     if (!ctx.organization?.organizationId) {
-      after(() => {
-        logActivity({
-          action: "Tried to delete expense without active organization",
-          status: "UNAUTHORIZED",
-          entityType: "Expense",
-          entityId: parsedInput.id.toString(),
-          metadata: ctx,
-          organizationId: ctx.organization?.organizationId || null,
-          userId: ctx.organization?.userId || null,
-        });
-      });
       return {
         success: false,
         message: "No organization found. Unable to delete expense.",
-        logged: true,
+        logged: false,
       };
     }
 
@@ -111,25 +89,10 @@ export const deleteExpense = actionClient
       };
     } catch (error) {
       console.error("Error deleting expense:", error);
-      after(() => {
-        logActivity({
-          action: `Failed to delete expense (#${parsedInput.id}) due to database error`,
-          status: "FAILED",
-          entityType: "Expense",
-          entityId: parsedInput.id.toString(),
-          metadata: {
-            ...ctx,
-            error: error instanceof Error ? error.message : String(error),
-            input: parsedInput,
-          },
-          organizationId: ctx.organization?.organizationId || null,
-          userId: ctx.organization?.userId || null,
-        });
-      });
       return {
         success: false,
         message: "Failed to delete expense",
-        logged: true,
+        logged: false,
       };
     }
   });

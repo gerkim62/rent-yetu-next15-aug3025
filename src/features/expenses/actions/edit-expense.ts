@@ -18,38 +18,18 @@ export const editExpense = actionClient
   )
   .action(async ({ ctx, parsedInput }) => {
     if (!ctx.permitted) {
-      after(() => {
-        logActivity({
-          action: "Tried to edit expense without permission",
-          status: "UNAUTHORIZED",
-          entityType: "Expense",
-          metadata: ctx,
-          organizationId: ctx.organization?.organizationId || null,
-          userId: ctx.organization?.userId || null,
-        });
-      });
       return {
         success: false,
         message: "You do not have permission to edit expenses.",
-        logged: true,
+        logged: false,
       };
     }
 
     if (!ctx.organization?.organizationId) {
-      after(() => {
-        logActivity({
-          action: "Tried to edit expense without active organization",
-          status: "UNAUTHORIZED",
-          entityType: "Expense",
-          metadata: ctx,
-          organizationId: ctx.organization?.organizationId || null,
-          userId: ctx.organization?.userId || null,
-        });
-      });
       return {
         success: false,
         message: "No organization found. Unable to edit expense.",
-        logged: true,
+        logged: false,
       };
     }
 
@@ -63,20 +43,10 @@ export const editExpense = actionClient
       });
 
       if (!existingExpense) {
-        after(() => {
-          logActivity({
-            action: `Tried to edit expense with ID ${parsedInput.id} (amount: ${parsedInput.amount}, description: '${parsedInput.description}') but expense not found`,
-            status: "FAILED",
-            entityType: "Expense",
-            metadata: { id: parsedInput.id },
-            organizationId: ctx.organization?.organizationId || null,
-            userId: ctx.organization?.userId || null,
-          });
-        });
         return {
           success: false,
           message: "Expense not found.",
-          logged: true,
+          logged: false,
         };
       }
 
@@ -143,24 +113,10 @@ export const editExpense = actionClient
       };
     } catch (error) {
       console.error("Error editing expense:", error);
-      after(() => {
-        logActivity({
-          action: `Failed to edit expense (#${parsedInput.id}) amount ${parsedInput.amount} description '${parsedInput.description}' due to database error`,
-          status: "FAILED",
-          entityType: "Expense",
-          metadata: {
-            ...ctx,
-            error: error instanceof Error ? error.message : String(error),
-            input: parsedInput,
-          },
-          organizationId: ctx.organization?.organizationId || null,
-          userId: ctx.organization?.userId || null,
-        });
-      });
       return {
         success: false,
         message: "Failed to edit expense",
-        logged: true,
+        logged: false,
       };
     }
   });

@@ -5,8 +5,6 @@ import actionClient from "@/lib/safe-action";
 import { authorize } from "@/lib/safe-action/middlewares";
 import { getActivitiesSchema } from "../schemas/get-activities";
 import { createPaginationMeta } from "@/shared/utils/pagination";
-import { after } from "next/server";
-import { logActivity } from "@/shared/server/logging";
 import { Prisma } from "@prisma/client";
 import { enrollToCaching } from "@/services/caching/utils";
 
@@ -20,7 +18,7 @@ export const getActivities = actionClient
     )
   )
   .inputSchema(getActivitiesSchema)
-  .action(async ({ parsedInput, clientInput, ctx }) => {
+  .action(async ({ parsedInput, ctx }) => {
     const { page, limit, status, entityType, userId, q } = parsedInput;
     const skip = (page - 1) * limit;
 
@@ -60,24 +58,10 @@ export const getActivities = actionClient
       };
     } catch (error) {
       console.error("Error fetching activities:", error);
-      after(() => {
-        logActivity({
-          action: "Failed to retrieve activity logs due to database error",
-          status: "FAILED",
-          entityType: "Activity",
-          metadata: {
-            ...clientInput,
-            filters: parsedInput,
-            error: error instanceof Error ? error.message : String(error),
-          },
-          organizationId: ctx.organization?.organizationId || null,
-          userId: ctx.organization?.userId || null,
-        });
-      });
       return {
         success: false,
         message: "Failed to fetch activity logs",
-        logged: true,
+        logged: false,
       };
     }
   });

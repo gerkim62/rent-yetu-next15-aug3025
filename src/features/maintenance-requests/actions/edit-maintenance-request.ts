@@ -18,39 +18,18 @@ export const editMaintenanceRequest = actionClient
   )
   .action(async ({ ctx, parsedInput }) => {
     if (!ctx.permitted) {
-      after(() => {
-        logActivity({
-          action: "Tried to edit maintenance request without permission",
-          status: "UNAUTHORIZED",
-          entityType: "MaintenanceRequest",
-          metadata: ctx,
-          organizationId: ctx.organization?.organizationId || null,
-          userId: ctx.organization?.userId || null,
-        });
-      });
       return {
         success: false,
         message: "You do not have permission to edit maintenance requests.",
-        logged: true,
+        logged: false,
       };
     }
 
     if (!ctx.organization?.organizationId) {
-      after(() => {
-        logActivity({
-          action:
-            "Tried to edit maintenance request without active organization",
-          status: "UNAUTHORIZED",
-          entityType: "MaintenanceRequest",
-          metadata: ctx,
-          organizationId: ctx.organization?.organizationId || null,
-          userId: ctx.organization?.userId || null,
-        });
-      });
       return {
         success: false,
         message: "No organization found. Unable to edit maintenance request.",
-        logged: true,
+        logged: false,
       };
     }
 
@@ -145,24 +124,10 @@ export const editMaintenanceRequest = actionClient
       };
     } catch (error) {
       console.error("Error editing maintenance request:", error);
-      after(() => {
-        logActivity({
-          action: `Failed to edit maintenance request (#${parsedInput.id}) '${parsedInput.title || ""}' due to database error`,
-          status: "FAILED",
-          entityType: "MaintenanceRequest",
-          metadata: {
-            ...ctx,
-            error: error instanceof Error ? error.message : String(error),
-            input: parsedInput,
-          },
-          organizationId: ctx.organization?.organizationId || null,
-          userId: ctx.organization?.userId || null,
-        });
-      });
       return {
         success: false,
         message: "Failed to edit maintenance request",
-        logged: true,
+        logged: false,
       };
     }
   });

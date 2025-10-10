@@ -1,9 +1,7 @@
-import { logActivity } from "@/shared/server/logging";
 import { prisma } from "@/lib/prisma";
 import actionClient from "@/lib/safe-action";
 import { authorize } from "@/lib/safe-action/middlewares";
 import { enrollToCaching } from "@/services/caching/utils";
-import { after } from "next/server";
 import "server-only";
 import { Prisma } from "@prisma/client";
 import { createPaginationMeta } from "@/shared/utils/pagination";
@@ -78,24 +76,10 @@ export const getExpenses = actionClient
       };
     } catch (error) {
       console.error("Error fetching expenses:", error);
-      after(() => {
-        logActivity({
-          action: "Failed to retrieve expenses list due to database error",
-          status: "FAILED",
-          entityType: "Expense",
-          metadata: {
-            ...ctx,
-            filters: parsedInput,
-            error: error instanceof Error ? error.message : String(error),
-          },
-          organizationId: ctx.organization?.organizationId || null,
-          userId: ctx.organization?.userId || null,
-        });
-      });
       return {
         success: false,
         message: "Failed to fetch expenses",
-        logged: true,
+        logged: false,
       };
     }
   });

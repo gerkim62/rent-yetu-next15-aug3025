@@ -21,20 +21,10 @@ export const deletePayment = actionClient
   )
   .action(async ({ parsedInput: { id }, ctx }) => {
     if (!ctx.permitted || !ctx.organization?.organizationId) {
-      after(async () => {
-        await logActivity({
-          action: "Tried to delete payment without permission",
-          status: "UNAUTHORIZED",
-          entityType: "Payment",
-          metadata: ctx,
-          organizationId: ctx.organization?.organizationId || null,
-          userId: ctx.organization?.userId || null,
-        });
-      });
       return {
         success: false,
         message: "You are not authorized to perform this action",
-        logged: true,
+        logged: false,
       } as const;
     }
 

@@ -1,8 +1,6 @@
 import actionClient from "@/lib/safe-action";
 import "server-only";
 import { authorize } from "@/lib/safe-action/middlewares";
-import { after } from "next/server";
-import { logActivity } from "@/shared/server/logging";
 import { prisma } from "@/lib/prisma";
 import { enrollToCaching } from "@/services/caching/utils";
 import { TransactionType, Prisma } from "@prisma/client";
@@ -45,24 +43,10 @@ export const getDiscounts = actionClient
         } as const;
       } catch (error) {
         console.error("Error fetching discounts:", error);
-        after(async () => {
-          await logActivity({
-            action: "Failed to retrieve discounts list due to database error",
-            status: "FAILED",
-            entityType: "Transaction",
-            metadata: {
-              ...ctx,
-              filters: { page, limit, search, propertyId },
-              error: error instanceof Error ? error.message : String(error),
-            },
-            organizationId: ctx.organization?.organizationId || null,
-            userId: ctx.organization?.userId || null,
-          });
-        });
         return {
           success: false,
           message: "Failed to fetch discounts",
-          logged: true,
+          logged: false,
         } as const;
       }
     }

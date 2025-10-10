@@ -23,20 +23,10 @@ export const toggleSmsSetting = actionClient
   .action(async ({ parsedInput, ctx }) => {
     const { id, newEnabled } = parsedInput;
     if (!ctx.permitted || !ctx.organization?.organizationId) {
-      after(async () => {
-        await logActivity({
-          action: `Unauthorized attempt to toggle SMS settings`,
-          status: "FAILED",
-          entityType: "SmsSetting",
-          entityId: id.toString(),
-          organizationId: ctx.organization?.organizationId,
-          userId: ctx.organization?.userId,
-        });
-      });
       return {
         success: false,
         message: "You are not authorized to perform this action",
-        logged: true,
+        logged: false,
         pagination: false,
       } as const;
     }
@@ -80,20 +70,10 @@ export const toggleSmsSetting = actionClient
       };
     } catch (error) {
       console.error("Error toggling SMS setting:", error);
-      after(async () => {
-        await logActivity({
-          action: `Failed to toggle SMS settings`,
-          status: "FAILED",
-          entityType: "SmsSetting",
-          entityId: id.toString(),
-          organizationId: ctx.organization?.organizationId,
-          userId: ctx.organization?.userId,
-        });
-      });
       return {
         success: false,
         message: "Failed to toggle setting",
-        logged: true,
+        logged: false,
         pagination: false,
       } as const;
     }

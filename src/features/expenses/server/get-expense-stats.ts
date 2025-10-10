@@ -1,9 +1,7 @@
-import { logActivity } from "@/shared/server/logging";
 import { prisma } from "@/lib/prisma";
 import actionClient from "@/lib/safe-action";
 import { authorize } from "@/lib/safe-action/middlewares";
 import { enrollToCaching } from "@/services/caching/utils";
-import { after } from "next/server";
 import "server-only";
 import { startOfMonth, endOfMonth } from "date-fns";
 
@@ -37,23 +35,10 @@ export const getExpenseStats = actionClient
       };
     } catch (error) {
       console.error("Error fetching expense stats:", error);
-      after(() => {
-        logActivity({
-          action: "Failed to retrieve expense statistics due to database error",
-          status: "FAILED",
-          entityType: "Expense",
-          metadata: {
-            ...ctx,
-            error: error instanceof Error ? error.message : String(error),
-          },
-          organizationId: ctx.organization?.organizationId || null,
-          userId: ctx.organization?.userId || null,
-        });
-      });
       return {
         success: false,
         message: "Failed to fetch expense stats",
-        logged: true,
+        logged: false,
       };
     }
   });

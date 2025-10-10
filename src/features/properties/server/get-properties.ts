@@ -1,10 +1,8 @@
-import { logActivity } from "@/shared/server/logging";
 import { prisma } from "@/lib/prisma";
 import actionClient from "@/lib/safe-action";
 import { authorize } from "@/lib/safe-action/middlewares";
 import { enrollToCaching } from "@/services/caching/utils";
 import { endOfMonth, startOfMonth } from "date-fns";
-import { after } from "next/server";
 import "server-only";
 
 export const getProperties = actionClient
@@ -62,23 +60,10 @@ export const getProperties = actionClient
       };
     } catch (error) {
       console.error("Error fetching properties:", error);
-      after(() => {
-        logActivity({
-          action: "Unable to retrieve properties due to a system error",
-          status: "FAILED",
-          entityType: "Property",
-          metadata: {
-            ...ctx,
-            error: JSON.stringify(error),
-          },
-          organizationId: ctx.organization?.organizationId || null,
-          userId: ctx.organization?.userId || null,
-        });
-      });
       return {
         success: false,
         message: "Failed to fetch properties",
-        logged: true,
+        logged: false,
       };
     }
   });

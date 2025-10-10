@@ -1,8 +1,6 @@
 import actionClient from "@/lib/safe-action";
 import "server-only";
 import { authorize } from "@/lib/safe-action/middlewares";
-import { after } from "next/server";
-import { logActivity } from "@/shared/server/logging";
 import { prisma } from "@/lib/prisma";
 import { enrollToCaching } from "@/services/caching/utils";
 import { TransactionType, Prisma } from "@prisma/client";
@@ -46,24 +44,10 @@ export const getDiscountsGrouped = actionClient
         } as const;
       } catch (error) {
         console.error("Error fetching grouped discounts:", error);
-        after(async () => {
-          await logActivity({
-            action:
-              "Unable to retrieve grouped discounts due to a system error",
-            status: "FAILED",
-            entityType: "Transaction",
-            metadata: {
-              ...ctx,
-              error: JSON.stringify(error),
-            },
-            organizationId: ctx.organization?.organizationId || null,
-            userId: ctx.organization?.userId || null,
-          });
-        });
         return {
           success: false,
           message: "Failed to fetch grouped discounts",
-          logged: true,
+          logged: false,
         } as const;
       }
     }

@@ -18,40 +18,18 @@ export const editProperty = actionClient
   .inputSchema(editPropertySchema)
   .action(async ({ parsedInput, ctx }) => {
     if (!ctx.permitted) {
-      after(async () => {
-        await logActivity({
-          action: "Tried to edit property without permission",
-          status: "UNAUTHORIZED",
-          entityType: "Property",
-          metadata: parsedInput,
-          organizationId: ctx.organization?.organizationId || null,
-          userId: ctx.organization?.userId || null,
-        });
-      });
-
       return {
         success: false,
-        logged: true,
+        logged: false,
         message: "You are not authorized to perform this action",
       };
     }
 
     if (!ctx.organization) {
-      after(async () => {
-        await logActivity({
-          action: "Tried to edit property without organizationId",
-          status: "FAILED",
-          entityType: "Property",
-          metadata: parsedInput,
-          organizationId: ctx.organization?.organizationId || null,
-          userId: ctx.organization?.userId || null,
-        });
-      });
-
       return {
         success: false,
         message: "Organization not found",
-        logged: true,
+        logged: false,
       };
     }
 
@@ -65,22 +43,10 @@ export const editProperty = actionClient
     });
 
     if (!existingProperty) {
-      after(async () => {
-        await logActivity({
-          action: `Tried to edit non-existent or unauthorized property #${id}`,
-          status: "FAILED",
-          entityType: "Property",
-          metadata: parsedInput,
-          entityId: id.toString(),
-          organizationId: ctx.organization?.organizationId || null,
-          userId: ctx.organization?.userId || null,
-        });
-      });
-
       return {
         success: false,
         message: "Property not found or you don't have permission to edit it",
-        logged: true,
+        logged: false,
       };
     }
 

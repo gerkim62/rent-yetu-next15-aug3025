@@ -1,8 +1,6 @@
 import actionClient from "@/lib/safe-action";
 import "server-only";
 import { authorize } from "@/lib/safe-action/middlewares";
-import { after } from "next/server";
-import { logActivity } from "@/shared/server/logging";
 import { prisma } from "@/lib/prisma";
 import { createPaginationMeta } from "@/shared/utils/pagination";
 import z from "zod";
@@ -84,23 +82,10 @@ export const getRents = actionClient
       };
     } catch (error) {
       console.error("Error fetching rents:", error);
-      after(async () => {
-        await logActivity({
-          action: "Failed to retrieve rents list due to database error",
-          status: "FAILED",
-          entityType: "Rent",
-          metadata: {
-            filters: { property, page, limit },
-            error: error instanceof Error ? error.message : String(error),
-          },
-          organizationId: ctx.organization?.organizationId || null,
-          userId: ctx.organization?.userId || null,
-        });
-      });
       return {
         success: false as const,
         message: "Failed to fetch rents",
-        logged: true as const,
+        logged: false as const,
       };
     }
   });

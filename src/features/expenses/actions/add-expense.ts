@@ -76,24 +76,10 @@ export const addExpense = actionClient
       };
     } catch (error) {
       console.error("Error adding expense:", error);
-      after(() => {
-        logActivity({
-          action: `Failed to add expense amount ${parsedInput.amount} description '${parsedInput.description}' due to database error`,
-          status: "FAILED",
-          entityType: "Expense",
-          metadata: {
-            ...ctx,
-            error: error instanceof Error ? error.message : String(error),
-            input: parsedInput,
-          },
-          organizationId: ctx.organization?.organizationId || null,
-          userId: ctx.organization?.userId || null,
-        });
-      });
       return {
         success: false,
         message: "Failed to add expense",
-        logged: true,
+        logged: false,
       };
     }
   });

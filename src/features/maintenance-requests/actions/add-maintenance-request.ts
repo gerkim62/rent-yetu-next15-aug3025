@@ -18,39 +18,18 @@ export const addMaintenanceRequest = actionClient
   )
   .action(async ({ ctx, parsedInput }) => {
     if (!ctx.permitted) {
-      after(() => {
-        logActivity({
-          action: "Tried to add maintenance request without permission",
-          status: "UNAUTHORIZED",
-          entityType: "MaintenanceRequest",
-          metadata: ctx,
-          organizationId: ctx.organization?.organizationId || null,
-          userId: ctx.organization?.userId || null,
-        });
-      });
       return {
         success: false,
         message: "You do not have permission to add maintenance requests.",
-        logged: true,
+        logged: false,
       };
     }
 
     if (!ctx.organization?.organizationId) {
-      after(() => {
-        logActivity({
-          action:
-            "Tried to add maintenance request without active organization",
-          status: "UNAUTHORIZED",
-          entityType: "MaintenanceRequest",
-          metadata: ctx,
-          organizationId: ctx.organization?.organizationId || null,
-          userId: ctx.organization?.userId || null,
-        });
-      });
       return {
         success: false,
         message: "No organization found. Unable to add maintenance request.",
-        logged: true,
+        logged: false,
       };
     }
 
@@ -105,24 +84,10 @@ export const addMaintenanceRequest = actionClient
       };
     } catch (error) {
       console.error("Error adding maintenance request:", error);
-      after(() => {
-        logActivity({
-          action: `Failed to add maintenance request '${parsedInput.title}' due to database error`,
-          status: "FAILED",
-          entityType: "MaintenanceRequest",
-          metadata: {
-            ...ctx,
-            error: error instanceof Error ? error.message : String(error),
-            input: parsedInput,
-          },
-          organizationId: ctx.organization?.organizationId || null,
-          userId: ctx.organization?.userId || null,
-        });
-      });
       return {
         success: false,
         message: "Failed to add maintenance request",
-        logged: true,
+        logged: false,
       };
     }
   });

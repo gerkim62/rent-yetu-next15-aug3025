@@ -2,8 +2,6 @@ import actionClient from "@/lib/safe-action";
 import "server-only";
 import { PaginationInputSchema } from "@/shared/schemas/pagination";
 import { authorize } from "@/lib/safe-action/middlewares";
-import { after } from "next/server";
-import { logActivity } from "@/shared/server/logging";
 import { prisma } from "@/lib/prisma";
 import { startOfMonth, endOfMonth } from "date-fns";
 import { enrollToCaching } from "@/services/caching/utils";
@@ -83,23 +81,10 @@ export const getPayments = actionClient
       } as const;
     } catch (error) {
       console.error("Error fetching payments:", error);
-      after(async () => {
-        await logActivity({
-          action: "Failed to retrieve payments list due to database error",
-          status: "FAILED",
-          entityType: "Payment",
-          metadata: {
-            filters: { search, method, page, limit },
-            error: error instanceof Error ? error.message : String(error),
-          },
-          organizationId: ctx.organization?.organizationId || null,
-          userId: ctx.organization?.userId || null,
-        });
-      });
       return {
         success: false,
         message: "Failed to fetch payments",
-        logged: true,
+        logged: false,
       } as const;
     }
   });

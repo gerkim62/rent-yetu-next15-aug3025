@@ -77,6 +77,7 @@ export function EditExpenseModal({ children, expense }: EditExpenseModalProps) {
   const [selectedUnits, setSelectedUnits] = React.useState(
     new Map(expense.affectedUnits.map((u) => [u.id, u.name]))
   );
+  const [calendarOpen, setCalendarOpen] = React.useState(false);
 
   const { execute, isPending } = useAction(editExpense, {
     onSuccess: (data) => {
@@ -173,7 +174,7 @@ export function EditExpenseModal({ children, expense }: EditExpenseModalProps) {
                   render={({ field }) => (
                     <FormItem className="flex flex-col">
                       <FormLabel>Date</FormLabel>
-                      <Popover>
+                      <Popover open={calendarOpen} onOpenChange={setCalendarOpen}>
                         <PopoverTrigger asChild>
                           <FormControl>
                             <Button
@@ -196,7 +197,7 @@ export function EditExpenseModal({ children, expense }: EditExpenseModalProps) {
                             selected={
                               isDate(field.value) ? field.value : undefined
                             }
-                            onSelect={field.onChange}
+                            onSelect={(date) => { field.onChange(date); setCalendarOpen(false); }}
                             autoFocus
                           />
                         </PopoverContent>

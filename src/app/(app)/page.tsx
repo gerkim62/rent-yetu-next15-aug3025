@@ -26,7 +26,9 @@ export default async function HomePage() {
                 <div className="">
                     <div>
                         <h1 className="text-2xl sm:text-3xl font-extrabold leading-tight">{firstName ? `Welcome back, ${firstName}` : "Welcome to RentYetu"}</h1>
-                        <p className="text-muted-foreground mt-1">Need help getting started? <Link href="/checklist" className="text-primary hover:underline">Follow the checklist</Link>.</p>
+                        <p className="text-muted-foreground m-1 mb-0">
+                            What to do next? {" "}
+                            <Link href="/checklist" className="text-primary hover:underline">Follow the checklist</Link>.</p>
                     </div>
                 </div>
             </div>

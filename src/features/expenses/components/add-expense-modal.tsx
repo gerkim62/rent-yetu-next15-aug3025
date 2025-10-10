@@ -65,6 +65,7 @@ export function AddExpenseModal({ children }: AddExpenseModalProps) {
     new Map<number, string>()
   );
   const [selectedUnits, setSelectedUnits] = useState(new Map<number, string>());
+  const [calendarOpen, setCalendarOpen] = useState(false);
 
   const { execute, isPending } = useAction(addExpense, {
     onSuccess: (data) => {
@@ -149,7 +150,7 @@ export function AddExpenseModal({ children }: AddExpenseModalProps) {
                 render={({ field }) => (
                   <FormItem className="flex flex-col">
                     <FormLabel>Date</FormLabel>
-                    <Popover>
+                    <Popover open={calendarOpen} onOpenChange={setCalendarOpen}>
                       <PopoverTrigger asChild>
                         <FormControl>
                           <Button
@@ -170,7 +171,7 @@ export function AddExpenseModal({ children }: AddExpenseModalProps) {
                         <Calendar
                           mode="single"
                           selected={field.value}
-                          onSelect={field.onChange}
+                          onSelect={(date) => { field.onChange(date); setCalendarOpen(false); }}
                           autoFocus
                         />
                       </PopoverContent>

@@ -21,9 +21,9 @@ Rent Yetu - Property Management System
 ✔ Design units table schema @database @high @done(25-09-02 14:20)
 ✔ Design tenants table schema @database @high @done(25-09-04 14:10)
 ✔ Design payments table schema @database @high @done(25-09-13 08:19)
-☐ Design maintenance requests table schema @database @medium
-☐ Design expenses table schema @database @medium
-☐ Design SMS history table schema @database @medium
+✔ Design maintenance requests table schema @database @medium @done(25-10-10 10:17)
+✔ Design expenses table schema @database @medium @done(25-10-10 10:17)
+✔ Design SMS history table schema @database @medium @done(25-10-10 10:17)
 ✔ Setup database relationships and constraints @database @medium @done(25-09-15 01:56)
 
 ## Property Management +properties
@@ -36,11 +36,11 @@ Rent Yetu - Property Management System
 
 ## Communication System +communication
 ☐ Integrate SMS service provider @communication @high
-☐ Create custom SMS sending interface @communication @high
+✔ Create custom SMS sending interface @communication @high @done(25-10-10 10:18)
 ☐ Implement rent due reminder SMS @communication @high
-☐ Create SMS template configuration @communication @medium
-☐ Build SMS history tracking @communication @medium
-☐ Add bulk SMS functionality @communication @medium
+✔ Create SMS template configuration @communication @medium @done(25-10-10 10:18)
+✔ Build SMS history tracking @communication @medium @done(25-10-10 10:18)
+✔ Add bulk SMS functionality @communication @medium @done(25-10-10 10:18)
 
 ## Invoice Management +invoices
 ☐ Create invoice generation for single tenant @invoices @high
@@ -54,30 +54,30 @@ Rent Yetu - Property Management System
 ## Payment Processing +payments
 ✔ Create payment recording form (single tenant) @payments @high @done(25-09-13 08:20)
 ☐ Implement bulk payment recording @payments @high
-☐ Create payment history listing with filters @payments @high
+✔ Create payment history listing with filters @payments @high @done(25-10-10 10:18)
 ☐ Add payment verification system @payments @medium
 ☐ Implement payment receipt generation @payments @medium
-☐ Track arrears and advance payments @payments @high
+✔ Track arrears and advance payments @payments @high @done(25-10-10 10:18)
 
 ## Maintenance Requests +maintenance
-☐ Create maintenance request form @maintenance @medium
-☐ Implement unit-specific maintenance requests @maintenance @medium
-☐ Add property-wide maintenance requests @maintenance @medium
-☐ Create maintenance status tracking @maintenance @medium
-☐ Add maintenance history @maintenance @low
+✔ Create maintenance request form @maintenance @medium @done(25-10-10 10:18)
+✔ Implement unit-specific maintenance requests @maintenance @medium @done(25-10-10 10:18)
+✔ Add property-wide maintenance requests @maintenance @medium @done(25-10-10 10:18)
+✔ Create maintenance status tracking @maintenance @medium @done(25-10-10 10:18)
+✔ Add maintenance history @maintenance @low @done(25-10-10 10:18)
 
 ## Expense Management +expenses
-☐ Create one-time expense recording @expenses @medium
+✔ Create one-time expense recording @expenses @medium @done(25-10-10 10:19)
 ☐ Implement recurring expense setup @expenses @medium
 ☐ Add expense categorization @expenses @low
-☐ Create expense reporting @expenses @low
+✔ Create expense reporting @expenses @low @done(25-10-10 10:19)
 
 ## Dashboard +dashboard
 ✔ Create main dashboard layout @dashboard @high @done(25-09-02 17:48)
-☐ Add property switcher component @dashboard @high
-☐ Display arrears summary (count, total amount) @dashboard @high
-☐ Display advance payments summary @dashboard @high
-☐ Add quick payment recording CTA @dashboard @high
+✔ Add property switcher component @dashboard @high @done(25-10-10 10:19)
+✔ Display arrears summary (count, total amount) @dashboard @high @done(25-10-10 10:19)
+✔ Display advance payments summary @dashboard @high @done(25-10-10 10:19)
+✔ Add quick payment recording CTA @dashboard @high @done(25-10-10 10:19)
 ☐ Implement arrears reminder functionality @dashboard @medium
 ☐ Add financial overview charts @dashboard @low
 
@@ -97,15 +97,15 @@ Rent Yetu - Property Management System
 ☐ Implement error handling and logging @testing @medium
 
 ## Deployment & DevOps +deployment
-☐ Setup production database @deployment @medium
-☐ Configure environment variables @deployment @medium
+✔ Setup production database @deployment @medium @done(25-10-10 10:19)
+✔ Configure environment variables @deployment @medium @done(25-10-10 10:19)
 ☐ Setup CI/CD pipeline @deployment @low
 ☐ Configure domain and SSL @deployment @low
 ☐ Setup monitoring and analytics @deployment @low
 
 ## Settings & Configuration +settings
 ☐ Create settings page layout @settings @medium
-☐ Implement auto SMS reminder configuration @settings @high
+✔ Implement auto SMS reminder configuration @settings @high @done(25-10-10 10:19)
 ☐ Add reminder schedule options (daily, weekly, monthly) @settings @high
 ☐ Configure specific reminder dates (e.g., 5th and 20th) @settings @high
 ☐ Create arrears reminder message templates @settings @medium
@@ -114,4 +114,4 @@ Rent Yetu - Property Management System
 ☐ Configure SMS provider settings @settings @medium
 ☐ Implement notification preferences @settings @low
 ☐ Add backup and restore settings @settings @low
-☐ Create system-wide default configurations @settings @medium
+✔ Create system-wide default configurations @settings @medium @done(25-10-10 10:20)

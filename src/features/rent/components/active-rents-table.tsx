@@ -114,9 +114,8 @@ export function ActiveRentsTable({ rents, hasFilters = false, propertyId }: Acti
                   }}
                 >
                   <Button
-                    variant="ghost"
+                    variant="link"
                     size="sm"
-                    className="text-green-600 hover:text-green-700"
                   >
                     <Plus className="w-4 h-4 mr-1" />
                     Update Rent

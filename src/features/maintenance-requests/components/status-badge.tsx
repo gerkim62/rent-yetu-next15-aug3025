@@ -13,19 +13,19 @@ interface StatusBadgeProps {
 const STATUS_CONFIG = {
   PENDING: {
     label: "Pending",
-    className: "bg-yellow-500/10 text-yellow-500 hover:bg-yellow-500/20",
+    className: "bg-muted text-muted-foreground hover:bg-muted/80",
   },
   IN_PROGRESS: {
     label: "In Progress",
-    className: "bg-blue-500/10 text-blue-500 hover:bg-blue-500/20",
+    className: "bg-primary/10 text-primary hover:bg-primary/20",
   },
   COMPLETED: {
     label: "Completed",
-    className: "bg-green-500/10 text-green-500 hover:bg-green-500/20",
+    className: "bg-accent/10 text-accent hover:bg-accent/20",
   },
   CANCELLED: {
     label: "Cancelled",
-    className: "bg-red-500/10 text-red-500 hover:bg-red-500/20",
+    className: "bg-destructive/10 text-destructive hover:bg-destructive/20",
   },
 } as const;
 

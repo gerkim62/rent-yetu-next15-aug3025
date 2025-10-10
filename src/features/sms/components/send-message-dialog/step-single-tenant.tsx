@@ -81,7 +81,7 @@ export function StepSingleTenant({ control, tenants, errors }: StepSingleTenantP
                     }}
                 />
                 {errors.selectedTenantId && (
-                    <p className="text-red-500 text-xs">{errors.selectedTenantId.message}</p>
+                    <p className="text-destructive text-xs">{errors.selectedTenantId.message}</p>
                 )}
             </div>
         </div>

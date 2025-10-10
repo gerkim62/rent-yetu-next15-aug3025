@@ -41,7 +41,7 @@ export function RentEntryWarningModal({
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle className="flex items-center gap-2">
-            <AlertTriangle className="h-5 w-5 text-yellow-600" />
+            <AlertTriangle className="h-5 w-5 text-destructive" />
             Close previous Rent Period
           </AlertDialogTitle>
           <AlertDialogDescription className="sr-only">
@@ -49,9 +49,9 @@ export function RentEntryWarningModal({
           </AlertDialogDescription>
         </AlertDialogHeader>
 
-        <Alert className="border-yellow-600/20 bg-yellow-50 dark:bg-yellow-900/10">
-          <AlertTriangle className="h-4 w-4 text-yellow-600" />
-          <AlertDescription className="text-sm text-yellow-800 dark:text-yellow-200">
+        <Alert className="border-destructive/20 bg-destructive/10">
+          <AlertTriangle className="h-4 w-4 text-destructive" />
+          <AlertDescription className="text-sm text-destructive">
             <p className="mb-2">
               The previous rent period will span across{" "}
               <strong>

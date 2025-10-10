@@ -76,7 +76,7 @@ export function RecipientDialog({ recipient, children }: RecipientDialogProps) {
                               className="h-8 w-8 p-0"
                           >
                               {copied ? (
-                                  <Check className="w-4 h-4 text-green-500" />
+                                    <Check className="w-4 h-4 text-primary" />
                               ) : (
                                   <Copy className="w-4 h-4" />
                               )}

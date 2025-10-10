@@ -110,7 +110,7 @@ export function StepMultipleTenants({
                         onToggleSelection={onToggleSelection}
                     />
                     {errors.selectedTenantIds && (
-                        <p className="text-red-500 text-xs">{errors.selectedTenantIds.message}</p>
+                            <p className="text-destructive text-xs">{errors.selectedTenantIds.message}</p>
                     )}
                 </div>
             )}

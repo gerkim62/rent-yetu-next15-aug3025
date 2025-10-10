@@ -102,7 +102,7 @@ export function EditRentModal({ children, rent }: EditRentModalProps) {
                 disabled={isPending}
               />
               {form.formState.errors.amount && (
-                <p className="text-sm text-red-600">
+                <p className="text-sm text-destructive">
                   {form.formState.errors.amount.message}
                 </p>
               )}

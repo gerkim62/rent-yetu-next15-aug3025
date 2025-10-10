@@ -358,7 +358,7 @@ export function BulkAddRentModal({
                     disabled={isPending}
                   />
                   {form.formState.errors.amount && (
-                    <p className="text-xs text-red-600">
+                    <p className="text-xs text-destructive">
                       {form.formState.errors.amount.message}
                     </p>
                   )}

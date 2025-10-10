@@ -31,13 +31,13 @@ export function ActivityItem({ activity }: ActivityItemProps) {
   const getStatusIcon = (status: string) => {
     switch (status) {
       case "SUCCEEDED":
-        return <CheckCircle className="h-4 w-4 text-green-500" />;
+        return <CheckCircle className="h-4 w-4 text-accent" />;
       case "FAILED":
-        return <XCircle className="h-4 w-4 text-red-500" />;
+        return <XCircle className="h-4 w-4 text-destructive" />;
       case "UNAUTHORIZED":
-        return <AlertTriangle className="h-4 w-4 text-yellow-500" />;
+        return <AlertTriangle className="h-4 w-4 text-destructive" />;
       default:
-        return <Clock className="h-4 w-4 text-gray-500" />;
+        return <Clock className="h-4 w-4 text-muted-foreground" />;
     }
   };
 
@@ -90,13 +90,13 @@ export function ActivityItem({ activity }: ActivityItemProps) {
               <p className="font-medium text-sm">
                 {activity.user?.name || "Unknown User"}
               </p>
-              <p className="text-gray-600 text-sm">
+              <p className="text-muted-foreground text-sm">
                 {activity.user?.email || "No email"}
               </p>
             </div>
 
             {/* Action Description */}
-            <p className="text-sm text-gray-800 mb-2 break-words">
+            <p className="text-sm text-foreground mb-2 break-words">
               {activity.action}
             </p>
 

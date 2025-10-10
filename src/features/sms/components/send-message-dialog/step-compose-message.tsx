@@ -58,7 +58,7 @@ export function StepComposeMessage({ control, templates, message, errors }: Step
                     )}
                 />
                 {errors.message && (
-                    <p className="text-xs text-red-500 mt-1">{errors.message.message}</p>
+                    <p className="text-xs text-destructive mt-1">{errors.message.message}</p>
                 )}
             </div>
 

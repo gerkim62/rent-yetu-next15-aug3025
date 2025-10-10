@@ -102,7 +102,8 @@ export default async function PropertiesPage() {
   }, 0);
 
   return (
-    <div className="flex-1 space-y-4">
+    <div className="min-h-full bg-background sm:p-6 lg:p-8">
+      <div className="space-y-8">
       <div className="flex flex-col items-center justify-between">
         <div className="flex items-center justify-between gap-4 w-full">
           <h1 className="text-3xl font-bold tracking-tight">Properties</h1>
@@ -159,8 +160,9 @@ export default async function PropertiesPage() {
       </StatsGrid>
 
       {/* Properties Table */}
-      <Card>
-        <CardHeader>
+      <Card className="bg-card rounded-xl shadow-none border-none sm:shadow-sm sm:border overflow-hidden py-0">
+        <div className="sm:p-6 lg:p-8">
+        <CardHeader className="px-0">
           <div className="flex items-center justify-between">
             <div>
               <CardTitle>Properties ({totalProperties})</CardTitle>
@@ -186,7 +188,7 @@ export default async function PropertiesPage() {
             />
           </div>
         </CardHeader>
-        <CardContent>
+        <CardContent className="px-0">
           {properties.length === 0 ? (
             <div className="py-8">
               <Empty>
@@ -210,7 +212,8 @@ export default async function PropertiesPage() {
               </Empty>
             </div>
           ) : (
-            <div className="overflow-x-auto">
+            <div className="rounded border">
+              <div className="w-full overflow-x-auto">
               <Table>
                 <TableHeader>
                   <TableRow>
@@ -320,9 +323,12 @@ export default async function PropertiesPage() {
                 </TableBody>
               </Table>
             </div>
+            </div>
           )}
         </CardContent>
+        </div>
       </Card>
+      </div>
     </div>
   );
 }

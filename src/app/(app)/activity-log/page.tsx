@@ -107,7 +107,8 @@ export default async function ActivityLogPage({
   ];
 
   return (
-    <div className="w-full mx-auto space-y-4 sm:space-y-6">
+    <div className="min-h-full bg-background sm:p-6 lg:p-8">
+      <div className="w-full mx-auto space-y-4 sm:space-y-6">
       {/* Page Header */}
       <div className="flex flex-col items-center justify-between">
         <div className="flex items-center justify-between gap-4 w-full">
@@ -174,7 +175,7 @@ export default async function ActivityLogPage({
 
         {error && <div className="text-sm text-red-600 mb-4">{error}</div>}
 
-        <div className="rounded-md border">
+        <div className="rounded border">
           <div className="w-full overflow-x-auto">
             <Table className="text-sm">
               <TableHeader>
@@ -330,9 +331,9 @@ export default async function ActivityLogPage({
               </TableBody>
             </Table>
           </div>
-        </div>
+          </div>
 
-        {pagination && (
+        {pagination && pagination.totalPages > 1 && (
           <div className="flex justify-center">
             <Pagination
               {...pagination}
@@ -340,6 +341,7 @@ export default async function ActivityLogPage({
             />
           </div>
         )}
+      </div>
       </div>
     </div>
   );

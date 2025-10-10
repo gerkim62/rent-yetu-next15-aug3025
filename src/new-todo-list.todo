@@ -28,7 +28,7 @@
 ✔ any logs during update to use diff.ts @done(25-10-10 11:42)
 ☐ Mobile Layouts
 ☐ Optimize for Units page
-    ☐ Optimize for Tenants page
+    ✔ Optimize for Tenants page @done(25-10-10 13:26)
     ☐ Review and fix spacing/overflow issues in other key pages
 ✔ Checklist @done(25-10-10 13:12)
     ✔ Add missing link to Checklist page @done(25-10-10 13:12)

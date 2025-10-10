@@ -99,7 +99,8 @@ export default async function DiscountsPage({
     stats;
 
   return (
-    <div className="flex-1 space-y-4">
+    <div className="min-h-full bg-background sm:p-6 lg:p-8">
+      <div className="space-y-8">
       <div className="flex flex-col items-center justify-between">
         <div className="flex items-center justify-between gap-4 w-full">
           <h1 className="text-3xl font-bold tracking-tight">Discounts</h1>
@@ -144,8 +145,9 @@ export default async function DiscountsPage({
         />
       </StatsGrid>
       <DiscountFilters properties={properties} />
-      <Card>
-        <CardHeader>
+      <Card className="bg-card rounded-xl shadow-none border-none sm:shadow-sm sm:border overflow-hidden py-0">
+        <div className="sm:p-6 lg:p-8">
+        <CardHeader className="px-0">
           <div className="flex items-center justify-between">
             <div>
               <CardTitle>Discounts by Tenant</CardTitle>
@@ -179,7 +181,7 @@ export default async function DiscountsPage({
             />
           </div>
         </CardHeader>
-        <CardContent>
+        <CardContent className="px-0">
           <div className="overflow-x-auto">
             <DiscountsGroupedTable
               groupedDiscounts={groupedDiscounts}
@@ -193,11 +195,13 @@ export default async function DiscountsPage({
             />
           </div>
         </CardContent>
+        </div>
       </Card>
       <Pagination
         {...result.data.pagination}
         existingSearchParams={awaitedSearchParams}
       />
+      </div>
     </div>
   );
 }

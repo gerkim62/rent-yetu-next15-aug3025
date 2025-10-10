@@ -107,7 +107,7 @@ export default function PropertyChecklistClient() {
                         {completedCount === totalCount && (
                             <div className="mt-6 p-4 bg-primary/10 border border-primary/20 rounded-lg">
                                 <p className="text-sm sm:text-base text-foreground font-medium text-center">
-                                    🎉 Congratulations! You've completed all the setup steps.
+                                    🎉 Congratulations! You&apos;ve completed all the setup steps.
                                 </p>
                             </div>
                         )}

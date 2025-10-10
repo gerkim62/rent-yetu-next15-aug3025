@@ -156,7 +156,8 @@ export default async function PaymentsPage({
   const thisMonthCount = stats.thisMonthCount;
 
   return (
-    <div className="flex-1 space-y-4">
+    <div className="min-h-full bg-background">
+      <div className="space-y-8">
       <div className="flex flex-col items-center justify-between">
         <div className="flex items-center justify-between gap-4 w-full">
           <h1 className="text-3xl font-bold tracking-tight">Payments</h1>
@@ -204,7 +205,8 @@ export default async function PaymentsPage({
       </StatsGrid>
 
       {/* Filters (presentational only; unchanged per request) */}
-      <Card>
+        <Card className="bg-card rounded-xl shadow-none border-none sm:shadow-sm sm:border overflow-hidden py-0">
+          <div className="">
         <CardHeader>
           <div className="flex items-center justify-between">
             <div>
@@ -231,7 +233,7 @@ export default async function PaymentsPage({
             />
           </div>
         </CardHeader>
-        <CardContent>
+            <CardContent className="px-0">
           <div className="flex flex-col gap-4 md:flex-row md:items-center md:gap-4">
             <div className="flex-1">
               <SearchInput placeholder="Search by tenant, unit, property, reference..." />
@@ -257,11 +259,13 @@ export default async function PaymentsPage({
             />
           </div>
         </CardContent>
+          </div>
       </Card>
 
       {/* Payments Table */}
-      <Card>
-        <CardContent>
+        <Card className="bg-card rounded-xl shadow-none border-none sm:shadow-sm sm:border overflow-hidden py-0">
+          <div className="">
+            <CardContent className="px-0">
           <div className="flex items-center justify-between mt-4">
             <p className="text-sm text-muted-foreground">
               Showing {payments.length} payments
@@ -436,14 +440,16 @@ export default async function PaymentsPage({
               </TableBody>
             </Table>
           )}
-          {pagination && (
+              {pagination && pagination.totalPages > 1 && (
             <Pagination
               existingSearchParams={awaitedSearchParams}
               {...pagination}
             />
           )}
         </CardContent>
+          </div>
       </Card>
+      </div>
     </div>
   );
 }

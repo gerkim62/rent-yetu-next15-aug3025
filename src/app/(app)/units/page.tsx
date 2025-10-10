@@ -151,7 +151,8 @@ export default async function UnitsPage({ searchParams }: PageProps<"/units">) {
     unitsResult.data.stats;
 
   return (
-    <div className="space-y-8">
+    <div className="min-h-full bg-background sm:p-6 lg:p-8">
+      <div className="space-y-8">
       {/* Header Section */}
       <div className="flex flex-col items-center justify-between">
         <div className="flex items-center justify-between gap-4 w-full">
@@ -206,8 +207,9 @@ export default async function UnitsPage({ searchParams }: PageProps<"/units">) {
       </StatsGrid>
 
       {/* Units Directory */}
-      <Card>
-        <CardHeader>
+        <Card className="bg-card rounded-xl shadow-none border-none sm:shadow-sm sm:border py-0">
+          <div className="sm:p-6 lg:p-8">
+            <CardHeader className="px-0">
           <div className="flex items-center justify-between">
             <div>
               <CardTitle>Units Directory</CardTitle>
@@ -226,7 +228,7 @@ export default async function UnitsPage({ searchParams }: PageProps<"/units">) {
             />
           </div>
         </CardHeader>
-        <CardContent>
+            <CardContent className="px-0">
           {/* Search & Filters (presentational only) */}
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between mb-4">
             <SearchInput placeholder="Search units, tenants, properties..." />
@@ -241,7 +243,7 @@ export default async function UnitsPage({ searchParams }: PageProps<"/units">) {
           </div>
 
           {/* Units Table */}
-          <div className="rounded-md border">
+              <div className="rounded border">
             <div className="w-full overflow-auto">
               {units.length === 0 ? (
                 <div className="py-8">
@@ -427,7 +429,7 @@ export default async function UnitsPage({ searchParams }: PageProps<"/units">) {
               )}
             </div>
           </div>
-          {pagination && (
+              {pagination && pagination.totalPages > 1 && (
             <div className="mt-6 border-t pt-4">
               <Pagination
                 {...pagination}
@@ -436,7 +438,9 @@ export default async function UnitsPage({ searchParams }: PageProps<"/units">) {
             </div>
           )}
         </CardContent>
+          </div>
       </Card>
+      </div>
     </div>
   );
 }

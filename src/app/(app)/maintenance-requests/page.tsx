@@ -79,7 +79,8 @@ export default async function MaintenanceRequestsPage({
   const maintenanceRequests = result.data.payload.maintenanceRequests;
 
   return (
-    <div className="flex-1 space-y-4">
+    <div className="min-h-full bg-background sm:p-6 lg:p-8">
+      <div className="space-y-8">
       <div className="flex flex-col items-center justify-between">
         <div className="flex items-center justify-between gap-4 w-full">
           <h1 className="text-3xl font-bold tracking-tight">
@@ -103,8 +104,9 @@ export default async function MaintenanceRequestsPage({
       <MaintenanceRequestsFilters />
 
       {/* Maintenance Requests Table */}
-      <Card>
-        <CardHeader>
+      <Card className="bg-card rounded-xl shadow-none border-none sm:shadow-sm sm:border overflow-hidden py-0">
+        <div className="sm:p-6 lg:p-8">
+        <CardHeader className="px-0">
           <div className="flex items-center justify-between">
             <div>
               <CardTitle>Requests</CardTitle>
@@ -133,7 +135,7 @@ export default async function MaintenanceRequestsPage({
             />
           </div>
         </CardHeader>
-        <CardContent>
+        <CardContent className="px-0">
           {maintenanceRequests.length === 0 ? (
             <div className="py-8">
               <Empty>
@@ -171,7 +173,8 @@ export default async function MaintenanceRequestsPage({
               </Empty>
             </div>
           ) : (
-            <div className="overflow-x-auto">
+            <div className="rounded border">
+              <div className="overflow-x-auto">
               <Table>
                 <TableHeader>
                   <TableRow>
@@ -257,8 +260,10 @@ export default async function MaintenanceRequestsPage({
                 </TableBody>
               </Table>
             </div>
+            </div>
           )}
         </CardContent>
+        </div>
       </Card>
 
       {/* Pagination */}
@@ -266,6 +271,7 @@ export default async function MaintenanceRequestsPage({
         {...result.data.pagination}
         existingSearchParams={awaitedSearchParams}
       />
+      </div>
     </div>
   );
 }

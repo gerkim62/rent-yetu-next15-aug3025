@@ -92,7 +92,8 @@ export default async function TenantsPage({
   const pagination = tenantsRes.data.pagination;
 
   return (
-    <div className="space-y-8">
+    <div className="min-h-full bg-background sm:p-6 lg:p-8">
+      <div className="space-y-8">
       {/* Header */}
       <div className="flex flex-col items-center justify-between">
         <div className="flex items-center justify-between gap-4 w-full">
@@ -138,8 +139,9 @@ export default async function TenantsPage({
       </StatsGrid>
 
       {/* Filters (presentational; unchanged) */}
-      <Card>
-        <CardHeader>
+        <Card className="bg-card rounded-xl shadow-none border-none sm:shadow-sm sm:border  py-0">
+          <div className="sm:p-6 lg:p-8">
+            <CardHeader className="px-0">
           <div className="flex items-center justify-between gap-2">
             <div>
               <CardTitle>Tenant Directory</CardTitle>
@@ -178,7 +180,7 @@ export default async function TenantsPage({
             />
           </div>
         </CardHeader>
-        <CardContent>
+            <CardContent className="px-0">
           <TenantsFilters />
 
           {/* Results Count */}
@@ -189,7 +191,7 @@ export default async function TenantsPage({
           </div>
 
           {/* Tenants Table */}
-          <div className="rounded-md border">
+          <div className="rounded border">
             <div className="w-full overflow-auto">
               {tenants.length === 0 ? (
                 <div className="py-8">
@@ -411,7 +413,7 @@ export default async function TenantsPage({
             </div>
           </div>
 
-          {pagination && (
+          {pagination.totalPages>1 && (
             <div className="mt-6 border-t pt-4">
               <Pagination
                 {...pagination}
@@ -420,7 +422,9 @@ export default async function TenantsPage({
             </div>
           )}
         </CardContent>
+          </div>
       </Card>
+      </div>
     </div>
   );
 }

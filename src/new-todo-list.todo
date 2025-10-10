@@ -20,7 +20,7 @@
 
 ## 🧩 UI & UX Improvements
 ☐ Activity Logs
-    ☐ Show actor (user) on mobile view
+    ✔ Show actor (user) on mobile view @done(25-10-10 09:11)
     ☐ Remove non-useful or vague log messages
 ☐ Mobile Layouts
     ☐ Optimize for Units page

@@ -76,7 +76,7 @@ export function SendMessageDialog({ children, templates, tenants, properties }: 
             }
         },
         onError(error) {
-            console.log('Error sending message:', error);
+            console.error('Error sending message:', error);
             toast.error("Error", { description: "An unexpected error occurred while sending the message." });
         }
     });

@@ -72,7 +72,7 @@ export function OrgSwitcherModal() {
         refetchActive();
       }
     } catch (error) {
-      console.log(error);
+      console.error(error);
       toast.error("An unexpected error occurred.");
     } finally {
       setSavingStoreId(null);

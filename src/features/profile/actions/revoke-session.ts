@@ -34,7 +34,7 @@ export const revokeSession = actionClient
         logged: false,
       } as const;
     } catch (error) {
-      console.log("Error revoking session:", error);
+      console.error("Error revoking session:", error);
       return {
         success: false,
         message: "Failed to revoke session",

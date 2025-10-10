@@ -20,8 +20,13 @@ export const SettingCard = ({
 }: SettingCardProps) => {
   const { execute, isPending } = useAction(toggleSmsSetting, {
     onSuccess: ({ data }) => {
-      if (data?.success) toast.success(data?.message || "Setting updated successfully");
-      else toast.error(data?.message || "Failed to update setting");
+      if (data?.success) {
+        console.log("Toggle SMS Setting Success:", data);
+        // toast.success(data?.message || "Setting updated successfully");
+      } else {
+        console.error("Toggle SMS Setting Error:", data);
+        toast.error(data?.message || "Failed to update setting");
+      }
     },
     onError: ({ error }) => {
       toast.error(error.serverError || "Failed to update setting");

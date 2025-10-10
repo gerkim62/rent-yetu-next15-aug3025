@@ -1,4 +1,4 @@
-import { useState, useCallback } from "react";
+import { useState, useCallback, useMemo } from "react";
 import { WizardState, WizardStep } from "../types";
 
 const STEP_ORDER: WizardStep[] = ["download", "upload", "review"];
@@ -8,7 +8,6 @@ export const useWizardState = () => {
     currentStep: "download",
     files: [],
     parsedData: null,
-    validationResult: undefined,
     isProcessing: false,
     canProceed: false,
     errorMessage: undefined,
@@ -23,26 +22,32 @@ export const useWizardState = () => {
   }, []);
 
   const goToNext = useCallback(() => {
-    const currentIndex = STEP_ORDER.indexOf(state.currentStep);
-    if (currentIndex < STEP_ORDER.length - 1) {
-      const nextStep = STEP_ORDER[currentIndex + 1];
-      if (nextStep) {
-        goToStep(nextStep);
+    setState((prev) => {
+      const currentIndex = STEP_ORDER.indexOf(prev.currentStep);
+      if (currentIndex < STEP_ORDER.length - 1) {
+        const nextStep = STEP_ORDER[currentIndex + 1];
+        if (nextStep) {
+          return { ...prev, currentStep: nextStep };
+        }
       }
-    }
-  }, [state.currentStep, goToStep]);
+      return prev;
+    });
+  }, []);
 
   const goToPrevious = useCallback(() => {
-    const currentIndex = STEP_ORDER.indexOf(state.currentStep);
-    if (currentIndex > 0) {
-      const prevStep = STEP_ORDER[currentIndex - 1];
-      if (prevStep) {
-        goToStep(prevStep);
+    setState((prev) => {
+      const currentIndex = STEP_ORDER.indexOf(prev.currentStep);
+      if (currentIndex > 0) {
+        const prevStep = STEP_ORDER[currentIndex - 1];
+        if (prevStep) {
+          return { ...prev, currentStep: prevStep };
+        }
       }
-    }
-  }, [state.currentStep, goToStep]);
+      return prev;
+    });
+  }, []);
 
-  const getCompletedSteps = useCallback((): WizardStep[] => {
+  const completedSteps = useMemo((): WizardStep[] => {
     const completed: WizardStep[] = [];
     const currentIndex = STEP_ORDER.indexOf(state.currentStep);
 
@@ -68,9 +73,9 @@ export const useWizardState = () => {
       if (stepIndex === currentIndex + 1) return state.canProceed;
 
       // Can jump to non-adjacent steps only if they're completed
-      return getCompletedSteps().includes(step);
+      return completedSteps.includes(step);
     },
-    [state.currentStep, state.canProceed, getCompletedSteps]
+    [state.currentStep, state.canProceed, completedSteps]
   );
 
   const reset = useCallback(() => {
@@ -78,7 +83,6 @@ export const useWizardState = () => {
       currentStep: "download",
       files: [],
       parsedData: null,
-      validationResult: undefined,
       isProcessing: false,
       canProceed: false,
       errorMessage: undefined,
@@ -91,7 +95,7 @@ export const useWizardState = () => {
     goToStep,
     goToNext,
     goToPrevious,
-    getCompletedSteps,
+    getCompletedSteps: () => completedSteps,
     canNavigateToStep,
     reset,
   };

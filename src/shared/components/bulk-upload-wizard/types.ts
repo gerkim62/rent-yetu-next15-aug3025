@@ -1,16 +1,20 @@
-export interface BulkUploadWizardProps {
-  headers: string[];
+export type TemplateHeader = string;
+
+export interface ValidationResult<T = Record<string, unknown>> {
+  success: boolean;
+  data?: T[];
+  error?: string;
+  errors?: ValidationError[];
+}
+
+export interface BulkUploadWizardProps<T = Record<string, unknown>> {
+  headers: TemplateHeader[];
   title: string;
   description: string;
   templatename: string;
   children: React.ReactNode;
-  onUpload: (data: Record<string, unknown>[]) => void;
-}
-
-export interface ValidationResult {
-  valid: boolean;
-  message: string;
-  errors?: ValidationError[];
+  validate: (data: Record<string, unknown>[]) => ValidationResult<T>;
+  onUpload: (data: T[]) => void;
 }
 
 export interface ValidationError {
@@ -46,7 +50,6 @@ export interface WizardState {
   isProcessing: boolean;
   canProceed: boolean;
   errorMessage?: string;
-  validationResult?: ValidationResult;
 }
 
 export interface StepIndicatorProps {

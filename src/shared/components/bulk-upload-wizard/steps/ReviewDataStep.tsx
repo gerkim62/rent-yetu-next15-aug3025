@@ -1,24 +1,48 @@
+import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { DataPreviewTable } from '../components/DataPreviewTable';
-import { StepProps } from '../types';
+import { ValidationErrors } from '../components/ValidationErrors';
+import { StepProps, ValidationResult, ValidationError } from '../types';
 
-interface ReviewDataStepProps extends StepProps {
-    onUpload: (data: Record<string, unknown>[]) => void;
+interface ReviewDataStepProps<T> extends StepProps {
+    validate: (data: Record<string, unknown>[]) => ValidationResult<T>;
+    onUpload: (data: T[]) => void;
 }
 
-export const ReviewDataStep = ({ wizardState, onBack, onUpload }: ReviewDataStepProps) => {
+export const ReviewDataStep = <T,>({ wizardState, onBack, validate, onUpload }: ReviewDataStepProps<T>) => {
+    const [validationErrors, setValidationErrors] = useState<ValidationError[]>([]);
+
+    // Clear validation errors when parsedData changes (new file uploaded)
+    useEffect(() => {
+        setValidationErrors([]);
+    }, [wizardState.parsedData]);
+
     const handleUpload = () => {
         if (wizardState.parsedData) {
-            onUpload(wizardState.parsedData);
+            const validationResult = validate(wizardState.parsedData);
+            if (validationResult.success && validationResult.data) {
+                setValidationErrors([]);
+                onUpload(validationResult.data);
+            } else {
+                setValidationErrors(validationResult.errors || []);
+            }
         }
     };
 
     const data = wizardState.parsedData || [];
 
     return (
-        <div className="space-y-2">
+        <div className="space-y-4">
             {/* Data Preview */}
             <DataPreviewTable data={data} maxRows={5} />
+
+            {/* Validation Errors */}
+            {validationErrors.length > 0 && (
+                <ValidationErrors
+                    errors={validationErrors}
+                    onDownloadErrors={() => setValidationErrors([])}
+                />
+            )}
 
             {/* Navigation */}
             <div className="flex items-center justify-between pt-2">

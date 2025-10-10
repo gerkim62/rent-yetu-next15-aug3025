@@ -1,8 +1,11 @@
 import { AlertCircle, Download } from 'lucide-react';
+import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { ValidationErrorsProps, ValidationError } from '../types';
 
 export const ValidationErrors = ({ errors, onDownloadErrors }: ValidationErrorsProps) => {
+    const [isDownloading, setIsDownloading] = useState(false);
+
     if (!errors || errors.length === 0) {
         return null;
     }
@@ -35,6 +38,10 @@ export const ValidationErrors = ({ errors, onDownloadErrors }: ValidationErrorsP
     };
 
     const downloadErrorReport = () => {
+        if (isDownloading) return; // Prevent multiple simultaneous downloads
+
+        setIsDownloading(true);
+
         const csvContent = [
             'Type,Message,Row,Column,Value',
             ...errors.map(error =>
@@ -50,7 +57,12 @@ export const ValidationErrors = ({ errors, onDownloadErrors }: ValidationErrorsP
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
-        URL.revokeObjectURL(url);
+
+        // Clean up the blob URL after a delay to ensure download starts
+        setTimeout(() => {
+            URL.revokeObjectURL(url);
+            setIsDownloading(false);
+        }, 1000);
 
         if (onDownloadErrors) {
             onDownloadErrors();
@@ -95,10 +107,11 @@ export const ValidationErrors = ({ errors, onDownloadErrors }: ValidationErrorsP
                             onClick={downloadErrorReport}
                             variant="outline"
                             size="sm"
+                            disabled={isDownloading}
                             className="border-destructive text-destructive hover:bg-destructive/10"
                         >
                             <Download className="w-4 h-4 mr-2" />
-                            Download Error Report
+                            {isDownloading ? 'Downloading...' : 'Download Error Report'}
                         </Button>
                     </div>
                 </div>

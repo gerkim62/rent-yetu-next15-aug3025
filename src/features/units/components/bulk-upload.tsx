@@ -8,6 +8,13 @@ import { useState } from "react";
 import { bulkAddUnit } from "../actions/bulk-add-unit";
 import { getReadableActionResult } from "@/lib/safe-action";
 import LoadingProgress from "@/shared/components/loading-progress";
+import { ValidationError } from "@/shared/components/bulk-upload-wizard/types";
+
+type UnitData = {
+    name: string;
+    propertyId: number;
+    rent: { amount: number };
+};
 
 type Props = {
     properties: Array<{ id: number; name: string }>;
@@ -45,27 +52,78 @@ export default function BulkUpload({ properties }: Props) {
                         </DropdownMenuContent>
                     </DropdownMenu>
 
-                    <BulkUploadWizard
+                    <BulkUploadWizard<UnitData>
                         headers={[
                             "unit_name", "rent_amount"
                         ]}
                         title="Bulk Upload Units"
                         description={`Upload units for ${selectedProperty?.name || "selected property"}`}
                         templatename={`${selectedProperty?.name?.toLowerCase().replace(/\s+/g, '-') || "property"}-units-template`}
+                        validate={(data) => {
+                            if (!selectedPropertyId) {
+                                return {
+                                    success: false,
+                                    error: "No property selected",
+                                    errors: [{
+                                        type: "invalid_data",
+                                        message: "No property selected",
+                                    }]
+                                };
+                            }
 
-                        onUpload={async (data) => {
-                            if (!selectedPropertyId) return;
+                            const validatedData: UnitData[] = [];
+                            const errors: ValidationError[] = [];
 
-                            const units = data.map((row: Record<string, unknown>) => ({
-                                name: String(row['unit_name'] || ''),
-                                propertyId: selectedPropertyId,
-                                rent: { amount: parseFloat(String(row['rent_amount'] || '0')) }
-                            }));
+                            data.forEach((row, index) => {
+                                const rowNumber = index + 1;
+                                const unitName = String(row['unit_name'] || '').trim();
+                                const rentAmountStr = String(row['rent_amount'] || '').trim();
+                                const rentAmount = parseFloat(rentAmountStr);
 
+                                if (!unitName) {
+                                    errors.push({
+                                        type: "invalid_data",
+                                        message: "Unit name is required",
+                                        row: rowNumber,
+                                        column: "unit_name",
+                                        value: row['unit_name']
+                                    });
+                                }
+
+                                if (isNaN(rentAmount) || rentAmount <= 0) {
+                                    errors.push({
+                                        type: "invalid_data",
+                                        message: "Rent amount must be a positive number",
+                                        row: rowNumber,
+                                        column: "rent_amount",
+                                        value: row['rent_amount']
+                                    });
+                                }
+
+                                if (unitName && !isNaN(rentAmount) && rentAmount > 0) {
+                                    validatedData.push({
+                                        name: unitName,
+                                        propertyId: selectedPropertyId,
+                                        rent: { amount: rentAmount }
+                                    });
+                                }
+                            });
+
+                            if (errors.length > 0) {
+                                return {
+                                    success: false,
+                                    error: `Found ${errors.length} validation error${errors.length !== 1 ? "s" : ""}`,
+                                    errors
+                                };
+                            }
+
+                            return { success: true, data: validatedData };
+                        }}
+                        onUpload={async (validatedUnits) => {
                             const chunkSize = 20;
                             const chunks = [];
-                            for (let i = 0; i < units.length; i += chunkSize) {
-                                chunks.push(units.slice(i, i + chunkSize));
+                            for (let i = 0; i < validatedUnits.length; i += chunkSize) {
+                                chunks.push(validatedUnits.slice(i, i + chunkSize));
                             }
 
                             setIsUploading(true);
@@ -83,7 +141,7 @@ export default function BulkUpload({ properties }: Props) {
                                     break;
                                 }
                                 processed += chunk.length;
-                                setUploadProgress((processed / units.length) * 100);
+                                setUploadProgress((processed / validatedUnits.length) * 100);
                             }
 
                             if (!hasError) {

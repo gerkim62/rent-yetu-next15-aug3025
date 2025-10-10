@@ -18,6 +18,9 @@ export const UploadFileStep = ({ wizardState, onNext, onBack, onUpdateState }: S
     const { processFile } = useFileProcessor();
 
     const handleValueChange = useCallback(async (newFiles: File[]): Promise<void> => {
+        // Prevent processing if already processing
+        if (wizardState.isProcessing) return;
+
         if (newFiles.length > 0 && newFiles[0]) {
             onUpdateState({ isProcessing: true, files: newFiles, errorMessage: undefined });
 
@@ -31,14 +34,14 @@ export const UploadFileStep = ({ wizardState, onNext, onBack, onUpdateState }: S
                     errorMessage: undefined,
                 });
             } else {
+                const userFriendlyError = result.error
+
                 onUpdateState({
                     parsedData: null,
                     isProcessing: false,
                     canProceed: false,
-                    errorMessage: result.error,
+                    errorMessage: userFriendlyError,
                 });
-                // TODO: Show error message
-                console.error('File processing failed:', result.error);
             }
         } else {
             onUpdateState({
@@ -48,17 +51,17 @@ export const UploadFileStep = ({ wizardState, onNext, onBack, onUpdateState }: S
                 errorMessage: undefined,
             });
         }
-    }, [processFile, onUpdateState]);
+    }, [processFile, onUpdateState, wizardState.isProcessing]);
 
     const handleFileReject = useCallback((file: File, message: string): void => {
         console.error(`File rejected: ${file.name} - ${message}`);
-        // TODO: Show user-friendly error message
+        let userFriendlyMessage = message;
         onUpdateState({
             files: [],
             parsedData: null,
             isProcessing: false,
             canProceed: false,
-            errorMessage: `File "${file.name}" was rejected: ${message}`,
+            errorMessage: userFriendlyMessage,
         });
     }, [onUpdateState]);
 

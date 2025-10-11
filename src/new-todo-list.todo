@@ -36,9 +36,9 @@
     ✔ Remove any non-ShadCN colors throughout the app @done(25-10-10 12:20)
 
 ## ⚙️ Data & Functionality Enhancements
-☐ Bulk Import
-    ☐ Accept array of objects with a required flag for each row
-    ☐ Add tenant details when performing bulk unit add
+✔ Bulk Import @done(25-10-11 23:49)
+    ✔ Accept array of objects with a required flag for each row @done(25-10-11 23:49)
+    ✔ Add tenant details when performing bulk unit add @done(25-10-11 23:49)
 ✔ SMS Settings @done(25-10-10 17:04)
     ✔ Auto-populate defaults if missing or failed during workspace creation @done(25-10-10 17:04)
 
@@ -63,7 +63,7 @@
 ☐ add custom error logging to save errors to db
 
 
-☐ smaller px on mobile layout
+✔ smaller px on mobile layout @done(25-10-11 23:48)
 ☐ fix payment modal ui issue on mobile smaller screens
 ☐ implement pwa installability
 ☐ show units instead of profile since more useful on mobile bottom nav
@@ -72,6 +72,6 @@
 ☐ use useSafeAction for all actions calling in client
 ☐ fix breadcrumbs config missing routes
 ☐ fix invalidate pending invitations on cancel workspace invite
-☐ how do we handle tenant came before we have rent record for that month
-☐ have the landlord adding current tenant balance (-ve if they owe) when adding tenant or in bulk import (no need for joining date)
+✔ how do we handle tenant came before we have rent record for that month @done(25-10-11 23:48)
+✔ have the landlord adding current tenant balance (-ve if they owe) when adding tenant or in bulk import (no need for joining date) @done(25-10-11 23:48)
 ☐ implement viewing of removed tenants

@@ -5,6 +5,7 @@ import {
     Dialog,
     DialogContent,
     DialogDescription,
+    DialogFooter,
     DialogHeader,
     DialogTitle,
 } from '@/components/ui/dialog';
@@ -77,54 +78,54 @@ export default function BulkAddResultsDialog({
         return (
             <div className="space-y-4">
                 <div className="rounded-md border">
-                    <Table>
-                        <TableHeader>
-                            <TableRow>
-                                <TableHead>Unit Name</TableHead>
-                                <TableHead>Rent</TableHead>
-                                <TableHead>Tenant</TableHead>
-                                {showReason && <TableHead>Reason</TableHead>}
-                            </TableRow>
-                        </TableHeader>
-                        <TableBody>
-                            {displayUnits.length === 0 ? (
+                    <div className="overflow-x-auto">
+                        <Table>
+                            <TableHeader>
                                 <TableRow>
-                                    <TableCell colSpan={showReason ? 4 : 3} className="text-center text-muted-foreground">
-                                        No units
-                                    </TableCell>
+                                    <TableHead className="min-w-[150px]">Unit Name</TableHead>
+                                    <TableHead className="min-w-[120px]">Rent</TableHead>
+                                    <TableHead className="min-w-[150px]">Tenant Name</TableHead>
+                                    <TableHead className="min-w-[180px]">Email</TableHead>
+                                    <TableHead className="min-w-[130px]">Phone</TableHead>
+                                    {showReason && <TableHead className="min-w-[200px]">Reason</TableHead>}
                                 </TableRow>
-                            ) : (
-                                displayUnits.map((unit, index) => (
-                                    <TableRow key={index}>
-                                        <TableCell className="font-medium">{unit.name}</TableCell>
-                                        <TableCell>
-                                            {unit.rent?.amount ? `KES ${unit.rent.amount.toLocaleString()}` : '-'}
+                            </TableHeader>
+                            <TableBody>
+                                {displayUnits.length === 0 ? (
+                                    <TableRow>
+                                        <TableCell colSpan={showReason ? 6 : 5} className="text-center text-muted-foreground">
+                                            No units
                                         </TableCell>
-                                        <TableCell>
-                                            {unit.tenant ? (
-                                                <div className="space-y-1">
-                                                    <div className="font-medium">{unit.tenant.name}</div>
-                                                    {unit.tenant.email && (
-                                                        <div className="text-sm text-muted-foreground">{unit.tenant.email}</div>
-                                                    )}
-                                                    <div className="text-sm text-muted-foreground">{unit.tenant.phone}</div>
-                                                </div>
-                                            ) : (
-                                                <span className="text-muted-foreground">No tenant</span>
-                                            )}
-                                        </TableCell>
-                                        {showReason && (
-                                            <TableCell>
-                                                <span className="text-sm text-muted-foreground">
-                                                    {("reason" in unit) ? unit.reason : "No reason provided"}
-                                                </span>
-                                            </TableCell>
-                                        )}
                                     </TableRow>
-                                ))
-                            )}
-                        </TableBody>
-                    </Table>
+                                ) : (
+                                    displayUnits.map((unit, index) => (
+                                        <TableRow key={index}>
+                                            <TableCell className="font-medium">{unit.name}</TableCell>
+                                            <TableCell>
+                                                {unit.rent?.amount ? `KES ${unit.rent.amount.toLocaleString()}` : '-'}
+                                            </TableCell>
+                                            <TableCell>
+                                                {unit.tenant?.name || '-'}
+                                            </TableCell>
+                                            <TableCell className="text-sm">
+                                                {unit.tenant?.email || '-'}
+                                            </TableCell>
+                                            <TableCell className="text-sm">
+                                                {unit.tenant?.phone || '-'}
+                                            </TableCell>
+                                            {showReason && (
+                                                <TableCell>
+                                                    <span className="text-sm text-muted-foreground">
+                                                        {("reason" in unit) ? unit.reason : "No reason provided"}
+                                                    </span>
+                                                </TableCell>
+                                            )}
+                                        </TableRow>
+                                    ))
+                                )}
+                            </TableBody>
+                        </Table>
+                    </div>
                 </div>
 
                 {hasMore && (
@@ -138,7 +139,7 @@ export default function BulkAddResultsDialog({
 
     return (
         <Dialog open={open} onOpenChange={(isOpen) => !isOpen && close()}>
-            <DialogContent className="max-w-3xl max-h-[80vh] overflow-y-auto">
+            <DialogContent className="max-h-[97vh] overflow-auto">
                 <DialogHeader>
                     <DialogTitle>Bulk Add Results</DialogTitle>
                     <DialogDescription>
@@ -147,48 +148,50 @@ export default function BulkAddResultsDialog({
                     </DialogDescription>
                 </DialogHeader>
 
-                <Tabs defaultValue="added" className="w-full">
-                    <TabsList className="grid w-full grid-cols-2">
-                        <TabsTrigger value="added">
-                            Added ({created.length})
-                        </TabsTrigger>
-                        <TabsTrigger value="skipped">
-                            Skipped ({skipped.length})
-                        </TabsTrigger>
-                    </TabsList>
+                <div className="flex-1 overflow-hidden">
+                    <Tabs defaultValue="added" className="flex flex-col h-full">
+                        <TabsList className="grid w-full grid-cols-2">
+                            <TabsTrigger value="added">
+                                Added ({created.length})
+                            </TabsTrigger>
+                            <TabsTrigger value="skipped">
+                                Skipped ({skipped.length})
+                            </TabsTrigger>
+                        </TabsList>
 
-                    <TabsContent value="added" className="space-y-4">
-                        {renderTable(created)}
-                        {created.length > 0 && (
-                            <Button
-                                onClick={() => downloadCSV(created, 'added')}
-                                variant="outline"
-                                className="w-full"
-                            >
-                                <Download className="mr-2 h-4 w-4" />
-                                Download Added Units CSV
-                            </Button>
-                        )}
-                    </TabsContent>
+                        <TabsContent value="added" className="space-y-4 overflow-y-auto flex-1 mt-4">
+                            {renderTable(created)}
+                            {created.length > 0 && (
+                                <Button
+                                    onClick={() => downloadCSV(created, 'added')}
+                                    variant="outline"
+                                    className="w-full"
+                                >
+                                    <Download className="mr-2 h-4 w-4" />
+                                    Download Added Units CSV
+                                </Button>
+                            )}
+                        </TabsContent>
 
-                    <TabsContent value="skipped" className="space-y-4">
-                        {renderTable(skipped, true)}
-                        {skipped.length > 0 && (
-                            <Button
-                                onClick={() => downloadCSV(skipped, 'skipped')}
-                                variant="outline"
-                                className="w-full"
-                            >
-                                <Download className="mr-2 h-4 w-4" />
-                                Download Skipped Units CSV
-                            </Button>
-                        )}
-                    </TabsContent>
-                </Tabs>
-
-                <div className="flex justify-end">
-                    <Button onClick={close}>Close</Button>
+                        <TabsContent value="skipped" className="space-y-4 overflow-y-auto flex-1 mt-4">
+                            {renderTable(skipped, true)}
+                            {skipped.length > 0 && (
+                                <Button
+                                    onClick={() => downloadCSV(skipped, 'skipped')}
+                                    variant="outline"
+                                    className="w-full"
+                                >
+                                    <Download className="mr-2 h-4 w-4" />
+                                    Download Skipped Units CSV
+                                </Button>
+                            )}
+                        </TabsContent>
+                    </Tabs>
                 </div>
+
+                <DialogFooter>
+                    <Button onClick={close}>Close</Button>
+                </DialogFooter>
             </DialogContent>
         </Dialog>
     );

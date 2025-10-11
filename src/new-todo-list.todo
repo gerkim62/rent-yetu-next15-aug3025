@@ -74,3 +74,4 @@
 ☐ fix invalidate pending invitations on cancel workspace invite
 ☐ how do we handle tenant came before we have rent record for that month
 ☐ have the landlord adding current tenant balance (-ve if they owe) when adding tenant or in bulk import (no need for joining date)
+☐ implement viewing of removed tenants

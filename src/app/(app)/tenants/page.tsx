@@ -301,9 +301,9 @@ export default async function TenantsPage({
                                 {t.phone}
                               </p>
                               {tenancy && (
-                                <p className={cn("text-xs text-muted-foreground flex items-center gap-1", !t.email && "italic")}>
+                                <p className={cn("text-xs text-muted-foreground flex items-center gap-1", !t.email && "italic text-xs")}>
                                   <Mail className="h-3 w-3" />
-                                  {t.email || "N/A"}
+                                  {t.email || "No email provided"}
                                 </p>
                               )}
                             </div>

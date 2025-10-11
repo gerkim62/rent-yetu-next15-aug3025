@@ -33,24 +33,60 @@ import {
   CredenzaTitle,
   CredenzaTrigger,
 } from "@/components/credenza";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
 import { toast } from "sonner";
 import { addTenant } from "../actions/add-tenant";
 import Link from "next/link";
-import { Loader2 } from "lucide-react";
+import { Loader2, Info } from "lucide-react";
 import { NumberInput } from "@/components/ui/number-input";
 import { PhoneNumberSchema } from "@/lib/zod";
+import { format } from "date-fns-tz";
+
 const schema = z.object({
   name: z.string().min(1, "Required"),
   phone: PhoneNumberSchema,
   unitId: z.number().int().positive(),
-  openingBalance: z.number({
-    error: "Required"
+  balanceType: z.enum(["paid", "owes"], {
+    error: "Please select paid or owes",
   }),
-});
+  balanceAmount: z.number({
+    error: "Required",
+  }).nonnegative("Amount cannot be negative"),
+}).refine(
+  (data) => {
+    if (data.balanceType === "owes") {
+      return data.balanceAmount > 0;
+    }
+    return true;
+  },
+  {
+    message: "Amount owed must be greater than zero",
+    path: ["balanceAmount"],
+  }
+);
 
 type InputType = z.input<typeof schema>;
 
 type UnitOption = { id: number; label: string };
+
+function InfoPopover({ children }: { children: React.ReactNode }) {
+  return (
+    <Popover>
+      <PopoverTrigger asChild>{children}</PopoverTrigger>
+      <PopoverContent className="w-auto mx-1 max-w-screen p-3">
+        <div className="space-y-0.5 text-xs">
+          <p><strong>Paid:</strong> For this month and upcoming months.</p>
+          <p><strong>Owes:</strong> Outstanding balance from previous months.</p>
+        </div>
+      </PopoverContent>
+    </Popover>
+  )
+}
+
 
 export function AddTenantModal({
   children,
@@ -78,7 +114,6 @@ export function AddTenantModal({
           name: "",
           phone: "",
           unitId: units?.[0]?.id,
-          openingBalance: NaN,
         });
         setOpen(false);
       } else {
@@ -89,7 +124,20 @@ export function AddTenantModal({
       toast.error(error.serverError || "Unexpected error"),
   });
 
-  const onSubmit = (values: InputType) => execute(values);
+  const onSubmit = (values: InputType) => {
+    const openingBalance = values.balanceType === "owes"
+      ? values.balanceAmount * -1
+      : values.balanceAmount;
+
+    execute({
+      name: values.name,
+      phone: values.phone,
+      unitId: values.unitId,
+      openingBalance,
+    });
+  };
+
+  const balanceType = form.watch("balanceType");
 
   return (
     <Credenza open={open} onOpenChange={(v) => !isPending && setOpen(v)}>
@@ -195,26 +243,84 @@ export function AddTenantModal({
                       </FormItem>
                     )}
                   />
-                  <FormField
-                    control={form.control}
-                    name="openingBalance"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>
-                         Amount Paid this Month
-                        </FormLabel>
-                        <FormControl>
-                          <NumberInput
-                            disabled={isPending}
-                            {...field}
-                            onChange={field.onChange}
-                            placeholder="Negative if tenant owes money"
-                          />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
+                    <div className="space-y-2">
+                      <FormLabel className="flex items-center gap-2">
+                        Balance as at {
+                          format(new Date(), "MMMM")
+                        }
+                        <InfoPopover>
+                          <Button variant="ghost" size="sm" className="h-4 w-4 p-0">
+                            <Info className="h-4 w-4" />
+                          </Button>
+                        </InfoPopover>
+                      </FormLabel>
+                      <div className="flex rounded-md border border-input">
+                        <FormField
+                          control={form.control}
+                          name="balanceType"
+                          render={({ field }) => (
+                            <FormItem className="flex-shrink-0">
+                              <FormControl>
+                                <Select
+                                  disabled={isPending}
+                                  value={field.value}
+                                  onValueChange={field.onChange}
+                                >
+                                  <SelectTrigger className="border-0 border-r rounded-none rounded-l-md h-10 w-[100px] focus:ring-2 focus:ring-ring focus:ring-offset-0 focus:relative focus:z-10">
+                                    <SelectValue placeholder="Select" />
+                                  </SelectTrigger>
+                                  <SelectContent>
+                                    <SelectItem value="paid">Paid</SelectItem>
+                                    <SelectItem value="owes">Owes</SelectItem>
+                                  </SelectContent>
+                                </Select>
+                              </FormControl>
+                            </FormItem>
+                          )}
+                        />
+                        <FormField
+                          control={form.control}
+                          name="balanceAmount"
+                          render={({ field }) => (
+                            <FormItem className="flex-1">
+                              <FormControl>
+                                <NumberInput
+                                  disabled={isPending}
+                                  {...field}
+                                  onChange={field.onChange}
+                                  placeholder={
+                                    balanceType === "paid"
+                                      ? "Can be 0"
+                                      : balanceType === "owes"
+                                        ? "Greater than 0"
+                                        : "Select type first"
+                                  }
+                                  className="border-0 rounded-none rounded-r-md focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-0 focus-visible:relative focus-visible:z-10"
+                                />
+                              </FormControl>
+                            </FormItem>
+                          )}
+                        />
+                      </div>
+                      <FormField
+                        control={form.control}
+                        name="balanceType"
+                        render={() => (
+                          <FormItem>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                      <FormField
+                        control={form.control}
+                        name="balanceAmount"
+                        render={() => (
+                          <FormItem>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                    </div>
                 </div>
               </CredenzaBody>
               <CredenzaFooter>

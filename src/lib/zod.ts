@@ -19,7 +19,9 @@ export const isValidPrismaId = (value: string): boolean => {
 };
 
 export const PhoneNumberSchema = z
-  .string()
+  .string({
+    error: "Phone number is required",
+  })
   .transform((val) => val.replace(/[+\-().\s]/g, "")) // remove +, spaces, dashes, dots, parentheses
   .transform((val) => {
     // Normalize leading 07 or 01 → 2547 / 2541

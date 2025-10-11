@@ -122,8 +122,8 @@ export default async function TenantsPage({
           value={activeCount}
           description="Currently occupying units"
           icon={CheckCircle}
-          iconClassName="h-4 w-4 text-green-600"
-          valueClassName="text-2xl font-bold text-green-600"
+            iconClassName="h-4 w-4 "
+            valueClassName="text-2xl font-bold "
         />
         <StatCard
           title="Total Arrears"

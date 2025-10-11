@@ -187,16 +187,16 @@ export default async function UnitsPage({ searchParams }: PageProps<"/units">) {
             totalUnits > 0 ? Math.round((occupiedUnits / totalUnits) * 100) : 0
           }% occupancy`}
           icon={CheckCircle}
-          iconClassName="h-4 w-4 text-green-600"
-          valueClassName="text-2xl font-bold text-green-600"
+          iconClassName="h-4 w-4"
+          valueClassName="text-2xl font-bold"
         />
         <StatCard
           title="Vacant"
           value={vacantUnits}
           description="Ready for tenants"
           icon={Home}
-          iconClassName="h-4 w-4 text-blue-600"
-          valueClassName="text-2xl font-bold text-blue-600"
+          iconClassName="h-4 w-4 "
+          valueClassName="text-2xl font-bold "
         />
         <StatCard
           title="Monthly Rent"

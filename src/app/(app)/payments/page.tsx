@@ -181,14 +181,14 @@ export default async function PaymentsPage({
           value={formatCurrency(thisMonthAmount, "Ksh")}
           description="Amount collected"
           icon={Calendar}
-          valueClassName="text-2xl font-bold text-green-600"
+          valueClassName="text-2xl font-bold "
         />
         <StatCard
           title="Payments This Month"
           value={thisMonthCount}
           description="Number of payments"
           icon={CheckCircle}
-          iconClassName="h-4 w-4 text-green-600"
+          iconClassName="h-4 w-4 "
         />
         <StatCard
           title="Total Received"

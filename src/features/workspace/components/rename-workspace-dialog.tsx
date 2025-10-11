@@ -21,6 +21,7 @@ import { toast } from "sonner";
 import { updateWorkspace } from "../actions/update-workspace";
 import { useRouter } from "nextjs-toploader/app";
 import { authClient } from "@/lib/auth-client";
+import { useAction } from "next-safe-action/hooks";
 
 interface RenameWorkspaceDialogProps {
   organizationId: string;
@@ -35,12 +36,29 @@ export function RenameWorkspaceDialog({
 }: RenameWorkspaceDialogProps) {
   const [open, setOpen] = useState(false);
   const [name, setName] = useState(currentName);
-  const [isSubmitting, setIsSubmitting] = useState(false);
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
 
   const { refetch: refetchActiveOrganization } =
     authClient.useActiveOrganization();
+
+  const { execute, isPending: isActionPending } = useAction(updateWorkspace, {
+    onSuccess: ({ data }) => {
+      if (data?.success) {
+        toast.success(data.message);
+        startTransition(async () => {
+          router.refresh();
+          await refetchActiveOrganization();
+          setOpen(false);
+          onSuccess?.();
+        });
+      } else {
+        toast.error(data?.message || "Failed to rename workspace");
+      }
+    },
+    onError: ({ error }) =>
+      toast.error(error.serverError || "An unexpected error occurred"),
+  });
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -51,36 +69,14 @@ export function RenameWorkspaceDialog({
       return;
     }
 
-    setIsSubmitting(true);
-
-    try {
-      const result = await updateWorkspace({
-        name: name.trim(),
-        organizationId,
-      });
-
-      if (result?.data?.success) {
-        toast.success(result.data.message);
-        startTransition(async () => {
-          router.refresh();
-          await refetchActiveOrganization();
-          setOpen(false);
-          onSuccess?.();
-        });
-      } else {
-        toast.error(result?.data?.message || "Failed to rename workspace");
-      }
-    } catch (error) {
-      toast.error(
-        error instanceof Error ? error.message : "An unexpected error occurred"
-      );
-    } finally {
-      setIsSubmitting(false);
-    }
+    execute({
+      name: name.trim(),
+      organizationId,
+    });
   };
 
   const handleOpenChange = (newOpen: boolean) => {
-    if (!isSubmitting && !isPending) {
+    if (!isActionPending && !isPending) {
       setOpen(newOpen);
       if (newOpen) {
         setName(currentName);
@@ -113,7 +109,7 @@ export function RenameWorkspaceDialog({
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="Enter workspace name"
-                disabled={isSubmitting || isPending}
+                disabled={isActionPending || isPending}
                 minLength={2}
                 maxLength={50}
                 required
@@ -125,13 +121,13 @@ export function RenameWorkspaceDialog({
               <Button
                 type="button"
                 variant="outline"
-                disabled={isSubmitting || isPending}
+                disabled={isActionPending || isPending}
               >
                 Cancel
               </Button>
             </CredenzaClose>
-            <Button type="submit" disabled={isSubmitting || isPending}>
-              {isSubmitting
+            <Button type="submit" disabled={isActionPending || isPending}>
+              {isActionPending
                 ? "Renaming..."
                 : isPending
                 ? "Refreshing..."

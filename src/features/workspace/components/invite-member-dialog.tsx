@@ -36,6 +36,7 @@ import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { inviteMember } from "../actions/invite-member";
 import { inviteMemberSchema, type InviteMemberInput } from "../schemas";
+import { useAction } from "next-safe-action/hooks";
 
 interface InviteMemberDialogProps {
   onSuccess?: () => void;
@@ -43,8 +44,6 @@ interface InviteMemberDialogProps {
 
 export function InviteMemberDialog({ onSuccess }: InviteMemberDialogProps) {
   const [open, setOpen] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
-
   const form = useForm<InviteMemberInput>({
     resolver: zodResolver(inviteMemberSchema),
     defaultValues: {
@@ -53,27 +52,20 @@ export function InviteMemberDialog({ onSuccess }: InviteMemberDialogProps) {
     },
   });
 
-  const onSubmit = async (values: InviteMemberInput) => {
-    setIsLoading(true);
-    try {
-      const result = await inviteMember(values);
-
-      if (result?.data?.success) {
-        toast.success(result.data.message);
+  const { execute, isPending } = useAction(inviteMember, {
+    onSuccess: ({ data }) => {
+      if (data?.success) {
+        toast.success(data.message);
         form.reset();
         setOpen(false);
         onSuccess?.();
       } else {
-        toast.error(result?.data?.message || "Failed to send invitation");
+        toast.error(data?.message || "Failed to send invitation");
       }
-    } catch (error) {
-      toast.error(
-        error instanceof Error ? error.message : "An unexpected error occurred"
-      );
-    } finally {
-      setIsLoading(false);
-    }
-  };
+    },
+    onError: ({ error }) =>
+      toast.error(error.serverError || "An unexpected error occurred"),
+  });
 
   return (
     <Credenza open={open} onOpenChange={setOpen}>
@@ -92,7 +84,7 @@ export function InviteMemberDialog({ onSuccess }: InviteMemberDialogProps) {
         </CredenzaHeader>
         <CredenzaBody scrollAreaClassName="">
           <Form {...form}>
-            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+            <form onSubmit={form.handleSubmit(execute)} className="space-y-4">
               <FormField
                 control={form.control}
                 name="email"
@@ -103,6 +95,7 @@ export function InviteMemberDialog({ onSuccess }: InviteMemberDialogProps) {
                       <Input
                         placeholder="colleague@example.com"
                         type="email"
+                        disabled={isPending}
                         {...field}
                       />
                     </FormControl>
@@ -154,7 +147,7 @@ export function InviteMemberDialog({ onSuccess }: InviteMemberDialogProps) {
                                   checked={
                                     isExplicitlySelected || isAutoEnabled
                                   }
-                                  disabled={isDisabled}
+                                  disabled={isDisabled || isPending}
                                   onCheckedChange={(checked) => {
                                     if (isDisabled) return;
 
@@ -215,16 +208,16 @@ export function InviteMemberDialog({ onSuccess }: InviteMemberDialogProps) {
         </CredenzaBody>
         <CredenzaFooter>
           <CredenzaClose asChild>
-            <Button type="button" variant="outline" disabled={isLoading}>
+            <Button type="button" variant="outline" disabled={isPending}>
               Cancel
             </Button>
           </CredenzaClose>
           <Button
             type="submit"
-            disabled={isLoading}
-            onClick={form.handleSubmit(onSubmit)}
+            disabled={isPending}
+            onClick={form.handleSubmit(execute)}
           >
-            {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+            {isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
             Send Invitation
           </Button>
         </CredenzaFooter>

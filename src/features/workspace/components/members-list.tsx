@@ -49,6 +49,7 @@ import { type RoleName, getRoleBadgeVariant } from "@/lib/permissions";
 import { EditMemberRolesModal } from "./edit-member-roles-modal";
 import { InviteMemberDialog } from "./invite-member-dialog";
 import { ViewMemberRolesModal } from "./view-member-roles-modal";
+import { useAction } from "next-safe-action/hooks";
 
 interface Member {
   id: string;
@@ -84,6 +85,39 @@ export function MembersList({
     roles: string[];
   } | null>(null);
 
+  const { execute: executeRemoveMember, isPending: isRemoving } = useAction(removeMember, {
+    onSuccess: ({ data }) => {
+      if (data?.success) {
+        toast.success(data.message);
+        onUpdate?.();
+      } else {
+        toast.error(data?.message || "Failed to remove member");
+      }
+      setLoadingMemberId(null);
+    },
+    onError: ({ error }) => {
+      toast.error(error.serverError || "An unexpected error occurred");
+      setLoadingMemberId(null);
+    },
+  });
+
+  const { execute: executeUpdateRole, isPending: isUpdatingRole } = useAction(updateMemberRole, {
+    onSuccess: ({ data }) => {
+      if (data?.success) {
+        toast.success(data.message);
+        setEditingMember(null);
+        onUpdate?.();
+      } else {
+        toast.error(data?.message || "Failed to update roles");
+      }
+      setLoadingMemberId(null);
+    },
+    onError: ({ error }) => {
+      toast.error(error.serverError || "An unexpected error occurred");
+      setLoadingMemberId(null);
+    },
+  });
+
   const handleRemoveMember = async (memberEmail: string, memberId: string) => {
     if (
       !confirm(
@@ -94,22 +128,7 @@ export function MembersList({
     }
 
     setLoadingMemberId(memberId);
-    try {
-      const result = await removeMember({ memberIdOrEmail: memberEmail });
-
-      if (result?.data?.success) {
-        toast.success(result.data.message);
-        onUpdate?.();
-      } else {
-        toast.error(result?.data?.message || "Failed to remove member");
-      }
-    } catch (error) {
-      toast.error(
-        error instanceof Error ? error.message : "An unexpected error occurred"
-      );
-    } finally {
-      setLoadingMemberId(null);
-    }
+    executeRemoveMember({ memberIdOrEmail: memberEmail });
   };
 
   const handleUpdateRole = async (
@@ -124,26 +143,10 @@ export function MembersList({
     if (!editingMember) return;
 
     setLoadingMemberId(editingMember.id);
-    try {
-      const result = await updateMemberRole({
-        memberId: editingMember.id,
-        role: selectedRoles,
-      });
-
-      if (result?.data?.success) {
-        toast.success(result.data.message);
-        setEditingMember(null);
-        onUpdate?.();
-      } else {
-        toast.error(result?.data?.message || "Failed to update roles");
-      }
-    } catch (error) {
-      toast.error(
-        error instanceof Error ? error.message : "An unexpected error occurred"
-      );
-    } finally {
-      setLoadingMemberId(null);
-    }
+    executeUpdateRole({
+      memberId: editingMember.id,
+      role: selectedRoles,
+    });
   };
 
   return (
@@ -185,7 +188,7 @@ export function MembersList({
             <TableBody>
               {members.map((member) => {
                 const isCurrentUser = member.userId === currentUserId;
-                const isLoading = loadingMemberId === member.id;
+                const isLoading = (isRemoving || isUpdatingRole) && loadingMemberId === member.id;
                 const isSuperAdmin = member.role
                   .split(",")
                   .map((r) => r.trim())
@@ -330,7 +333,7 @@ export function MembersList({
         member={editingMember}
         onClose={() => setEditingMember(null)}
         onSave={handleSaveRoles}
-        isLoading={loadingMemberId === editingMember?.id}
+        isLoading={isUpdatingRole && loadingMemberId === editingMember?.id}
       />
 
       <ViewMemberRolesModal

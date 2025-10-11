@@ -66,11 +66,11 @@
 ✔ smaller px on mobile layout @done(25-10-11 23:48)
 ☐ fix payment modal ui issue on mobile smaller screens
 ☐ implement pwa installability
-☐ show units instead of profile since more useful on mobile bottom nav
+✔ show units instead of profile since more useful on mobile bottom nav @done(25-10-11 23:56)
 ☐ hide workspace floating ui if only one workspace
-☐ hide pagination in rent history if pages = 1
+✔ hide pagination in rent history if pages = 1 @done(25-10-11 23:55)
 ☐ use useSafeAction for all actions calling in client
-☐ fix breadcrumbs config missing routes
+✔ fix breadcrumbs config missing routes @done(25-10-11 23:55)
 ☐ fix invalidate pending invitations on cancel workspace invite
 ✔ how do we handle tenant came before we have rent record for that month @done(25-10-11 23:48)
 ✔ have the landlord adding current tenant balance (-ve if they owe) when adding tenant or in bulk import (no need for joining date) @done(25-10-11 23:48)

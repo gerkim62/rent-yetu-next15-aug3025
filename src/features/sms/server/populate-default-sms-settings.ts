@@ -9,7 +9,7 @@ export async function populateDefaultSmsSettings(organizationId: string) {
     organizationId
   );
   const result = await prisma.$transaction(async (tx) => {
-   return await Promise.all(
+   return Promise.all(
      SMS_SETTINGS_WITH_TEMPLATES.map(async (setting) => {
        const template = await tx.smsTemplate.upsert({
          where: {
@@ -27,7 +27,7 @@ export async function populateDefaultSmsSettings(organizationId: string) {
          },
        });
 
-       return await tx.smsSetting.upsert({
+       return tx.smsSetting.upsert({
          where: {
            title_organizationId: { title: setting.title, organizationId },
          },

@@ -28,17 +28,15 @@ export const getProperties = actionClient
           (sum, u) => sum + u.tenancies.length,
           0
         );
-        const monthlyRevenue = p.units.reduce(
-          (sum, u) =>
-            sum +
-            u.tenancies.reduce(
-              (tSum, t) =>
-                tSum +
-                t.transactions.reduce((pSum, pay) => pSum + pay.amount, 0),
-              0
-            ),
-          0
-        );
+        const monthlyRevenue = p.units.reduce((sum, u) => {
+          let unitRevenue = 0;
+          for (const tenancy of u.tenancies) {
+            for (const transaction of tenancy.transactions) {
+              unitRevenue += transaction.amount;
+            }
+          }
+          return sum + unitRevenue;
+        }, 0);
 
         return {
           id: p.id,
@@ -80,7 +78,7 @@ async function fetchPropertiesWithCaching({
     model: "Property",
     orgId: organizationId,
   });
-  return await prisma.property.findMany({
+  return prisma.property.findMany({
     where: {
       organizationId,
     },

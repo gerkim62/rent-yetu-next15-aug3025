@@ -16,7 +16,7 @@ async function fetchMaintenanceRequestsWithCaching({
     orgId: organizationId,
   }]);
 
-  return await prisma.maintenanceRequest.findMany({
+  return prisma.maintenanceRequest.findMany({
     where: {
       organizationId,
     },

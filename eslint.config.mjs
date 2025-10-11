@@ -70,6 +70,14 @@ const eslintConfig = [{
         assertionStyle: "never",
       },
     ],
+    // Async/Promise rules
+    "no-async-promise-executor": "error",
+    "no-await-in-loop": "warn",
+    "no-promise-executor-return": "error",
+    "require-atomic-updates": "error",
+    "max-nested-callbacks": ["warn", 3],
+    "no-return-await": "warn",
+    "prefer-promise-reject-errors": "error",
     // Boundaries rules
     "boundaries/no-unknown": ["error"],
     "boundaries/no-unknown-files": ["error"],

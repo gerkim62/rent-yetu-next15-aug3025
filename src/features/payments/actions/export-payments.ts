@@ -17,7 +17,7 @@ async function fetchPaymentsWithCaching({
     orgId: organizationId,
   }]);
 
-  return await prisma.transaction.findMany({
+  return prisma.transaction.findMany({
     where: {
       tenancy: {
         unit: {

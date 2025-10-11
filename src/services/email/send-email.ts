@@ -15,7 +15,7 @@ export async function sendEmail(input: SendEmailInput): Promise<void> {
   logEmail(validatedData);
 
   // Simulate async operation
-  await new Promise((resolve) =>
-    setTimeout(resolve, EMAIL_SIMULATION_DELAY_MS)
-  );
+  await new Promise((resolve) => {
+    setTimeout(resolve, EMAIL_SIMULATION_DELAY_MS);
+  });
 }

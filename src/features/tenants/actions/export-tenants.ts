@@ -16,7 +16,7 @@ async function fetchTenantsWithCaching({
     orgId: organizationId,
   }]);
 
-  return await prisma.tenant.findMany({
+  return prisma.tenant.findMany({
     where: {
       tenancies: {
         some: {

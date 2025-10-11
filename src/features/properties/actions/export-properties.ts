@@ -14,12 +14,14 @@ async function fetchPropertiesWithCaching({
   now: Date;
 }) {
   "use cache";
-  enrollToCaching([{
-    model: "Property",
-    orgId: organizationId,
-  }]);
+  enrollToCaching([
+    {
+      model: "Property",
+      orgId: organizationId,
+    },
+  ]);
 
-  return await prisma.property.findMany({
+  return prisma.property.findMany({
     where: {
       organizationId,
     },
@@ -82,16 +84,15 @@ export const exportProperties = actionClient
         (sum, u) => sum + u.tenancies.length,
         0
       );
-      const monthlyRevenue = p.units.reduce(
-        (sum, u) =>
-          sum +
-          u.tenancies.reduce(
-            (tSum, t) =>
-              tSum + t.transactions.reduce((pSum, pay) => pSum + pay.amount, 0),
-            0
-          ),
-        0
-      );
+      const monthlyRevenue = p.units.reduce((sum, u) => {
+        let unitRevenue = 0;
+        for (const tenancy of u.tenancies) {
+          for (const transaction of tenancy.transactions) {
+            unitRevenue += transaction.amount;
+          }
+        }
+        return sum + unitRevenue;
+      }, 0);
 
       const occupancyRate =
         totalUnits > 0 ? Math.round((activeTenancies / totalUnits) * 100) : 0;

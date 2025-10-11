@@ -16,7 +16,7 @@ async function fetchExpensesWithCaching({
     orgId: organizationId,
   }]);
 
-  return await prisma.expense.findMany({
+  return prisma.expense.findMany({
     where: {
       organizationId,
     },

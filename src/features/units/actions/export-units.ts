@@ -16,7 +16,7 @@ async function fetchUnitsWithCaching({
     orgId: organizationId,
   }]);
 
-  return await prisma.unit.findMany({
+  return prisma.unit.findMany({
     where: {
       property: {
         organizationId,

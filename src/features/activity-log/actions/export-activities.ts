@@ -16,7 +16,7 @@ async function fetchActivitiesWithCaching({
     orgId: organizationId,
   }]);
 
-  return await prisma.activity.findMany({
+  return prisma.activity.findMany({
     where: {
       organizationId,
     },

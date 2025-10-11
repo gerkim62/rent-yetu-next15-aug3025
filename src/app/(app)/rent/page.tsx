@@ -132,7 +132,7 @@ export default async function RentPage({
           />
 
           {pagination.totalPages > 1 && (
-            <div className="mt-6 border-t pt-4">
+            <div className="mt-6 border-t py-4">
             <Pagination
               {...pagination}
               existingSearchParams={awaitedSearchParams}

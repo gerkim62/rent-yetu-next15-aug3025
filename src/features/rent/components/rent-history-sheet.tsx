@@ -232,7 +232,7 @@ export function RentHistorySheet({ children, unit }: RentHistorySheetProps) {
             </Table>
           </div>
 
-          {!isPending && rents.length > 0 && (
+          {!isPending && rents.length > 0 && totalPages > 1 && (
             <div className="flex flex-col sm:flex-row items-center justify-between mt-4 px-2 gap-2">
               <div className="text-sm text-muted-foreground">
                 Showing {startIndex + 1} to {Math.min(endIndex, rents.length)}{" "}

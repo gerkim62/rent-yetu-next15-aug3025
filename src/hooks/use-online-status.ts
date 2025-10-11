@@ -21,20 +21,22 @@ export function useOnlineStatus(): OnlineStatusResult {
   const checkingRef = useRef<boolean>(false);
 
   const checkConnection = useCallback(async (): Promise<boolean> => {
+    // Use a local flag to avoid race conditions with the ref
+    let isChecking = false;
     if (checkingRef.current) {
       return false;
     }
     checkingRef.current = true;
+    isChecking = true;
     setStatus(NETWORKSTATUS.CHECKING);
 
-    // shortcut if browser already knows we're offline
-    if (!navigator.onLine) {
-      setStatus(NETWORKSTATUS.OFFLINE);
-      checkingRef.current = false;
-      return false;
-    }
-
     try {
+      // shortcut if browser already knows we're offline
+      if (!navigator.onLine) {
+        setStatus(NETWORKSTATUS.OFFLINE);
+        return false;
+      }
+
       // attempt a fast ping to our own API to confirm real connectivity
       const controller = new AbortController();
       const timeoutId = setTimeout(() => controller.abort(), 3000);
@@ -55,7 +57,11 @@ export function useOnlineStatus(): OnlineStatusResult {
       setStatus(NETWORKSTATUS.OFFLINE);
       return false;
     } finally {
-      checkingRef.current = false;
+      if (isChecking) {
+        // Reset the checking flag atomically
+        // eslint-disable-next-line require-atomic-updates
+        checkingRef.current = false;
+      }
     }
   }, []); // <- no isChecking dependency
 

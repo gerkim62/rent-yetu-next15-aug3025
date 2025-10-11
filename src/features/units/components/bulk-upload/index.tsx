@@ -156,7 +156,9 @@ export default function BulkUpload({ properties }: Props) {
                             const allSkipped: SkippedUnitResult[] = [];
 
                             try {
+                                // Process chunks sequentially to avoid overwhelming the server
                                 for (const chunk of chunks) {
+                                    // eslint-disable-next-line no-await-in-loop
                                     const result = await bulkAddUnit({
                                         units: chunk.map(u => ({
                                             name: u.name,

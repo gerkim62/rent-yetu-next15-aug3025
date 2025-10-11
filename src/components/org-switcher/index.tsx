@@ -6,7 +6,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { authClient } from "@/lib/auth-client";
 import { useIsClient } from "@uidotdev/usehooks";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, useCallback } from "react";
 import { toast } from "sonner";
 import { LoadingHeader } from "./loading-header";
 import { ErrorHeader } from "./error-header";
@@ -46,17 +46,7 @@ export function OrgSwitcherModal() {
     return [msgA, msgL].filter(Boolean).join(" ");
   }, [activeError, listError]);
 
-  useEffect(() => {
-    if (!organizations || organizations.length !== 1) return;
-    if (selectedStore || savingStoreId) return;
-    const storeId = organizations[0]?.id;
-    if (storeId) onSelectOrganization(storeId);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [organizations, selectedStore, savingStoreId]);
-
-  if (!isClient || selectedStore) return null;
-
-  async function onSelectOrganization(id: string) {
+  const onSelectOrganization = useCallback(async (id: string) => {
     setSavingStoreId(id);
     try {
       const result = await authClient.organization.setActive({
@@ -77,7 +67,14 @@ export function OrgSwitcherModal() {
     } finally {
       setSavingStoreId(null);
     }
-  }
+  }, [refetchActive]);
+
+  useEffect(() => {
+    if (!organizations || organizations.length !== 1) return;
+    if (selectedStore || savingStoreId) return;
+    const storeId = organizations[0]?.id;
+    if (storeId) onSelectOrganization(storeId);
+  }, [organizations, selectedStore, savingStoreId, onSelectOrganization]);
 
   function handleRetry() {
     refetchActive();

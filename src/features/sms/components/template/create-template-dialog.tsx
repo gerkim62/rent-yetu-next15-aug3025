@@ -25,6 +25,7 @@ import { TemplateEvent } from "@prisma/client";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
+import { useAction } from "next-safe-action/hooks";
 import { createTemplate } from "../../actions/create-template";
 import { CreateTemplateInput, buildCreateTemplateSchema } from "../../schemas/template-schema";
 import { MessageTextarea } from "../ui/message-textarea";
@@ -48,17 +49,19 @@ export function CreateTemplateDialog({ children, templateEvent }: CreateTemplate
     },
   });
 
-  const onSubmit = async (data: CreateTemplateInput) => {
-    const result = await createTemplate(data);
-
-    if (result?.data?.success) {
-      toast.success(result.data.message);
-      setOpen(false);
-      form.reset();
-    } else {
-      toast.error(result?.data?.message ?? "Failed to create template");
-    }
-  };
+  const { execute, isPending } = useAction(createTemplate, {
+    onSuccess: ({ data }) => {
+      if (data?.success) {
+        toast.success(data.message);
+        setOpen(false);
+        form.reset();
+      } else {
+        toast.error(data?.message ?? "Failed to create template");
+      }
+    },
+    onError: ({ error }) =>
+      toast.error(error.serverError || "An unexpected error occurred"),
+  });
 
   return (
     <Credenza open={open} onOpenChange={setOpen}>
@@ -73,7 +76,7 @@ export function CreateTemplateDialog({ children, templateEvent }: CreateTemplate
 
         <Form {...form}>
           <form
-            onSubmit={form.handleSubmit(onSubmit)}
+            onSubmit={form.handleSubmit(execute)}
             className="space-y-4"
           >
             <CredenzaBody className="space-y-4 py-2">
@@ -117,12 +120,12 @@ export function CreateTemplateDialog({ children, templateEvent }: CreateTemplate
                 type="button"
                 variant="outline"
                 onClick={() => setOpen(false)}
-                disabled={form.formState.isSubmitting}
+                disabled={isPending}
               >
                 Cancel
               </Button>
-              <Button type="submit" disabled={form.formState.isSubmitting}>
-                {form.formState.isSubmitting
+              <Button type="submit" disabled={isPending}>
+                {isPending
                   ? "Creating..."
                   : "Create Template"}
               </Button>

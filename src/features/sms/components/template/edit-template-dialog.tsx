@@ -21,6 +21,7 @@ import { SmsTemplate } from "@prisma/client";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
+import { useAction } from "next-safe-action/hooks";
 
 
 interface EditTemplateDialogProps {
@@ -46,6 +47,20 @@ export function EditTemplateDialog({
     },
   });
 
+  const { execute, isPending } = useAction(updateTemplate, {
+    onSuccess: ({ data }) => {
+      if (data?.success) {
+        toast.success(data.message);
+        setOpen(false);
+        form.reset();
+      } else {
+        toast.error(data?.message ?? "Failed to update template");
+      }
+    },
+    onError: ({ error }) =>
+      toast.error(error.serverError || "An unexpected error occurred"),
+  });
+
   useEffect(() => {
     if (open) {
       form.reset({
@@ -55,18 +70,6 @@ export function EditTemplateDialog({
       });
     }
   }, [template, open, form]);
-
-  const onSubmit = async (data: UpdateTemplateInput) => {
-    const result = await updateTemplate(data);
-
-    if (result?.data?.success) {
-      toast.success(result.data.message);
-      setOpen(false);
-      form.reset();
-    } else {
-      toast.error(result?.data?.message ?? "Failed to update template");
-    }
-  };
 
   return (
     <Credenza open={open} onOpenChange={setOpen}>
@@ -79,7 +82,7 @@ export function EditTemplateDialog({
 
         <Form {...form}>
           <form
-            onSubmit={form.handleSubmit(onSubmit)}
+            onSubmit={form.handleSubmit(execute)}
             className="space-y-4"
           >
             <CredenzaBody className="space-y-4 py-2">
@@ -126,12 +129,12 @@ export function EditTemplateDialog({
                 type="button"
                 variant="outline"
                 onClick={() => setOpen(false)}
-                disabled={form.formState.isSubmitting}
+                disabled={isPending}
               >
                 Cancel
               </Button>
-              <Button type="submit" disabled={form.formState.isSubmitting}>
-                {form.formState.isSubmitting
+              <Button type="submit" disabled={isPending}>
+                {isPending
                   ? "Updating..."
                   : "Update Template"}
               </Button>

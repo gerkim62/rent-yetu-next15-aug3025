@@ -67,7 +67,7 @@
 
 
 ✔ smaller px on mobile layout @done(25-10-11 23:48)
-☐ fix payment modal ui issue on mobile smaller screens
+✔ fix payment modal ui issue on mobile smaller screens @done(25-10-12 00:33)
 ☐ implement pwa installability
 ✔ show units instead of profile since more useful on mobile bottom nav @done(25-10-11 23:56)
 ✔ hide workspace floating ui if only one workspace @done(25-10-12 00:25)

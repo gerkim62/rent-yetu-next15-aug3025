@@ -75,7 +75,7 @@ export default function MobileBottomBar() {
           {navItems.map((item) => {
             const Icon = item.icon;
             const isActive = pathname === item.href;
-            const isCenter = item.href === '/';
+            const isCenter = false
             
             return (
               <Link

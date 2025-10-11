@@ -54,7 +54,7 @@ export default function BulkUpload({ properties }: Props) {
 
                     <BulkUploadWizard<UnitData>
                         headers={[
-                            "unit_name", "rent_amount"
+                            "unit_name", "rent_amount", "tenant_name", "tenant_email", "tenant_phone", "tenant_balance"
                         ]}
                         title="Bulk Upload Units"
                         description={`Upload units for ${selectedProperty?.name || "selected property"}`}

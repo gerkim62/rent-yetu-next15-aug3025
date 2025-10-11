@@ -24,7 +24,7 @@ async function fetchRentHistoryWithCaching({
     { model: "Property", orgId: organizationId },
   ]);
 
-  return await prisma.rent.findMany({
+  return prisma.rent.findMany({
     where: {
       unitId,
       unit: {

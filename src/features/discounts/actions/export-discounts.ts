@@ -20,7 +20,7 @@ async function fetchDiscountsWithCaching({
     { model: "Property", orgId: organizationId },
   ]);
 
-  return await prisma.transaction.findMany({
+  return prisma.transaction.findMany({
     where: {
       type: TransactionType.VIRTUAL,
       tenancy: {

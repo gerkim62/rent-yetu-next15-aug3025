@@ -22,7 +22,6 @@ import { ExportActivities } from "@/features/activity-log/components/export-acti
 import { loadActivityLogFiltersSearchParams } from "@/features/activity-log/search-params/filters";
 import { getActivities } from "@/features/activity-log/server/get-activities";
 import { getOrganizationMembers } from "@/features/activity-log/server/get-organization-members";
-import { getReadableActionResult } from "@/lib/safe-action";
 import { FilterBar } from "@/shared/components/filter-bar";
 import Pagination from "@/shared/components/pagination";
 import SearchInput from "@/shared/components/search-input";
@@ -30,6 +29,7 @@ import { loadPaginationSearchParams } from "@/shared/search-params/pagination";
 import { formatDistanceToNow } from "date-fns";
 import { Database, History, User } from "lucide-react";
 import Link from "next/link";
+import { ErrorLoading } from "@/shared/components";
 
 export default async function ActivityLogPage({
   searchParams,
@@ -50,23 +50,34 @@ export default async function ActivityLogPage({
 
   const membersResult = await getOrganizationMembers();
 
-  const { message, success } = getReadableActionResult(result);
+  if (!result?.data?.success || !result?.data?.payload) {
+    return (
+      <div className="space-y-8">
+        <div className="flex items-center justify-between">
+          <div>
+            <h1 className="text-3xl font-bold tracking-tight">Activity Log</h1>
+          </div>
+        </div>
+        <div className="rounded border">
+          <ErrorLoading
+            title="Error loading activity log"
+            subtitle={result?.data?.message || "Failed to load activity log"}
+            icon={<History />}
+          />
+        </div>
+      </div>
+    );
+  }
 
   console.log(result);
 
-  const activities = result.data?.success ? result.data.payload.activities : [];
-  const totalActivities = result.data?.success
-    ? result.data.pagination.total
-    : 0;
-
-  const pagination = result.data?.pagination;
+  const activities = result.data.payload.activities;
+  const totalActivities = result.data.pagination.total;
+  const pagination = result.data.pagination;
 
   const members = membersResult.data?.success
     ? membersResult.data.payload.members
     : [];
-
-  const error = success ? null : message;
-  console.log(message);
 
   // Get unique entity types for filters
   const uniqueEntityTypes = (
@@ -172,8 +183,6 @@ export default async function ActivityLogPage({
             </div>
           </div>
         </div>
-
-        {error && <div className="text-sm text-red-600 mb-4">{error}</div>}
 
         <div className="rounded border">
           <div className="w-full overflow-x-auto">

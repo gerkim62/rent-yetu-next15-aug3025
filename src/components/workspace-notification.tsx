@@ -9,7 +9,7 @@ import Draggable, {
   type DraggableData,
   type DraggableEvent,
 } from "react-draggable";
-import {  useLocalStorage } from "@uidotdev/usehooks";
+import { useLocalStorage } from "@uidotdev/usehooks";
 
 interface Position {
   x: number;
@@ -23,6 +23,11 @@ export function WorkspaceNotification() {
   );
   const [isExpanded, setIsExpanded] = useState(false);
   const { data: activeOrg, isPending } = authClient.useActiveOrganization();
+  const {
+    data: organizations,
+    isPending: isListLoading,
+    error: listError,
+  } = authClient.useListOrganizations();
   const nodeRef = useRef<HTMLDivElement>(null);
 
   const handleDragStop = (_e: DraggableEvent, data: DraggableData) => {
@@ -30,7 +35,7 @@ export function WorkspaceNotification() {
   };
 
   // Don't render on server or while loading or if no active organization
-  if (isPending || !activeOrg) {
+  if (isPending || !activeOrg || isListLoading || listError || !organizations || organizations.length <= 1) {
     return null;
   }
 

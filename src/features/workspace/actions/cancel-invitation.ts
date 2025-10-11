@@ -9,6 +9,7 @@ import { logActivity } from "@/shared/server/logging";
 import { headers } from "next/headers";
 import { prisma } from "@/lib/prisma";
 import { APIError } from "better-auth/api";
+import { revalidatePath } from "next/cache";
 
 export const cancelInvitation = actionClient
   .use(
@@ -47,6 +48,7 @@ export const cancelInvitation = actionClient
         headers: headersList,
       });
 
+      revalidatePath("/access-control");
       after(async () => {
         await logActivity({
           action: invitation
@@ -71,7 +73,10 @@ export const cancelInvitation = actionClient
       console.error("Error canceling invitation:", error);
       return {
         success: false,
-        message: error instanceof APIError ? error.message : "An unexpected error occurred",
+        message:
+          error instanceof APIError
+            ? error.message
+            : "An unexpected error occurred",
         logged: false,
       } as const;
     }

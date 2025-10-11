@@ -332,7 +332,7 @@ export function UpsertPaymentModal({
                                     )
                                   );
                                 }}
-                                initialFocus
+                                autoFocus
                               />
                             </PopoverContent>
                           </Popover>
@@ -340,7 +340,7 @@ export function UpsertPaymentModal({
                         <FormControl>
                           <div className="flex items-center gap-2">
                             <div className="relative">
-                              {/* <Clock3 className="absolute left-2 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" /> */}
+                           
                               <Input
                                 className="pl-8 w-[160px]"
                                 type="time"

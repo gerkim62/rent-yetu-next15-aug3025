@@ -19,6 +19,10 @@ const breadcrumbConfig: BreadcrumbConfig = [
   }),
   // Main application area (mirrors /(app) segments)
   staticRoute({
+    pathSegment: "dashboard",
+    displayName: "Dashboard",
+  }),
+  staticRoute({
     pathSegment: "properties",
     displayName: "Properties",
     // placeholder for future nested dynamic routes
@@ -57,6 +61,10 @@ const breadcrumbConfig: BreadcrumbConfig = [
   staticRoute({
     pathSegment: "maintenance-requests",
     displayName: "Maintenance Requests",
+  }),
+  staticRoute({
+    pathSegment: "checklist",
+    displayName: "Checklist",
   }),
   staticRoute({
     pathSegment: "sms",

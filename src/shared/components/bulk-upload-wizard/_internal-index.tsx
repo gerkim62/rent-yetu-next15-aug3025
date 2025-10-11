@@ -82,15 +82,9 @@ export const BulkUploadWizardInternal = <T = Record<string, unknown>>({
     };
 
     const handleUpload = async (data: T[]) => {
-        try {
-            await onUpload(data);
-            handleClose();
-        } catch (error) {
-            console.error('Upload failed:', error);
-            // Still close the dialog even on error, but don't reset state
-            // so user can see what went wrong and try again
-            setIsOpen(false);
-        }
+        handleClose();
+
+        onUpload(data);
     };
 
     const renderCurrentStep = () => {

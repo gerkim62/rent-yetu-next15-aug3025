@@ -17,6 +17,47 @@ const bulkAddUnitSchema = z.object({
 
 export type BulkAddUnitInput = z.infer<typeof bulkAddUnitSchema>;
 
+type UnitResult = {
+  success: boolean;
+  unit?: Unit;
+  input: z.infer<typeof upsertUnitSchema>;
+  reason?: string;
+};
+
+export type CreatedUnitResult = {
+  id: number;
+  name: string;
+  propertyId: number;
+  rent: {
+    amount: number;
+  };
+  tenant:
+    | {
+        name: string;
+        email: string | undefined;
+        phone: string;
+        balance: number;
+      }
+    | undefined;
+};
+
+export type SkippedUnitResult = {
+  name: string;
+  propertyId: number;
+  reason: string;
+  rent: {
+    amount: number;
+  };
+  tenant:
+    | {
+        name: string;
+        email: string | undefined;
+        phone: string;
+        balance: number;
+      }
+    | undefined;
+};
+
 export const bulkAddUnit = actionClient
   .use(
     authorize({
@@ -54,7 +95,8 @@ export const bulkAddUnit = actionClient
     if (missingProperties.length > 0) {
       return {
         success: false,
-        message: "One or more selected properties not found in your workspace",
+        message:
+          "One or more selected properties not found in your organization",
         logged: false,
       } as const;
     }
@@ -76,7 +118,7 @@ export const bulkAddUnit = actionClient
               success: false,
               input: unitInput,
               reason: "Unit already exists",
-            };
+            } satisfies UnitResult;
           }
 
           // Create the unit with tenant if provided
@@ -104,6 +146,19 @@ export const bulkAddUnit = actionClient
                   },
                 }),
               },
+              select: {
+                id: true,
+                name: true,
+                propertyId: true,
+                tenant: {
+                  select: {
+                    name: true,
+                    email: true,
+                    phone: true,
+                    balance: true,
+                  },
+                },
+              },
             });
             return createdUnit;
           });
@@ -112,30 +167,39 @@ export const bulkAddUnit = actionClient
             success: true,
             unit,
             input: unitInput,
-          };
+          } satisfies UnitResult;
         } catch (error) {
           console.error(`Error creating unit ${unitInput.name}:`, error);
           return {
             success: false,
             input: unitInput,
             reason: "Error during creation",
-          };
+          } satisfies UnitResult;
         }
       })
     );
 
     // Separate successful and failed results
-    const createdUnits: Unit[] = [];
-    const skippedUnits: Array<{
-      name: string;
-      propertyId: number;
-      reason: string;
-    }> = [];
+    const createdUnits: CreatedUnitResult[] = [];
+    const skippedUnits: SkippedUnitResult[] = [];
     let unitsWithTenants = 0;
 
     results.forEach((result) => {
       if (result.success && result.unit) {
-        createdUnits.push(result.unit);
+        createdUnits.push({
+          id: result.unit.id,
+          name: result.unit.name,
+          propertyId: result.unit.propertyId,
+          rent: { amount: result.input.rent.amount },
+          tenant: result.input.tenant
+            ? {
+                name: result.input.tenant.name,
+                email: result.input.tenant.email,
+                phone: result.input.tenant.phone,
+                balance: result.input.tenant.balance,
+              }
+            : undefined,
+        });
         if (result.input.tenant) {
           unitsWithTenants++;
         }
@@ -144,6 +208,15 @@ export const bulkAddUnit = actionClient
           name: result.input.name,
           propertyId: result.input.propertyId,
           reason: result.reason || "Unknown error",
+          rent: { amount: result.input.rent.amount },
+          tenant: result.input.tenant
+            ? {
+                name: result.input.tenant.name,
+                email: result.input.tenant.email,
+                phone: result.input.tenant.phone,
+                balance: result.input.tenant.balance,
+              }
+            : undefined,
         });
       }
     });
@@ -213,10 +286,10 @@ export const bulkAddUnit = actionClient
     }
 
     return {
-      success: createdUnits.length > 0,
+      success: true,
       payload: {
-        created: createdUnits,
-        skipped: skippedUnits,
+        created: createdUnits satisfies CreatedUnitResult[],
+        skipped: skippedUnits satisfies SkippedUnitResult[],
         results,
       },
       message,

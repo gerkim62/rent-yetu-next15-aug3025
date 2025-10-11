@@ -90,7 +90,8 @@ const csvRowSchema = z
         ctx.addIssue({
           code: "custom",
           path: ["tenant_phone"],
-          message: phoneResult.error.message || "Invalid phone number",
+          message:
+            phoneResult.error.issues[0]?.message || "Invalid phone number",
         });
       }
     }

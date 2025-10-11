@@ -18,39 +18,13 @@ import {
 } from '@/components/ui/table';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Download } from 'lucide-react';
-
-interface Tenant {
-    name: string;
-    email?: string;
-    phone: string;
-    balance: number;
-}
-
-interface CreatedUnit {
-    id: number;
-    name: string;
-    propertyId: number;
-    tenant?: Tenant;
-    rent?: {
-        amount: number;
-    };
-}
-
-interface SkippedUnit {
-    name: string;
-    propertyId: number;
-    reason: string;
-    rent?: {
-        amount: number;
-    };
-    tenant?: Tenant;
-}
+import { CreatedUnitResult, SkippedUnitResult } from '../../actions/bulk-add-unit';
 
 interface BulkAddResultsDialogProps {
     open: boolean;
     close: () => void;
-    created: CreatedUnit[];
-    skipped: SkippedUnit[];
+    created: CreatedUnitResult[];
+    skipped: SkippedUnitResult[];
 }
 
 export default function BulkAddResultsDialog({
@@ -59,7 +33,7 @@ export default function BulkAddResultsDialog({
     created,
     skipped,
 }: BulkAddResultsDialogProps) {
-    const downloadCSV = (units: (CreatedUnit | SkippedUnit)[], type: 'added' | 'skipped') => {
+    const downloadCSV = (units: (CreatedUnitResult | SkippedUnitResult)[], type: 'added' | 'skipped') => {
         const headers = ['unit_name', 'rent_amount', 'tenant_name', 'tenant_email', 'tenant_phone', 'tenant_balance'];
         const csvContent = [
             headers.join(','),
@@ -96,7 +70,7 @@ export default function BulkAddResultsDialog({
         document.body.removeChild(link);
     };
 
-    const renderTable = (units: (CreatedUnit | SkippedUnit)[], showReason = false) => {
+    const renderTable = (units: (CreatedUnitResult | SkippedUnitResult)[], showReason = false) => {
         const displayUnits = units.slice(0, 5);
         const hasMore = units.length > 5;
 

@@ -5,12 +5,13 @@ import { BulkUploadWizard } from "@/shared/components/bulk-upload-wizard";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { UploadCloud, ChevronDown } from "lucide-react";
 import { useState } from "react";
-import { bulkAddUnit } from "../../actions/bulk-add-unit";
+import { bulkAddUnit, type CreatedUnitResult, type SkippedUnitResult } from "../../actions/bulk-add-unit";
 import { getReadableActionResult } from "@/lib/safe-action";
 import LoadingProgress from "@/shared/components/loading-progress";
 
 import { toast } from "sonner";
 import { unitWithTenantSchema } from "../../schemas/bulk-upload-validator";
+import BulkAddResultsDialog from "@/features/units/components/bulk-upload/results-dialog";
 
 type UnitData = {
     name: string;
@@ -37,6 +38,10 @@ export default function BulkUpload({ properties }: Props) {
     const [isUploading, setIsUploading] = useState(false);
     const [uploadProgress, setUploadProgress] = useState(0);
     const [uploadMessage, setUploadMessage] = useState("");
+
+    const [resultsDialogOpen, setResultsDialogOpen] = useState(false);
+    const [createdUnits, setCreatedUnits] = useState<CreatedUnitResult[]>([]);
+    const [skippedUnits, setSkippedUnits] = useState<SkippedUnitResult[]>([]);
 
     return (
         <div className="space-y-4 hidden sm:block">
@@ -144,6 +149,8 @@ export default function BulkUpload({ properties }: Props) {
 
                             let processed = 0;
                             let hasError = false;
+                            const allCreated: CreatedUnitResult[] = [];
+                            const allSkipped: SkippedUnitResult[] = [];
 
                             try {
                                 for (const chunk of chunks) {
@@ -164,15 +171,22 @@ export default function BulkUpload({ properties }: Props) {
                                         break;
                                     }
 
+                                    // Collect results from this chunk
+                                    if (result.data?.payload) {
+                                        allCreated.push(...result.data?.payload.created);
+                                        allSkipped.push(...result.data?.payload.skipped);
+                                    }
+
                                     processed += chunk.length;
                                     setUploadProgress((processed / validatedUnits.length) * 100);
                                     setUploadMessage(`Uploaded ${processed} of ${validatedUnits.length} units...`);
                                 }
 
                                 if (!hasError) {
-                                    toast.success("Upload complete!", {
-                                        description: `Successfully uploaded ${validatedUnits.length} unit${validatedUnits.length !== 1 ? 's' : ''}`
-                                    });
+                                    // Show results dialog
+                                    setCreatedUnits(allCreated);
+                                    setSkippedUnits(allSkipped);
+                                    setResultsDialogOpen(true);
                                 }
                             } finally {
                                 setIsUploading(false);
@@ -194,6 +208,12 @@ export default function BulkUpload({ properties }: Props) {
                 isOpen={isUploading}
                 percentage={uploadProgress}
                 message={uploadMessage}
+            />
+            <BulkAddResultsDialog
+                open={resultsDialogOpen}
+                close={() => setResultsDialogOpen(false)}
+                created={createdUnits}
+                skipped={skippedUnits}
             />
         </div>
     );

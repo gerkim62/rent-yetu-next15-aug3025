@@ -78,8 +78,9 @@ export function UpsertUnitModal({
     defaultValues: {
       id: unit?.id,
       name: unit?.name || "",
-      rentAmount:
-        typeof unit?.rentAmount === "number" ? unit?.rentAmount : undefined,
+      rent: {
+        amount: typeof unit?.rentAmount === "number" ? unit?.rentAmount : undefined,
+      },
       propertyId: unit?.propertyId || properties?.[0]?.id,
     },
   });
@@ -130,7 +131,9 @@ export function UpsertUnitModal({
       form.reset({
         id: unit?.id,
         name: unit?.name || "",
-        rentAmount: unit?.rentAmount,
+        rent: {
+          amount: unit?.rentAmount,
+        },
         propertyId: unit?.propertyId || properties?.[0]?.id,
       });
     }
@@ -147,7 +150,7 @@ export function UpsertUnitModal({
       executeAdd({
         name: data.name,
         propertyId: data.propertyId,
-        rent: { amount: data.rentAmount },
+        rent: { amount: data.rent.amount },
       });
     }
   };
@@ -252,7 +255,7 @@ export function UpsertUnitModal({
                   />
                   <FormField
                     control={form.control}
-                    name="rentAmount"
+                    name="rent.amount"
                     render={({ field }) => (
                       <FormItem hidden={isEditing}>
                         <FormLabel>Monthly Rent</FormLabel>

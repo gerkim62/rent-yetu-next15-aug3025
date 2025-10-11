@@ -9,17 +9,10 @@ import { Prisma, Unit } from "@prisma/client";
 import { z } from "zod";
 import { purgeCache } from "@/services/caching/utils";
 import { startOfMonth } from "date-fns";
+import { upsertUnitSchema } from "@/features/units/schemas/upsert-unit";
 
 const bulkAddUnitSchema = z.object({
-  units: z.array(
-    z.object({
-      name: z.string().min(1, "Unit name is required").max(100),
-      propertyId: z.number().int().positive(),
-      rent: z.object({
-        amount: z.number().positive("Rent must be greater than 0"),
-      }),
-    })
-  ),
+  units: z.array(upsertUnitSchema).min(1, "At least one unit must be provided"),
 });
 
 export type BulkAddUnitInput = z.infer<typeof bulkAddUnitSchema>;
@@ -112,6 +105,9 @@ export const bulkAddUnit = actionClient
       const property = propertyMap.get(unit.propertyId);
       if (!property) {
         // This should not happen since we validated properties exist
+        console.error(
+          `Property with ID ${unit.propertyId} not found for logging purposes`
+        );
         continue;
       }
       const actionDescription = `Created unit '${unit.name}' (#${unit.id}) in property '${property.name}'`;
@@ -129,13 +125,15 @@ export const bulkAddUnit = actionClient
     }
 
     // Purge cache for created units and affected properties
-    const unitCacheKeys = createdUnits.map(unit => ({
+    const unitCacheKeys = createdUnits.map((unit) => ({
       model: "Unit" as const,
       orgId: ctx.organization.organizationId,
       id: unit.id,
     }));
 
-    const propertyCacheKeys = [...new Set(createdUnits.map(u => u.propertyId))].map(id => ({
+    const propertyCacheKeys = [
+      ...new Set(createdUnits.map((u) => u.propertyId)),
+    ].map((id) => ({
       model: "Property" as const,
       id,
       orgId: ctx.organization.organizationId,

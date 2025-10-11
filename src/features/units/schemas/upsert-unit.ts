@@ -9,11 +9,13 @@ export const upsertUnitSchema = z.object({
     })
     .min(1, "Unit name is required")
     .max(100, "Unit name is too long"),
-  rentAmount: z
-    .number({
-      error: "Rent amount is required",
-    })
-    .positive("Rent must be greater than 0"),
+  rent: z.object({
+    amount: z
+      .number({
+        error: "Rent amount is required",
+      })
+      .positive("Rent must be greater than 0"),
+  }),
   propertyId: z.number().int().positive(),
   tenant: z
     .object({

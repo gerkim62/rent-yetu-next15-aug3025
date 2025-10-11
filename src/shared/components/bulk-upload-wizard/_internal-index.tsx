@@ -114,7 +114,7 @@ export const BulkUploadWizardInternal = <T = Record<string, unknown>>({
             <DialogTrigger asChild>
                 {children}
             </DialogTrigger>
-            <DialogContent className="max-w-4xl max-h-[90vh] overflow-hidden">
+            <DialogContent className="max-w-4xl max-h-[97vh] overflow-x-hidden">
                 <DialogHeader>
                     <DialogTitle>{title}</DialogTitle>
                     <DialogDescription>
@@ -122,7 +122,7 @@ export const BulkUploadWizardInternal = <T = Record<string, unknown>>({
                     </DialogDescription>
                 </DialogHeader>
 
-                <div className="space-y-4 max-h-[calc(90vh-8rem)] overflow-y-auto overflow-x-hidden">
+                <div className="space-y-4 overflow-y-auto overflow-x-visible p-2 -m-2">
                     {/* Step Indicator */}
                     <StepIndicator
                         currentStep={wizardState.currentStep}
@@ -131,7 +131,7 @@ export const BulkUploadWizardInternal = <T = Record<string, unknown>>({
                     />
 
                     {/* Current Step Content */}
-                    <div className="min-h-[300px]">
+                    <div className="">
                         <WizardErrorBoundary>
                             {renderCurrentStep()}
                         </WizardErrorBoundary>

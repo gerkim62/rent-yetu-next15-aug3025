@@ -26,6 +26,7 @@ import {
   MessageSquare,
   Percent,
   Receipt,
+  Settings,
   Shield,
   Users,
   Wrench,
@@ -69,20 +70,14 @@ const financialNavigation: NavigationItem[] = [
 // Operations items
 const operationsNavigation: NavigationItem[] = [
   { title: "Maintenance", url: "/maintenance-requests", icon: Wrench },
-  {
-    title: "Communications",
-    icon: MessageSquare,
-    items: [
-      { title: "Messages", url: "/sms" },
-      { title: "Settings", url: "/sms/settings" },
-    ],
-  },
+  { title: "Messages", url: "/sms", icon: MessageSquare },
 ];
 
 // System items
 const systemNavigation: NavigationItem[] = [
   { title: "Access Control", url: "/access-control", icon: Shield },
   { title: "Activity Log", url: "/activity-log", icon: HistoryIcon },
+  { title: "Settings", url: "/settings", icon: Settings },
 ];
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {

@@ -60,6 +60,7 @@
 ☐ Other Bills Management (complex; defer implementation)
 ☐ landing and docs pages
 ☐ subscriptions and payments
+☐ migrate to next-16
 ☐ add custom error logging to save errors to db
 
 

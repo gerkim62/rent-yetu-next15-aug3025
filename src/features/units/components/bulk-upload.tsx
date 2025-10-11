@@ -8,27 +8,35 @@ import { useState } from "react";
 import { bulkAddUnit } from "../actions/bulk-add-unit";
 import { getReadableActionResult } from "@/lib/safe-action";
 import LoadingProgress from "@/shared/components/loading-progress";
-import { ValidationError } from "@/shared/components/bulk-upload-wizard/types";
+
+import { toast } from "sonner";
+import { unitWithTenantSchema } from "../schemas/bulk-upload-validator";
 
 type UnitData = {
     name: string;
+    rentAmount: number;
     propertyId: number;
-    rent: { amount: number };
+    tenant?: {
+        name: string;
+        email?: string;
+        phone: string;
+        balance: number;
+    };
 };
 
 type Props = {
     properties: Array<{ id: number; name: string }>;
 };
+
+
+
 export default function BulkUpload({ properties }: Props) {
-
     const [selectedPropertyId, setSelectedPropertyId] = useState<number | null>(null);
-
-    const selectedProperty = properties.find(p => p.id === selectedPropertyId)
+    const selectedProperty = properties.find(p => p.id === selectedPropertyId);
 
     const [isUploading, setIsUploading] = useState(false);
     const [uploadProgress, setUploadProgress] = useState(0);
     const [uploadMessage, setUploadMessage] = useState("");
-
 
     return (
         <div className="space-y-4 hidden sm:block">
@@ -77,39 +85,38 @@ export default function BulkUpload({ properties }: Props) {
                             }
 
                             const validatedData: UnitData[] = [];
-                            const errors: ValidationError[] = [];
+                            const errors: Array<{
+                                type: "invalid_data";
+                                message: string;
+                                row?: number;
+                                column?: string;
+                            }> = [];
 
                             data.forEach((row, index) => {
-                                const rowNumber = index + 1;
-                                const unitName = String(row['unit_name'] || '').trim();
-                                const rentAmountStr = String(row['rent_amount'] || '').trim();
-                                const rentAmount = parseFloat(rentAmountStr);
+                                const result = unitWithTenantSchema.safeParse(row);
 
-                                if (!unitName) {
-                                    errors.push({
-                                        type: "invalid_data",
-                                        message: "Unit name is required",
-                                        row: rowNumber,
-                                        column: "unit_name",
-                                        value: row['unit_name']
+                                if (!result.success) {
+                                    result.error.issues.forEach((err) => {
+                                        const path = err.path.join('.');
+
+                                        errors.push({
+                                            type: "invalid_data",
+                                            message: err.message,
+                                            row: index + 1,
+                                            column: path
+                                        });
                                     });
-                                }
-
-                                if (isNaN(rentAmount) || rentAmount <= 0) {
-                                    errors.push({
-                                        type: "invalid_data",
-                                        message: "Rent amount must be a positive number",
-                                        row: rowNumber,
-                                        column: "rent_amount",
-                                        value: row['rent_amount']
-                                    });
-                                }
-
-                                if (unitName && !isNaN(rentAmount) && rentAmount > 0) {
+                                } else {
                                     validatedData.push({
-                                        name: unitName,
+                                        name: result.data.unit_name,
+                                        rentAmount: result.data.rent_amount,
                                         propertyId: selectedPropertyId,
-                                        rent: { amount: rentAmount }
+                                        tenant: result.data.tenant ? {
+                                            name: result.data.tenant.name || '',
+                                            email: result.data.tenant.email || undefined,
+                                            phone: result.data.tenant.phone,
+                                            balance: result.data.tenant.balance,
+                                        } : undefined
                                     });
                                 }
                             });
@@ -137,26 +144,40 @@ export default function BulkUpload({ properties }: Props) {
 
                             let processed = 0;
                             let hasError = false;
-                            for (const chunk of chunks) {
-                                const result = await bulkAddUnit({ units: chunk });
-                                const readable = getReadableActionResult(result);
-                                if (!readable.success) {
-                                    setUploadMessage(readable.message);
-                                    hasError = true;
-                                    break;
-                                }
-                                processed += chunk.length;
-                                setUploadProgress((processed / validatedUnits.length) * 100);
-                            }
 
-                            if (!hasError) {
-                                setUploadMessage("Upload complete!");
-                                setTimeout(() => setIsUploading(false), 2000);
-                            } else {
+                            try {
+                                for (const chunk of chunks) {
+                                    const result = await bulkAddUnit({
+                                        units: chunk.map(u => ({
+                                            name: u.name,
+                                            propertyId: u.propertyId,
+                                            rent: { amount: u.rentAmount }
+                                        }))
+                                    });
+                                    const readable = getReadableActionResult(result);
+
+                                    if (!readable.success) {
+                                        toast.error("Upload failed", {
+                                            description: readable.message
+                                        });
+                                        hasError = true;
+                                        break;
+                                    }
+
+                                    processed += chunk.length;
+                                    setUploadProgress((processed / validatedUnits.length) * 100);
+                                    setUploadMessage(`Uploaded ${processed} of ${validatedUnits.length} units...`);
+                                }
+
+                                if (!hasError) {
+                                    toast.success("Upload complete!", {
+                                        description: `Successfully uploaded ${validatedUnits.length} unit${validatedUnits.length !== 1 ? 's' : ''}`
+                                    });
+                                }
+                            } finally {
                                 setIsUploading(false);
                             }
                         }}
-
                     >
                         <Button variant="outline" disabled={!selectedPropertyId} className="rounded-l-none">
                             <UploadCloud className="mr-2 h-4 w-4" />

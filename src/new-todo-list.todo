@@ -45,8 +45,8 @@
 # 🟡 Medium Priority
 
 ## 🧩 UI & UX Improvements
-☐ Settings
-    ☐ Consolidate all configuration options into a single unified Settings page
+✔ Settings @done(25-10-12 00:22)
+    ✔ Consolidate all configuration options into a single unified Settings page @done(25-10-12 00:22)
 ✔ Terminology @done(25-10-10 12:23)
     ✔ Rename all instances of “Properties Portfolio” → “Properties” @done(25-10-10 12:23)
 
@@ -61,6 +61,7 @@
 ☐ landing and docs pages
 ☐ subscriptions and payments
 ☐ migrate to next-16
+☐ hook up automatic sms sending on certain actions (like payment recorded etc)
 ☐ add custom error logging to save errors to db
 
 

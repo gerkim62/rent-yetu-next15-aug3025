@@ -1,4 +1,5 @@
 import { Bell, CreditCard, Database, Globe, Lock, Mail, MessageSquare, Palette, Settings, Smartphone, User } from 'lucide-react';
+import Link from 'next/link';
 
 export default function SettingsPage() {
   const settingsLinks = [
@@ -57,7 +58,7 @@ export default function SettingsPage() {
               </div>
               <div className="divide-y divide-border">
                 {section.items.map((item) => (
-                  <a
+                  <Link
                     key={item.path}
                     href={item.path}
                     className="flex items-center gap-4 px-6 py-4 hover:bg-muted transition-colors group"
@@ -77,7 +78,7 @@ export default function SettingsPage() {
                     >
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
                     </svg>
-                  </a>
+                  </Link>
                 ))}
               </div>
             </div>

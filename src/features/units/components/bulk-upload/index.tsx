@@ -5,12 +5,12 @@ import { BulkUploadWizard } from "@/shared/components/bulk-upload-wizard";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { UploadCloud, ChevronDown } from "lucide-react";
 import { useState } from "react";
-import { bulkAddUnit } from "../actions/bulk-add-unit";
+import { bulkAddUnit } from "../../actions/bulk-add-unit";
 import { getReadableActionResult } from "@/lib/safe-action";
 import LoadingProgress from "@/shared/components/loading-progress";
 
 import { toast } from "sonner";
-import { unitWithTenantSchema } from "../schemas/bulk-upload-validator";
+import { unitWithTenantSchema } from "../../schemas/bulk-upload-validator";
 
 type UnitData = {
     name: string;

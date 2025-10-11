@@ -5,7 +5,7 @@ import { authorize } from "@/lib/safe-action/middlewares";
 import { after } from "next/server";
 import { logActivity } from "@/shared/server/logging";
 import { prisma } from "@/lib/prisma";
-import { Prisma, Unit } from "@prisma/client";
+import { Unit } from "@prisma/client";
 import { z } from "zod";
 import { purgeCache } from "@/services/caching/utils";
 import { startOfMonth } from "date-fns";
@@ -54,70 +54,123 @@ export const bulkAddUnit = actionClient
     if (missingProperties.length > 0) {
       return {
         success: false,
-        message:
-          "One or more selected properties not found in your organization",
+        message: "One or more selected properties not found in your workspace",
         logged: false,
       } as const;
     }
 
-    let createdUnits: Unit[];
-    try {
-      createdUnits = await prisma.$transaction(async (tx) => {
-        const units: Unit[] = [];
-        for (const unitInput of parsedInput.units) {
-          const unit = await tx.unit.create({
-            data: {
+    // Process all units in parallel
+    const results = await Promise.all(
+      parsedInput.units.map(async (unitInput) => {
+        try {
+          // Check if unit already exists
+          const existingUnit = await prisma.unit.findFirst({
+            where: {
               name: unitInput.name,
-              rentHistory: {
-                create: {
-                  amount: unitInput.rent.amount,
-                  validUntil: null,
-                  validFrom: startOfMonth(new Date()),
-                },
-              },
               propertyId: unitInput.propertyId,
             },
           });
-          units.push(unit);
+
+          if (existingUnit) {
+            return {
+              success: false,
+              input: unitInput,
+              reason: "Unit already exists",
+            };
+          }
+
+          // Create the unit with tenant if provided
+          const unit = await prisma.$transaction(async (tx) => {
+            const createdUnit = await tx.unit.create({
+              data: {
+                name: unitInput.name,
+                rentHistory: {
+                  create: {
+                    amount: unitInput.rent.amount,
+                    validUntil: null,
+                    validFrom: startOfMonth(new Date()),
+                  },
+                },
+                propertyId: unitInput.propertyId,
+                ...(unitInput.tenant && {
+                  tenant: {
+                    create: {
+                      name: unitInput.tenant.name,
+                      email: unitInput.tenant.email,
+                      phone: unitInput.tenant.phone,
+                      balance: unitInput.tenant.balance,
+                      organizationId: ctx.organization.organizationId,
+                    },
+                  },
+                }),
+              },
+            });
+            return createdUnit;
+          });
+
+          return {
+            success: true,
+            unit,
+            input: unitInput,
+          };
+        } catch (error) {
+          console.error(`Error creating unit ${unitInput.name}:`, error);
+          return {
+            success: false,
+            input: unitInput,
+            reason: "Error during creation",
+          };
         }
-        return units;
-      });
-    } catch (error) {
-      const isUniqueConstraintsError =
-        error instanceof Prisma.PrismaClientKnownRequestError &&
-        error.code === "P2002";
+      })
+    );
 
-      if (isUniqueConstraintsError) {
-        return {
-          success: false,
-          message:
-            "One or more units with these names already exist in the selected properties",
-          logged: false,
-        } as const;
+    // Separate successful and failed results
+    const createdUnits: Unit[] = [];
+    const skippedUnits: Array<{
+      name: string;
+      propertyId: number;
+      reason: string;
+    }> = [];
+    let unitsWithTenants = 0;
+
+    results.forEach((result) => {
+      if (result.success && result.unit) {
+        createdUnits.push(result.unit);
+        if (result.input.tenant) {
+          unitsWithTenants++;
+        }
+      } else {
+        skippedUnits.push({
+          name: result.input.name,
+          propertyId: result.input.propertyId,
+          reason: result.reason || "Unknown error",
+        });
       }
+    });
 
-      // For other errors, rethrow to be handled by outer catch or framework
-      throw error;
-    }
+    // Create single activity log
+    if (createdUnits.length > 0) {
+      const actionDescription = `Added ${createdUnits.length} unit${
+        createdUnits.length > 1 ? "s" : ""
+      } (${unitsWithTenants} with tenant${unitsWithTenants !== 1 ? "s" : ""})`;
 
-    // Log each successful creation
-    for (const unit of createdUnits) {
-      const property = propertyMap.get(unit.propertyId);
-      if (!property) {
-        // This should not happen since we validated properties exist
-        console.error(
-          `Property with ID ${unit.propertyId} not found for logging purposes`
-        );
-        continue;
-      }
-      const actionDescription = `Created unit '${unit.name}' (#${unit.id}) in property '${property.name}'`;
       after(async () => {
         await logActivity({
           action: actionDescription,
           status: "SUCCEEDED",
           entityType: "Unit",
-          metadata: unit,
-          entityId: unit.id.toString(),
+          metadata: {
+            created: createdUnits.map((u) => ({
+              id: u.id,
+              name: u.name,
+              propertyId: u.propertyId,
+            })),
+            skipped: skippedUnits,
+            totalAttempted: parsedInput.units.length,
+            totalCreated: createdUnits.length,
+            totalSkipped: skippedUnits.length,
+          },
+          entityId: createdUnits.map((u) => u.id.toString()).join(","),
           organizationId: ctx.organization.organizationId,
           userId: ctx.organization.userId,
         });
@@ -125,27 +178,49 @@ export const bulkAddUnit = actionClient
     }
 
     // Purge cache for created units and affected properties
-    const unitCacheKeys = createdUnits.map((unit) => ({
-      model: "Unit" as const,
-      orgId: ctx.organization.organizationId,
-      id: unit.id,
-    }));
+    if (createdUnits.length > 0) {
+      const unitCacheKeys = createdUnits.map((unit) => ({
+        model: "Unit" as const,
+        orgId: ctx.organization.organizationId,
+        id: unit.id,
+      }));
 
-    const propertyCacheKeys = [
-      ...new Set(createdUnits.map((u) => u.propertyId)),
-    ].map((id) => ({
-      model: "Property" as const,
-      id,
-      orgId: ctx.organization.organizationId,
-    }));
+      const propertyCacheKeys = [
+        ...new Set(createdUnits.map((u) => u.propertyId)),
+      ].map((id) => ({
+        model: "Property" as const,
+        id,
+        orgId: ctx.organization.organizationId,
+      }));
 
-    purgeCache([...unitCacheKeys, ...propertyCacheKeys]);
+      purgeCache([...unitCacheKeys, ...propertyCacheKeys]);
+    }
+
+    // Build response message
+    let message = "";
+    if (createdUnits.length > 0 && skippedUnits.length === 0) {
+      message = `${createdUnits.length} unit${
+        createdUnits.length > 1 ? "s" : ""
+      } added successfully`;
+    } else if (createdUnits.length > 0 && skippedUnits.length > 0) {
+      message = `${createdUnits.length} unit${
+        createdUnits.length > 1 ? "s" : ""
+      } added, ${skippedUnits.length} skipped`;
+    } else {
+      message = `No units added. ${skippedUnits.length} unit${
+        skippedUnits.length > 1 ? "s" : ""
+      } already exist${skippedUnits.length === 1 ? "s" : ""}`;
+    }
 
     return {
-      success: true,
-      payload: createdUnits,
-      message: `${createdUnits.length} units added successfully`,
-      logged: true,
+      success: createdUnits.length > 0,
+      payload: {
+        created: createdUnits,
+        skipped: skippedUnits,
+        results,
+      },
+      message,
+      logged: createdUnits.length > 0,
       pagination: false,
     } as const;
   });

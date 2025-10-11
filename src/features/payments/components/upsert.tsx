@@ -297,14 +297,14 @@ export function UpsertPaymentModal({
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>Paid At</FormLabel>
-                      <div className="flex gap-2">
+                      <div className="flex flex-col sm:flex-row gap-2">
                         <FormControl>
                           <Popover>
                             <PopoverTrigger asChild>
                               <Button
                                 variant={"outline"}
                                 className={cn(
-                                  "min-w-[220px] grow justify-start text-left font-normal",
+                                  "w-full justify-start text-left font-normal",
                                   !field.value && "text-muted-foreground"
                                 )}
                                 disabled={isLoading}
@@ -342,7 +342,7 @@ export function UpsertPaymentModal({
                             <div className="relative">
                            
                               <Input
-                                className="pl-8 w-[160px]"
+                                className="pl-8 w-full sm:w-[160px]"
                                 type="time"
                                 step={60}
                                 disabled={isLoading}

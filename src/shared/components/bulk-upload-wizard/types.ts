@@ -1,4 +1,7 @@
-export type TemplateHeader = string;
+export type TemplateHeader = {
+  label: string;
+  description: string;
+};
 
 export interface ValidationResult<T = Record<string, unknown>> {
   success: boolean;
@@ -59,7 +62,7 @@ export interface StepIndicatorProps {
 }
 
 export interface RequiredHeadersProps {
-  headers: string[];
+  headers: TemplateHeader[];
 }
 
 export interface DataPreviewTableProps {
@@ -73,7 +76,7 @@ export interface ValidationErrorsProps {
 }
 
 export interface StepProps {
-  headers?: string[];
+  headers?: TemplateHeader[];
   templatename?: string;
   wizardState: WizardState;
   onNext: () => void;

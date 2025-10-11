@@ -7,7 +7,7 @@ export const DownloadTemplateStep = ({ headers = [], templatename, onNext }: Ste
 
     const downloadTemplate = (): void => {
         // This logic will be moved to a utility function or hook
-        const csvContent = headers.join(',') + '\n';
+        const csvContent = headers.map(h => h.label).join(',') + '\n';
         const blob = new Blob([csvContent], { type: 'text/csv' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');

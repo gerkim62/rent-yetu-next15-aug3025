@@ -158,7 +158,8 @@ export default function BulkUpload({ properties }: Props) {
                                         units: chunk.map(u => ({
                                             name: u.name,
                                             propertyId: u.propertyId,
-                                            rent: { amount: u.rentAmount }
+                                            rent: { amount: u.rentAmount },
+                                            tenant: u.tenant
                                         }))
                                     });
                                     const readable = getReadableActionResult(result);

@@ -31,14 +31,7 @@ export type CreatedUnitResult = {
   rent: {
     amount: number;
   };
-  tenant:
-    | {
-        name: string;
-        email: string | undefined;
-        phone: string;
-        balance: number;
-      }
-    | undefined;
+  tenant: z.infer<typeof upsertUnitSchema>["tenant"];
 };
 
 export type SkippedUnitResult = {
@@ -48,14 +41,7 @@ export type SkippedUnitResult = {
   rent: {
     amount: number;
   };
-  tenant:
-    | {
-        name: string;
-        email: string | undefined;
-        phone: string;
-        balance: number;
-      }
-    | undefined;
+  tenant: z.infer<typeof upsertUnitSchema>["tenant"];
 };
 
 export const bulkAddUnit = actionClient
@@ -146,19 +132,6 @@ export const bulkAddUnit = actionClient
                   },
                 }),
               },
-              select: {
-                id: true,
-                name: true,
-                propertyId: true,
-                tenant: {
-                  select: {
-                    name: true,
-                    email: true,
-                    phone: true,
-                    balance: true,
-                  },
-                },
-              },
             });
             return createdUnit;
           });
@@ -191,14 +164,7 @@ export const bulkAddUnit = actionClient
           name: result.unit.name,
           propertyId: result.unit.propertyId,
           rent: { amount: result.input.rent.amount },
-          tenant: result.input.tenant
-            ? {
-                name: result.input.tenant.name,
-                email: result.input.tenant.email,
-                phone: result.input.tenant.phone,
-                balance: result.input.tenant.balance,
-              }
-            : undefined,
+          tenant: result.input.tenant,
         });
         if (result.input.tenant) {
           unitsWithTenants++;
@@ -209,14 +175,7 @@ export const bulkAddUnit = actionClient
           propertyId: result.input.propertyId,
           reason: result.reason || "Unknown error",
           rent: { amount: result.input.rent.amount },
-          tenant: result.input.tenant
-            ? {
-                name: result.input.tenant.name,
-                email: result.input.tenant.email,
-                phone: result.input.tenant.phone,
-                balance: result.input.tenant.balance,
-              }
-            : undefined,
+          tenant: result.input.tenant,
         });
       }
     });

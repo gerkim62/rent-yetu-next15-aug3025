@@ -72,7 +72,10 @@ export default function BulkUpload({ properties }: Props) {
                             { label: "tenant_name", description: "The name of the tenant, if applicable" },
                             { label: "tenant_email", description: "The email address of the tenant, if applicable" },
                             { label: "tenant_phone", description: "The phone number of the tenant, if applicable" },
-                            { label: "tenant_balance", description: "The current balance for the tenant, if applicable" }
+                            {
+                                label: "tenant_balance", description: "The current balance for the tenant, if applicable. Positive number if tenant has paid something for this and coming months, negative number if tenant owes rent for previous months and zero if tenant doesn't owe and hasn't paid this month"
+
+                            }
                         ]}
                         title="Bulk Upload Units"
                         description={`Upload units for ${selectedProperty?.name || "selected property"}`}

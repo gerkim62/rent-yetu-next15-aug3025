@@ -13,6 +13,7 @@ export const metadata: Metadata = {
     template: `%s | ${app.name}`,
     absolute: app.name,
   },
+  manifest: "/site.webmanifest",
 };
 
 const font = Nunito({

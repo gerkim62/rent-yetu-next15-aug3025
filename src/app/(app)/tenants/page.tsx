@@ -48,15 +48,19 @@ import Pagination from "@/shared/components/pagination";
 import { loadTenantsFiltersSearchParams } from "@/features/tenants/search-params/filters";
 import Link from "next/link";
 import { ErrorLoading } from "@/shared/components";
+// 
 import { cn } from "@/lib/utils";
 
 export default async function TenantsPage({
   searchParams,
+  params,
 }: PageProps<"/tenants">) {
   const awaitedSearchParams = await searchParams;
   const { q } = loadSearchQuerySearchParams(awaitedSearchParams);
   const { page, limit } = loadPaginationSearchParams(awaitedSearchParams);
   const { withArrears } = loadTenantsFiltersSearchParams(awaitedSearchParams);
+
+  console.log("test emppty params", await params);
 
   const tenantsRes = await getTenants({ page, limit, q, withArrears });
 

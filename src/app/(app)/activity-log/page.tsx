@@ -29,6 +29,7 @@ import { loadPaginationSearchParams } from "@/shared/search-params/pagination";
 import { formatDistanceToNow } from "date-fns";
 import { Database, History, User } from "lucide-react";
 import Link from "next/link";
+
 import { ErrorLoading } from "@/shared/components";
 
 export default async function ActivityLogPage({

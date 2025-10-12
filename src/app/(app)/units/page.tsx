@@ -40,6 +40,7 @@ import SearchInput from "@/shared/components/search-input";
 import { loadPaginationSearchParams } from "@/shared/search-params/pagination";
 import { loadSearchQuerySearchParams } from "@/shared/search-params/search-query";
 import { isNonEmptyArray } from "@/types/utils";
+
 import {
   Building2,
   CheckCircle,
@@ -53,7 +54,6 @@ import {
 } from "lucide-react";
 import BulkUpload from "@/features/units/components/bulk-upload";
 
-// TODO: implement rent editing,
 export default async function UnitsPage({ searchParams }: PageProps<"/units">) {
   const awaitedSearchParams = await searchParams;
   const { page, limit } = loadPaginationSearchParams(awaitedSearchParams);

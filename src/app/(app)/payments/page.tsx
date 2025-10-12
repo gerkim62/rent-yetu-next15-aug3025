@@ -36,6 +36,7 @@ import SearchInput from "@/shared/components/search-input";
 import { loadPaginationSearchParams } from "@/shared/search-params/pagination";
 import { loadSearchQuerySearchParams } from "@/shared/search-params/search-query";
 import { TransactionMethod } from "@prisma/client";
+
 import {
   Building2,
   Calendar,

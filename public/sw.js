@@ -3,9 +3,9 @@ const OFFLINE_URL = "/offline.html";
 const SW_ENABLED =
   process.env.NODE_ENV !== "development" 
 
-if (!SW_ENABLED) throw new Error("Service worker is disabled");
-
-{
+if (!SW_ENABLED) {
+  console.log("Service worker is disabled.");
+} else {
   self.addEventListener("install", (event) => {
     self.skipWaiting();
     event.waitUntil(

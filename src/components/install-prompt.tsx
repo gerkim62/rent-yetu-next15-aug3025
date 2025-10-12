@@ -1,5 +1,20 @@
 "use client";
 
+interface BeforeInstallPromptEvent extends Event {
+    readonly platforms: string[];
+    readonly userChoice: Promise<{
+        outcome: "accepted" | "dismissed";
+        platform: string;
+    }>;
+    prompt(): Promise<void>;
+}
+
+declare global {
+    interface WindowEventMap {
+        beforeinstallprompt: BeforeInstallPromptEvent;
+    }
+}
+
 import { useEffect, useState } from "react";
 import { Download, X } from "lucide-react";
 
@@ -22,12 +37,12 @@ export function InstallPrompt() {
   const [dontAskAgain, setDontAskAgain] = useState(false);
 
   useEffect(() => {
-    const handleBeforeInstallPrompt = (event: Event) => {
+      const handleBeforeInstallPrompt = (event: BeforeInstallPromptEvent) => {
       // Prevent the default behavior to keep the event available for later use
       event.preventDefault();
 
       // Save the event for later use
-      setDeferredEvent(event as BeforeInstallPromptEvent);
+        setDeferredEvent(event);
 
       // Only show the prompt if it hasn't been dismissed recently
       const now = Date.now();
@@ -95,7 +110,7 @@ export function InstallPrompt() {
   const handleClose = () => {
     if (dontAskAgain) {
       // If "Don't ask again" is checked, set a far future date
-      const farFuture = Date.now() + 365 * 24 * 60 * 60 * 1000; // 1 year from now
+        const farFuture = Date.now() + 30 * 24 * 60 * 60 * 1000; // 30 days from now
       setInstallPromptDismissedUntil(farFuture);
     } else {
       // Otherwise, use the standard 7-day delay
@@ -123,7 +138,7 @@ export function InstallPrompt() {
                 <div className="flex items-center gap-2 sm:gap-3">
                   <div className="flex h-8 w-8 sm:h-10 sm:w-10 flex-shrink-0 items-center justify-center rounded-full text-primary-foreground">
                     <Image
-                      alt=""
+                                          alt="App logo"
                       height={32}
                       width={32}
                       src={"/logo.png"}
@@ -160,7 +175,7 @@ export function InstallPrompt() {
                   onCheckedChange={(checked) => setDontAskAgain(!!checked)}
                 />
                 <Label htmlFor="dont-ask-again" className="text-xs">
-                  Don't ask me again
+                  Don&apos;t ask me again
                 </Label>
               </div>
             </div>

@@ -65,6 +65,8 @@
 ☐ implement viewing of removed tenants
 ☐ add custom error logging to save errors to db
 
+☐ notify me if a tenant pays online (sms/email) setting
+
 
 ✔ smaller px on mobile layout @done(25-10-11 23:48)
 ✔ fix payment modal ui issue on mobile smaller screens @done(25-10-12 00:33)
@@ -72,7 +74,7 @@
 ✔ show units instead of profile since more useful on mobile bottom nav @done(25-10-11 23:56)
 ✔ hide workspace floating ui if only one workspace @done(25-10-12 00:25)
 ✔ hide pagination in rent history if pages = 1 @done(25-10-11 23:55)
-☐ use useSafeAction for all actions calling in client
+✔ use useSafeAction for all actions calling in client @done(25-10-12 01:58)
 ✔ fix breadcrumbs config missing routes @done(25-10-11 23:55)
 ✔ fix invalidate pending invitations on cancel workspace invite @done(25-10-12 00:28)
 ✔ how do we handle tenant came before we have rent record for that month @done(25-10-11 23:48)

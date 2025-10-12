@@ -103,7 +103,7 @@ export const editDiscount = actionClient
       description: updatedDiscount.description,
       reference: updatedDiscount.reference,
     };
-    const diff = diffObjects(flatBefore, flatAfter);
+    const diff = diffObjects(flatBefore, flatAfter) || "no changes";
     const actionDescription = `Updated discount (#${id}) for tenant '${existingDiscount.tenancy.tenant.name}': ${diff}`;
 
     after(async () => {

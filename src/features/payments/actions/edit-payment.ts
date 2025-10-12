@@ -136,7 +136,7 @@ export const editPayment = actionClient
         reference: updated.reference,
         type: updated.type,
       };
-      diffText = diffObjects(flatBefore, flatUpdated);
+      diffText = diffObjects(flatBefore, flatUpdated) || "no changes";
     } else {
       diffText = "no changes";
     }
@@ -158,8 +158,12 @@ export const editPayment = actionClient
         model: "Transaction",
         orgId: ctx.organization.organizationId,
         id: updated.id,
-      },  { model: "Tenancy", orgId: ctx.organization.organizationId, id: updated.tenancy.id },
-     
+      },
+      {
+        model: "Tenancy",
+        orgId: ctx.organization.organizationId,
+        id: updated.tenancy.id,
+      },
     ]);
 
     return {

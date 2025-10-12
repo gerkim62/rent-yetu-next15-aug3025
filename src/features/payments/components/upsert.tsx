@@ -297,7 +297,7 @@ export function UpsertPaymentModal({
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>Paid At</FormLabel>
-                      <div className="flex flex-col sm:flex-row gap-2">
+                      <div className="grid grid-cols-[2fr_1fr] gap-2">
                         <FormControl>
                           <Popover>
                             <PopoverTrigger asChild>
@@ -342,7 +342,7 @@ export function UpsertPaymentModal({
                             <div className="relative">
                            
                               <Input
-                                className="pl-8 w-full sm:w-[160px]"
+                                className="pl-8 w-full"
                                 type="time"
                                 step={60}
                                 disabled={isLoading}

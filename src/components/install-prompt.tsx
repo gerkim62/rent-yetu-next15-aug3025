@@ -1,18 +1,22 @@
 "use client";
 
 interface BeforeInstallPromptEvent extends Event {
-    readonly platforms: string[];
-    readonly userChoice: Promise<{
-        outcome: "accepted" | "dismissed";
-        platform: string;
-    }>;
-    prompt(): Promise<void>;
+  readonly platforms: string[] | ReadonlyArray<string>;
+  readonly userChoice: Promise<{
+    outcome: "accepted" | "dismissed";
+    platform: string;
+  }>;
+  prompt(): Promise<void>;
 }
 
 declare global {
-    interface WindowEventMap {
-        beforeinstallprompt: BeforeInstallPromptEvent;
-    }
+  interface WindowEventMap {
+    beforeinstallprompt: BeforeInstallPromptEvent;
+  }
+
+  interface Window {
+    deferredInstallPrompt?: BeforeInstallPromptEvent;
+  }
 }
 
 import { useEffect, useState } from "react";
@@ -28,31 +32,45 @@ import { toast } from "sonner";
 const INSTALL_PROMPT_KEY = "_install_prompt_dismissed_until";
 const ASK_LATER_DELAY = 7 * 24 * 60 * 60 * 1000; // 7 days in milliseconds
 
+// Global event handler to catch beforeinstallprompt even before React mounts
+if (typeof window !== "undefined") {
+  const handleGlobalBeforeInstallPrompt = (event: BeforeInstallPromptEvent) => {
+    console.log("Global beforeinstallprompt event fired!", event);
+    event.preventDefault();
+    console.log("Global preventDefault called");
+    window.deferredInstallPrompt = event;
+  };
+
+  window.addEventListener("beforeinstallprompt", handleGlobalBeforeInstallPrompt);
+  console.log("Global beforeinstallprompt listener added");
+}
+
 export function InstallPrompt() {
+  console.log("InstallPrompt component function called");
+
   const [isVisible, setIsVisible] = useState(false);
-  const [deferredEvent, setDeferredEvent] =
-    useState<BeforeInstallPromptEvent | null>(null);
   const [installPromptDismissedUntil, setInstallPromptDismissedUntil] =
     useLocalStorage<number | null>(INSTALL_PROMPT_KEY, null);
   const [dontAskAgain, setDontAskAgain] = useState(false);
 
+  // Check if we have a deferred install prompt
+  const deferredEvent = window.deferredInstallPrompt;
+
   useEffect(() => {
-      const handleBeforeInstallPrompt = (event: BeforeInstallPromptEvent) => {
-      // Prevent the default behavior to keep the event available for later use
-      event.preventDefault();
+    console.log("InstallPrompt useEffect", { deferredEvent, installPromptDismissedUntil });
 
-      // Save the event for later use
-        setDeferredEvent(event);
-
-      // Only show the prompt if it hasn't been dismissed recently
+    if (deferredEvent) {
       const now = Date.now();
       if (!installPromptDismissedUntil || now >= installPromptDismissedUntil) {
+        console.log("Setting isVisible to true because we have deferredEvent");
         setIsVisible(true);
+      } else {
+        console.log("Install prompt was dismissed recently, not showing");
       }
-    };
+    }
+  }, [deferredEvent, installPromptDismissedUntil]);
 
-    window.addEventListener("beforeinstallprompt", handleBeforeInstallPrompt);
-
+  useEffect(() => {
     async function registerSw() {
       if (!("serviceWorker" in navigator)) {
         console.warn("Service workers are not supported.");
@@ -71,24 +89,7 @@ export function InstallPrompt() {
       }
     }
     registerSw();
-
-    return () =>
-      window.removeEventListener(
-        "beforeinstallprompt",
-        handleBeforeInstallPrompt
-      );
-  }, [installPromptDismissedUntil]);
-
-  useEffect(() => {
-    // Check if the install prompt should be shown based on the dismissed timestamp
-    const now = Date.now();
-    if (
-      deferredEvent &&
-      (!installPromptDismissedUntil || now >= installPromptDismissedUntil)
-    ) {
-      setIsVisible(true);
-    }
-  }, [deferredEvent, installPromptDismissedUntil]);
+  }, []);
 
   const install = async () => {
     if (!deferredEvent) return;
@@ -96,7 +97,7 @@ export function InstallPrompt() {
       await deferredEvent.prompt();
       const { outcome } = await deferredEvent.userChoice;
       if (outcome === "accepted") {
-        setDeferredEvent(null);
+        window.deferredInstallPrompt = undefined;
       } else {
         // toast.error("You cancelled the installation");
       }
@@ -110,7 +111,7 @@ export function InstallPrompt() {
   const handleClose = () => {
     if (dontAskAgain) {
       // If "Don't ask again" is checked, set a far future date
-        const farFuture = Date.now() + 30 * 24 * 60 * 60 * 1000; // 30 days from now
+      const farFuture = Date.now() + 30 * 24 * 60 * 60 * 1000; // 30 days from now
       setInstallPromptDismissedUntil(farFuture);
     } else {
       // Otherwise, use the standard 7-day delay
@@ -121,16 +122,21 @@ export function InstallPrompt() {
     setDontAskAgain(false); // Reset the checkbox for next time
   };
 
-  if (!deferredEvent) return null;
+  console.log("InstallPrompt component rendered", { isVisible, deferredEvent, installPromptDismissedUntil });
+
+  if (!deferredEvent) {
+    console.log("No deferredEvent, returning null");
+    return null;
+  }
 
   return (
     <>
       {/* Full screen overlay that appears when the prompt is visible */}
       {isVisible && (
-        <div className="fixed inset-0 bg-black/40 z-40 animate-in fade-in duration-200 pointer-events-none" />
+        <div className="fixed inset-0 bg-black/40 z-[60] animate-in fade-in duration-200 pointer-events-none" />
       )}
 
-      <div className="fixed bottom-4 right-4 z-50">
+      <div className="fixed bottom-16 right-4 sm:bottom-4 z-[70]">
         {isVisible ? (
           <div className="border border-primary/20 rounded-lg bg-background shadow-lg w-full min-w-[250px] max-w-[90vw] sm:max-w-[min(320px,90vw)] md:max-w-[min(350px,90vw)] animate-in fade-in duration-200">
             <div className="p-3 sm:p-4 md:p-5">
@@ -138,7 +144,7 @@ export function InstallPrompt() {
                 <div className="flex items-center gap-2 sm:gap-3">
                   <div className="flex h-8 w-8 sm:h-10 sm:w-10 flex-shrink-0 items-center justify-center rounded-full text-primary-foreground">
                     <Image
-                                          alt="App logo"
+                      alt="App logo"
                       height={32}
                       width={32}
                       src={"/logo.png"}

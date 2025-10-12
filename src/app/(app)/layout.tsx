@@ -8,7 +8,6 @@ import AppHeader from "../../components/header";
 import { WorkspaceNotification } from "@/components/workspace-notification";
 import { ClientOnly } from "@/components/client-only";
 import MobileBottomBar from "@/components/mobile-bottom-bar";
-import { InstallPrompt } from "@/components/install-prompt";
 
 interface LayoutProps {
   children: React.ReactNode;
@@ -29,7 +28,6 @@ export default function Layout({ children }: LayoutProps) {
         </div>
       </SidebarInset>
       <ClientOnly>
-      <InstallPrompt />
       <WorkspaceNotification />
       <MobileBottomBar />
       </ClientOnly>

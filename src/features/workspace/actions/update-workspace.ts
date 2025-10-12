@@ -66,9 +66,10 @@ export const updateWorkspace = actionClient
 
       after(async () => {
         await logActivity({
-          action: `Updated workspace name changes => ${diffText}`,
+          action: `Updated workspace: ${diffText}`,
           status: "SUCCEEDED",
           entityType: "Organization",
+          entityId: ctx.organization.organizationId.toString(),
           metadata: { before, after: afterData, changes: parsedInput },
           organizationId: ctx.organization?.organizationId || null,
           userId: ctx.organization?.userId || null,

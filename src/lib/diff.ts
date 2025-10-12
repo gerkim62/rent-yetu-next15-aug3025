@@ -32,7 +32,6 @@ export function diffObjects<T extends Record<string, unknown>>(
 function isSame(a: unknown, b: unknown) {
   // Shallow compare plus JSON string for objects
   if (a === b) return true;
-  if (a == null && b == null) return true;
   if (typeof a === "object" && typeof b === "object") {
     try {
       return JSON.stringify(a) === JSON.stringify(b);

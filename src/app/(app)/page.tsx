@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { getServerSession } from "@/lib/cached-auth-fns";
+import { app } from "@/shared/constants/app";
 
 const sections = [
     { title: "Properties", href: "/properties", description: "Manage your rental properties." },
@@ -25,7 +26,7 @@ export default async function HomePage() {
             <div className="">
                 <div className="">
                     <div>
-                        <h1 className="text-2xl sm:text-3xl font-extrabold leading-tight">{firstName ? `Welcome back, ${firstName}` : "Welcome to RentYetu"}</h1>
+                        <h1 className="text-2xl sm:text-3xl font-extrabold leading-tight">{firstName ? `Welcome back, ${firstName}` : "Welcome to "+app.name}</h1>
                         <p className="text-muted-foreground m-1 mb-0">
                             What to do next? {" "}
                             <Link href="/checklist" className="text-primary hover:underline">Follow the checklist</Link>.</p>

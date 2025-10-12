@@ -1,4 +1,4 @@
 export const app = {
-  name: "StockYangu",
+  name: "RentYetu",
 };
 

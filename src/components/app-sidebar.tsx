@@ -17,6 +17,7 @@ import {
   SidebarSeparator,
 } from "@/components/ui/sidebar";
 import { cn } from "@/lib/utils";
+import { app } from "@/shared/constants/app";
 import {
   Building2,
   CreditCard,
@@ -175,7 +176,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
                 <div className="flex aspect-square size-8 items-center justify-center rounded-md  text-primary-foreground">
                   <Image
                     src={"/logo.png"}
-                    alt="RentYetu Logo"
+                    alt={app.name + " logo"}
                     width={48}
                     height={48}
                     className="size-8 bg-primary rounded"
@@ -183,7 +184,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
                 </div>
                 <div className="flex flex-col items-start text-sm">
                   <span className="font-semibold text-sidebar-foreground">
-                    RentYetu
+                    {app.name}
                   </span>
                   <span className="text-xs text-sidebar-foreground/70">
                     Property Management

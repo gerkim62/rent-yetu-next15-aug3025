@@ -204,7 +204,7 @@ export default function BulkUpload({ properties }: Props) {
                             {
                                 selectedPropertyId
                                     ? `Import to ${selectedProperty?.name?.slice(0, 5)}${selectedProperty?.name && selectedProperty.name.length > 5 ? '...' : ''}`
-                                    : "Select Property"
+                                    : "Import Units"
                             }
                         </Button>
                     </BulkUploadWizard>

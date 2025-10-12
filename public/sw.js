@@ -1,10 +1,9 @@
 const CACHE_NAME = "cache-v1.3";
 const OFFLINE_URL = "/offline.html";
-const SW_ENABLED =
-  process.env.NODE_ENV !== "development" 
+const SW_ENABLED = true;
 
 if (!SW_ENABLED) {
-  console.log("Service worker is disabled.");
+  console.warn("Service worker is disabled.");
 } else {
   self.addEventListener("install", (event) => {
     self.skipWaiting();

@@ -89,7 +89,21 @@ export const editDiscount = actionClient
       data: cleanUpdates,
     });
 
-    const diff = diffObjects(existingDiscount, updatedDiscount);
+    const flatBefore = {
+      amount: existingDiscount.amount,
+      paidAt: existingDiscount.paidAt,
+      method: existingDiscount.method,
+      description: existingDiscount.description,
+      reference: existingDiscount.reference,
+    };
+    const flatAfter = {
+      amount: updatedDiscount.amount,
+      paidAt: updatedDiscount.paidAt,
+      method: updatedDiscount.method,
+      description: updatedDiscount.description,
+      reference: updatedDiscount.reference,
+    };
+    const diff = diffObjects(flatBefore, flatAfter);
     const actionDescription = `Updated discount (#${id}) for tenant '${existingDiscount.tenancy.tenant.name}': ${diff}`;
 
     after(async () => {

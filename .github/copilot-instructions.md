@@ -93,8 +93,11 @@ Every line of code must be **type-safe, validated, consistent, and compliant**.
 
 ⚙️ After Changing Code
 
-Run lint for changed files
+please use ur internal file chacker, dont lint or build untill ur internal file checker returns that no problems found. ur internal file checker is more efficient
 
+use ur internal file checker as many times as needed until no problems found. it is free and unlimited, and it is very fast. i love it.
+
+Run lint for changed files
 pnpm lint
 
 

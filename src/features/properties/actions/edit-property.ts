@@ -64,7 +64,15 @@ export const editProperty = actionClient
       data: filteredUpdateData,
     });
 
-    const diffText = diffObjects(existingProperty, property) || "no changes";
+    const flatBefore = {
+      name: existingProperty.name,
+      location: existingProperty.location,
+    };
+    const flatAfter = {
+      name: property.name,
+      location: property.location,
+    };
+    const diffText = diffObjects(flatBefore, flatAfter) || "no changes";
     const actionDescription = `Edited property '${property.name}' (#${property.id}) changes => ${diffText}`;
     after(async () => {
       await logActivity({

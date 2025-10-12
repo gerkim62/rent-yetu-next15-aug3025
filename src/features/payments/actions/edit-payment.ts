@@ -118,7 +118,28 @@ export const editPayment = actionClient
         },
       },
     });
-    const diffText = before ? diffObjects(before, updated) : "no changes";
+    let diffText: string;
+    if (before) {
+      const flatBefore = {
+        amount: before.amount,
+        paidAt: before.paidAt,
+        method: before.method,
+        description: before.description,
+        reference: before.reference,
+        type: before.type,
+      };
+      const flatUpdated = {
+        amount: updated.amount,
+        paidAt: updated.paidAt,
+        method: updated.method,
+        description: updated.description,
+        reference: updated.reference,
+        type: updated.type,
+      };
+      diffText = diffObjects(flatBefore, flatUpdated);
+    } else {
+      diffText = "no changes";
+    }
     const actionDescription = `Edited payment (#${updated.id}) changes => ${diffText} | tenant '${updated.tenancy?.tenant.name}' unit '${updated.tenancy?.unit.name}' property '${updated.tenancy?.unit.property.name}'`;
     after(async () => {
       await logActivity({

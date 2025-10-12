@@ -97,7 +97,13 @@ export const editUnit = actionClient
         },
       });
 
-      const diffText = diffObjects(existingUnit, updated) || "no changes";
+      const flatBefore = {
+        name: existingUnit.name,
+      };
+      const flatAfter = {
+        name: updated.name,
+      };
+      const diffText = diffObjects(flatBefore, flatAfter) || "no changes";
       const actionDescription = `Edited unit '${updated.name}' (#${updated.id}) changes => ${diffText}`;
       after(async () => {
         await logActivity({

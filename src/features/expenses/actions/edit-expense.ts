@@ -71,7 +71,17 @@ export const editExpense = actionClient
         },
       });
 
-      const diffText = diffObjects(existingExpense, expense) || "no changes";
+      const flatBefore = {
+        amount: existingExpense.amount,
+        description: existingExpense.description,
+        date: existingExpense.date,
+      };
+      const flatAfter = {
+        amount: expense.amount,
+        description: expense.description,
+        date: expense.date,
+      };
+      const diffText = diffObjects(flatBefore, flatAfter) || "no changes";
       const actionDescription = `Edited expense (#${expense.id}) changes => ${diffText}`;
 
       after(() => {

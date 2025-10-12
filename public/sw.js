@@ -1,6 +1,7 @@
 const CACHE_NAME = "cache-v1.3";
 const OFFLINE_URL = "/offline.html";
-const SW_ENABLED = false; // Set to true to enable service worker
+const SW_ENABLED =
+  process.env.NODE_ENV !== "development" 
 
 if (!SW_ENABLED) throw new Error("Service worker is disabled");
 

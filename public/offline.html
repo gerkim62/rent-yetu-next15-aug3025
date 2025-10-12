@@ -3,283 +3,341 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>RentYetu | Offline</title>
+    <title>Offline - No Internet Connection</title>
     <style>
-      :root {
-        --background: #fafafa;
-        --foreground: #1a1a1a;
-        --card: #ffffff;
-        --card-foreground: #2a2a2a;
-        --primary: #8959ff;
-        --primary-foreground: #ffffff;
-        --border: #e4e4e4;
-        --muted-foreground: #6b6b6b;
-        --radius: 0.5rem;
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
       }
 
       body {
-        margin: 0;
-        font-family: system-ui, -apple-system, sans-serif;
-        background-color: var(--background);
-        color: var(--foreground);
+        min-height: 100vh;
+        background: linear-gradient(to bottom right, #f8fafc, #e2e8f0);
         display: flex;
         align-items: center;
         justify-content: center;
-        height: 100dvh;
-        background-image: linear-gradient(
-          135deg,
-          rgba(137, 89, 255, 0.03),
-          rgba(137, 89, 255, 0.08)
-        );
+        padding: 1rem;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+          Oxygen, Ubuntu, Cantarell, sans-serif;
       }
 
       .container {
-        background-color: var(--card);
-        color: var(--card-foreground);
-        border: 1px solid var(--border);
-        border-radius: var(--radius);
-        box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
-        padding: 2rem;
-        margin: 1rem;
-        text-align: center;
-        max-width: 420px;
-        width: 90%;
+        max-width: 28rem;
+        width: 100%;
       }
 
-      .logo {
-        margin-bottom: 1.5rem;
-      }
-
-      .logo svg {
-        width: 80px;
-        height: 80px;
-        color: var(--primary);
-      }
-
-      h1 {
-        margin-bottom: 1rem;
-        font-size: 1.5rem;
-        color: var(--primary);
+      .icon-wrapper {
         display: flex;
         justify-content: center;
-        align-items: center;
-        gap: 0.5rem;
-        font-weight: 600;
+        margin-bottom: 2rem;
       }
 
-      p {
-        margin-bottom: 1.5rem;
-        color: var(--muted-foreground);
-        font-size: 1rem;
-        line-height: 1.5;
+      .icon-container {
+        position: relative;
       }
 
-      .button {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        gap: 0.5rem;
-        padding: 0.75rem 1rem;
-        background-color: var(--primary);
-        color: var(--primary-foreground);
-        border-radius: var(--radius);
-        text-decoration: none;
-        font-weight: 500;
-        transition: all 0.2s ease;
-        cursor: pointer;
-        border: none;
-        font-size: 0.95rem;
+      .icon-glow {
+        position: absolute;
+        inset: 0;
+        background-color: #bfdbfe;
+        border-radius: 9999px;
+        filter: blur(2rem);
+        opacity: 0.5;
+        animation: pulse 2s ease-in-out infinite;
       }
 
-      .button:hover {
-        background-color: #7a49f7;
-        transform: translateY(-1px);
-      }
-
-      .button:active {
-        transform: translateY(0);
+      .icon-circle {
+        position: relative;
+        background-color: white;
+        border-radius: 9999px;
+        padding: 1.5rem;
+        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
       }
 
       .icon {
-        width: 18px;
-        height: 18px;
+        width: 4rem;
+        height: 4rem;
+        color: #475569;
       }
 
-      .troubleshooting {
-        margin-top: 1.5rem;
-        border-top: 1px solid var(--border);
-        padding-top: 1rem;
-        text-align: left;
+      .content {
+        text-align: center;
+        margin-bottom: 1.5rem;
       }
 
-      .troubleshooting h2 {
-        color: var(--primary);
-        font-size: 1rem;
-        margin-bottom: 0.75rem;
-        font-weight: 600;
-      }
-
-      .troubleshooting ul {
-        padding-left: 1.25rem;
-        color: var(--muted-foreground);
-        font-size: 0.9rem;
-        margin-top: 0.5rem;
-      }
-
-      .troubleshooting li {
+      h1 {
+        font-size: 1.875rem;
+        font-weight: 700;
+        color: #0f172a;
         margin-bottom: 0.5rem;
       }
 
-      .status-indicator {
+      .subtitle {
+        color: #475569;
+        font-size: 1.125rem;
+      }
+
+      .alert {
+        border: 1px solid #bfdbfe;
+        background-color: #eff6ff;
+        border-radius: 0.5rem;
+        padding: 1rem;
+        display: flex;
+        gap: 0.75rem;
+        margin-bottom: 1.5rem;
+      }
+
+      .alert-icon {
+        height: 1.25rem;
+        width: 1.25rem;
+        color: #2563eb;
+        flex-shrink: 0;
+        margin-top: 0.125rem;
+      }
+
+      .alert-content h3 {
+        font-weight: 600;
+        color: #1e3a8a;
+        margin-bottom: 0.25rem;
+        font-size: 1rem;
+      }
+
+      .alert-content p {
+        font-size: 0.875rem;
+        color: #1e40af;
+        line-height: 1.5;
+      }
+
+      .retry-btn {
+        width: 100%;
+        background-color: #0f172a;
+        color: white;
+        font-weight: 500;
+        padding: 0.75rem 1rem;
+        border-radius: 0.5rem;
+        border: none;
+        cursor: pointer;
+        transition: all 0.2s;
         display: flex;
         align-items: center;
         justify-content: center;
-        margin: 1rem 0;
-        gap: 0.25rem;
+        gap: 0.5rem;
+        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        font-size: 1rem;
       }
 
-      .dot {
-        width: 8px;
-        height: 8px;
-        border-radius: 50%;
-        background-color: var(--primary);
-        opacity: 0.3;
-        animation: pulse 1.5s ease-in-out;
+      .retry-btn:hover:not(:disabled) {
+        background-color: #1e293b;
+        box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
       }
 
-      .dot:nth-child(2) {
-        animation-delay: 0.3s;
+      .retry-btn:disabled {
+        background-color: #94a3b8;
+        cursor: not-allowed;
       }
 
-      .dot:nth-child(3) {
-        animation-delay: 0.6s;
+      .btn-icon {
+        width: 1.25rem;
+        height: 1.25rem;
       }
 
       @keyframes pulse {
         0%,
         100% {
-          opacity: 0.3;
-          transform: scale(1);
+          opacity: 0.5;
         }
         50% {
-          opacity: 1;
-          transform: scale(1.2);
+          opacity: 0.3;
         }
       }
 
-      footer {
-        margin-top: 1.5rem;
-        font-size: 0.8rem;
-        color: var(--muted-foreground);
-        border-top: 1px solid var(--border);
-        padding-top: 1rem;
+      @keyframes spin {
+        from {
+          transform: rotate(0deg);
+        }
+        to {
+          transform: rotate(360deg);
+        }
       }
 
-      @media (max-width: 480px) {
-        .container {
-          padding: 1.5rem;
-          margin: 0.75rem;
-        }
-
-        h1 {
-          font-size: 1.25rem;
-        }
-
-        p {
-          font-size: 0.9rem;
-          margin-bottom: 1rem;
-        }
-
-        .troubleshooting ul {
-          padding-left: 1rem;
-        }
+      .animate-spin {
+        animation: spin 1s linear infinite;
       }
     </style>
   </head>
   <body>
     <div class="container">
-      <div class="logo">
+      <div class="icon-wrapper">
+        <div class="icon-container">
+          <div class="icon-glow"></div>
+          <div class="icon-circle">
+            <svg
+              class="icon"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M8.288 15.038a5.25 5.25 0 0 1 7.424 0M5.106 11.856c3.807-3.808 9.98-3.808 13.788 0M1.924 8.674c5.565-5.565 14.587-5.565 20.152 0M12.53 18.22l-.53.53-.53-.53a.75.75 0 0 1 1.06 0z"
+              />
+              <line
+                x1="1"
+                y1="1"
+                x2="23"
+                y2="23"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <div class="content">
+        <h1>You're Offline</h1>
+        <p class="subtitle">Looks like you've lost your internet connection</p>
+      </div>
+
+      <div class="alert">
         <svg
-          xmlns="http://www.w3.org/2000/svg"
-          viewBox="0 0 24 24"
+          class="alert-icon"
           fill="none"
           stroke="currentColor"
           stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-        >
-          <path d="M12 20h.01" />
-          <path d="M8.5 16.429a5 5 0 0 1 7 0" />
-          <path d="M5 12.859a10 10 0 0 1 5.17-2.69" />
-          <path d="M19 12.859a10 10 0 0 0-2.007-1.523" />
-          <path d="M2 8.82a15 15 0 0 1 4.177-2.643" />
-          <path d="M22 8.82a15 15 0 0 0-11.288-3.764" />
-          <path d="m2 2 20 20" />
-        </svg>
-      </div>
-      <h1>You're Offline</h1>
-      <p>
-        RentYetu needs an internet connection to work. Please check your
-        connection and try again.
-      </p>
-
-      <div class="status-indicator">
-        <div class="dot"></div>
-        <div class="dot"></div>
-        <div class="dot"></div>
-      </div>
-
-      <button class="button" onclick="location.reload()">
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          width="16"
-          height="16"
           viewBox="0 0 24 24"
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            d="M8.288 15.038a5.25 5.25 0 0 1 7.424 0M5.106 11.856c3.807-3.808 9.98-3.808 13.788 0M1.924 8.674c5.565-5.565 14.587-5.565 20.152 0M12.53 18.22l-.53.53-.53-.53a.75.75 0 0 1 1.06 0z"
+          />
+          <line
+            x1="1"
+            y1="1"
+            x2="23"
+            y2="23"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+        <div class="alert-content">
+          <h3>No Internet Connection</h3>
+          <p>
+            Please check your network settings and try again. Make sure Wi-Fi or
+            mobile data is enabled.
+          </p>
+        </div>
+      </div>
+
+      <button id="retryBtn" class="retry-btn">
+        <svg
+          id="refreshIcon"
+          class="btn-icon"
           fill="none"
           stroke="currentColor"
           stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          class="icon"
+          viewBox="0 0 24 24"
         >
-          <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8" />
-          <path d="M21 3v5h-5" />
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0 3.181 3.183a8.25 8.25 0 0 0 13.803-3.7M4.031 9.865a8.25 8.25 0 0 1 13.803-3.7l3.181 3.182m0-4.991v4.99"
+          />
         </svg>
-        Retry Connection
+        <span id="retryText">Try Again</span>
       </button>
-
-      <div class="troubleshooting">
-        <h2>Troubleshooting</h2>
-        <ul>
-          <li>Check your Wi-Fi or mobile data</li>
-          <li>Try switching between Wi-Fi and mobile data</li>
-          <li>Restart your router</li>
-          <li>Check if airplane mode is off</li>
-        </ul>
-      </div>
-
-      <footer>&copy; <span id="year"></span> RentYetu</footer>
     </div>
 
     <script>
-      document.getElementById("year").textContent = new Date().getFullYear();
+      const CHECK_INTERVAL = 5000;
+      let checkInterval = null;
+      let isChecking = false;
 
-      // Check connection regularly
-      setInterval(function () {
-        if (location.pathname.split("/").pop() === "offline.html") {
-          // user manually visited the offline page,
+      const retryBtn = document.getElementById("retryBtn");
+      const retryText = document.getElementById("retryText");
+      const refreshIcon = document.getElementById("refreshIcon");
+
+      async function checkConnection() {
+        if (
+          isChecking ||
+          !navigator.onLine ||
+          // don't check if we visited offline page directly
+          window.location.href.endsWith("/offline.html")
+        )
           return;
-        }
 
-        if (navigator.onLine) {
-          location.reload();
-        }
-      }, 1500);
+        isChecking = true;
+        updateButtonState(true);
 
-      // Add event listener for when the connection is restored
-      window.addEventListener("online", function () {
-        location.reload();
+        try {
+          const response = await fetch("/api/ping", {
+            method: "GET",
+            cache: "no-cache",
+          });
+
+          if (response.status === 204) {
+            window.location.reload();
+          }
+        } catch (error) {
+          console.log("Still offline");
+        } finally {
+          isChecking = false;
+          updateButtonState(false);
+        }
+      }
+
+      function updateButtonState(checking) {
+        if (checking) {
+          retryBtn.disabled = true;
+          retryText.textContent = "Checking Connection...";
+          refreshIcon.classList.add("animate-spin");
+        } else {
+          retryBtn.disabled = false;
+          retryText.textContent = "Try Again";
+          refreshIcon.classList.remove("animate-spin");
+        }
+      }
+
+      function startPeriodicCheck() {
+        if (checkInterval) return;
+
+        checkInterval = setInterval(() => {
+          if (navigator.onLine) {
+            checkConnection();
+          }
+        }, CHECK_INTERVAL);
+      }
+
+      function stopPeriodicCheck() {
+        if (checkInterval) {
+          clearInterval(checkInterval);
+          checkInterval = null;
+        }
+      }
+
+      window.addEventListener("online", () => {
+        console.log("Browser detected online");
+        checkConnection();
       });
+
+      window.addEventListener("offline", () => {
+        console.log("Browser detected offline");
+        stopPeriodicCheck();
+      });
+
+      retryBtn.addEventListener("click", () => {
+        checkConnection();
+      });
+
+      if (navigator.onLine) {
+        startPeriodicCheck();
+      }
+
+      checkConnection();
     </script>
   </body>
 </html>

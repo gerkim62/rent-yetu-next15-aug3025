@@ -306,7 +306,7 @@ export default async function ActivityLogPage({
                                       Performed by {activity.user?.name || activity.user?.email || "Unknown"} on {new Date(activity.createdAt).toLocaleString()}
                                     </div>
                                     <DialogDescription asChild>
-                                      <div className="whitespace-pre-wrap break-words text-left text-sm max-h-[60vh] overflow-auto border rounded-md p-3 bg-muted/40 font-mono">
+                                      <div className="text-left text-sm overflow-auto border rounded-md p-3 bg-muted/40">
                                         {activity.action}
                                       </div>
                                     </DialogDescription>

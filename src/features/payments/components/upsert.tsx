@@ -81,6 +81,7 @@ export function UpsertPaymentModal({
   tenancies,
 }: UpsertPaymentModalProps) {
   const [open, setOpen] = React.useState(false);
+  const [calendarOpen, setCalendarOpen] = React.useState(false);
 
   // Helper: guard to narrow string to TransactionMethod
   const isTransactionMethod = (
@@ -299,7 +300,7 @@ export function UpsertPaymentModal({
                       <FormLabel>Paid At</FormLabel>
                       <div className="grid grid-cols-[2fr_1fr] gap-2">
                         <FormControl>
-                          <Popover>
+                          <Popover open={calendarOpen} onOpenChange={setCalendarOpen}>
                             <PopoverTrigger asChild>
                               <Button
                                 variant={"outline"}
@@ -331,6 +332,7 @@ export function UpsertPaymentModal({
                                       d
                                     )
                                   );
+                                  setCalendarOpen(false);
                                 }}
                                 autoFocus
                               />

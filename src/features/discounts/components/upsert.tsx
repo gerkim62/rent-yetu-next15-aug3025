@@ -84,6 +84,7 @@ export function UpsertDiscountModal({
   tenancies,
 }: UpsertDiscountModalProps) {
   const [open, setOpen] = React.useState(false);
+  const [calendarOpen, setCalendarOpen] = React.useState(false);
 
   const setDateKeepTime = (base: Date, picked: Date) => {
     const withDate = new Date(base);
@@ -260,7 +261,7 @@ export function UpsertDiscountModal({
                       <FormLabel>Date</FormLabel>
                       <div className="flex gap-2">
                         <FormControl>
-                          <Popover>
+                          <Popover open={calendarOpen} onOpenChange={setCalendarOpen}>
                             <PopoverTrigger asChild>
                               <Button
                                 variant={"outline"}
@@ -292,6 +293,7 @@ export function UpsertDiscountModal({
                                       d
                                     )
                                   );
+                                  setCalendarOpen(false);
                                 }}
                                 initialFocus
                               />

@@ -1,9 +1,9 @@
 {
   "name": "RentYetu | Rental Management",
   "short_name": "RentYetu",
-  "start_url": "/dashboard",
+  "start_url": "/",
   "display": "standalone",
-  "description": "RentYetu is a rental property management system that helps landlords manage their rental properties and tenants. It helps tenants search for rental properties and pay rent online.",
+  "description": "RentYetu is a rental property management system that helps landlords manage their rental properties and tenants.",
   "icons": [
     {
       "src": "/android-chrome-192x192.png",
@@ -17,5 +17,5 @@
     }
   ],
   "background_color": "#FDFDFD",
-  "theme_color": "#6B4EFF"
+  "theme_color": "#8BAF7A"
 }

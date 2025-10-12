@@ -79,3 +79,5 @@
 ✔ fix invalidate pending invitations on cancel workspace invite @done(25-10-12 00:28)
 ✔ how do we handle tenant came before we have rent record for that month @done(25-10-11 23:48)
 ✔ have the landlord adding current tenant balance (-ve if they owe) when adding tenant or in bulk import (no need for joining date) @done(25-10-11 23:48)
+
+☐ fix activity log dialog overflow

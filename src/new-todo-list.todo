@@ -55,18 +55,16 @@
 ## 🚀 Unimplemented Features
 ☐ Actual SMS Sending
 ☐ Actual Email Sending
+☐ landing and docs pages
+☐ hook up automatic sms sending on certain actions (like payment recorded etc)
+☐ notify me if a tenant pays online (sms/email) setting
+☐ migrate to next-16
+☐ implement viewing of removed tenants
+☐ subscriptions and payments
 ☐ M-Pesa Payments Integration
 ☐ Invoice Generation (low priority)
 ☐ Other Bills Management (complex; defer implementation)
-☐ landing and docs pages
-☐ subscriptions and payments
-☐ migrate to next-16
-☐ hook up automatic sms sending on certain actions (like payment recorded etc)
-☐ implement viewing of removed tenants
 ☐ add custom error logging to save errors to db
-
-☐ notify me if a tenant pays online (sms/email) setting
-
 
 ✔ smaller px on mobile layout @done(25-10-11 23:48)
 ✔ fix payment modal ui issue on mobile smaller screens @done(25-10-12 00:33)
@@ -80,5 +78,5 @@
 ✔ how do we handle tenant came before we have rent record for that month @done(25-10-11 23:48)
 ✔ have the landlord adding current tenant balance (-ve if they owe) when adding tenant or in bulk import (no need for joining date) @done(25-10-11 23:48)
 
-☐ fix activity log dialog overflow
-☐ calendar not using the right calendar. payment, discounts,
+✔ fix activity log dialog overflow @done(25-10-12 20:23)
+✔ calendar not hiding on select in pages payment, discounts, @done(25-10-12 20:24)

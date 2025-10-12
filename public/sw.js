@@ -1,4 +1,4 @@
-const CACHE_NAME = "cache-v1.3";
+const CACHE_NAME = "cache-v1.4";
 const OFFLINE_URL = "/offline.html";
 const SW_ENABLED = true;
 

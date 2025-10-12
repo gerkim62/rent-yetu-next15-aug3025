@@ -13,7 +13,7 @@
 
       body {
         min-height: 100vh;
-        background: linear-gradient(to bottom right, #f8fafc, #e2e8f0);
+        background: linear-gradient(to bottom right, oklch(0.9818 0.0054 95.0986), oklch(0.9341 0.0153 90.239));
         display: flex;
         align-items: center;
         justify-content: center;
@@ -40,7 +40,7 @@
       .icon-glow {
         position: absolute;
         inset: 0;
-        background-color: #bfdbfe;
+        background-color: oklch(0.9245 0.0138 92.9892);
         border-radius: 9999px;
         filter: blur(2rem);
         opacity: 0.5;
@@ -49,7 +49,7 @@
 
       .icon-circle {
         position: relative;
-        background-color: white;
+        background-color: oklch(0.9818 0.0054 95.0986);
         border-radius: 9999px;
         padding: 1.5rem;
         box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
@@ -58,7 +58,7 @@
       .icon {
         width: 4rem;
         height: 4rem;
-        color: #475569;
+        color: oklch(0.6059 0.0075 97.4233);
       }
 
       .content {
@@ -69,18 +69,18 @@
       h1 {
         font-size: 1.875rem;
         font-weight: 700;
-        color: #0f172a;
+        color: oklch(0.1908 0.002 106.5859);
         margin-bottom: 0.5rem;
       }
 
       .subtitle {
-        color: #475569;
+        color: oklch(0.6059 0.0075 97.4233);
         font-size: 1.125rem;
       }
 
       .alert {
-        border: 1px solid #bfdbfe;
-        background-color: #eff6ff;
+        border: 1px solid oklch(0.9245 0.0138 92.9892);
+        background-color: oklch(0.9818 0.0054 95.0986);
         border-radius: 0.5rem;
         padding: 1rem;
         display: flex;
@@ -91,28 +91,28 @@
       .alert-icon {
         height: 1.25rem;
         width: 1.25rem;
-        color: #2563eb;
+        color: oklch(0.6171 0.1375 39.0427);
         flex-shrink: 0;
         margin-top: 0.125rem;
       }
 
       .alert-content h3 {
         font-weight: 600;
-        color: #1e3a8a;
+        color: oklch(0.1908 0.002 106.5859);
         margin-bottom: 0.25rem;
         font-size: 1rem;
       }
 
       .alert-content p {
         font-size: 0.875rem;
-        color: #1e40af;
+        color: oklch(0.6171 0.1375 39.0427);
         line-height: 1.5;
       }
 
       .retry-btn {
         width: 100%;
-        background-color: #0f172a;
-        color: white;
+        background-color: oklch(0.1908 0.002 106.5859);
+        color: oklch(0.9818 0.0054 95.0986);
         font-weight: 500;
         padding: 0.75rem 1rem;
         border-radius: 0.5rem;
@@ -128,12 +128,12 @@
       }
 
       .retry-btn:hover:not(:disabled) {
-        background-color: #1e293b;
+        background-color: oklch(0.3438 0.0269 95.7226);
         box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
       }
 
       .retry-btn:disabled {
-        background-color: #94a3b8;
+        background-color: oklch(0.7713 0.0169 99.0657);
         cursor: not-allowed;
       }
 
@@ -280,6 +280,7 @@
           });
 
           if (response.status === 204) {
+            stopPeriodicCheck();
             window.location.reload();
           }
         } catch (error) {

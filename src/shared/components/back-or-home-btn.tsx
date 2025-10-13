@@ -27,7 +27,7 @@ export default function BackOrHomeBtn(props: Props) {
           <ArrowLeft className="h-4 w-4" />
         </span>
       }
-      {canGoBack ? "Back" : "Dashboard"}
+      {canGoBack ? "Back" : "Home"}
     </Button>
   );
 }

@@ -32,43 +32,57 @@ import { toast } from "sonner";
 const INSTALL_PROMPT_KEY = "_install_prompt_dismissed_until";
 const ASK_LATER_DELAY = 7 * 24 * 60 * 60 * 1000; // 7 days in milliseconds
 
-// Global event handler to catch beforeinstallprompt even before React mounts
-if (typeof window !== "undefined") {
-  const handleGlobalBeforeInstallPrompt = (event: BeforeInstallPromptEvent) => {
-    console.log("Global beforeinstallprompt event fired!", event);
-    event.preventDefault();
-    console.log("Global preventDefault called");
-    window.deferredInstallPrompt = event;
-  };
-
-  window.addEventListener("beforeinstallprompt", handleGlobalBeforeInstallPrompt);
-  console.log("Global beforeinstallprompt listener added");
-}
-
 export function InstallPrompt() {
   console.log("InstallPrompt component function called");
 
   const [isVisible, setIsVisible] = useState(false);
+  const [deferredEvent, setDeferredEvent] = useState<BeforeInstallPromptEvent | null>(null);
   const [installPromptDismissedUntil, setInstallPromptDismissedUntil] =
     useLocalStorage<number | null>(INSTALL_PROMPT_KEY, null);
   const [dontAskAgain, setDontAskAgain] = useState(false);
 
-  // Check if we have a deferred install prompt
-  const deferredEvent = window.deferredInstallPrompt;
-
+  // Handle beforeinstallprompt event and update visibility
   useEffect(() => {
-    console.log("InstallPrompt useEffect", { deferredEvent, installPromptDismissedUntil });
+    const handleBeforeInstallPrompt = (event: BeforeInstallPromptEvent) => {
+      console.log("beforeinstallprompt event fired!", event);
+      event.preventDefault();
+      console.log("preventDefault called");
 
-    if (deferredEvent) {
+      // Store the event in both state and window for backward compatibility
+      window.deferredInstallPrompt = event;
+      setDeferredEvent(event);
+
+      // Check if we should show the prompt
       const now = Date.now();
       if (!installPromptDismissedUntil || now >= installPromptDismissedUntil) {
-        console.log("Setting isVisible to true because we have deferredEvent");
+        console.log("Setting isVisible to true");
         setIsVisible(true);
       } else {
         console.log("Install prompt was dismissed recently, not showing");
       }
+    };
+
+    console.log("Adding beforeinstallprompt listener");
+    window.addEventListener("beforeinstallprompt", handleBeforeInstallPrompt);
+
+    // Check if event already fired before component mounted
+    if (window.deferredInstallPrompt) {
+      console.log("Found existing deferredInstallPrompt");
+      setDeferredEvent(window.deferredInstallPrompt);
+
+      const now = Date.now();
+      if (!installPromptDismissedUntil || now >= installPromptDismissedUntil) {
+        console.log("Setting isVisible to true from existing event");
+        setIsVisible(true);
+      }
     }
-  }, [deferredEvent, installPromptDismissedUntil]);
+
+    // Cleanup listener on unmount
+    return () => {
+      console.log("Removing beforeinstallprompt listener");
+      window.removeEventListener("beforeinstallprompt", handleBeforeInstallPrompt);
+    };
+  }, [installPromptDismissedUntil]);
 
   useEffect(() => {
     async function registerSw() {
@@ -98,6 +112,7 @@ export function InstallPrompt() {
       const { outcome } = await deferredEvent.userChoice;
       if (outcome === "accepted") {
         window.deferredInstallPrompt = undefined;
+        setDeferredEvent(null);
       } else {
         // toast.error("You cancelled the installation");
       }

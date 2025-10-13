@@ -6,7 +6,7 @@ import { prisma } from "@/lib/prisma";
 import { createPaginationMeta } from "@/shared/utils/pagination";
 import { Prisma } from "@prisma/client";
 import { enrollToCaching } from "@/services/caching/utils";
-import { getAccountBalances } from "./get-account-balance";
+import { getAccountBalances } from "@/shared/server/account-balance";
 import { SearchQuerySchema } from "@/shared/schemas/search";
 import z from "zod";
 import { tenantFiltersSchema } from "../schemas/filters";
@@ -42,14 +42,10 @@ export const getTenants = actionClient
         searchQuery: q,
       });
 
-      console.log(tenants);
-
       const unitOptions = availableUnits.map((u) => ({
         id: u.id,
         label: `${u.name} - ${u.property.name}`,
       }));
-
-      console.log("withArrears", withArrears);
 
       const filteredTenants =
         withArrears === "unspecified"
@@ -173,7 +169,6 @@ async function fetchTenantsWithCaching({
 
   const whereSearchClause: Prisma.TenantWhereInput = { OR: or };
 
-  console.log(JSON.stringify(searchQuery, null, 2));
   const allTenancyIds = await prisma.tenancy.findMany({
     where: {
       unit: { property: { organizationId } },

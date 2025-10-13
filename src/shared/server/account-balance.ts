@@ -53,7 +53,6 @@ export async function getAccountBalances({
   >
 > {
   "use cache";
-  console.time("getAccountBalancesForTenancies" + tenancyIds.join(","));
 
   // Fetch all tenancies in batch
   const tenancies = await prisma.tenancy.findMany({
@@ -174,8 +173,6 @@ export async function getAccountBalances({
   });
 
   const results = await Promise.all(balancePromises);
-
-  console.timeEnd("getAccountBalancesForTenancies" + tenancyIds.join(","));
 
   // Convert to record
   const balances: Record<

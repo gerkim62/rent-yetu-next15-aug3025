@@ -4,6 +4,7 @@ import actionClient from "@/lib/safe-action";
 import { authorize } from "@/lib/safe-action/middlewares";
 import { prisma } from "@/lib/prisma";
 import { enrollToCaching } from "@/services/caching/utils";
+import { getAccountBalances } from "@/shared/server/account-balance";
 
 async function fetchTenantsWithCaching({
   organizationId,
@@ -11,10 +12,12 @@ async function fetchTenantsWithCaching({
   organizationId: string;
 }) {
   "use cache";
-  enrollToCaching([{
-    model: "Tenant",
-    orgId: organizationId,
-  }]);
+  enrollToCaching([
+    {
+      model: "Tenant",
+      orgId: organizationId,
+    },
+  ]);
 
   return prisma.tenant.findMany({
     where: {
@@ -92,35 +95,24 @@ export const exportTenants = actionClient
     })
   )
   .action(async ({ ctx }) => {
-    const now = new Date();
-
     const tenants = await fetchTenantsWithCaching({
       organizationId: ctx.organization.organizationId,
     });
+
+    // Get all tenancy IDs for balance calculation
+    const tenancyIds = tenants
+      .map((tenant) => tenant.tenancies[0]?.id)
+      .filter((id): id is number => id !== undefined);
+
+    // Get accurate balances using the proper calculation
+    const balances = await getAccountBalances({ tenancyIds });
 
     // Transform into UI-ready format
     const formatted = tenants.map((tenant) => {
       const activeTenancy = tenant.tenancies[0];
       const lastPayment = activeTenancy?.transactions[0];
       const currentRent = activeTenancy?.unit.rentHistory[0]?.amount ?? 0;
-
-      // Calculate balance: total paid - expected rent
-      const totalPaid =
-        activeTenancy?.transactions.reduce(
-          (sum, transaction) => sum + transaction.amount,
-          0
-        ) ?? 0;
-
-      // Calculate months since tenancy started
-      const monthsSinceTenancy = activeTenancy
-        ? Math.floor(
-            (now.getTime() - new Date(activeTenancy.assignedAt).getTime()) /
-              (1000 * 60 * 60 * 24 * 30)
-          )
-        : 0;
-
-      const expectedTotal = currentRent * Math.max(monthsSinceTenancy, 1);
-      const balance = expectedTotal - totalPaid;
+      const balance = activeTenancy?.id ? balances[activeTenancy.id] : null;
 
       return {
         "Tenant ID": tenant.id,
@@ -130,8 +122,13 @@ export const exportTenants = actionClient
         "Property Name": activeTenancy?.unit.property.name ?? "",
         "Unit Name": activeTenancy?.unit.name ?? "",
         "Monthly Rent (Ksh)": currentRent.toFixed(2),
-        "Balance (Ksh)": balance.toFixed(2),
-        "Balance Status": balance > 0 ? "Arrears" : balance < 0 ? "Advance" : "Paid",
+        "Balance (Ksh)": (balance?.balance ?? 0).toFixed(2),
+        "Balance Status":
+          (balance?.balance ?? 0) > 0
+            ? "Arrears"
+            : (balance?.balance ?? 0) < 0
+            ? "Advance"
+            : "Paid",
         "Last Payment Amount (Ksh)": lastPayment?.amount.toFixed(2) ?? "",
         "Last Payment Date": lastPayment?.paidAt
           ? lastPayment.paidAt.toISOString().split("T")[0]

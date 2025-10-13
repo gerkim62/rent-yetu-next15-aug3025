@@ -148,7 +148,7 @@ export function InstallPrompt() {
                       height={32}
                       width={32}
                       src={"/logo.png"}
-                      className="h-full w-full object-contain p-1 rounded-full"
+                      className="h-full w-full object-contain p-1 rounded"
                     />
                   </div>
                   <div className="min-w-0 flex-1">

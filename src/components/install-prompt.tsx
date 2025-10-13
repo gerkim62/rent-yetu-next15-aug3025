@@ -35,7 +35,7 @@ const ASK_LATER_DELAY = 7 * 24 * 60 * 60 * 1000; // 7 days in milliseconds
 export function InstallPrompt() {
   console.log("InstallPrompt component function called");
 
-  const [isVisible, setIsVisible] = useState(false);
+  const [isVisible, setIsVisible] = useState(true);
   const [deferredEvent, setDeferredEvent] = useState<BeforeInstallPromptEvent | null>(null);
   const [installPromptDismissedUntil, setInstallPromptDismissedUntil] =
     useLocalStorage<number | null>(INSTALL_PROMPT_KEY, null);
@@ -148,10 +148,10 @@ export function InstallPrompt() {
     <>
       {/* Full screen overlay that appears when the prompt is visible */}
       {isVisible && (
-        <div className="fixed inset-0 bg-black/40 z-[60] animate-in fade-in duration-200 pointer-events-none" />
+        <div className="fixed inset-0 bg-black/40 z-40 animate-in fade-in duration-200 pointer-events-none" />
       )}
 
-      <div className="fixed bottom-16 right-4 sm:bottom-4 z-[70]">
+      <div className="fixed bottom-16 right-4 sm:bottom-4 z-50">
         {isVisible ? (
           <div className="border border-primary/20 rounded-lg bg-background shadow-lg w-full min-w-[250px] max-w-[90vw] sm:max-w-[min(320px,90vw)] md:max-w-[min(350px,90vw)] animate-in fade-in duration-200">
             <div className="p-3 sm:p-4 md:p-5">

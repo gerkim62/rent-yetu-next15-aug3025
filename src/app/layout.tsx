@@ -1,13 +1,11 @@
 import { ThemeProvider } from "@/components/providers/theme";
 import { Toaster } from "@/components/ui/sonner";
+import { app } from "@/shared/constants/app";
 import type { Metadata } from "next";
 import { Nunito } from "next/font/google";
 import NextTopLoader from "nextjs-toploader";
 import { NuqsAdapter } from "nuqs/adapters/next/app";
 import "./globals.css";
-import { app } from "@/shared/constants/app";
-import { InstallPrompt } from "@/components/install-prompt";
-import { ClientOnly } from "@/components/client-only";
 
 export const metadata: Metadata = {
   title: {
@@ -41,9 +39,7 @@ export default function RootLayout({
           <NuqsAdapter>
             <NextTopLoader />
             <Toaster richColors />
-            <ClientOnly>
-              <InstallPrompt />
-            </ClientOnly>
+           
             {children}
           </NuqsAdapter>
         </ThemeProvider>

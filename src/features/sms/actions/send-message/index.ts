@@ -30,6 +30,15 @@ export const sendMessage = actionClient
       ctx.organization.organizationId
     );
 
+    if (recipients.length === 0) {
+      return {
+        success: false as const,
+        message: "No recipients found for the selected criteria",
+        logged: false as const,
+        pagination: false as const,
+      };
+    }
+
     // Send all messages in parallel
     const results = await Promise.allSettled(
       recipients.map(async (recipient) => {
@@ -68,8 +77,8 @@ export const sendMessage = actionClient
     }
 
     return {
-      success: true as const,
-      message: `Messages sent to ${sentCount} / ${recipients.length} recipients`,
+      success: sentCount > 0,
+      message: `Sent to ${sentCount} / ${recipients.length} recipients`,
       payload: { count: sentCount },
       logged: true as const,
       pagination: false as const,

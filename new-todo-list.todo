@@ -68,7 +68,7 @@
 
 ✔ smaller px on mobile layout @done(25-10-11 23:48)
 ✔ fix payment modal ui issue on mobile smaller screens @done(25-10-12 00:33)
-☐ implement pwa installability
+✔ implement pwa installability @done(25-10-12 22:55)
 ✔ show units instead of profile since more useful on mobile bottom nav @done(25-10-11 23:56)
 ✔ hide workspace floating ui if only one workspace @done(25-10-12 00:25)
 ✔ hide pagination in rent history if pages = 1 @done(25-10-11 23:55)

@@ -205,7 +205,11 @@ async function fetchTenantsWithCaching({
                 },
               },
             },
-            transactions: { orderBy: { paidAt: "desc" }, take: 1 },
+            transactions: { 
+              orderBy: { paidAt: "desc" }, take: 1, where:{
+                type:"REAL"
+              }
+             },
           },
         },
       },

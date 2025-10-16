@@ -1,4 +1,3 @@
-
 import {
   Html,
   Head,
@@ -8,11 +7,10 @@ import {
   Text,
   Button,
   Heading,
-  Hr,
 } from '@react-email/components';
 import { WorkspaceInviteEmailInput } from '@/services/email/workspace-invite-email/types';
 import { Footer } from '@/services/email/components/ui/footer';
-
+import { app } from '@/shared/constants/app';
 
 export default function WorkspaceInviteEmail({
   workspaceName,
@@ -22,164 +20,126 @@ export default function WorkspaceInviteEmail({
   return (
     <Html>
       <Head />
-      <Body style={{
-        fontFamily: 'Arial, sans-serif',
-        backgroundColor: '#f6f9fc',
-        margin: 0,
-        padding: 0,
-      }}>
-        <Container style={{
-          maxWidth: '600px',
-          margin: '0 auto',
-          backgroundColor: '#ffffff',
-          borderRadius: '8px',
-          overflow: 'hidden',
-          boxShadow: '0 2px 8px rgba(0, 0, 0, 0.1)',
-        }}>
+      <Body style={main}>
+        <Container style={container}>
           {/* Header */}
-          <Section style={{
-            backgroundColor: '#1a365d',
-            padding: '40px 30px',
-            textAlign: 'center',
-          }}>
-            <Heading style={{
-              color: '#ffffff',
-              fontSize: '28px',
-              fontWeight: 'bold',
-              margin: '0 0 10px 0',
-            }}>
-              Welcome to RentYetu
+          <Section style={header}>
+            <Heading style={logo}>
+              {app.name}
             </Heading>
-            <Text style={{
-              color: '#e2e8f0',
-              fontSize: '16px',
-              margin: 0,
-            }}>
-              Property Management Made Simple
-            </Text>
           </Section>
 
-          {/* Main Content */}
-          <Section style={{
-            padding: '40px 30px',
-          }}>
-            <Heading style={{
-              color: '#1a202c',
-              fontSize: '24px',
-              fontWeight: '600',
-              margin: '0 0 20px 0',
-              textAlign: 'center',
-            }}>
-              You&apos;re Invited to Join {workspaceName}
-            </Heading>
-
-            <Text style={{
-              fontSize: '16px',
-              color: '#4a5568',
-              lineHeight: '1.6',
-              margin: '0 0 20px 0',
-            }}>
-              Hi there!
+          {/* Content */}
+          <Section style={content}>
+            <Heading style={heading}>You&apos;re Invited!</Heading>
+            
+            <Text style={text}>
+              <strong>{inviterName}</strong> wants you to join their workspace{' '}
+              <strong>{workspaceName}</strong> on RentYetu.
             </Text>
 
-            <Text style={{
-              fontSize: '16px',
-              color: '#4a5568',
-              lineHeight: '1.6',
-              margin: '0 0 20px 0',
-            }}>
-              <strong>{inviterName}</strong> has invited you to join the <strong>{workspaceName}</strong> workspace on RentYetu.
-              This will give you access to manage properties, tenants, and rental operations seamlessly.
+            <Button style={button} href={inviteLink}>
+              Join Workspace
+            </Button>
+
+            <Text style={linkLabel}>Or copy this link:</Text>
+            <Text style={linkText}>{inviteLink}</Text>
+
+            <Text style={footerText}>
+              This link works for 2 days. If you don&apos;t want to join, just ignore this email.
             </Text>
-
-            <Text style={{
-              fontSize: '16px',
-              color: '#4a5568',
-              lineHeight: '1.6',
-              margin: '0 0 30px 0',
-            }}>
-              Click the button below to accept your invitation and get started:
-            </Text>
-
-            <Section style={{
-              textAlign: 'center',
-              margin: '30px 0',
-            }}>
-              <Button
-                href={inviteLink}
-                style={{
-                  backgroundColor: '#3182ce',
-                  color: '#ffffff',
-                  padding: '14px 28px',
-                  borderRadius: '6px',
-                  fontSize: '16px',
-                  fontWeight: '600',
-                  textDecoration: 'none',
-                  display: 'inline-block',
-                  boxShadow: '0 2px 4px rgba(0, 0, 0, 0.1)',
-                }}
-              >
-                Accept Invitation
-              </Button>
-            </Section>
-
-            <Text style={{
-              fontSize: '14px',
-              color: '#718096',
-              lineHeight: '1.5',
-              margin: '20px 0 0 0',
-            }}>
-              If the button doesn&apos;t work, you can copy and paste this link into your browser:
-            </Text>
-
-            <Text style={{
-              fontSize: '14px',
-              color: '#3182ce',
-              wordBreak: 'break-all',
-              margin: '5px 0 0 0',
-            }}>
-              {inviteLink}
-            </Text>
-
-            <Hr style={{
-              borderColor: '#e2e8f0',
-              margin: '30px 0',
-            }} />
-
-            <Text style={{
-              fontSize: '14px',
-              color: '#718096',
-              lineHeight: '1.5',
-              margin: '0',
-            }}>
-              <strong>What you can do with RentYetu:</strong>
-            </Text>
-
-            <ul style={{
-              fontSize: '14px',
-              color: '#4a5568',
-              lineHeight: '1.6',
-              margin: '10px 0 0 0',
-              paddingLeft: '20px',
-            }}>
-              <li>Manage multiple properties and units</li>
-              <li>Track tenant information and leases</li>
-              <li>Handle rent payments and expenses</li>
-              <li>Generate reports and insights</li>
-              <li>Communicate with tenants via SMS</li>
-            </ul>
           </Section>
 
           {/* Footer */}
-          <Section style={{
-            backgroundColor: '#f7fafc',
-            padding: '20px 30px',
-            borderTop: '1px solid #e2e8f0',
-          }}>
-            <Footer />
-          </Section>
+          <Footer />
         </Container>
       </Body>
     </Html>
   );
 }
+
+// Styles
+const main = {
+  backgroundColor: '#FAF7F5',
+  fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
+};
+
+const container = {
+  margin: '40px auto',
+  maxWidth: '600px',
+  backgroundColor: '#FFFFFF',
+  borderRadius: '12px',
+  overflow: 'hidden',
+};
+
+const header = {
+  backgroundColor: '#D97757',
+  padding: '32px 40px',
+  textAlign: 'center' as const,
+};
+
+const logo = {
+  margin: '0',
+  color: '#FFFFFF',
+  fontSize: '28px',
+  fontWeight: '600',
+  lineHeight: '1',
+};
+
+const content = {
+  padding: '40px',
+};
+
+const heading = {
+  margin: '0 0 20px 0',
+  color: '#1A1A1A',
+  fontSize: '22px',
+  fontWeight: '600',
+  lineHeight: '1.3',
+};
+
+const text = {
+  margin: '0 0 24px 0',
+  color: '#525252',
+  fontSize: '16px',
+  lineHeight: '1.5',
+};
+
+const button = {
+  backgroundColor: '#D97757',
+  color: '#FFFFFF',
+  padding: '14px 40px',
+  borderRadius: '8px',
+  fontSize: '16px',
+  fontWeight: '600',
+  textDecoration: 'none',
+  textAlign: 'center' as const,
+  display: 'block',
+  width: 'fit-content',
+  margin: '0 auto 24px',
+};
+
+const linkLabel = {
+  margin: '0 0 8px 0',
+  color: '#737373',
+  fontSize: '13px',
+  lineHeight: '1.5',
+};
+
+const linkText = {
+  margin: '0 0 20px 0',
+  padding: '12px',
+  backgroundColor: '#FAF7F5',
+  borderRadius: '6px',
+  color: '#D97757',
+  fontSize: '12px',
+  wordBreak: 'break-all' as const,
+  fontFamily: 'monospace',
+};
+
+const footerText = {
+  margin: '0',
+  color: '#A3A3A3',
+  fontSize: '13px',
+  lineHeight: '1.5',
+};

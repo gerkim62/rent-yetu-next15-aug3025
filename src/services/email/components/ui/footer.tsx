@@ -1,3 +1,4 @@
+import { app } from '@/shared/constants/app';
 import { Text } from '@react-email/components';
 
 export function Footer() {
@@ -6,12 +7,13 @@ export function Footer() {
             fontSize: '12px',
             color: '#666666',
             textAlign: 'center',
-            margin: '20px 0 0 0',
+            marginTop: '20px',
+            marginBottom: '10px',
             lineHeight: '1.5'
         }}>
-            This email was sent by RentYetu. If you have any questions, please contact our support team.
+            This email was sent by {app.name}. If you have any questions, please contact our support team.
             <br />
-            © 2025 RentYetu. All rights reserved.
+            © {new Date().getFullYear()} {app.name}. All rights reserved.
         </Text>
     );
 }

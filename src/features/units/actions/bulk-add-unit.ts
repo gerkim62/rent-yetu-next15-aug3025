@@ -41,7 +41,7 @@ export type SkippedUnitResult = {
   rent: {
     amount: number;
   };
-  tenant: z.infer<typeof upsertUnitSchema>["tenant"];
+  tenant: z.infer<typeof upsertUnitSchema>["tenant"] | null;
 };
 
 export const bulkAddUnit = actionClient
@@ -121,18 +121,31 @@ export const bulkAddUnit = actionClient
                 },
                 propertyId: unitInput.propertyId,
                 ...(unitInput.tenant && {
-                  tenant: {
+                  tenancies: {
                     create: {
-                      name: unitInput.tenant.name,
-                      email: unitInput.tenant.email,
-                      phone: unitInput.tenant.phone,
-                      balance: unitInput.tenant.balance,
-                      organizationId: ctx.organization.organizationId,
+                      tenant: {
+                        create: {
+                          name: unitInput.tenant.name,
+                          email: unitInput.tenant.email || null,
+                          phone: unitInput.tenant.phone,
+                        },
+                      },
+                      ...(unitInput.tenant.balance !== 0 && {
+                        transactions: {
+                          create: {
+                            amount: unitInput.tenant.balance,
+                            type: "VIRTUAL",
+                            method: "CASH",
+                            description: "Initial balance",
+                          },
+                        },
+                      }),
                     },
                   },
                 }),
               },
             });
+
             return createdUnit;
           });
 
@@ -175,16 +188,20 @@ export const bulkAddUnit = actionClient
           propertyId: result.input.propertyId,
           reason: result.reason || "Unknown error",
           rent: { amount: result.input.rent.amount },
-          tenant: result.input.tenant,
+          tenant: result.input.tenant ?? null,
         });
       }
     });
 
     // Create single activity log
     if (createdUnits.length > 0) {
+      const propertyId = parsedInput.units[0]?.propertyId||0;
+      const property = propertyMap.get(propertyId);
       const actionDescription = `Added ${createdUnits.length} unit${
         createdUnits.length > 1 ? "s" : ""
-      } (${unitsWithTenants} with tenant${unitsWithTenants !== 1 ? "s" : ""})`;
+      } (${unitsWithTenants} with tenant${
+        unitsWithTenants !== 1 ? "s" : ""
+      }) to property '${property?.name || "Unknown"}'`;
 
       after(async () => {
         await logActivity({

@@ -54,7 +54,7 @@
 
 ## 🚀 Unimplemented Features
 ☐ Actual SMS Sending
-☐ Actual Email Sending
+✔ Actual Email Sending @done(25-10-16 13:08)
 ☐ landing and docs pages
 ☐ hook up automatic sms sending on certain actions (like payment recorded etc)
 ☐ notify me if a tenant pays online (sms/email) setting

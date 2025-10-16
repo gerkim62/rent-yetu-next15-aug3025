@@ -33,6 +33,7 @@ import { getMaintenanceRequests } from "@/features/maintenance-requests/server/g
 import { deleteMaintenanceRequest } from "@/features/maintenance-requests/actions/delete-maintenance-request";
 import Pagination from "@/shared/components/pagination";
 import { ErrorLoading } from "@/shared/components";
+import DetailsViewDialog from "@/shared/components/details-view-dialog";
 import { format } from "date-fns";
 import { Wrench, Pencil, Plus, Trash2 } from "lucide-react";
 import Link from "next/link";
@@ -197,7 +198,16 @@ export default async function MaintenanceRequestsPage({
                         <StatusBadge status={request.status} />
                       </TableCell>
                       <TableCell className="max-w-xs">
-                        <div className="truncate">{request.description}</div>
+                        <DetailsViewDialog
+                          title="Maintenance Request Description"
+                          description={request.description}
+                        >
+                          <button className="text-left text-primary hover:text-primary/80 underline decoration-dotted cursor-pointer truncate max-w-full">
+                            {request.description.length > 20
+                              ? `${request.description.slice(0, 20)}...`
+                              : request.description}
+                          </button>
+                        </DetailsViewDialog>
                       </TableCell>
                       <TableCell>
                         {request.affectedProperties.length > 0 ? (

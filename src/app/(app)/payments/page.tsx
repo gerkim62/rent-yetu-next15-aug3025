@@ -33,6 +33,7 @@ import { StatCard, StatsGrid, ErrorLoading } from "@/shared/components";
 import { FilterBar } from "@/shared/components/filter-bar";
 import Pagination from "@/shared/components/pagination";
 import SearchInput from "@/shared/components/search-input";
+import DetailsViewDialog from "@/shared/components/details-view-dialog";
 import { loadPaginationSearchParams } from "@/shared/search-params/pagination";
 import { loadSearchQuerySearchParams } from "@/shared/search-params/search-query";
 import { TransactionMethod } from "@prisma/client";
@@ -392,11 +393,23 @@ export default async function PaymentsPage({
                       {String(p.method).replaceAll("_", " ")}
                     </TableCell>
                     <TableCell>{p.reference || "-"}</TableCell>
-                    <TableCell
-                      className="max-w-[260px] truncate"
-                      title={p.description || undefined}
-                    >
-                      {p.description || "-"}
+                    <TableCell className="max-w-[260px]">
+                      {p.description ? (
+                        p.description.length > 20 ? (
+                          <DetailsViewDialog
+                            title="Payment Description"
+                            description={p.description}
+                          >
+                            <button className="text-left text-primary hover:text-primary/80 underline decoration-dotted cursor-pointer truncate max-w-full">
+                              {p.description.slice(0, 20)}...
+                            </button>
+                          </DetailsViewDialog>
+                        ) : (
+                          <span title={p.description}>{p.description}</span>
+                        )
+                      ) : (
+                        "-"
+                      )}
                     </TableCell>
                     <TableCell className="text-right">
                       <div className="flex items-center justify-end gap-2">

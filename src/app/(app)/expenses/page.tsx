@@ -34,6 +34,7 @@ import { deleteExpense } from "@/features/expenses/actions/delete-expense";
 import { formatCurrency } from "@/lib/format";
 import { StatCard, StatsGrid, ErrorLoading } from "@/shared/components";
 import Pagination from "@/shared/components/pagination";
+import DetailsViewDialog from "@/shared/components/details-view-dialog";
 import { format } from "date-fns";
 import {
   DollarSign,
@@ -229,7 +230,22 @@ export default async function ExpensesPage({
                   {expenses.map((expense) => (
                     <TableRow key={expense.id}>
                       <TableCell className="font-medium">
-                        {expense.description || "No description"}
+                        {expense.description ? (
+                          expense.description.length > 20 ? (
+                            <DetailsViewDialog
+                              title="Expense Description"
+                              description={expense.description}
+                            >
+                              <button className="text-left text-primary hover:text-primary/80 underline decoration-dotted cursor-pointer truncate max-w-full">
+                                {expense.description.slice(0, 20)}...
+                              </button>
+                            </DetailsViewDialog>
+                          ) : (
+                            expense.description
+                          )
+                        ) : (
+                          "No description"
+                        )}
                       </TableCell>
                       <TableCell>
                         {formatCurrency(expense.amount, "Ksh")}

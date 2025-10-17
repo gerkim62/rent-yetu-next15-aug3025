@@ -36,6 +36,7 @@ export async function populateDefaultSmsSettings(organizationId: string) {
            title: setting.title,
            description: setting.description,
            enabled: setting.enabled,
+           key: setting.key,
            templateId: template.id,
            organizationId,
          },

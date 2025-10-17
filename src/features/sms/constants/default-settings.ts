@@ -24,6 +24,7 @@ export const SMS_SETTINGS_WITH_TEMPLATES: SmsSettingWithTemplate[] = [
     description:
       "Automatically send a welcome message to new tenants when they are added.",
     enabled: true,
+    key: "new_tenancy_sms_to_tenant",
     template: {
       name: "Tenant Welcome Message",
       content: `Hi [TenantName], welcome to [PropertyName]! We're glad to have you with us.`,
@@ -35,6 +36,7 @@ export const SMS_SETTINGS_WITH_TEMPLATES: SmsSettingWithTemplate[] = [
     description:
       "Notify tenants via SMS when a new payment is added to their account.",
     enabled: true,
+    key: "payment_recorded_sms_to_tenant",
     template: {
       name: "Payment Added Notification",
       content: `Hi [TenantName], a payment of [PaymentAmount] has been added to your account. Thank you!`,
@@ -46,6 +48,7 @@ export const SMS_SETTINGS_WITH_TEMPLATES: SmsSettingWithTemplate[] = [
     description:
       "Send an SMS receipt to tenants after they make an online payment.",
     enabled: true,
+    key: "online_payment_sms_to_tenant",
     template: {
       name: "Online Payment Receipt",
       content: `Hi [TenantName], we've received your online payment of [PaymentAmount]. Receipt #[TransactionCode].`,
@@ -57,6 +60,7 @@ export const SMS_SETTINGS_WITH_TEMPLATES: SmsSettingWithTemplate[] = [
     description:
       "Automatically notify tenants via SMS when they are removed from a property.",
     enabled: true,
+    key: "move_out_sms_to_tenant",
     template: {
       name: "Move-out Notification",
       content: `Hi [TenantName], you've been moved out from [PropertyName]. We wish you the best ahead!`,
@@ -68,6 +72,7 @@ export const SMS_SETTINGS_WITH_TEMPLATES: SmsSettingWithTemplate[] = [
     description:
       "Inform tenants via SMS when there is a change in their rent amount.",
     enabled: true,
+    key: "rent_change_sms_to_tenant",
     template: {
       name: "Rent Change Notification",
       content: `Hi [TenantName], your rent for [PropertyName] has been updated to [NewRentAmount] starting [EffectiveDate].`,

@@ -13,9 +13,13 @@ import { loadPaginationSearchParams } from "@/shared/search-params/pagination";
 import { ActiveRentsTable } from "@/features/rent/components/active-rents-table";
 import { BulkAddRentModal } from "@/features/rent/components/bulk-add-rent-modal";
 import { FilterBar } from "@/shared/components/filter-bar";
+import SearchInput from "@/shared/components/search-input";
 import Pagination from "@/shared/components/pagination";
 import { ExportRents } from "@/features/rent/components/export-rents";
 import { ErrorLoading } from "@/shared/components";
+import { Empty, EmptyHeader, EmptyTitle, EmptyDescription } from "@/components/ui/empty";
+import Link from "next/link";
+import { ClientOnly } from "@/components/client-only";
 
 export default async function RentPage({
   searchParams,
@@ -68,32 +72,43 @@ export default async function RentPage({
               Set and manage rental rates
             </p>
           </div>
-          <BulkAddRentModal propertyId={filters.property}>
-            <Button>
-              <Plus className="w-4 h-4 mr-2" />
-              Add Rent
-            </Button>
-          </BulkAddRentModal>
+          {filters.property !== "all" && (
+            <BulkAddRentModal propertyId={filters.property}>
+              <Button>
+                <Plus className="w-4 h-4 mr-2" />
+                Add Rent
+              </Button>
+            </BulkAddRentModal>
+          )}
         </div>
       </div>
 
-      {/* Property Filter */}
-      <Card>
-        <CardContent className="pt-6">
-          <FilterBar
-            filters={[
-              {
-                searchParam: "property",
-                placeholder: "Select Property",
-                options: [
-                  { value: "all", label: "All Properties" },
-                  ...propertyOptions,
-                ],
-              },
-            ]}
-          />
-        </CardContent>
-      </Card>
+      {filters.property !== "all" && (
+        <Card>
+          <CardContent className="pt-6">
+            <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center">
+              <FilterBar
+                filters={[
+                  {
+                    searchParam: "property",
+                    placeholder: "Select Property",
+                    options: [
+                      { value: "all", label: "All Properties" },
+                      ...propertyOptions,
+                    ],
+                  },
+                ]}
+              />
+
+              {/* Search input is a client component that uses the shared `q` query param */}
+
+              <div className="ml-auto w-full sm:w-[320px]">
+                <SearchInput />
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      )}
 
       {/* Active Rents Table */}
       <Card className="rounded px-0 shadow-none w-full sm:border border-0 sm:shadow">
@@ -105,7 +120,8 @@ export default async function RentPage({
                 Current rent amount for each unit
               </CardDescription>
             </div>
-            <ExportRents
+            {filters.property === "all" ? null : (
+              <ExportRents
               visibleData={activeRents.map((rent) => ({
                 "Unit ID": rent.unit.id,
                 "Unit Name": rent.unit.name,
@@ -121,23 +137,69 @@ export default async function RentPage({
                   : "Ongoing",
                 "Rent Status": "Active",
               }))}
-            />
+              />
+            )}
           </div>
         </CardHeader>
         <CardContent className="border sm:border-0 rounded sm:px-4 px-0">
-          <ActiveRentsTable
-            rents={activeRents}
-            hasFilters={filters.property !== "all"}
-            propertyId={filters.property}
-          />
+          {filters.property === "all" ? (
+            properties.length === 0 ? (
+              <Empty>
+                <EmptyHeader>
+                  <EmptyTitle>No properties yet</EmptyTitle>
+                  <EmptyDescription>
+                    Create your first property to start managing rents.
+                  </EmptyDescription>
+                </EmptyHeader>
+                <div className="flex justify-center">
+                  <Button asChild>
+                    <Link href="/properties">Add Property</Link>
+                  </Button>
+                </div>
+              </Empty>
+            ) : (
+              <Empty>
+                <EmptyHeader>
+                  <EmptyTitle>Select a property</EmptyTitle>
+                  <EmptyDescription>
+                    Choose a property to view and manage its rents.
+                  </EmptyDescription>
+                </EmptyHeader>
+                <div className="flex justify-center">
+                  <ClientOnly>
+                    <FilterBar
+                      filters={[
+                        {
+                          searchParam: "property",
+                          placeholder: "Select Property",
+                          options: [
+                            { value: "all", label: "All Properties" },
+                            ...propertyOptions,
+                          ],
+                        },
+                      ]}
+                    />
+                  </ClientOnly>
+                </div>
+              </Empty>
+            )
+          ) : (
+            <>
+              <ActiveRentsTable
+                rents={activeRents}
+                hasFilters={filters.property !== "all"}
+                propertyId={filters.property}
+              />
 
-          {pagination.totalPages > 1 && (
-            <div className="mt-6 border-t py-4">
-            <Pagination
-              {...pagination}
-              existingSearchParams={awaitedSearchParams}
-            />
-            </div>
+              {pagination.totalPages > 1 && (
+                <div className="mt-6 border-t py-4">
+                  <Pagination
+                    {...pagination}
+                    existingSearchParams={awaitedSearchParams}
+                  />
+                </div>
+              )}
+            </>
           )}
         </CardContent>
 

@@ -37,23 +37,27 @@ export function ActiveRentsTable({ rents, hasFilters = false, propertyId }: Acti
     return (
       <div className="flex flex-col items-center justify-center py-8">
         <Home className="mb-4 h-12 w-12 text-muted-foreground" />
-        <h3 className="mb-2 text-lg font-semibold">No active rents found</h3>
+        <h3 className="mb-2 text-lg font-semibold">
+          {hasFilters ? "No Match" : "Nothing here yet"}
+        </h3>
         <p className="text-muted-foreground mb-4">
           {hasFilters
-            ? "No rents match your current filters."
-            : "Get started by adding rent to your units."}
+            ? "No units match your current filters."
+            : "Get started by adding units."}
         </p>
         {hasFilters ? (
           <Button asChild variant="link">
             <Link href="/rent">Clear filters</Link>
           </Button>
         ) : propertyId ? (
-          <BulkAddRentModal propertyId={propertyId}>
-            <Button>
-              <Plus className="mr-2 h-4 w-4" />
-              Add Rent
+            <Button asChild variant="link">
+              <Link
+                href={"/units"}
+              >
+                Go to Units
+              </Link>
+
             </Button>
-          </BulkAddRentModal>
         ) : null}
       </div>
     );

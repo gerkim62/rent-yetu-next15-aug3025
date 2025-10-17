@@ -27,7 +27,8 @@ export function MessageTextarea({
     console.log("Inserting variable:", variable);
     
     // Get the currently focused textarea element
-    const textarea = document.activeElement as HTMLTextAreaElement;
+    const activeElement = document.activeElement;
+    const textarea = activeElement instanceof HTMLTextAreaElement ? activeElement : null;
     console.log("Active element:", textarea);
     
     if (!textarea || textarea.tagName !== "TEXTAREA") {

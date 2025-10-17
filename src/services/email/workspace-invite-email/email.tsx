@@ -32,7 +32,7 @@ export default function WorkspaceInviteEmail({
           {/* Content */}
           <Section style={content}>
             <Heading style={heading}>You&apos;re Invited!</Heading>
-            
+
             <Text style={text}>
               <strong>{inviterName}</strong> wants you to join their workspace{' '}
               <strong>{workspaceName}</strong> on RentYetu.
@@ -62,6 +62,7 @@ export default function WorkspaceInviteEmail({
 const main = {
   backgroundColor: '#FAF7F5',
   fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
+  padding: '10px',
 };
 
 const container = {

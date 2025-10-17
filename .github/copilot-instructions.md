@@ -81,6 +81,7 @@ DO NOT EDIT ESLINT.CONFIG FILE AT ANY COST, WITHOUT ASKING
 * 🚫 **Magic numbers** are banned (use named constants)
 * 🚫 **Eval** is banned
 * ✅ Always follow `/eslint.config.mjs`
+prefer early return pattern to reduce nesting
 
 ---
 
@@ -151,7 +152,6 @@ Part	Required	Description
 [Action]	✅	The specific operation performed (e.g., Create, Update, Delete).
 [EntityType]	✅	The entity affected (e.g., Tenant, Policy, Claim).
 '[EntityName]'	✅	The entity’s identifying name or label, wrapped in quotes.
-(#[ID])	Optional	The entity’s database ID, prefixed with #, if available.
 [Details]	✅	A clear, specific description of what was done — must never be vague. Include diffs, context, or relevant data.
 ⚠️ Important Notes
 

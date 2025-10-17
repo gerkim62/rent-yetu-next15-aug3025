@@ -17,7 +17,7 @@ import {
 } from "@/shared/schemas/workspace";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Loader2 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 
 interface EmptyBodyProps {
@@ -27,7 +27,7 @@ interface EmptyBodyProps {
 export function EmptyBody({ onWorkspaceCreated }: EmptyBodyProps) {
   const [isLoading, setIsLoading] = useState(false);
 
-  const { data: session } = authClient.useSession();
+  const { data: session, isPending } = authClient.useSession();
 
   const suggestedWorkspaceName = session?.user?.name
     ? `${session.user.name.split(" ")[0]}'s Workspace`
@@ -39,6 +39,13 @@ export function EmptyBody({ onWorkspaceCreated }: EmptyBodyProps) {
       name: suggestedWorkspaceName,
     },
   });
+
+  useEffect(() => {
+    if (session?.user?.name) {
+      const newName = `${session.user.name.split(" ")[0]}'s Workspace`;
+      form.setValue("name", newName);
+    }
+  }, [session?.user?.name, form]);
 
   const onSubmit = async (values: WorkspaceInput) => {
     setIsLoading(true);
@@ -96,50 +103,57 @@ export function EmptyBody({ onWorkspaceCreated }: EmptyBodyProps) {
 
   return (
     <div className="py-2">
-      <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-          <FormField
-            control={form.control}
-            name="name"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Workspace Name</FormLabel>
-                <FormControl>
-                  <Input
-                    placeholder="Enter workspace name..."
-                    {...field}
-                    disabled={isLoading}
-                    className="h-11"
-                  />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
+      {isPending ? (
+        <div className="flex items-center justify-center">
+          <Loader2 className="h-4 w-4 animate-spin mr-2" />
+          Loading...
+        </div>
+      ) : (
+          <Form {...form}>
+            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+              <FormField
+                control={form.control}
+                name="name"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Workspace Name</FormLabel>
+                    <FormControl>
+                      <Input
+                        placeholder="Enter workspace name..."
+                        {...field}
+                        disabled={isLoading}
+                        className="h-11"
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
 
-          {form.formState.errors.root && (
-            <p className="text-sm text-destructive">
-              {form.formState.errors.root.message}
-            </p>
-          )}
+              {form.formState.errors.root && (
+                <p className="text-sm text-destructive">
+                  {form.formState.errors.root.message}
+                </p>
+              )}
 
-          <Button
-            type="submit"
-            className="w-full h-11"
-            disabled={isLoading}
-            size="lg"
-          >
-            {isLoading ? (
-              <>
-                <Loader2 className="h-4 w-4 animate-spin" />
-                Creating...
-              </>
-            ) : (
-              <>Create Workspace</>
-            )}
-          </Button>
-        </form>
-      </Form>
+              <Button
+                type="submit"
+                className="w-full h-11"
+                disabled={isLoading}
+                size="lg"
+              >
+                {isLoading ? (
+                  <>
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                    Creating...
+                  </>
+                ) : (
+                  <>Create Workspace</>
+                )}
+              </Button>
+            </form>
+          </Form>
+      )}
     </div>
   );
 }

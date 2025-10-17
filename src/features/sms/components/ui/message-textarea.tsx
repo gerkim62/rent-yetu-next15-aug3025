@@ -1,18 +1,20 @@
 "use client";
 
 import { Textarea } from "@/components/ui/textarea";
-import { TEMPLATE_VARIABLES, TemplateEvent, TemplatePlaceholder } from "@/features/sms/constants/template-variables";
-import { useRef, type ComponentProps } from "react";
+import {
+  TEMPLATE_VARIABLES,
+  TemplateEvent,
+  TemplatePlaceholder,
+} from "@/features/sms/constants/template-variables";
+import { type ComponentProps } from "react";
 import { VariableBadgeList } from "./variable-badge-list";
 
 interface MessageTextareaProps
   extends Omit<ComponentProps<typeof Textarea>, "value" | "onChange"> {
   value: string;
   onChange: (value: string) => void;
-  event: TemplateEvent
+  event: TemplateEvent;
 }
-
-
 
 export function MessageTextarea({
   value,
@@ -21,47 +23,64 @@ export function MessageTextarea({
   event,
   ...textareaProps
 }: MessageTextareaProps) {
-  const textareaRef = useRef<HTMLTextAreaElement>(null);
-
   const insertVariable = (variable: TemplatePlaceholder) => {
-    const textarea = textareaRef.current;
-    if (!textarea) return;
+    console.log("Inserting variable:", variable);
+    
+    // Get the currently focused textarea element
+    const textarea = document.activeElement as HTMLTextAreaElement;
+    console.log("Active element:", textarea);
+    
+    if (!textarea || textarea.tagName !== "TEXTAREA") {
+      // Fallback: insert at the end if textarea isn't focused
+      const newValue = `${value}[${variable}]`;
+      onChange(newValue);
+      return;
+    }
 
-    const cursorPosition = textarea.selectionStart || value.length;
-    const textBefore = value.slice(0, cursorPosition);
-    const textAfter = value.slice(cursorPosition);
+    // Get selection range
+    const selectionStart = textarea.selectionStart ?? value.length;
+    const selectionEnd = textarea.selectionEnd ?? value.length;
+    const hasSelection = selectionStart !== selectionEnd;
+    
+    console.log("Selection start:", selectionStart);
+    console.log("Selection end:", selectionEnd);
+    console.log("Has selection:", hasSelection);
+
+    // Replace selected text or insert at cursor
+    const textBefore = value.slice(0, selectionStart);
+    const textAfter = value.slice(selectionEnd);
     const newValue = `${textBefore}[${variable}]${textAfter}`;
+
+    console.log("New textarea value:", newValue);
+    console.log("Text before:", textBefore);
+    console.log("Text after:", textAfter);
+    if (hasSelection) {
+      console.log("Replaced text:", value.slice(selectionStart, selectionEnd));
+    }
 
     onChange(newValue);
 
-    // Refocus and set cursor position after the inserted variable
-    setTimeout(() => {
-      textarea.focus();
-      const newCursorPosition = cursorPosition + variable.length + 2; // +2 for brackets
+    // Move caret after inserted variable
+    requestAnimationFrame(() => {
+      console.log("Moving caret");
+      const newCursorPosition = selectionStart + variable.length + 2; // +2 for brackets
       textarea.setSelectionRange(newCursorPosition, newCursorPosition);
-    }, 0);
+    });
   };
 
-  const placeholders: readonly TemplatePlaceholder[] = TEMPLATE_VARIABLES.find(
-    (v) => v.event === event
-  )?.placeholders || [];
-
+  const placeholders: readonly TemplatePlaceholder[] =
+    TEMPLATE_VARIABLES.find((v) => v.event === event)?.placeholders || [];
 
   return (
     <div className="space-y-2">
       <Textarea
-        ref={textareaRef}
         value={value}
         onChange={(e) => onChange(e.target.value)}
         rows={rows}
         {...textareaProps}
       />
       <div className="flex flex-col items-start justify-between gap-2">
-        <VariableBadgeList
-          variables={placeholders}
-
-          onInsert={insertVariable} />
-
+        <VariableBadgeList variables={placeholders} onInsert={insertVariable} />
       </div>
     </div>
   );

@@ -88,9 +88,9 @@
 ✔ ssr for checklist page @done(25-10-17 10:55)
 ✔ dont show rent without selection of property @done(25-10-17 12:36)
 ✔ add search functionality to rents page @done(25-10-17 12:36)
-☐ make home page more modern
+✔ make home page more modern @done(25-10-17 20:39)
 ☐ investigate and fix bug affecting edit template indicates special char when none
-☐ create template is unable to insert variables, works intermittently
+✔ create template is unable to insert variables, works intermittently @done(25-10-17 21:27)
 ✔ role is too long for pending invitations @done(25-10-17 12:57)
 ✔ log activity when one accepts workspace invite @done(25-10-17 13:13)
 ✔ when no rent to show cta should be to go to units page to add unit @done(25-10-17 12:57)

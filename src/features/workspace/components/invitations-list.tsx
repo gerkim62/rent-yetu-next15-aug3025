@@ -28,13 +28,14 @@ import {
 import { formatDistanceToNow } from "date-fns";
 import { Mail, X } from "lucide-react";
 import { InviteMemberDialog } from "./invite-member-dialog";
-import { getRoleBadgeVariant } from "@/lib/permissions";
+import { getRoleBadgeVariant, roleMetadata } from "@/lib/permissions";
 import { cancelInvitation } from "@/features/workspace/actions/cancel-invitation";
+import DetailsViewDialog from "@/shared/components/details-view-dialog";
 
 interface Invitation {
   id: string;
   email: string;
-  role: string | null;
+  role: string[] | string | null;
   status: string;
   expiresAt: Date;
   inviterId: string;
@@ -105,10 +106,17 @@ export function InvitationsList({
                       {invitation.email}
                     </TableCell>
                     <TableCell>
-
-                      <Badge variant={getRoleBadgeVariant(invitation.role || "unknown")}>
-                        {invitation.role || "Unknown"}
-                      </Badge>
+                      <DetailsViewDialog
+                        title="Assigned Roles"
+                        description={`This invitation includes the following roles: ${(Array.isArray(invitation.role) ? invitation.role : (invitation.role ? invitation.role.split(',') : [])).map((roleId) => {
+                          const roleMeta = roleMetadata.find(r => r.id === roleId.trim());
+                          return roleMeta ? roleMeta.label : roleId.trim();
+                        }).join(', ')}`}
+                      >
+                        <Badge variant="default">
+                          {(Array.isArray(invitation.role) ? invitation.role : (invitation.role ? invitation.role.split(',') : [])).length} role{(Array.isArray(invitation.role) ? invitation.role : (invitation.role ? invitation.role.split(',') : [])).length !== 1 ? 's' : ''}
+                        </Badge>
+                      </DetailsViewDialog>
                     </TableCell>
                     <TableCell>
                       <Badge variant="secondary">pending</Badge>

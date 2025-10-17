@@ -20,7 +20,7 @@ interface Member {
 interface Invitation {
   id: string;
   email: string;
-  role: string | null;
+  role: string[] | string | null;
   status: string;
   expiresAt: Date;
   inviterId: string;

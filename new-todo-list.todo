@@ -91,6 +91,6 @@
 ☐ make home page more modern
 ☐ investigate and fix bug affecting edit template indicates special char when none
 ☐ create template is unable to insert variables, works intermittently
-☐ role is too long for pending invitations
+✔ role is too long for pending invitations
 ☐ log activity when one accepts workspace invite
 ☐ when no rent to show cta should be to go to units page to add unit

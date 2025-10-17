@@ -28,7 +28,7 @@ import {
 import { formatDistanceToNow } from "date-fns";
 import { Mail, X } from "lucide-react";
 import { InviteMemberDialog } from "./invite-member-dialog";
-import { getRoleBadgeVariant, roleMetadata } from "@/lib/permissions";
+import { roleMetadata } from "@/lib/permissions";
 import { cancelInvitation } from "@/features/workspace/actions/cancel-invitation";
 import DetailsViewDialog from "@/shared/components/details-view-dialog";
 

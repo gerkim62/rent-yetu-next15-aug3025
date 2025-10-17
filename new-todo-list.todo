@@ -89,7 +89,7 @@
 ✔ dont show rent without selection of property @done(25-10-17 12:36)
 ✔ add search functionality to rents page @done(25-10-17 12:36)
 ✔ make home page more modern @done(25-10-17 20:39)
-☐ investigate and fix bug affecting edit template indicates special char when none
+✔ investigate and fix bug affecting edit template indicates special char when none @done(25-10-17 22:07)
 ✔ create template is unable to insert variables, works intermittently @done(25-10-17 21:27)
 ✔ role is too long for pending invitations @done(25-10-17 12:57)
 ✔ log activity when one accepts workspace invite @done(25-10-17 13:13)

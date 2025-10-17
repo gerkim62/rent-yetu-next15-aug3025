@@ -56,3 +56,34 @@ const alphabet = new RegExp("^[A-Za-z0-9 \\r\\n@£$¥èéùìòÇØøÅå\u0394_
 export function isgsm7(s: string): boolean {
   return alphabet.test(s);
 }
+
+
+
+export function getInvalidGsm7Chars(s: string): string[] {
+  const invalid: string[] = [];
+  
+  for (const char of s) {
+    if (!alphabet.test(char) && !invalid.includes(char)) {
+      invalid.push(char);
+    }
+  }
+  
+  return invalid;
+}
+
+// Combined function that returns both results
+export function validateGsm7(s: string): { isValid: boolean; invalidChars: string[] } {
+  const invalidChars = getInvalidGsm7Chars(s);
+
+    // Debug: log character codes
+  if (invalidChars.length > 0) {
+    console.log('Invalid chars with codes:', invalidChars.map(c => 
+      `${c} (U+${c.charCodeAt(0).toString(16).toUpperCase().padStart(4, '0')})`
+    ));
+  }
+  
+  return {
+    isValid: invalidChars.length === 0,
+    invalidChars
+  };
+}

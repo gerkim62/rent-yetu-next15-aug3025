@@ -48,7 +48,7 @@ export const SMS_SETTINGS_WITH_TEMPLATES: SmsSettingWithTemplate[] = [
     enabled: true,
     template: {
       name: "Online Payment Receipt",
-      content: `Hi [TenantName], we’ve received your online payment of [PaymentAmount]. Receipt #[TransactionCode].`,
+      content: `Hi [TenantName], we've received your online payment of [PaymentAmount]. Receipt #[TransactionCode].`,
     },
     event: "online_payment",
   },
@@ -59,7 +59,7 @@ export const SMS_SETTINGS_WITH_TEMPLATES: SmsSettingWithTemplate[] = [
     enabled: true,
     template: {
       name: "Move-out Notification",
-      content: `Hi [TenantName], you’ve been moved out from [PropertyName]. We wish you the best ahead!`,
+      content: `Hi [TenantName], you've been moved out from [PropertyName]. We wish you the best ahead!`,
     },
     event: "move_out",
   },

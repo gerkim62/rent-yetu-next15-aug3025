@@ -3,7 +3,7 @@ import {
   TEMPLATE_PLACEHOLDERS,
   TEMPLATE_VARIABLES,
 } from "@/features/sms/constants/template-variables";
-import {  isgsm7, validateTemplateContent } from "@/features/sms/utils";
+import { validateGsm7, validateTemplateContent } from "@/features/sms/utils";
 import { TemplateEvent } from "@prisma/client";
 
 // Common reusable schema parts
@@ -28,8 +28,17 @@ export function buildContentSchema(event: TemplateEvent | null) {
         }),
       { message: "Template content contains invalid placeholders." }
     )
-    .refine((content) => isgsm7(content), {
-      message: "Do not include emojis or special characters",
+    .superRefine((content: string, ctx) => {
+      const { isValid, invalidChars } = validateGsm7(content);
+      if (!isValid) {
+        ctx.addIssue({
+          code: "custom",
+          message:
+            invalidChars.length > 0
+              ? `Invalid characters found: ${invalidChars.join(", ")}`
+              : "Do not include emojis or special characters",
+        });
+      }
     });
 }
 

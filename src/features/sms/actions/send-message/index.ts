@@ -6,7 +6,9 @@ import { authorize } from "@/lib/safe-action/middlewares";
 import { messageInputSchema } from "../../schemas/message-schema";
 import { sendSMS } from "@/services/sms";
 import { prisma } from "@/lib/prisma";
+import { after } from "next/server";
 import { purgeCache } from "@/services/caching/utils";
+import { logActivity } from "@/shared/server/logging";
 
 export const sendMessage = actionClient
   .use(
@@ -74,6 +76,22 @@ export const sendMessage = actionClient
           orgId: ctx.organization.organizationId,
         },
       ]);
+      // Log activity for sent messages
+      after(async () => {
+        const actionDescription = `Sent ${sentCount} SMS message${
+          sentCount === 1 ? "" : "s"
+        } to ${recipients.length} recipient${
+          recipients.length === 1 ? "" : "s"
+        }`;
+        await logActivity({
+          action: actionDescription,
+          status: "SUCCEEDED",
+          entityType: "Sms",
+          metadata: { count: sentCount, attempted: recipients.length },
+          organizationId: ctx.organization?.organizationId || null,
+          userId: ctx.organization?.userId || null,
+        });
+      });
     }
 
     return {

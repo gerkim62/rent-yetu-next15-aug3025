@@ -85,10 +85,12 @@
 ✔ calendar not hiding on select in pages payment, discounts, @done(25-10-12 20:24)
 
 ✔ save activity log for when someone sends a message, and other unlogged actions @done(25-10-17 10:10)
-☐ ssr for checklist page
+✔ ssr for checklist page @done(25-10-17 10:55)
 ☐ dont show rent without selection of property
 ☐ add search functionality to rents page
 ☐ make home page more modern
 ☐ investigate and fix bug affecting edit template indicates special char when none
 ☐ create template is unable to insert variables, works intermittently
 ☐ role is too long for pending invitations
+☐ log activity when one accepts workspace invite
+☐ when no rent to show cta should be to go to units page to add unit

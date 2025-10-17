@@ -1,5 +1,6 @@
 import { ClientOnly } from '@/components/client-only';
 import PropertyCheckItemClient from '@/features/onboarding/components/property-check-item-client';
+import PropertyChecklistProgressClient from '@/features/onboarding/components/property-checklist-progress-client';
 import { ChevronRight } from 'lucide-react';
 
 interface ChecklistItem {
@@ -36,16 +37,20 @@ export default function PropertyChecklist() {
                             </p>
                         </div>
 
-                        {/* Progress is client-driven; render a placeholder here. */}
-                        <div className="mb-6">
-                            <div className="flex items-center justify-between text-sm text-muted-foreground mb-2">
-                                <span className="font-medium">Progress</span>
-                                <span>—</span>
+                        {/* Progress (hydrated client component) */}
+                        <ClientOnly fallBack={
+                            <div className="mb-6">
+                                <div className="flex items-center justify-between text-sm text-muted-foreground mb-2">
+                                    <span className="font-medium">Progress</span>
+                                    <span>—</span>
+                                </div>
+                                <div className="w-full bg-secondary rounded-full h-2.5">
+                                    <div className="bg-primary h-2.5 rounded-full" style={{ width: `0%` }} />
+                                </div>
                             </div>
-                            <div className="w-full bg-secondary rounded-full h-2.5">
-                                <div className="bg-primary h-2.5 rounded-full" style={{ width: `0%` }} />
-                            </div>
-                        </div>
+                        }>
+                            <PropertyChecklistProgressClient totalCount={checklistItems.length} />
+                        </ClientOnly>
 
                         <div className="space-y-3">
                             {checklistItems.map((item) => (

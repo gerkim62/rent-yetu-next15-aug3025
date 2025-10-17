@@ -62,11 +62,12 @@ export function ActivityLogFilters({
     "status" | "entityType" | "userId",
     string
   >[] = [
-    {
-      searchParam: "status",
-      placeholder: "Status",
-      options: statusOptions,
-    },
+    // no need for status filter for now since only showing succeeded logs. uncomment when or if needed
+    // {
+    //   searchParam: "status",
+    //   placeholder: "Status",
+    //   options: statusOptions,
+    // },
     {
       searchParam: "entityType",
       placeholder: isNonEmptyArray(entityTypeOptions)

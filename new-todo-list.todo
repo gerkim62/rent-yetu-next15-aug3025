@@ -57,11 +57,11 @@
 ✔ Actual Email Sending @done(25-10-16 13:08)
 ☐ landing and docs pages
 ☐ hook up automatic sms sending on certain actions (like payment recorded etc)
-☐ notify me if a tenant pays online (sms/email) setting
 ☐ migrate to next-16
-☐ implement viewing of removed tenants
+✔ implement viewing of removed tenants @done(25-10-17 22:11)
 ☐ subscriptions and payments
 ☐ M-Pesa Payments Integration
+☐ notify me if a tenant pays online (sms/email) setting
 ☐ Invoice Generation (low priority)
 ☐ Other Bills Management (complex; defer implementation)
 ☐ add custom error logging to save errors to db
@@ -94,3 +94,4 @@
 ✔ role is too long for pending invitations @done(25-10-17 12:57)
 ✔ log activity when one accepts workspace invite @done(25-10-17 13:13)
 ✔ when no rent to show cta should be to go to units page to add unit @done(25-10-17 12:57)
+

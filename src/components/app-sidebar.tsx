@@ -57,7 +57,8 @@ interface NavigationSubItem {
 const propertyNavigation: NavigationItem[] = [
   { title: "Properties", url: "/properties", icon: Building2 },
   { title: "Units", url: "/units", icon: Home },
-  { title: "Tenants", url: "/tenants", icon: Users },
+  { title: "Active Tenants", url: "/tenants", icon: Users },
+  { title: "Removed Tenants", url: "/removed-tenants", icon: Users },
 ];
 
 // Financial management items

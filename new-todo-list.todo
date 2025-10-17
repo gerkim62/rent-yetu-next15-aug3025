@@ -84,7 +84,7 @@
 ✔ fix activity log dialog overflow @done(25-10-12 20:23)
 ✔ calendar not hiding on select in pages payment, discounts, @done(25-10-12 20:24)
 
-☐ save activity log for when someone sends a message, and other unlogged actions
+✔ save activity log for when someone sends a message, and other unlogged actions @done(25-10-17 10:10)
 ☐ ssr for checklist page
 ☐ dont show rent without selection of property
 ☐ add search functionality to rents page

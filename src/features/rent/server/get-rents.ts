@@ -55,7 +55,7 @@ export const getRents = actionClient
         // If the user hasn't selected a specific property, do not show rents to avoid confusion
         // Return properties (for selector) but an empty rents list/pagination so the UI can prompt selection
         const trimmedSearch = (searchQuery || "").trim();
-        if (property === "all" && !trimmedSearch) {
+        if (property === "" && !trimmedSearch) {
           // still fetch properties to populate the selector
           const properties = await prisma.property.findMany({
             where: { organizationId: ctx.organization.organizationId },

@@ -9,7 +9,6 @@ import {
 import { Button } from "@/components/ui/button";
 import { Home, History, Plus } from "lucide-react";
 import { AddRentModal } from "./add-rent-modal";
-import { BulkAddRentModal } from "./bulk-add-rent-modal";
 import { RentHistorySheet } from "./rent-history-sheet";
 import { formatCurrency, formatDate } from "@/lib/format";
 import { Rent } from "@prisma/client";

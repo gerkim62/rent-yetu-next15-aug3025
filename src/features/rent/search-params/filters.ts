@@ -7,7 +7,7 @@ type RentSearchParams = {
 };
 
 export const rentSearchParams = {
-  property: parseAsString.withDefault("all"),
+  property: parseAsString.withDefault(""),
   q: parseAsString.withDefault(""),
 } satisfies RentSearchParams;
 

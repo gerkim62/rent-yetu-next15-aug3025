@@ -19,6 +19,7 @@ import { ExportRents } from "@/features/rent/components/export-rents";
 import { ErrorLoading } from "@/shared/components";
 import { Empty, EmptyHeader, EmptyTitle, EmptyDescription } from "@/components/ui/empty";
 import Link from "next/link";
+import { isNonEmptyArray } from "@/types/utils";
 import { ClientOnly } from "@/components/client-only";
 
 export default async function RentPage({
@@ -62,6 +63,14 @@ export default async function RentPage({
     label: property.name,
   }));
 
+  // Helper to produce a non-empty mutable tuple for FilterBar.
+  const propertyOptionsForFilter: [
+    { value: string; label: string },
+    ...{ value: string; label: string }[]
+  ] = isNonEmptyArray(propertyOptions)
+      ? propertyOptions
+      : [{ value: "", label: "No properties" }];
+
   return (
     <div className="flex-1 space-y-4">
       <div className="flex flex-col items-center justify-between">
@@ -72,7 +81,7 @@ export default async function RentPage({
               Set and manage rental rates
             </p>
           </div>
-          {filters.property !== "all" && (
+          {filters.property !== "" && (
             <BulkAddRentModal propertyId={filters.property}>
               <Button>
                 <Plus className="w-4 h-4 mr-2" />
@@ -83,7 +92,7 @@ export default async function RentPage({
         </div>
       </div>
 
-      {filters.property !== "all" && (
+      {filters.property !== "" && (
         <Card>
           <CardContent className="pt-6">
             <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center">
@@ -92,10 +101,7 @@ export default async function RentPage({
                   {
                     searchParam: "property",
                     placeholder: "Select Property",
-                    options: [
-                      { value: "all", label: "All Properties" },
-                      ...propertyOptions,
-                    ],
+                    options: propertyOptionsForFilter,
                   },
                 ]}
               />
@@ -120,7 +126,7 @@ export default async function RentPage({
                 Current rent amount for each unit
               </CardDescription>
             </div>
-            {filters.property === "all" ? null : (
+            {filters.property === "" ? null : (
               <ExportRents
               visibleData={activeRents.map((rent) => ({
                 "Unit ID": rent.unit.id,
@@ -142,7 +148,7 @@ export default async function RentPage({
           </div>
         </CardHeader>
         <CardContent className="border sm:border-0 rounded sm:px-4 px-0">
-          {filters.property === "all" ? (
+          {filters.property === "" ? (
             properties.length === 0 ? (
               <Empty>
                 <EmptyHeader>
@@ -153,7 +159,7 @@ export default async function RentPage({
                 </EmptyHeader>
                 <div className="flex justify-center">
                   <Button asChild>
-                    <Link href="/properties">Add Property</Link>
+                    <Link href="/properties">Go to Properties</Link>
                   </Button>
                 </div>
               </Empty>
@@ -172,10 +178,7 @@ export default async function RentPage({
                         {
                           searchParam: "property",
                           placeholder: "Select Property",
-                          options: [
-                            { value: "all", label: "All Properties" },
-                            ...propertyOptions,
-                          ],
+                          options: propertyOptionsForFilter,
                         },
                       ]}
                     />
@@ -187,7 +190,7 @@ export default async function RentPage({
             <>
               <ActiveRentsTable
                 rents={activeRents}
-                hasFilters={filters.property !== "all"}
+                  hasFilters={filters.property !== ""}
                 propertyId={filters.property}
               />
 

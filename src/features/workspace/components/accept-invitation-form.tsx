@@ -1,11 +1,12 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import { authClient } from "@/lib/auth-client";
 import { Loader2 } from "lucide-react";
 import { useRouter } from "nextjs-toploader/app";
 import { useState } from "react";
 import { toast } from "sonner";
+import { acceptInvitation } from "../actions/accept-invitation";
+import { useAction } from "next-safe-action/hooks";
 
 interface AcceptInvitationFormProps {
   invitationId: string;
@@ -17,52 +18,32 @@ export function AcceptInvitationForm({
   const [isLoading, setIsLoading] = useState(false);
   const router = useRouter();
 
-  const handleAccept = async () => {
-    setIsLoading(true);
-    try {
-      const { error } = await authClient.organization.acceptInvitation({
-        invitationId,
-      });
-
-      if (error) {
-        // Parse and display user-friendly error messages
-        let errorMessage = "Failed to accept invitation";
-        
-        if (error.message) {
-          // Handle common error scenarios
-          if (error.message.includes("already a member")) {
-            errorMessage = "You are already a member of this workspace";
-          } else if (error.message.includes("expired")) {
-            errorMessage = "This invitation has expired. Please request a new one";
-          } else if (error.message.includes("invalid")) {
-            errorMessage = "This invitation is invalid or has been revoked";
-          } else if (error.message.includes("not found")) {
-            errorMessage = "Invitation not found. It may have been cancelled";
-          } else {
-            errorMessage = error.message;
-          }
-        }
-        
-        toast.error(errorMessage, {
-          description: "Please contact the workspace admin for assistance.",
-        });
-      } else {
+  const { execute } = useAction(acceptInvitation, {
+    onSuccess: ({ data }) => {
+      if (data?.success) {
         toast.success("Invitation accepted! Welcome to the workspace.", {
           description: "You now have access to workspace resources.",
         });
         router.push("/");
+      } else {
+        toast.error(data?.message || "Failed to accept invitation", {
+          description: "Please contact the workspace admin for assistance.",
+        });
       }
-    } catch (error) {
-      // Handle unexpected errors gracefully
-      const errorMessage = error instanceof Error 
-        ? error.message 
-        : "An unexpected error occurred";
-      
+    },
+    onError: ({ error }) =>
       toast.error("Unable to accept invitation", {
-        description: errorMessage,
-      });
-      
-      console.error("Error accepting invitation:", error);
+        description: error.serverError || "An unexpected error occurred",
+      }),
+  });
+
+  const handleAccept = async () => {
+    setIsLoading(true);
+    try {
+      execute({ invitationId });
+    } catch (error) {
+      // This shouldn't happen since useAction handles errors
+      console.error("Unexpected error:", error);
     } finally {
       setIsLoading(false);
     }

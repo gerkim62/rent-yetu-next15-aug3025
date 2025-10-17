@@ -92,5 +92,5 @@
 ☐ investigate and fix bug affecting edit template indicates special char when none
 ☐ create template is unable to insert variables, works intermittently
 ✔ role is too long for pending invitations @done(25-10-17 12:57)
-☐ log activity when one accepts workspace invite
+✔ log activity when one accepts workspace invite @done(25-10-17 13:13)
 ✔ when no rent to show cta should be to go to units page to add unit @done(25-10-17 12:57)

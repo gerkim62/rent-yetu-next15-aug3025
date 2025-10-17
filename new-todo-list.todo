@@ -57,6 +57,11 @@
 ✔ Actual Email Sending @done(25-10-16 13:08)
 ☐ landing and docs pages
 ☐ hook up automatic sms sending on certain actions (like payment recorded etc)
+        - payment recorded
+        - tenant added
+        - online payment receipt
+        - move-out sms
+        - rent change notification
 ☐ migrate to next-16
 ✔ implement viewing of removed tenants @done(25-10-17 22:11)
 ☐ subscriptions and payments

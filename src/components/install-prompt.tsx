@@ -30,15 +30,18 @@ import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
 
 const INSTALL_PROMPT_KEY = "_install_prompt_dismissed_until";
+const PROMPT_MANUALLY_CLOSED_KEY = "_install_prompt_manually_closed";
 const ASK_LATER_DELAY = 7 * 24 * 60 * 60 * 1000; // 7 days in milliseconds
 
 export function InstallPrompt() {
   console.log("InstallPrompt component function called");
 
-  const [isVisible, setIsVisible] = useState(true);
+  const [isVisible, setIsVisible] = useState(false);
   const [deferredEvent, setDeferredEvent] = useState<BeforeInstallPromptEvent | null>(null);
   const [installPromptDismissedUntil, setInstallPromptDismissedUntil] =
     useLocalStorage<number | null>(INSTALL_PROMPT_KEY, null);
+  const [promptManuallyClosed, setPromptManuallyClosed] =
+    useLocalStorage<boolean>(PROMPT_MANUALLY_CLOSED_KEY, false);
   const [dontAskAgain, setDontAskAgain] = useState(false);
 
   // Handle beforeinstallprompt event and update visibility
@@ -52,13 +55,17 @@ export function InstallPrompt() {
       window.deferredInstallPrompt = event;
       setDeferredEvent(event);
 
-      // Check if we should show the prompt
-      const now = Date.now();
-      if (!installPromptDismissedUntil || now >= installPromptDismissedUntil) {
-        console.log("Setting isVisible to true");
-        setIsVisible(true);
+      // Only auto-show if user hasn't manually closed it before
+      if (!promptManuallyClosed) {
+        const now = Date.now();
+        if (!installPromptDismissedUntil || now >= installPromptDismissedUntil) {
+          console.log("Setting isVisible to true");
+          setIsVisible(true);
+        } else {
+          console.log("Install prompt was dismissed recently, not showing");
+        }
       } else {
-        console.log("Install prompt was dismissed recently, not showing");
+        console.log("User manually closed prompt before, not auto-showing");
       }
     };
 
@@ -70,10 +77,13 @@ export function InstallPrompt() {
       console.log("Found existing deferredInstallPrompt");
       setDeferredEvent(window.deferredInstallPrompt);
 
-      const now = Date.now();
-      if (!installPromptDismissedUntil || now >= installPromptDismissedUntil) {
-        console.log("Setting isVisible to true from existing event");
-        setIsVisible(true);
+      // Only auto-show if user hasn't manually closed it before
+      if (!promptManuallyClosed) {
+        const now = Date.now();
+        if (!installPromptDismissedUntil || now >= installPromptDismissedUntil) {
+          console.log("Setting isVisible to true from existing event");
+          setIsVisible(true);
+        }
       }
     }
 
@@ -82,7 +92,7 @@ export function InstallPrompt() {
       console.log("Removing beforeinstallprompt listener");
       window.removeEventListener("beforeinstallprompt", handleBeforeInstallPrompt);
     };
-  }, [installPromptDismissedUntil]);
+  }, [installPromptDismissedUntil, promptManuallyClosed]);
 
   useEffect(() => {
     async function registerSw() {
@@ -124,6 +134,9 @@ export function InstallPrompt() {
   };
 
   const handleClose = () => {
+    // Mark that user manually closed the prompt
+    setPromptManuallyClosed(true);
+    
     if (dontAskAgain) {
       // If "Don't ask again" is checked, set a far future date
       const farFuture = Date.now() + 30 * 24 * 60 * 60 * 1000; // 30 days from now
@@ -137,7 +150,7 @@ export function InstallPrompt() {
     setDontAskAgain(false); // Reset the checkbox for next time
   };
 
-  console.log("InstallPrompt component rendered", { isVisible, deferredEvent, installPromptDismissedUntil });
+  console.log("InstallPrompt component rendered", { isVisible, deferredEvent, installPromptDismissedUntil, promptManuallyClosed });
 
   if (!deferredEvent) {
     console.log("No deferredEvent, returning null");

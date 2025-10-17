@@ -40,6 +40,9 @@ model SmsSetting {
     title       String
     description String
 
+    key     SettingKey 
+
+
     enabled Boolean @default(false)
 
     template   SmsTemplate @relation(fields: [templateId], references: [id])
@@ -49,6 +52,7 @@ model SmsSetting {
     organizationId String
 
     @@unique([title, organizationId])
+    @@unique([key, organizationId])
 
     createdAt DateTime @default(now())
     updatedAt DateTime @updatedAt
@@ -61,4 +65,12 @@ enum TemplateEvent {
     move_out
     rent_change
     general
+}
+
+enum SettingKey {
+    new_tenancy_sms_to_tenant
+    payment_recorded_sms_to_tenant
+    online_payment_sms_to_tenant
+    move_out_sms_to_tenant
+    rent_change_sms_to_tenant
 }

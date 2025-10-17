@@ -56,12 +56,12 @@
 ☐ Actual SMS Sending
 ✔ Actual Email Sending @done(25-10-16 13:08)
 ☐ landing and docs pages
-☐ hook up automatic sms sending on certain actions (like payment recorded etc)
-        - payment recorded
-        - tenant added
+✔ hook up automatic sms sending on certain actions (like payment recorded etc) @done(25-10-17 12:00)
+        ✔ payment recorded @done(25-10-18 00:01)
+        ✔ tenant added @done(25-10-18 00:01)
         - online payment receipt
-        - move-out sms
-        - rent change notification
+        ✔ move-out sms @done(25-10-18 00:01)
+        ✔ rent change notification @done(25-10-18 00:01)
 ☐ migrate to next-16
 ✔ implement viewing of removed tenants @done(25-10-17 22:11)
 ☐ subscriptions and payments
@@ -100,3 +100,5 @@
 ✔ log activity when one accepts workspace invite @done(25-10-17 13:13)
 ✔ when no rent to show cta should be to go to units page to add unit @done(25-10-17 12:57)
 
+
+☐ support automatic sms means no sent by user

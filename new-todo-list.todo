@@ -65,6 +65,9 @@
 ☐ Invoice Generation (low priority)
 ☐ Other Bills Management (complex; defer implementation)
 ☐ add custom error logging to save errors to db
+☐ create poster to advertise the app to landlords
+☐ create video tutorial
+
 
 ✔ smaller px on mobile layout @done(25-10-11 23:48)
 ✔ fix payment modal ui issue on mobile smaller screens @done(25-10-12 00:33)
@@ -80,3 +83,12 @@
 
 ✔ fix activity log dialog overflow @done(25-10-12 20:23)
 ✔ calendar not hiding on select in pages payment, discounts, @done(25-10-12 20:24)
+
+☐ save activity log for when someone sends a message, and other unlogged actions
+☐ ssr for checklist page
+☐ dont show rent without selection of property
+☐ add search functionality to rents page
+☐ make home page more modern
+☐ investigate and fix bug affecting edit template indicates special char when none
+☐ create template is unable to insert variables, works intermittently
+☐ role is too long for pending invitations

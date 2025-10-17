@@ -84,8 +84,8 @@ export const editExpense = actionClient
       const diffText = diffObjects(flatBefore, flatAfter) || "no changes";
       const actionDescription = `Edited expense (#${expense.id}) changes => ${diffText}`;
 
-      after(() => {
-        logActivity({
+      after(async () => {
+        await logActivity({
           action: actionDescription,
           status: "SUCCEEDED",
           entityType: "Expense",

@@ -55,8 +55,8 @@ export const deleteMaintenanceRequest = actionClient
         },
       });
 
-      after(() => {
-        logActivity({
+      after(async () => {
+        await logActivity({
           action: `Deleted maintenance request (#${existing.id}) '${existing.title}'`,
           status: "SUCCEEDED",
           entityType: "MaintenanceRequest",

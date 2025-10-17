@@ -57,8 +57,8 @@ export const deleteExpense = actionClient
         },
       });
 
-      after(() => {
-        logActivity({
+      after(async () => {
+        await logActivity({
           action: `Deleted expense (#${parsedInput.id}) amount ${existingExpense.amount} description '${existingExpense.description}'`,
           status: "SUCCEEDED",
           entityType: "Expense",

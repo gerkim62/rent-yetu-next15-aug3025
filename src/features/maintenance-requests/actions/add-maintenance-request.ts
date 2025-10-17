@@ -50,8 +50,8 @@ export const addMaintenanceRequest = actionClient
         },
       });
 
-      after(() => {
-        logActivity({
+      after(async () => {
+        await logActivity({
           action: `Added maintenance request (#${maintenanceRequest.id}) '${parsedInput.title}' affecting ${parsedInput.affectedPropertyIds.length} properties and ${parsedInput.affectedUnitIds.length} units`,
           status: "SUCCEEDED",
           entityType: "MaintenanceRequest",

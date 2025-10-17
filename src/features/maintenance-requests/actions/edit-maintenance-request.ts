@@ -109,8 +109,8 @@ export const editMaintenanceRequest = actionClient
       const diffText = diffObjects(before, afterData) || "no changes";
       const actionDescription = `Edited maintenance request (#${maintenanceRequest.id}) '${maintenanceRequest.title}' changes => ${diffText}`;
 
-      after(() => {
-        logActivity({
+      after(async () => {
+        await logActivity({
           action: actionDescription,
           status: "SUCCEEDED",
           entityType: "MaintenanceRequest",

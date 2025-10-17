@@ -18,6 +18,7 @@ const Schema = z
       .max(100, "Limit cannot exceed 100")
       .catch(10),
     property: z.string(),
+    q: z.string().catch(""),
   })
   .transform((data) => ({
     ...data,
@@ -34,61 +35,100 @@ export const getRents = actionClient
       { showForbiddenPage: true }
     )
   )
-  .action(async ({ parsedInput: { page, limit, offset, property }, ctx }) => {
-    try {
-      const unitWhere: Prisma.UnitWhereInput =
-        property !== "all"
-          ? {
-              property: {
-                id: Number(property),
-                organizationId: ctx.organization.organizationId,
-              },
-            }
-          : {
-              property: { organizationId: ctx.organization.organizationId },
-            };
+  .action(
+    async ({ parsedInput: { page, limit, offset, property, q }, ctx }) => {
+      const searchQuery = q || "";
+      try {
+        // Base unit where clause scoped to organization and optionally to a property
+        const baseUnitWhere: Prisma.UnitWhereInput =
+          property !== "all"
+            ? {
+                property: {
+                  id: Number(property),
+                  organizationId: ctx.organization.organizationId,
+                },
+              }
+            : {
+                property: { organizationId: ctx.organization.organizationId },
+              };
 
-      const { units, count, properties, latestRentMap } =
-        await fetchRentsWithCaching({
-          unitWhere,
-          organizationId: ctx.organization.organizationId,
-          limit,
-          offset,
-        });
+        // If the user hasn't selected a specific property, do not show rents to avoid confusion
+        // Return properties (for selector) but an empty rents list/pagination so the UI can prompt selection
+        const trimmedSearch = (searchQuery || "").trim();
+        if (property === "all" && !trimmedSearch) {
+          // still fetch properties to populate the selector
+          const properties = await prisma.property.findMany({
+            where: { organizationId: ctx.organization.organizationId },
+            orderBy: { name: "asc" },
+            select: { id: true, name: true },
+          });
 
-      const rents = units
-        .map((unit) => {
-          const currentRent = unit.rentHistory[0];
-          if (!currentRent) return null;
-          const latestRent = latestRentMap.get(unit.id) ?? null;
           return {
-            ...currentRent,
-            unit: {
-              id: unit.id,
-              name: unit.name,
-              property: unit.property,
-            },
-            latestRent: latestRent ? { validFrom: latestRent.validFrom } : null,
+            success: true as const,
+            message: "Rents fetched successfully",
+            logged: false as const,
+            payload: { rents: [], properties },
+            pagination: createPaginationMeta({ page, limit, total: 0 }),
           };
-        })
-        .filter(Boolean);
+        }
 
-      return {
-        success: true as const,
-        message: "Rents fetched successfully",
-        logged: false as const,
-        payload: { rents, properties },
-        pagination: createPaginationMeta({ page, limit, total: count }),
-      };
-    } catch (error) {
-      console.error("Error fetching rents:", error);
-      return {
-        success: false as const,
-        message: "Failed to fetch rents",
-        logged: false as const,
-      };
+        // Apply search filters (if any) on top of baseUnitWhere
+        let unitWhere: Prisma.UnitWhereInput = baseUnitWhere;
+        if (trimmedSearch) {
+          const orFilters: Prisma.UnitWhereInput[] = [
+            { name: { contains: trimmedSearch, mode: "insensitive" } },
+          ];
+          if (!isNaN(Number(trimmedSearch))) {
+            orFilters.push({ id: Number(trimmedSearch) });
+          }
+
+          unitWhere = { AND: [baseUnitWhere, { OR: orFilters }] };
+        }
+
+        const { units, count, properties, latestRentMap } =
+          await fetchRentsWithCaching({
+            unitWhere,
+            organizationId: ctx.organization.organizationId,
+            limit,
+            offset,
+          });
+
+        const rents = units
+          .map((unit) => {
+            const currentRent = unit.rentHistory[0];
+            if (!currentRent) return null;
+            const latestRent = latestRentMap.get(unit.id) ?? null;
+            return {
+              ...currentRent,
+              unit: {
+                id: unit.id,
+                name: unit.name,
+                property: unit.property,
+              },
+              latestRent: latestRent
+                ? { validFrom: latestRent.validFrom }
+                : null,
+            };
+          })
+          .filter(Boolean);
+
+        return {
+          success: true as const,
+          message: "Rents fetched successfully",
+          logged: false as const,
+          payload: { rents, properties },
+          pagination: createPaginationMeta({ page, limit, total: count }),
+        };
+      } catch (error) {
+        console.error("Error fetching rents:", error);
+        return {
+          success: false as const,
+          message: "Failed to fetch rents",
+          logged: false as const,
+        };
+      }
     }
-  });
+  );
 
 async function fetchRentsWithCaching({
   unitWhere,

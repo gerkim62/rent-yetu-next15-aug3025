@@ -8,6 +8,7 @@ type RentSearchParams = {
 
 export const rentSearchParams = {
   property: parseAsString.withDefault("all"),
+  q: parseAsString.withDefault(""),
 } satisfies RentSearchParams;
 
 const load = createLoader(rentSearchParams);

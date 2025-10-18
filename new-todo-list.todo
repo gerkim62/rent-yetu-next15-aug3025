@@ -57,10 +57,10 @@
 ✔ Actual Email Sending @done(25-10-16 13:08)
 ☐ landing and docs pages
 ✔ hook up automatic sms sending on certain actions (like payment recorded etc) @done(25-10-17 12:00)
-        - payment recorded
-        - tenant added
+        ✔ payment recorded @done(25-10-18 08:40)
+        ✔ tenant added @done(25-10-18 08:40)
         - online payment receipt
-        - move-out sms
+        ✔ move-out sms @done(25-10-18 08:40)
         - rent change notification
 ☐ migrate to next-16
 ✔ implement viewing of removed tenants @done(25-10-17 22:11)
@@ -106,3 +106,5 @@
 ☐ support retry mechanism for failed sms/email sending
 ☐ proper date and money formatting throughout the app
 ☐ fetch in parallel where possible to speed up page loads
+
+☐ adding unit, initital rent says start not 1st

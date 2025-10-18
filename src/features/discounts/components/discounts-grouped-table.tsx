@@ -13,8 +13,9 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { ChevronDown, ChevronRight, Pencil, Plus, Receipt, Trash2 } from "lucide-react";
-import { format } from "date-fns";
+import { format } from "date-fns-tz";
 import { formatCurrency } from "@/lib/format";
+import { LOCAL_TIMEZONE } from "@/shared/constants/date";
 import { UpsertDiscountModal } from "./upsert";
 import { BulkDiscountModal } from "./bulk-discount-modal";
 import { deleteDiscount } from "../actions/delete-discount";
@@ -198,7 +199,7 @@ export function DiscountsGroupedTable({
                                   {formatCurrency(discount.amount, "Ksh")}
                                 </span>
                                 <span className="text-sm text-muted-foreground">
-                                  {format(new Date(discount.paidAt), "PPP")}
+                                  {format(new Date(discount.paidAt), "PPP", { timeZone: LOCAL_TIMEZONE })}
                                 </span>
                               </div>
                               {discount.description && (

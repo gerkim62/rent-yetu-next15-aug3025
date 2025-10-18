@@ -34,8 +34,9 @@ import { deleteMaintenanceRequest } from "@/features/maintenance-requests/action
 import Pagination from "@/shared/components/pagination";
 import { ErrorLoading } from "@/shared/components";
 import DetailsViewDialog from "@/shared/components/details-view-dialog";
-import { format } from "date-fns";
+import { format } from "date-fns-tz";
 import { formatCurrency } from "@/lib/format";
+import { LOCAL_TIMEZONE } from "@/shared/constants/date";
 import { Wrench, Pencil, Plus, Trash2 } from "lucide-react";
 import Link from "next/link";
 
@@ -237,7 +238,7 @@ export default async function MaintenanceRequestsPage({
                         )}
                       </TableCell>
                       <TableCell>
-                        {format(new Date(request.createdAt), "PPP")}
+                        {format(new Date(request.createdAt), "PPP", { timeZone: LOCAL_TIMEZONE })}
                       </TableCell>
                       <TableCell className="text-right">
                         <div className="flex items-center justify-end gap-2">

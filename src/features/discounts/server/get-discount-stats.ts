@@ -3,6 +3,8 @@ import "server-only";
 import { authorize } from "@/lib/safe-action/middlewares";
 import { prisma } from "@/lib/prisma";
 import { startOfMonth, endOfMonth } from "date-fns";
+import { fromZonedTime } from "date-fns-tz";
+import { getTimezone } from "@/shared/utils/date";
 import { enrollToCaching } from "@/services/caching/utils";
 import { TransactionType } from "@prisma/client";
 
@@ -49,7 +51,7 @@ async function fetchDiscountStatsWithCaching({
     orgId: organizationId,
   });
 
-  const now = new Date();
+  const now = fromZonedTime(new Date(), getTimezone());
   const monthStart = startOfMonth(now);
   const monthEnd = endOfMonth(now);
 

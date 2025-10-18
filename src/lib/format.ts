@@ -1,3 +1,4 @@
+import { LOCAL_TIMEZONE } from "@/shared/constants/date";
 
 export function formatCurrency(amount: number, prefix: string) {
   const formatted = new Intl.NumberFormat(undefined, {
@@ -20,6 +21,7 @@ export const formatDate = (date: Date): string => {
     year: "numeric",
     month: "long",
     day: "numeric",
+    timeZone: LOCAL_TIMEZONE,
   }).format(date);
 };
 
@@ -30,6 +32,7 @@ export const formatDateTime = (date: Date): string => {
     day: "numeric",
     hour: "numeric",
     minute: "numeric",
+    timeZone: LOCAL_TIMEZONE,
   }).format(date);
 };
 
@@ -37,7 +40,6 @@ export const formatTime = (date: Date): string => {
   return new Intl.DateTimeFormat("en-KE", {
     hour: "numeric",
     minute: "numeric",
+    timeZone: LOCAL_TIMEZONE,
   }).format(date);
 };
-
-

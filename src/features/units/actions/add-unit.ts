@@ -9,6 +9,8 @@ import { Prisma, Unit } from "@prisma/client";
 import { z } from "zod";
 import { purgeCache } from "@/services/caching/utils";
 import { startOfMonth } from "date-fns";
+import { fromZonedTime } from "date-fns-tz";
+import { getTimezone } from "@/shared/utils/date";
 
 const addUnitSchema = z.object({
   name: z.string().min(1, "Unit name is required").max(100),
@@ -62,7 +64,7 @@ export const addUnit = actionClient
             create: {
               amount: parsedInput.rent.amount,
               validUntil: null,
-              validFrom: startOfMonth(new Date()),
+              validFrom: fromZonedTime(startOfMonth(new Date()), getTimezone()),
             },
           },
           propertyId: parsedInput.propertyId,
@@ -98,7 +100,6 @@ export const addUnit = actionClient
       });
     });
 
-    
     purgeCache([
       {
         model: "Unit",

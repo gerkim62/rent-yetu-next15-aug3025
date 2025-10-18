@@ -9,6 +9,8 @@ import { Unit } from "@prisma/client";
 import { z } from "zod";
 import { purgeCache } from "@/services/caching/utils";
 import { startOfMonth } from "date-fns";
+import { fromZonedTime } from "date-fns-tz";
+import { getTimezone } from "@/shared/utils/date";
 import { upsertUnitSchema } from "@/features/units/schemas/upsert-unit";
 
 const bulkAddUnitSchema = z.object({
@@ -116,7 +118,10 @@ export const bulkAddUnit = actionClient
                   create: {
                     amount: unitInput.rent.amount,
                     validUntil: null,
-                    validFrom: startOfMonth(new Date()),
+                    validFrom: fromZonedTime(
+                      startOfMonth(new Date()),
+                      getTimezone()
+                    ),
                   },
                 },
                 propertyId: unitInput.propertyId,
@@ -195,7 +200,7 @@ export const bulkAddUnit = actionClient
 
     // Create single activity log
     if (createdUnits.length > 0) {
-      const propertyId = parsedInput.units[0]?.propertyId||0;
+      const propertyId = parsedInput.units[0]?.propertyId || 0;
       const property = propertyMap.get(propertyId);
       const actionDescription = `Added ${createdUnits.length} unit${
         createdUnits.length > 1 ? "s" : ""

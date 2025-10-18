@@ -3,6 +3,8 @@ import actionClient from "@/lib/safe-action";
 import { authorize } from "@/lib/safe-action/middlewares";
 import { enrollToCaching } from "@/services/caching/utils";
 import { endOfMonth, startOfMonth } from "date-fns";
+import { fromZonedTime } from "date-fns-tz";
+import { getTimezone } from "@/shared/utils/date";
 import "server-only";
 
 export const getProperties = actionClient
@@ -16,7 +18,7 @@ export const getProperties = actionClient
   )
   .action(async ({ ctx }) => {
     try {
-      const now = new Date();
+      const now = fromZonedTime(new Date(), getTimezone());
       const properties = await fetchPropertiesWithCaching({
         now,
         organizationId: ctx.organization.organizationId,

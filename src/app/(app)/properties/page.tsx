@@ -31,7 +31,8 @@ import { getProperties } from "@/features/properties/server/get-properties";
 import { UpsertUnitModal } from "@/features/units/components/upsert";
 import { formatCurrency } from "@/lib/format";
 import { StatCard, StatsGrid, ErrorLoading } from "@/shared/components";
-import { format } from "date-fns";
+import { format } from "date-fns-tz";
+import { LOCAL_TIMEZONE } from "@/shared/constants/date";
 import {
   Building,
   Building2,
@@ -49,7 +50,7 @@ export const dynamic = "force-dynamic";
 
 export default async function PropertiesPage() {
   const now = new Date();
-  const currentMonthName = format(now, "LLLL"); // Full month name, e.g., "September"
+  const currentMonthName = format(now, "LLLL", { timeZone: LOCAL_TIMEZONE }); // Full month name, e.g., "September"
 
   // Fetch real properties data from database
   const result = await getProperties();
@@ -220,7 +221,7 @@ export default async function PropertiesPage() {
                     <TableHead>Property</TableHead>
                     <TableHead>Units</TableHead>
                     <TableHead>Occupancy</TableHead>
-                    <TableHead>{format(now, "LLL")}. Revenue</TableHead>
+                            <TableHead>{format(now, "LLL", { timeZone: LOCAL_TIMEZONE })}. Revenue</TableHead>
                     <TableHead className="text-right">Actions</TableHead>
                   </TableRow>
                 </TableHeader>

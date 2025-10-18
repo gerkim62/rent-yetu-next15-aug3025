@@ -11,7 +11,9 @@ import {
 import { Button } from "@/components/ui/button";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { AlertTriangle } from "lucide-react";
-import { format, eachMonthOfInterval, startOfMonth, subMonths } from "date-fns";
+import { eachMonthOfInterval, startOfMonth, subMonths } from "date-fns";
+import { LOCAL_TIMEZONE } from "@/shared/constants/date";
+import { format } from "date-fns-tz";
 
 interface RentEntryWarningModalProps {
   open: boolean;
@@ -72,7 +74,7 @@ export function RentEntryWarningModal({
             <ul className="space-y-1">
               {months.map((month) => (
                 <li key={month.toISOString()} className="text-sm">
-                  • {format(month, "MMMM yyyy")}
+                  • {format(month, "MMMM yyyy", { timeZone: LOCAL_TIMEZONE })}
                 </li>
               ))}
             </ul>

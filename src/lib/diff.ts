@@ -1,7 +1,8 @@
 // Produces a simple human readable diff for shallow objects.
 // Format: key: old -> new (one per line). Undefined / null normalized.
 
-import { format } from "date-fns";
+import { format } from "date-fns-tz";
+import { LOCAL_TIMEZONE } from "@/shared/constants/date";
 
 // Complex (object/array/date) values are JSON-stringified compactly.
 export function diffObjects<T extends Record<string, unknown>>(
@@ -45,7 +46,7 @@ function isSame(a: unknown, b: unknown) {
 function formatVal(v: unknown): string {
   if (v === undefined) return "<undefined>";
   if (v === null) return "<null>";
-  if (v instanceof Date) return format(v, "yyyy-MM-dd HH:mm:ss");
+  if (v instanceof Date) return format(v, "yyyy-MM-dd HH:mm:ss", { timeZone: LOCAL_TIMEZONE });
   const t = typeof v;
   if (typeof v === "string") return v.length ? JSON.stringify(v) : '""';
   if (t === "number" || t === "boolean") return String(v);

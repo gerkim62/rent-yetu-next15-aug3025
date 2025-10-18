@@ -31,6 +31,8 @@ import { endTenancy } from "../actions/end-tenancy";
 import { Loader2 } from "lucide-react";
 import { DatePicker } from "@/components/date-picker";
 import { endOfMonth } from "date-fns";
+import { fromZonedTime } from "date-fns-tz";
+import { LOCAL_TIMEZONE } from "@/shared/constants/date";
 
 const schema = z.object({
   removedAt: z.date(),
@@ -78,7 +80,7 @@ export function EndTenancyModal({
   });
 
   const onSubmit = (values: InputType) => {
-    execute({ tenancyId, removedAt: values.removedAt });
+    execute({ tenancyId, removedAt: fromZonedTime(values.removedAt, LOCAL_TIMEZONE) });
   };
 
   return (

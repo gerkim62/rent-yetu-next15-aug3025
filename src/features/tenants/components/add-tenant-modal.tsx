@@ -45,6 +45,7 @@ import { Loader2, Info } from "lucide-react";
 import { NumberInput } from "@/components/ui/number-input";
 import { PhoneNumberSchema } from "@/lib/zod";
 import { format } from "date-fns-tz";
+import { LOCAL_TIMEZONE } from "@/shared/constants/date";
 
 const schema = z.object({
   name: z.string().min(1, "Required"),
@@ -246,7 +247,7 @@ export function AddTenantModal({
                     <div className="space-y-2">
                       <FormLabel className="flex items-center gap-2">
                         Balance as at {
-                          format(new Date(), "MMMM")
+                          format(new Date(), "MMMM", { timeZone: LOCAL_TIMEZONE })
                         }
                         <InfoPopover>
                           <Button variant="ghost" size="sm" className="h-4 w-4 p-0">

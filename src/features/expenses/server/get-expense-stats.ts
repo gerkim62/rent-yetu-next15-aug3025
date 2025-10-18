@@ -4,6 +4,8 @@ import { authorize } from "@/lib/safe-action/middlewares";
 import { enrollToCaching } from "@/services/caching/utils";
 import "server-only";
 import { startOfMonth, endOfMonth } from "date-fns";
+import { fromZonedTime } from "date-fns-tz";
+import { getTimezone } from "@/shared/utils/date";
 
 export type ExpenseStats = {
   totalExpenses: number;
@@ -54,7 +56,7 @@ async function fetchExpenseStatsWithCaching({
     orgId: organizationId,
   });
 
-  const now = new Date();
+  const now = fromZonedTime(new Date(), getTimezone());
   const startOfMonthDate = startOfMonth(now);
   const endOfMonthDate = endOfMonth(now);
 

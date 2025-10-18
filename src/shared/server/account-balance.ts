@@ -13,6 +13,8 @@ import {
   min,
   startOfMonth,
 } from "date-fns";
+import { fromZonedTime } from "date-fns-tz";
+import { getTimezone } from "@/shared/utils/date";
 
 export async function getAccountBalance({
   tenancyId,
@@ -98,7 +100,9 @@ export async function getAccountBalances({
 
     // tenancy period
     const stayStart = new Date(assignedAt);
-    const stayEnd = removedAt ? new Date(removedAt) : new Date();
+    const stayEnd = removedAt
+      ? new Date(removedAt)
+      : fromZonedTime(new Date(), getTimezone());
 
     // 1. Total paid
     const agg = await prisma.transaction.aggregate({
@@ -117,8 +121,11 @@ export async function getAccountBalances({
     });
 
     const activeRent =
-      rents.find((r) => !r.validUntil || isAfter(r.validUntil, new Date())) ||
-      null;
+      rents.find(
+        (r) =>
+          !r.validUntil ||
+          isAfter(r.validUntil, fromZonedTime(new Date(), getTimezone()))
+      ) || null;
 
     // 3. Compute overlap × rent amount
     let totalDue = 0;

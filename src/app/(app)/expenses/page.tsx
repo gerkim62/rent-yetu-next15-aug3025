@@ -35,7 +35,8 @@ import { formatCurrency } from "@/lib/format";
 import { StatCard, StatsGrid, ErrorLoading } from "@/shared/components";
 import Pagination from "@/shared/components/pagination";
 import DetailsViewDialog from "@/shared/components/details-view-dialog";
-import { format } from "date-fns";
+import { format } from "date-fns-tz";
+import { LOCAL_TIMEZONE } from "@/shared/constants/date";
 import {
   DollarSign,
   Pencil,
@@ -129,7 +130,7 @@ export default async function ExpensesPage({
           icon={DollarSign}
         />
         <StatCard
-          title={`${format(new Date(), "MMMM")} Amount`}
+            title={`${format(new Date(), "MMMM", { timeZone: LOCAL_TIMEZONE })} Amount`}
           value={formatCurrency(thisMonthAmount, "Ksh")}
           description="Expenses this month"
           icon={TrendingUp}
@@ -251,7 +252,7 @@ export default async function ExpensesPage({
                         {formatCurrency(expense.amount, "Ksh")}
                       </TableCell>
                       <TableCell>
-                        {format(new Date(expense.date), "PPP")}
+                        {format(new Date(expense.date), "PPP", { timeZone: LOCAL_TIMEZONE })}
                       </TableCell>
                       <TableCell>
                         <div className="flex items-center gap-2">

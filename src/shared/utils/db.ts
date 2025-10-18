@@ -1,4 +1,6 @@
 import { startOfDay } from "date-fns";
+import { fromZonedTime } from "date-fns-tz";
+import { getTimezone } from "@/shared/utils/date";
 
 /**
  * Returns a where clause to find rent entries that are active during a stay period.
@@ -9,8 +11,8 @@ import { startOfDay } from "date-fns";
  * @returns Prisma where clause for finding overlapping rent entries
  */
 export function getActiveRentWhereClause(
-  start: Date = new Date(),
-  end: Date = new Date()
+  start: Date = fromZonedTime(new Date(), getTimezone()),
+  end: Date = fromZonedTime(new Date(), getTimezone())
 ) {
   return {
     AND: [
@@ -50,7 +52,7 @@ export function getConflictingRentWhereClause(validFrom: Date) {
   };
 }
 
-export function getActiveTenancyWhereClause(date: Date = new Date()) {
+export function getActiveTenancyWhereClause(date: Date = fromZonedTime(new Date(), getTimezone())) {
   return {
     assignedAt: { lte: startOfDay(date) },
     OR: [{ removedAt: null }, { removedAt: { gte: startOfDay(date) } }],

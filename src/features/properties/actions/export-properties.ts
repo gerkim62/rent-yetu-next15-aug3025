@@ -5,6 +5,8 @@ import { authorize } from "@/lib/safe-action/middlewares";
 import { prisma } from "@/lib/prisma";
 import { enrollToCaching } from "@/services/caching/utils";
 import { endOfMonth, startOfMonth } from "date-fns";
+import { fromZonedTime } from "date-fns-tz";
+import { getTimezone } from "@/shared/utils/date";
 
 async function fetchPropertiesWithCaching({
   organizationId,
@@ -70,7 +72,7 @@ export const exportProperties = actionClient
     })
   )
   .action(async ({ ctx }) => {
-    const now = new Date();
+    const now = fromZonedTime(new Date(), getTimezone());
 
     const properties = await fetchPropertiesWithCaching({
       now,

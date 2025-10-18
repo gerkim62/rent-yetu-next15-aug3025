@@ -110,7 +110,7 @@ export function RentHistorySheet({ children, unit }: RentHistorySheetProps) {
                     "Unit Name": unit.name,
                     "Property ID": unit.property.id,
                     "Property Name": unit.property.name,
-                    "Amount (Ksh)": rent.amount.toFixed(2),
+                    "Amount (Ksh)": formatCurrency(rent.amount, "Ksh").replace("Ksh ", ""),
                     "Valid From": new Date(rent.validFrom)
                       .toISOString()
                       .split("T")[0],

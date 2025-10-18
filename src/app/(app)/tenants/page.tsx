@@ -29,7 +29,7 @@ import { ExportTenants } from "@/features/tenants/components/export-tenants";
 import { AddTenantModal } from "@/features/tenants/components/add-tenant-modal";
 import { EndTenancyModal } from "@/features/tenants/components/end-tenancy-modal";
 import { getTenants } from "@/features/tenants/server/get-tenants";
-import { formatCurrency } from "@/lib/format";
+import { formatCurrency, formatDate } from "@/lib/format";
 import { loadSearchQuerySearchParams } from "@/shared/search-params/search-query";
 import { StatsGrid, StatCard } from "@/shared/components";
 import {
@@ -393,9 +393,7 @@ export default async function TenantsPage({
                                 </div>
                                 <div className="text-xs text-muted-foreground flex items-center gap-1">
                                   <Calendar className="h-3 w-3" />
-                                  {new Date(
-                                    last.paidAt
-                                  ).toLocaleDateString()} •{" "}
+                                  {formatDate(new Date(last.paidAt))} •{" "}
                                   {String(last.method).replaceAll("_", " ")}
                                 </div>
                                 {last.reference && (

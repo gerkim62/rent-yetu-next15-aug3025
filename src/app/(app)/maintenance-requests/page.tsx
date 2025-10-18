@@ -35,6 +35,7 @@ import Pagination from "@/shared/components/pagination";
 import { ErrorLoading } from "@/shared/components";
 import DetailsViewDialog from "@/shared/components/details-view-dialog";
 import { format } from "date-fns";
+import { formatCurrency } from "@/lib/format";
 import { Wrench, Pencil, Plus, Trash2 } from "lucide-react";
 import Link from "next/link";
 
@@ -128,7 +129,7 @@ export default async function MaintenanceRequestsPage({
                   Title: request.title,
                   Description: request.description,
                   Status: String(request.status).replaceAll("_", " "),
-                  "Cost (Ksh)": request.cost ? request.cost.toFixed(2) : "",
+                  "Cost (Ksh)": request.cost ? formatCurrency(request.cost, "Ksh").replace("Ksh ", "") : "",
                   "Affected Properties": affectedPropertiesNames || "None",
                   "Affected Units": affectedUnitsNames || "None",
                 };

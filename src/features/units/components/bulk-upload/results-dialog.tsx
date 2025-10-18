@@ -19,6 +19,7 @@ import {
 } from '@/components/ui/table';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Download } from 'lucide-react';
+import { formatCurrency } from '@/lib/format';
 import { CreatedUnitResult, SkippedUnitResult } from '../../actions/bulk-add-unit';
 
 interface BulkAddResultsDialogProps {
@@ -102,7 +103,7 @@ export default function BulkAddResultsDialog({
                                         <TableRow key={index}>
                                             <TableCell className="font-medium">{unit.name}</TableCell>
                                             <TableCell>
-                                                {unit.rent?.amount ? `KES ${unit.rent.amount.toLocaleString()}` : '-'}
+                                                {unit.rent?.amount ? formatCurrency(unit.rent.amount, "KES") : '-'}
                                             </TableCell>
                                             <TableCell>
                                                 {unit.tenant?.name || '-'}

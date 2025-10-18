@@ -9,6 +9,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
+import { formatCurrency } from "@/lib/format";
 import {
   AlertTriangle,
   Building2,
@@ -74,7 +75,7 @@ const PropertyDashboard = () => {
                 <p className="text-sm text-muted-foreground">
                   Amount in Arrears
                 </p>
-                <p className="text-2xl font-bold text-destructive">$12,450</p>
+                <p className="text-2xl font-bold text-destructive">{formatCurrency(12450, "Ksh")}</p>
               </div>
               <div>
                 <p className="text-sm text-muted-foreground flex items-center gap-1">
@@ -116,7 +117,7 @@ const PropertyDashboard = () => {
                 <p className="text-sm text-muted-foreground">
                   Total Advance Amount
                 </p>
-                <p className="text-2xl font-bold text-primary">$8,750</p>
+                <p className="text-2xl font-bold text-primary">{formatCurrency(8750, "Ksh")}</p>
               </div>
               <div>
                 <p className="text-sm text-muted-foreground flex items-center gap-1">
@@ -150,11 +151,11 @@ const PropertyDashboard = () => {
             <div className="grid grid-cols-2 gap-4 mb-4">
               <div>
                 <p className="text-sm text-muted-foreground">Expected Rent</p>
-                <p className="text-2xl font-bold">$45,000</p>
+                <p className="text-2xl font-bold">{formatCurrency(45000, "Ksh")}</p>
               </div>
               <div>
                 <p className="text-sm text-muted-foreground">Paid Rent</p>
-                <p className="text-2xl font-bold text-primary">$38,250</p>
+                <p className="text-2xl font-bold text-primary">{formatCurrency(38250, "Ksh")}</p>
               </div>
             </div>
             <div className="mb-6">

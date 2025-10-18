@@ -27,7 +27,7 @@ import { UpsertPaymentModal } from "@/features/payments/components/upsert";
 import { ExportRemovedTenants } from "@/features/removed-tenants/components/export-removed-tenants";
 import { RestoreTenancyModal } from "@/features/removed-tenants/components/restore-tenancy-modal";
 import { getRemovedTenants } from "@/features/removed-tenants/server/get-removed-tenants";
-import { formatCurrency } from "@/lib/format";
+import { formatCurrency, formatDate } from "@/lib/format";
 import { loadSearchQuerySearchParams } from "@/shared/search-params/search-query";
 import { StatsGrid, StatCard } from "@/shared/components";
 import {
@@ -343,7 +343,7 @@ export default async function RemovedTenantsPage({
                                                                     <div className="text-sm">
                                                                         <div className="flex items-center gap-1">
                                                                             <Calendar className="h-3 w-3" />
-                                                                            {new Date(tenancy.removedAt).toLocaleDateString()}
+                                                                            {formatDate(new Date(tenancy.removedAt))}
                                                                         </div>
                                                                     </div>
                                                                 ) : (

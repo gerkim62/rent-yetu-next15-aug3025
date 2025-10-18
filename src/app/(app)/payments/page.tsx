@@ -28,7 +28,7 @@ import { ExportPayments } from "@/features/payments/components/export-payments";
 import { UpsertPaymentModal } from "@/features/payments/components/upsert";
 import { loadPaymentMethodSearchParams } from "@/features/payments/search-params/payment-method";
 import { getPayments } from "@/features/payments/server/get-payments";
-import { formatCurrency } from "@/lib/format";
+import { formatCurrency, formatDate, formatTime } from "@/lib/format";
 import { StatCard, StatsGrid, ErrorLoading } from "@/shared/components";
 import { FilterBar } from "@/shared/components/filter-bar";
 import Pagination from "@/shared/components/pagination";
@@ -381,9 +381,9 @@ export default async function PaymentsPage({
                         if (isNaN(date.getTime())) return "-";
                         return (
                           <div className="space-y-1">
-                            <div>{date.toLocaleDateString()}</div>
+                            <div>{formatDate(date)}</div>
                             <div className="text-sm text-muted-foreground">
-                              {date.toLocaleTimeString()}
+                              {formatTime(date)}
                             </div>
                           </div>
                         );

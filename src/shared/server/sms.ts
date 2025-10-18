@@ -36,7 +36,7 @@ async function getTenantWithTenancy(organizationId: string, tenantId: number) {
     orgId: organizationId,
   });
 
-  return await prisma.tenant.findFirst({
+  return prisma.tenant.findFirst({
     where: {
       id: tenantId,
       tenancies: {

@@ -104,7 +104,8 @@
 ✔ support automatic sms means no sent by user @done(25-10-18 07:59)
 ☐ support daily rent instead of monthly rent
 ☐ support retry mechanism for failed sms/email sending
-☐ proper date and money formatting throughout the app
-☐ fetch in parallel where possible to speed up page loads
+✔ proper date and money formatting throughout the app @done(25-10-18 09:41)
+✔ fetch in parallel where possible to speed up page loads @done(25-10-18 09:40)
 
 ☐ adding unit, initital rent says start not 1st
+✔ be more lenient in phone number not must start with 0 @done(25-10-18 09:40)

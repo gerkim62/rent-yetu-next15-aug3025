@@ -5,7 +5,10 @@ import actionClient from "@/lib/safe-action";
 import { authorize } from "@/lib/safe-action/middlewares";
 import { purgeCache } from "@/services/caching/utils";
 import { logActivity } from "@/shared/server/logging";
-import { getConflictingRentWhereClause, getActiveTenancyWhereClause } from "@/shared/utils/db";
+import {
+  getConflictingRentWhereClause,
+  getActiveTenancyWhereClause,
+} from "@/shared/utils/db";
 import { after } from "next/server";
 import { subDays } from "date-fns";
 import { bulkUpdateRentSchema } from "../schemas/rent";
@@ -120,7 +123,7 @@ export const bulkUpdateRent = actionClient
       });
 
       // Group by unit to get the most recent tenancy per unit
-      const tenanciesByUnit = new Map<number, typeof currentTenancies[0]>();
+      const tenanciesByUnit = new Map<number, (typeof currentTenancies)[0]>();
       for (const tenancy of currentTenancies) {
         if (!tenanciesByUnit.has(tenancy.unitId)) {
           tenanciesByUnit.set(tenancy.unitId, tenancy);
@@ -148,7 +151,7 @@ export const bulkUpdateRent = actionClient
         orgId: ctx.organization?.organizationId || "",
       },
       {
-        model: "Unit", 
+        model: "Unit",
         orgId: ctx.organization?.organizationId || "",
       },
       {

@@ -40,16 +40,17 @@ export default async function ActivityLogPage({
     await searchParams
   );
 
-  const result = await getActivities({
-    limit,
-    page,
-    status: status === "unspecified" ? undefined : status,
-    entityType: entityType === "unspecified" ? undefined : entityType,
-    userId: userId === "unspecified" ? undefined : userId,
-    q,
-  });
-
-  const membersResult = await getOrganizationMembers();
+  const [result, membersResult] = await Promise.all([
+    getActivities({
+      limit,
+      page,
+      status: status === "unspecified" ? undefined : status,
+      entityType: entityType === "unspecified" ? undefined : entityType,
+      userId: userId === "unspecified" ? undefined : userId,
+      q,
+    }),
+    getOrganizationMembers(),
+  ]);
 
   if (!result?.data?.success || !result?.data?.payload) {
     return (

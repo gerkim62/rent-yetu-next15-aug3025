@@ -7,7 +7,6 @@ import { after } from "next/server";
 import { logActivity } from "@/shared/server/logging";
 import { purgeCache } from "@/services/caching/utils";
 import { fixRentSchema } from "../schemas/rent";
-import { sendRentChangeSms } from "@/shared/server/sms";
 import { diffObjects } from "@/lib/diff";
 
 export const fixRent = actionClient
@@ -76,18 +75,6 @@ export const fixRent = actionClient
         organizationId: ctx.organization?.organizationId || null,
         userId: ctx.organization?.userId || null,
       });
-
-      // Send automatic SMS if enabled and there's a current tenant
-      const currentTenancy = rent.unit.tenancies[0];
-      if (currentTenancy) {
-        await sendRentChangeSms({
-          organizationId: ctx.organization.organizationId,
-          tenantId: currentTenancy.tenantId,
-          newRentAmount: updatedRent.amount,
-          effectiveDate: rent.validFrom,
-          userId: ctx.organization.userId,
-        });
-      }
     });
 
     purgeCache([

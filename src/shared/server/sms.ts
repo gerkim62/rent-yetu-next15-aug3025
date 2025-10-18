@@ -157,9 +157,11 @@ export async function sendPaymentRecordedSms({
           orgId: organizationId,
         },
       ]);
+    } else {
+      console.error("Failed to send payment recorded SMS:", result.message);
     }
   } catch (error) {
-    console.error("Error sending payment recorded SMS:", error);
+    console.error("Error saving payment recorded SMS:", error);
   }
 }
 
@@ -207,9 +209,11 @@ export async function sendTenantAddedSms({
           orgId: organizationId,
         },
       ]);
+    } else {
+      console.error("Failed to send tenant added SMS:", result.message);
     }
   } catch (error) {
-    console.error("Error sending tenant added SMS:", error);
+    console.error("Error saving tenant added SMS:", error);
   }
 }
 
@@ -257,9 +261,11 @@ export async function sendMoveOutSms({
           orgId: organizationId,
         },
       ]);
+    } else {
+      console.error("Failed to send move out SMS:", result.message);
     }
   } catch (error) {
-    console.error("Error sending move out SMS:", error);
+    console.error("Error saving move out SMS:", error);
   }
 }
 
@@ -316,8 +322,10 @@ export async function sendRentChangeSms({
           orgId: organizationId,
         },
       ]);
+    } else {
+      console.error("Failed to send rent change SMS:", result.message);
     }
   } catch (error) {
-    console.error("Error sending rent change SMS:", error);
+    console.error("Error saving rent change SMS:", error);
   }
 }

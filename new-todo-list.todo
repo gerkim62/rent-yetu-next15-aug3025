@@ -61,7 +61,7 @@
         ✔ tenant added @done(25-10-18 08:40)
         - online payment receipt
         ✔ move-out sms @done(25-10-18 08:40)
-        - rent change notification
+        ✔ rent change notification @done(25-10-18 09:49)
 ☐ migrate to next-16
 ✔ implement viewing of removed tenants @done(25-10-17 22:11)
 ☐ subscriptions and payments
@@ -109,5 +109,4 @@
 
 ☐ adding unit, initital rent says start not 1st
 ✔ be more lenient in phone number not must start with 0 @done(25-10-18 09:40)
-
-☐ send sms in next/after
+✔ send sms in next/after @done(25-10-18 09:55)

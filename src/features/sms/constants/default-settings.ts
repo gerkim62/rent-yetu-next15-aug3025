@@ -75,7 +75,7 @@ export const SMS_SETTINGS_WITH_TEMPLATES: SmsSettingWithTemplate[] = [
     key: "rent_change_sms_to_tenant",
     template: {
       name: "Rent Change Notification",
-      content: `Hi [TenantName], your rent for [PropertyName] has been updated to [NewRentAmount] starting [EffectiveDate].`,
+      content: `Hi [TenantName], rent for [UnitName] in [PropertyName] has been updated to [NewRentAmount] starting [EffectiveDate].`,
     },
     event: "rent_change",
   },

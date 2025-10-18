@@ -25,9 +25,10 @@ export const PhoneNumberSchema = z
   .transform((val) => val.replace(/[+\-().\s]/g, "")) // remove +, spaces, dashes, dots, parentheses
   .transform((val) => {
     // Normalize leading 07 or 01 → 2547 / 2541
-    if (/^0[71]/.test(val)) {
+    if (/^0?[71]/.test(val)) {
       return "254" + val.slice(1); // remove only leading 0
     }
+    
     // Already starts with 254 → keep it
     return val;
   })

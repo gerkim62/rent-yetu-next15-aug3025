@@ -6,6 +6,7 @@ import { sendSMS } from "@/services/sms";
 import { enrollToCaching, purgeCache } from "@/services/caching/utils";
 import { TemplateEvent, SettingKey } from "@prisma/client";
 import { getActiveTenancyWhereClause } from "@/shared/utils/db";
+import { formatDate, formatCurrency } from "@/lib/format";
 
 const EVENT_TO_SETTING_KEY: Record<TemplateEvent, SettingKey> = {
   new_tenant: "new_tenancy_sms_to_tenant",
@@ -118,19 +119,23 @@ export async function sendPaymentRecordedSms({
   userId?: string;
 }) {
   try {
-    const template = await getSmsTemplate(organizationId, "payment_added");
-    if (!template) return;
+    const [template, tenant] = await Promise.all([
+      getSmsTemplate(organizationId, "payment_added"),
+      getTenantWithTenancy(organizationId, tenantId),
+    ]);
 
-    const tenant = await getTenantWithTenancy(organizationId, tenantId);
-    if (!tenant || !tenant.tenancies[0]) return;
+    if (!template || !tenant || !tenant.tenancies[0]) return;
 
     const tenancy = tenant.tenancies[0];
 
     let message = template.content;
-    message = message.replace(/{{TenantName}}/g, tenant.name);
-    message = message.replace(/{{PropertyName}}/g, tenancy.unit.property.name);
-    message = message.replace(/{{UnitName}}/g, tenancy.unit.name);
-    message = message.replace(/{{PaymentAmount}}/g, paymentAmount.toString());
+    message = message.replace(/\[TenantName\]/g, tenant.name);
+    message = message.replace(/\[PropertyName\]/g, tenancy.unit.property.name);
+    message = message.replace(/\[UnitName\]/g, tenancy.unit.name);
+    message = message.replace(
+      /\[PaymentAmount\]/g,
+      formatCurrency(paymentAmount, "Ksh")
+    );
 
     const result = await sendSMS({
       phone: tenant.phone,
@@ -168,18 +173,19 @@ export async function sendTenantAddedSms({
   userId?: string;
 }) {
   try {
-    const template = await getSmsTemplate(organizationId, "new_tenant");
-    if (!template) return;
+    const [template, tenant] = await Promise.all([
+      getSmsTemplate(organizationId, "new_tenant"),
+      getTenantWithTenancy(organizationId, tenantId),
+    ]);
 
-    const tenant = await getTenantWithTenancy(organizationId, tenantId);
-    if (!tenant || !tenant.tenancies[0]) return;
+    if (!template || !tenant || !tenant.tenancies[0]) return;
 
     const tenancy = tenant.tenancies[0];
 
     let message = template.content;
-    message = message.replace(/{{TenantName}}/g, tenant.name);
-    message = message.replace(/{{PropertyName}}/g, tenancy.unit.property.name);
-    message = message.replace(/{{UnitName}}/g, tenancy.unit.name);
+    message = message.replace(/\[TenantName\]/g, tenant.name);
+    message = message.replace(/\[PropertyName\]/g, tenancy.unit.property.name);
+    message = message.replace(/\[UnitName\]/g, tenancy.unit.name);
 
     const result = await sendSMS({
       phone: tenant.phone,
@@ -217,18 +223,19 @@ export async function sendMoveOutSms({
   userId?: string;
 }) {
   try {
-    const template = await getSmsTemplate(organizationId, "move_out");
-    if (!template) return;
+    const [template, tenant] = await Promise.all([
+      getSmsTemplate(organizationId, "move_out"),
+      getTenantWithTenancy(organizationId, tenantId),
+    ]);
 
-    const tenant = await getTenantWithTenancy(organizationId, tenantId);
-    if (!tenant || !tenant.tenancies[0]) return;
+    if (!template || !tenant || !tenant.tenancies[0]) return;
 
     const tenancy = tenant.tenancies[0];
 
     let message = template.content;
-    message = message.replace(/{{TenantName}}/g, tenant.name);
-    message = message.replace(/{{PropertyName}}/g, tenancy.unit.property.name);
-    message = message.replace(/{{UnitName}}/g, tenancy.unit.name);
+    message = message.replace(/\[TenantName\]/g, tenant.name);
+    message = message.replace(/\[PropertyName\]/g, tenancy.unit.property.name);
+    message = message.replace(/\[UnitName\]/g, tenancy.unit.name);
 
     const result = await sendSMS({
       phone: tenant.phone,
@@ -270,23 +277,24 @@ export async function sendRentChangeSms({
   userId?: string;
 }) {
   try {
-    const template = await getSmsTemplate(organizationId, "rent_change");
-    if (!template) return;
+    const [template, tenant] = await Promise.all([
+      getSmsTemplate(organizationId, "rent_change"),
+      getTenantWithTenancy(organizationId, tenantId),
+    ]);
 
-    const tenant = await getTenantWithTenancy(organizationId, tenantId);
-    if (!tenant || !tenant.tenancies[0]) return;
+    if (!template || !tenant || !tenant.tenancies[0]) return;
 
     const tenancy = tenant.tenancies[0];
 
     let message = template.content;
-    message = message.replace(/{{TenantName}}/g, tenant.name);
-    message = message.replace(/{{PropertyName}}/g, tenancy.unit.property.name);
-    message = message.replace(/{{UnitName}}/g, tenancy.unit.name);
-    message = message.replace(/{{NewRentAmount}}/g, newRentAmount.toString());
+    message = message.replace(/\[TenantName\]/g, tenant.name);
+    message = message.replace(/\[PropertyName\]/g, tenancy.unit.property.name);
+    message = message.replace(/\[UnitName\]/g, tenancy.unit.name);
     message = message.replace(
-      /{{EffectiveDate}}/g,
-      effectiveDate.toLocaleDateString()
+      /\[NewRentAmount\]/g,
+      formatCurrency(newRentAmount, "Ksh")
     );
+    message = message.replace(/\[EffectiveDate\]/g, formatDate(effectiveDate));
 
     const result = await sendSMS({
       phone: tenant.phone,

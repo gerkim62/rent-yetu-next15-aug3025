@@ -9,15 +9,15 @@ import {
   getConflictingRentWhereClause
 } from "@/shared/utils/db";
 import { after } from "next/server";
-import { addRentSchema } from "../schemas/rent";
+import { updateRentSchema } from "../schemas/rent";
 
-export const addRent = actionClient
+export const updateRent = actionClient
   .use(
     authorize({
       rent: ["manage"],
     })
   )
-  .inputSchema(addRentSchema)
+  .inputSchema(updateRentSchema)
   .action(async ({ parsedInput, ctx }) => {
     if (!ctx.permitted || !ctx.organization?.organizationId) {
       return {
@@ -137,4 +137,4 @@ export const addRent = actionClient
     } as const;
   });
 
-export default addRent;
+export default updateRent;

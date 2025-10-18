@@ -11,7 +11,7 @@ import { getRents } from "@/features/rent/server/get-rents";
 import { loadRentFiltersSearchParams } from "@/features/rent/search-params/filters";
 import { loadPaginationSearchParams } from "@/shared/search-params/pagination";
 import { ActiveRentsTable } from "@/features/rent/components/active-rents-table";
-import { BulkAddRentModal } from "@/features/rent/components/bulk-add-rent-modal";
+import { BulkUpdateRentModal } from "@/features/rent/components/bulk-update-rent-modal";
 import { FilterBar } from "@/shared/components/filter-bar";
 import SearchInput from "@/shared/components/search-input";
 import Pagination from "@/shared/components/pagination";
@@ -82,12 +82,12 @@ export default async function RentPage({
             </p>
           </div>
           {filters.property !== "" && (
-            <BulkAddRentModal propertyId={filters.property}>
+            <BulkUpdateRentModal propertyId={filters.property}>
               <Button>
                 <Plus className="w-4 h-4 mr-2" />
                 Add Rent
               </Button>
-            </BulkAddRentModal>
+            </BulkUpdateRentModal>
           )}
         </div>
       </div>

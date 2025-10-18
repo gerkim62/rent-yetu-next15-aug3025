@@ -25,8 +25,8 @@ import * as React from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
-import { addRent } from "../actions/add-rent";
-import { addRentSchema, createEffectiveDateSchema } from "../schemas/rent";
+import { updateRent } from "../actions/update-rent";
+import { updateRentSchema, createEffectiveDateSchema } from "../schemas/rent";
 import { RentEntryWarningModal } from "./rent-entry-warning-modal";
 
 type UnitWithProperty = {
@@ -40,14 +40,14 @@ type UnitWithPropertyAndRent = UnitWithProperty & {
   latestRent: Pick<Rent, "validFrom"> | null;
 };
 
-type InputType = z.input<typeof addRentSchema>;
+type InputType = z.input<typeof updateRentSchema>;
 
-interface AddRentModalProps {
+interface UpdateRentModalProps {
   children: React.ReactNode;
   unit: UnitWithPropertyAndRent;
 }
 
-export function AddRentModal({ children, unit }: AddRentModalProps) {
+export function UpdateRentModal({ children, unit }: UpdateRentModalProps) {
   const [open, setOpen] = React.useState(false);
   const [showWarning, setShowWarning] = React.useState(false);
   const [pendingValues, setPendingValues] = React.useState<InputType | null>(
@@ -56,7 +56,7 @@ export function AddRentModal({ children, unit }: AddRentModalProps) {
 
   const addRentSchemaWithMinDate = React.useMemo(() => {
     const minDate = unit.latestRent?.validFrom ?? unit.currentRent.validFrom;
-    return addRentSchema.extend({
+    return updateRentSchema.extend({
       effectiveDate: createEffectiveDateSchema(minDate),
     });
   }, [unit.latestRent?.validFrom, unit.currentRent.validFrom]);
@@ -70,14 +70,14 @@ export function AddRentModal({ children, unit }: AddRentModalProps) {
 
   const effectiveDate = form.watch("effectiveDate");
 
-  const { execute, isPending } = useAction(addRent, {
+  const { execute, isPending } = useAction(updateRent, {
     onSuccess: ({ data }) => {
       if (data?.success) {
-        toast.success("Rent added successfully");
+        toast.success("Rent updated successfully");
         form.reset();
         setOpen(false);
       } else {
-        toast.error(data?.message || "Failed to add rent");
+        toast.error(data?.message || "Failed to update rent");
       }
     },
     onError: ({ error }) =>
@@ -239,7 +239,7 @@ export function AddRentModal({ children, unit }: AddRentModalProps) {
                 ) : (
                   <Plus className="w-4 h-4 mr-2" />
                 )}
-                Schedule Change
+                Save Change
               </Button>
             </CredenzaFooter>
           </form>

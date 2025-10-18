@@ -25,14 +25,14 @@ import * as React from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
-import { bulkAddRent } from "../actions/bulk-add-rent";
+import { bulkUpdateRent } from "../actions/bulk-update-rent";
 import { getUnitsForProperty } from "../actions/get-units-for-property";
-import { bulkAddRentSchema, createEffectiveDateSchema } from "../schemas/rent";
+import { bulkUpdateRentSchema, createEffectiveDateSchema } from "../schemas/rent";
 import { RentEntryWarningModal } from "./rent-entry-warning-modal";
 
-type InputType = z.input<typeof bulkAddRentSchema>;
+type InputType = z.input<typeof bulkUpdateRentSchema>;
 
-interface BulkAddRentModalProps {
+interface BulkUpdateRentModalProps {
   children: React.ReactNode;
   propertyId: string;
 }
@@ -45,10 +45,10 @@ type UnitWithProperty = {
   latestRent: { validFrom: Date } | null;
 };
 
-export function BulkAddRentModal({
+export function BulkUpdateRentModal({
   children,
   propertyId,
-}: BulkAddRentModalProps) {
+}: BulkUpdateRentModalProps) {
   const [open, setOpen] = React.useState(false);
   const [showWarning, setShowWarning] = React.useState(false);
   const [pendingValues, setPendingValues] = React.useState<InputType | null>(
@@ -85,7 +85,7 @@ export function BulkAddRentModal({
 
   // Create dynamic schema based on latest validFrom
   const bulkAddRentSchemaWithMinDate = React.useMemo(() => {
-    return bulkAddRentSchema.extend({
+    return bulkUpdateRentSchema.extend({
       effectiveDate: createEffectiveDateSchema(latestValidFrom?.date),
     });
   }, [latestValidFrom]);
@@ -119,15 +119,15 @@ export function BulkAddRentModal({
     }
   }, [open, propertyId, form]);
 
-  const { execute, isPending } = useAction(bulkAddRent, {
+  const { execute, isPending } = useAction(bulkUpdateRent, {
     onSuccess: ({ data }) => {
       if (data?.success) {
-        toast.success("Rents added successfully");
+        toast.success("Rents updated successfully");
         form.reset();
         setSelectedUnits([]);
         setOpen(false);
       } else {
-        toast.error(data?.message || "Failed to add rents");
+        toast.error(data?.message || "Failed to update rents");
       }
     },
     onError: ({ error }) =>

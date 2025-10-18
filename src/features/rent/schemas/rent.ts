@@ -41,7 +41,7 @@ const RentAmountSchema = z.coerce
     error: "Amount must be more than zero",
   });
 
-export const addRentSchema = z.object({
+export const updateRentSchema = z.object({
   unitId: z.number(),
   amount: RentAmountSchema,
   effectiveDate: EffectiveDateSchema,
@@ -52,14 +52,14 @@ export const fixRentSchema = z.object({
   amount: RentAmountSchema,
 });
 
-export const bulkAddRentSchema = z.object({
+export const bulkUpdateRentSchema = z.object({
   unitIds: z.array(z.number()),
   amount: RentAmountSchema,
   effectiveDate: EffectiveDateSchema,
 });
 
-export type AddRentInput = z.infer<typeof addRentSchema>;
+export type UpdateRentInput = z.infer<typeof updateRentSchema>;
 export type FixRentInput = z.infer<typeof fixRentSchema>;
-export type BulkAddRentInput = z.infer<typeof bulkAddRentSchema>;
+export type BulkUpdateRentInput = z.infer<typeof bulkUpdateRentSchema>;
 
 export { createEffectiveDateSchema };

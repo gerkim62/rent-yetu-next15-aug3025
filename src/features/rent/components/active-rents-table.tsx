@@ -8,7 +8,7 @@ import {
 } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
 import { Home, History, Plus } from "lucide-react";
-import { AddRentModal } from "./add-rent-modal";
+import { UpdateRentModal } from "./update-rent-modal";
 import { RentHistorySheet } from "./rent-history-sheet";
 import { formatCurrency, formatDate } from "@/lib/format";
 import { Rent } from "@prisma/client";
@@ -105,7 +105,7 @@ export function ActiveRentsTable({ rents, hasFilters = false, propertyId }: Acti
                     View History
                   </Button>
                 </RentHistorySheet>
-                <AddRentModal
+                <UpdateRentModal
                   unit={{
                     id: rent.unit.id,
                     name: rent.unit.name,
@@ -125,7 +125,7 @@ export function ActiveRentsTable({ rents, hasFilters = false, propertyId }: Acti
                     <Plus className="w-4 h-4 mr-1" />
                     Update Rent
                   </Button>
-                </AddRentModal>
+                </UpdateRentModal>
               </div>
             </TableCell>
           </TableRow>

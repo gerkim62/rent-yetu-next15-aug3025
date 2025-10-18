@@ -7,16 +7,16 @@ import { purgeCache } from "@/services/caching/utils";
 import { logActivity } from "@/shared/server/logging";
 import { subDays } from "date-fns";
 import { after } from "next/server";
-import { bulkAddRentSchema } from "../schemas/rent";
+import { bulkUpdateRentSchema } from "../schemas/rent";
 import { getConflictingRentWhereClause } from "@/shared/utils/db";
 
-export const bulkAddRent = actionClient
+export const bulkUpdateRent = actionClient
   .use(
     authorize({
       rent: ["manage"],
     })
   )
-  .inputSchema(bulkAddRentSchema)
+  .inputSchema(bulkUpdateRentSchema)
   .action(async ({ parsedInput, ctx }) => {
     if (!ctx.permitted || !ctx.organization?.organizationId) {
       return {
@@ -141,4 +141,4 @@ export const bulkAddRent = actionClient
     } as const;
   });
 
-export default bulkAddRent;
+export default bulkUpdateRent;

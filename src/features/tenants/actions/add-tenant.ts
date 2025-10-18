@@ -5,6 +5,7 @@ import actionClient from "@/lib/safe-action";
 import { authorize } from "@/lib/safe-action/middlewares";
 import { PhoneNumberSchema } from "@/lib/zod";
 import { purgeCache } from "@/services/caching/utils";
+import { sendTenantAddedSms } from "@/shared/server/sms";
 import { app } from "@/shared/constants/app";
 import { logActivity } from "@/shared/server/logging";
 import { startOfMonth } from "date-fns";
@@ -104,6 +105,13 @@ export const addTenant = actionClient
         metadata: { input: parsedInput, tenancyId: tenancy.id },
         organizationId: ctx.organization?.organizationId || null,
         userId: ctx.organization?.userId || null,
+      });
+
+      // Send automatic SMS if enabled
+      await sendTenantAddedSms({
+        organizationId: ctx.organization.organizationId,
+        tenantId: tenant.id,
+        userId: ctx.organization.userId,
       });
     });
 

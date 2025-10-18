@@ -1,0 +1,315 @@
+"use server";
+
+import "server-only";
+import { prisma } from "@/lib/prisma";
+import { sendSMS } from "@/services/sms";
+import { enrollToCaching, purgeCache } from "@/services/caching/utils";
+import { TemplateEvent, SettingKey } from "@prisma/client";
+import { getActiveTenancyWhereClause } from "@/shared/utils/db";
+
+const EVENT_TO_SETTING_KEY: Record<TemplateEvent, SettingKey> = {
+  new_tenant: "new_tenancy_sms_to_tenant",
+  payment_added: "payment_recorded_sms_to_tenant",
+  online_payment: "online_payment_sms_to_tenant",
+  move_out: "move_out_sms_to_tenant",
+  rent_change: "rent_change_sms_to_tenant",
+  general: "new_tenancy_sms_to_tenant", // fallback, but shouldn't be used
+};
+
+async function getTenantWithTenancy(organizationId: string, tenantId: number) {
+  "use cache";
+  enrollToCaching({
+    model: "Tenant",
+    orgId: organizationId,
+    id: tenantId,
+  });
+  enrollToCaching({
+    model: "Tenancy",
+    orgId: organizationId,
+  });
+  enrollToCaching({
+    model: "Unit",
+    orgId: organizationId,
+  });
+  enrollToCaching({
+    model: "Property",
+    orgId: organizationId,
+  });
+
+  return await prisma.tenant.findFirst({
+    where: {
+      id: tenantId,
+      tenancies: {
+        some: {
+          unit: {
+            property: {
+              organizationId,
+            },
+          },
+        },
+      },
+    },
+    select: {
+      name: true,
+      phone: true,
+      tenancies: {
+        where: {
+          AND: [
+            {
+              unit: {
+                property: {
+                  organizationId,
+                },
+              },
+            },
+            getActiveTenancyWhereClause(), // Include active tenancy conditions
+          ],
+        },
+        select: {
+          unit: {
+            select: {
+              name: true,
+              property: {
+                select: {
+                  name: true,
+                },
+              },
+            },
+          },
+        },
+        orderBy: {
+          assignedAt: "desc", // Get the most recently assigned tenancy
+        },
+        take: 1, // Get the most recent active tenancy
+      },
+    },
+  });
+}
+
+async function getSmsTemplate(organizationId: string, event: TemplateEvent) {
+  "use cache";
+  enrollToCaching({
+    model: "SmsSetting",
+    orgId: organizationId,
+  });
+
+  const setting = await prisma.smsSetting.findFirst({
+    where: {
+      organizationId,
+      key: EVENT_TO_SETTING_KEY[event],
+      enabled: true,
+    },
+    include: {
+      template: true,
+    },
+  });
+  return setting?.template || null;
+}
+
+export async function sendPaymentRecordedSms({
+  organizationId,
+  tenantId,
+  paymentAmount,
+  userId,
+}: {
+  organizationId: string;
+  tenantId: number;
+  paymentAmount: number;
+  userId?: string;
+}) {
+  try {
+    const template = await getSmsTemplate(organizationId, "payment_added");
+    if (!template) return;
+
+    const tenant = await getTenantWithTenancy(organizationId, tenantId);
+    if (!tenant || !tenant.tenancies[0]) return;
+
+    const tenancy = tenant.tenancies[0];
+
+    let message = template.content;
+    message = message.replace(/{{TenantName}}/g, tenant.name);
+    message = message.replace(/{{PropertyName}}/g, tenancy.unit.property.name);
+    message = message.replace(/{{UnitName}}/g, tenancy.unit.name);
+    message = message.replace(/{{PaymentAmount}}/g, paymentAmount.toString());
+
+    const result = await sendSMS({
+      phone: tenant.phone,
+      message,
+    });
+
+    if (result.success) {
+      await prisma.smsSent.create({
+        data: {
+          recipientId: tenantId,
+          message,
+          sentById: userId || null, // Use null if no userId provided
+          organizationId,
+        },
+      });
+      purgeCache([
+        {
+          model: "SmsSent",
+          orgId: organizationId,
+        },
+      ]);
+    }
+  } catch (error) {
+    console.error("Error sending payment recorded SMS:", error);
+  }
+}
+
+export async function sendTenantAddedSms({
+  organizationId,
+  tenantId,
+  userId,
+}: {
+  organizationId: string;
+  tenantId: number;
+  userId?: string;
+}) {
+  try {
+    const template = await getSmsTemplate(organizationId, "new_tenant");
+    if (!template) return;
+
+    const tenant = await getTenantWithTenancy(organizationId, tenantId);
+    if (!tenant || !tenant.tenancies[0]) return;
+
+    const tenancy = tenant.tenancies[0];
+
+    let message = template.content;
+    message = message.replace(/{{TenantName}}/g, tenant.name);
+    message = message.replace(/{{PropertyName}}/g, tenancy.unit.property.name);
+    message = message.replace(/{{UnitName}}/g, tenancy.unit.name);
+
+    const result = await sendSMS({
+      phone: tenant.phone,
+      message,
+    });
+
+    if (result.success) {
+      await prisma.smsSent.create({
+        data: {
+          recipientId: tenantId,
+          message,
+          sentById: userId || null, // Use null if no userId provided
+          organizationId,
+        },
+      });
+      purgeCache([
+        {
+          model: "SmsSent",
+          orgId: organizationId,
+        },
+      ]);
+    }
+  } catch (error) {
+    console.error("Error sending tenant added SMS:", error);
+  }
+}
+
+export async function sendMoveOutSms({
+  organizationId,
+  tenantId,
+  userId,
+}: {
+  organizationId: string;
+  tenantId: number;
+  userId?: string;
+}) {
+  try {
+    const template = await getSmsTemplate(organizationId, "move_out");
+    if (!template) return;
+
+    const tenant = await getTenantWithTenancy(organizationId, tenantId);
+    if (!tenant || !tenant.tenancies[0]) return;
+
+    const tenancy = tenant.tenancies[0];
+
+    let message = template.content;
+    message = message.replace(/{{TenantName}}/g, tenant.name);
+    message = message.replace(/{{PropertyName}}/g, tenancy.unit.property.name);
+    message = message.replace(/{{UnitName}}/g, tenancy.unit.name);
+
+    const result = await sendSMS({
+      phone: tenant.phone,
+      message,
+    });
+
+    if (result.success) {
+      await prisma.smsSent.create({
+        data: {
+          recipientId: tenantId,
+          message,
+          sentById: userId || null, // Use null if no userId provided
+          organizationId,
+        },
+      });
+      purgeCache([
+        {
+          model: "SmsSent",
+          orgId: organizationId,
+        },
+      ]);
+    }
+  } catch (error) {
+    console.error("Error sending move out SMS:", error);
+  }
+}
+
+export async function sendRentChangeSms({
+  organizationId,
+  tenantId,
+  newRentAmount,
+  effectiveDate,
+  userId,
+}: {
+  organizationId: string;
+  tenantId: number;
+  newRentAmount: number;
+  effectiveDate: Date;
+  userId?: string;
+}) {
+  try {
+    const template = await getSmsTemplate(organizationId, "rent_change");
+    if (!template) return;
+
+    const tenant = await getTenantWithTenancy(organizationId, tenantId);
+    if (!tenant || !tenant.tenancies[0]) return;
+
+    const tenancy = tenant.tenancies[0];
+
+    let message = template.content;
+    message = message.replace(/{{TenantName}}/g, tenant.name);
+    message = message.replace(/{{PropertyName}}/g, tenancy.unit.property.name);
+    message = message.replace(/{{UnitName}}/g, tenancy.unit.name);
+    message = message.replace(/{{NewRentAmount}}/g, newRentAmount.toString());
+    message = message.replace(
+      /{{EffectiveDate}}/g,
+      effectiveDate.toLocaleDateString()
+    );
+
+    const result = await sendSMS({
+      phone: tenant.phone,
+      message,
+    });
+
+    if (result.success) {
+      await prisma.smsSent.create({
+        data: {
+          recipientId: tenantId,
+          message,
+          sentById: userId || null, // Use null if no userId provided
+          organizationId,
+        },
+      });
+      purgeCache([
+        {
+          model: "SmsSent",
+          orgId: organizationId,
+        },
+      ]);
+    }
+  } catch (error) {
+    console.error("Error sending rent change SMS:", error);
+  }
+}

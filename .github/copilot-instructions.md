@@ -12,7 +12,7 @@ DO NOT EDIT ESLINT.CONFIG FILE AT ANY COST, WITHOUT ASKING
 ❌ eval() IS BANNED (security risk, unnecessary)
 ❌ MAGIC NUMBERS ARE BANNED (use well-named constants instead)
 
-⚠️ RULE: If you feel the urge to bypass the type system → you’re probably doing something wrong. Stop. Rethink. Refactor.
+⚠️ RULE: If you feel the urge to bypass the type system → you're probably doing something wrong. Stop. Rethink. Refactor.
 
 
 # 🚨 CODEBASE STRUCTURE & RULES 🚨
@@ -151,7 +151,7 @@ Create Tenant 'John Doe' (#123) with email 'john.doe@example.com'
 Part	Required	Description
 [Action]	✅	The specific operation performed (e.g., Create, Update, Delete).
 [EntityType]	✅	The entity affected (e.g., Tenant, Policy, Claim).
-'[EntityName]'	✅	The entity’s identifying name or label, wrapped in quotes.
+'[EntityName]'	✅	The entity's identifying name or label, wrapped in quotes.
 [Details]	✅	A clear, specific description of what was done — must never be vague. Include diffs, context, or relevant data.
 ⚠️ Important Notes
 

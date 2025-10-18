@@ -57,11 +57,11 @@
 ✔ Actual Email Sending @done(25-10-16 13:08)
 ☐ landing and docs pages
 ✔ hook up automatic sms sending on certain actions (like payment recorded etc) @done(25-10-17 12:00)
-        ✔ payment recorded @done(25-10-18 00:01)
-        ✔ tenant added @done(25-10-18 00:01)
+        - payment recorded
+        - tenant added
         - online payment receipt
-        ✔ move-out sms @done(25-10-18 00:01)
-        ✔ rent change notification @done(25-10-18 00:01)
+        - move-out sms
+        - rent change notification
 ☐ migrate to next-16
 ✔ implement viewing of removed tenants @done(25-10-17 22:11)
 ☐ subscriptions and payments
@@ -101,4 +101,8 @@
 ✔ when no rent to show cta should be to go to units page to add unit @done(25-10-17 12:57)
 
 
-☐ support automatic sms means no sent by user
+✔ support automatic sms means no sent by user @done(25-10-18 07:59)
+☐ support daily rent instead of monthly rent
+☐ support retry mechanism for failed sms/email sending
+☐ proper date and money formatting throughout the app
+☐ fetch in parallel where possible to speed up page loads

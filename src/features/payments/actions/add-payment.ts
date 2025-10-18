@@ -4,6 +4,7 @@ import actionClient from "@/lib/safe-action";
 import { authorize } from "@/lib/safe-action/middlewares";
 import { after } from "next/server";
 import { logActivity } from "@/shared/server/logging";
+import { sendPaymentRecordedSms } from "@/shared/server/sms";
 import { prisma } from "@/lib/prisma";
 import { z } from "zod";
 import { TransactionMethod, TransactionType } from "@prisma/client";
@@ -45,7 +46,7 @@ export const addPayment = actionClient
       },
       select: {
         id: true,
-        tenant: { select: { name: true } },
+        tenant: { select: { id: true, name: true } },
         unit: { select: { name: true, property: { select: { name: true } } } },
       },
     });
@@ -81,6 +82,14 @@ export const addPayment = actionClient
         organizationId: ctx.organization?.organizationId || null,
         userId: ctx.organization?.userId || null,
       });
+
+      // Send automatic SMS if enabled
+      await sendPaymentRecordedSms({
+        organizationId: ctx.organization.organizationId,
+        tenantId: tenancy.tenant.id,
+        paymentAmount: payment.amount,
+        userId: ctx.organization.userId,
+      });
     });
 
     purgeCache([
@@ -89,8 +98,11 @@ export const addPayment = actionClient
         orgId: ctx.organization.organizationId,
         id: payment.id,
       },
-      { model: "Tenancy", orgId: ctx.organization.organizationId, id: tenancy.id },
-      
+      {
+        model: "Tenancy",
+        orgId: ctx.organization.organizationId,
+        id: tenancy.id,
+      },
     ]);
 
     return {

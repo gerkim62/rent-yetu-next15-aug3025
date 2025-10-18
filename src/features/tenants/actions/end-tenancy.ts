@@ -5,6 +5,7 @@ import { authorize } from "@/lib/safe-action/middlewares";
 import { after } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { z } from "zod";
+import { sendMoveOutSms } from "@/shared/server/sms";
 import { logActivity } from "@/shared/server/logging";
 import { purgeCache } from "@/services/caching/utils";
 
@@ -14,10 +15,12 @@ export const endTenancy = actionClient
       tenant: ["manage"],
     })
   )
-  .inputSchema(z.object({ 
-    tenancyId: z.number().int().positive(),
-    removedAt: z.date()
-  }))
+  .inputSchema(
+    z.object({
+      tenancyId: z.number().int().positive(),
+      removedAt: z.date(),
+    })
+  )
   .action(async ({ parsedInput: { tenancyId, removedAt }, ctx }) => {
     if (!ctx.permitted || !ctx.organization?.organizationId) {
       return {
@@ -68,6 +71,13 @@ export const endTenancy = actionClient
         metadata: { tenancyId },
         organizationId: ctx.organization?.organizationId || null,
         userId: ctx.organization?.userId || null,
+      });
+
+      // Send automatic SMS if enabled
+      await sendMoveOutSms({
+        organizationId: ctx.organization.organizationId,
+        tenantId: tenancy.tenantId,
+        userId: ctx.organization.userId,
       });
     });
 

@@ -24,7 +24,9 @@ export function MessageCard({ message }: MessageCardProps) {
           </div>
           <div className="flex items-center gap-2">
             <span className="text-sm font-medium text-muted-foreground">By:</span>
-            <span className="text-sm text-foreground font-medium">{message.sentBy.name}</span>
+            <span className="text-sm text-foreground font-medium">
+              {message.sentBy?.name || "System"}
+            </span>
           </div>
         </div>
         <div className="flex items-center gap-1 text-xs text-muted-foreground">

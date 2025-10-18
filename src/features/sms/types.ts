@@ -7,7 +7,7 @@ export type MessageWithDetails = SmsSent & {
   sentBy: {
     name: string;
     email: string;
-  };
+  } | null;
 };
 
 

@@ -6,10 +6,12 @@ import { authorize } from "@/lib/safe-action/middlewares";
 import { purgeCache } from "@/services/caching/utils";
 import { logActivity } from "@/shared/server/logging";
 import {
-  getConflictingRentWhereClause
+  getConflictingRentWhereClause,
+  getActiveTenancyWhereClause
 } from "@/shared/utils/db";
 import { after } from "next/server";
 import { updateRentSchema } from "../schemas/rent";
+import { sendRentChangeSms } from "@/shared/server/sms";
 
 export const updateRent = actionClient
   .use(
@@ -108,6 +110,27 @@ export const updateRent = actionClient
         organizationId: ctx.organization?.organizationId || null,
         userId: ctx.organization?.userId || null,
       });
+
+      // Send automatic SMS if enabled and there's a current tenant
+      const currentTenancy = await prisma.tenancy.findFirst({
+        where: {
+          unitId,
+          ...getActiveTenancyWhereClause(),
+        },
+        include: { tenant: true },
+        orderBy: { assignedAt: "desc" },
+        take: 1,
+      });
+
+      if (currentTenancy) {
+        await sendRentChangeSms({
+          organizationId: ctx.organization.organizationId,
+          tenantId: currentTenancy.tenantId,
+          newRentAmount: result.amount,
+          effectiveDate: result.validFrom,
+          userId: ctx.organization.userId,
+        });
+      }
     });
 
     purgeCache([

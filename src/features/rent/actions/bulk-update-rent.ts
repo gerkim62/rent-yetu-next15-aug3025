@@ -5,10 +5,11 @@ import actionClient from "@/lib/safe-action";
 import { authorize } from "@/lib/safe-action/middlewares";
 import { purgeCache } from "@/services/caching/utils";
 import { logActivity } from "@/shared/server/logging";
-import { subDays } from "date-fns";
+import { getConflictingRentWhereClause, getActiveTenancyWhereClause } from "@/shared/utils/db";
 import { after } from "next/server";
+import { subDays } from "date-fns";
 import { bulkUpdateRentSchema } from "../schemas/rent";
-import { getConflictingRentWhereClause } from "@/shared/utils/db";
+import { sendRentChangeSms } from "@/shared/server/sms";
 
 export const bulkUpdateRent = actionClient
   .use(
@@ -107,30 +108,54 @@ export const bulkUpdateRent = actionClient
         organizationId: ctx.organization?.organizationId || null,
         userId: ctx.organization?.userId || null,
       });
+
+      // Send automatic SMS to current tenants of affected units
+      const currentTenancies = await prisma.tenancy.findMany({
+        where: {
+          unitId: { in: unitIds },
+          ...getActiveTenancyWhereClause(),
+        },
+        include: { tenant: true },
+        orderBy: { assignedAt: "desc" },
+      });
+
+      // Group by unit to get the most recent tenancy per unit
+      const tenanciesByUnit = new Map<number, typeof currentTenancies[0]>();
+      for (const tenancy of currentTenancies) {
+        if (!tenanciesByUnit.has(tenancy.unitId)) {
+          tenanciesByUnit.set(tenancy.unitId, tenancy);
+        }
+      }
+
+      // Send SMS to each current tenant
+      await Promise.all(
+        Array.from(tenanciesByUnit.values()).map((tenancy) =>
+          sendRentChangeSms({
+            organizationId: ctx.organization.organizationId,
+            tenantId: tenancy.tenantId,
+            newRentAmount: amount,
+            effectiveDate: new Date(effectiveDate),
+            userId: ctx.organization.userId,
+          })
+        )
+      );
     });
 
-    // Purge cache for all affected units and rents
-    const cacheKeys = [
-      // Purge all rents for the organization since we modified existing rents too
-
-      ...result.map((rent) => ({
-        model: "Rent" as const,
+    // Purge cache for all affected models (omit id to purge all instances for the org)
+    purgeCache([
+      {
+        model: "Rent",
         orgId: ctx.organization?.organizationId || "",
-        id: rent.id,
-      })),
-      ...unitIds.map((unitId) => ({
-        model: "Unit" as const,
+      },
+      {
+        model: "Unit", 
         orgId: ctx.organization?.organizationId || "",
-        id: unitId,
-      })),
-      // units' properties
-      ...units.map((unit) => ({
-        model: "Property" as const,
+      },
+      {
+        model: "Property",
         orgId: ctx.organization?.organizationId || "",
-        id: unit.property.id,
-      })),
-    ];
-    purgeCache(cacheKeys);
+      },
+    ]);
 
     return {
       success: true,

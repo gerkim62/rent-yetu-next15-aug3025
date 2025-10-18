@@ -23,7 +23,7 @@ import {
 import { History, Pencil, ChevronLeft, ChevronRight } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getUnitRentHistory } from "../actions/get-unit-rent-history";
-import { EditRentModal } from "./edit-rent-modal";
+import { FixRentModal } from "./fix-rent-modal";
 import { ExportRentHistory } from "./export-rent-history";
 import { formatCurrency, formatDate } from "@/lib/format";
 import { Rent } from "@prisma/client";
@@ -218,11 +218,11 @@ export function RentHistorySheet({ children, unit }: RentHistorySheetProps) {
                         </TableCell>
 
                         <TableCell className="text-right">
-                          <EditRentModal rent={rent}>
+                          <FixRentModal rent={rent}>
                             <Button variant="ghost" size="sm">
                               <Pencil className="w-4 h-4" />
                             </Button>
-                          </EditRentModal>
+                          </FixRentModal>
                         </TableCell>
                       </TableRow>
                     );

@@ -6,17 +6,17 @@ import { prisma } from "@/lib/prisma";
 import { after } from "next/server";
 import { logActivity } from "@/shared/server/logging";
 import { purgeCache } from "@/services/caching/utils";
-import { editRentSchema } from "../schemas/rent";
+import { fixRentSchema } from "../schemas/rent";
 import { sendRentChangeSms } from "@/shared/server/sms";
 import { diffObjects } from "@/lib/diff";
 
-export const editRent = actionClient
+export const fixRent = actionClient
   .use(
     authorize({
       rent: ["manage"],
     })
   )
-  .inputSchema(editRentSchema)
+  .inputSchema(fixRentSchema)
   .action(async ({ parsedInput, ctx }) => {
     if (!ctx.permitted || !ctx.organization?.organizationId) {
       return {
@@ -117,4 +117,4 @@ export const editRent = actionClient
     } as const;
   });
 
-export default editRent;
+export default fixRent;

@@ -47,7 +47,7 @@ export const addRentSchema = z.object({
   effectiveDate: EffectiveDateSchema,
 });
 
-export const editRentSchema = z.object({
+export const fixRentSchema = z.object({
   id: z.number(),
   amount: RentAmountSchema,
 });
@@ -59,7 +59,7 @@ export const bulkAddRentSchema = z.object({
 });
 
 export type AddRentInput = z.infer<typeof addRentSchema>;
-export type EditRentInput = z.infer<typeof editRentSchema>;
+export type FixRentInput = z.infer<typeof fixRentSchema>;
 export type BulkAddRentInput = z.infer<typeof bulkAddRentSchema>;
 
 export { createEffectiveDateSchema };

@@ -20,35 +20,35 @@ import {
 } from "@/components/credenza";
 import { AlertCircle } from "lucide-react";
 import { toast } from "sonner";
-import { editRent } from "../actions/edit-rent";
-import { editRentSchema } from "../schemas/rent";
+import { fixRent } from "../actions/fix-rent";
+import { fixRentSchema } from "../schemas/rent";
 import { Rent } from "@prisma/client";
 import { formatDate } from "@/lib/format";
 
-type InputType = z.input<typeof editRentSchema>;
+type InputType = z.input<typeof fixRentSchema>;
 
-interface EditRentModalProps {
+interface FixRentModalProps {
   children: React.ReactNode;
   rent: Rent;
 }
 
-export function EditRentModal({ children, rent }: EditRentModalProps) {
+export function FixRentModal({ children, rent }: FixRentModalProps) {
   const [open, setOpen] = React.useState(false);
   const form = useForm<InputType>({
-    resolver: zodResolver(editRentSchema),
+    resolver: zodResolver(fixRentSchema),
     defaultValues: {
       id: rent.id,
       amount: rent.amount,
     },
   });
 
-  const { execute, isPending } = useAction(editRent, {
+  const { execute, isPending } = useAction(fixRent, {
     onSuccess: ({ data }) => {
       if (data?.success) {
-        toast.success("Rent updated successfully");
+        toast.success("Historical rent amount corrected successfully");
         setOpen(false);
       } else {
-        toast.error(data?.message || "Failed to update rent");
+        toast.error(data?.message || "Failed to correct rent amount");
       }
     },
     onError: ({ error }) =>
@@ -62,7 +62,7 @@ export function EditRentModal({ children, rent }: EditRentModalProps) {
       <CredenzaTrigger asChild>{children}</CredenzaTrigger>
       <CredenzaContent>
         <CredenzaHeader>
-          <CredenzaTitle>Adjust Historical Rent</CredenzaTitle>
+          <CredenzaTitle>Correct Historical Rent Amount</CredenzaTitle>
         </CredenzaHeader>
 
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
@@ -70,9 +70,7 @@ export function EditRentModal({ children, rent }: EditRentModalProps) {
             <Alert variant="destructive">
               <AlertCircle className="h-4 w-4" />
               <AlertDescription>
-                You cannot change the effective date of an existing rent. To set
-                a new rent amount going forward, please use the &quot;Update Rent&quot;
-                option.
+                This action corrects a mistake in a historical rent record. Use this only when a rent amount was entered incorrectly in the past. To set new rent amounts going forward, use the &quot;Add Rent&quot; option.
               </AlertDescription>
             </Alert>
 
@@ -119,7 +117,7 @@ export function EditRentModal({ children, rent }: EditRentModalProps) {
               Cancel
             </Button>
             <Button type="submit" disabled={isPending}>
-              Save Changes
+              Correct Amount
             </Button>
           </CredenzaFooter>
         </form>

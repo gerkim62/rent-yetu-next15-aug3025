@@ -54,8 +54,8 @@
 
 ## 🚀 Unimplemented Features
 ☐ Actual SMS Sending
-✔ Actual Email Sending @done(25-10-16 13:08)
 ☐ landing and docs pages
+✔ Actual Email Sending @done(25-10-16 13:08)
 ✔ hook up automatic sms sending on certain actions (like payment recorded etc) @done(25-10-17 12:00)
         ✔ payment recorded @done(25-10-18 08:40)
         ✔ tenant added @done(25-10-18 08:40)
@@ -67,12 +67,8 @@
 ☐ subscriptions and payments
 ☐ M-Pesa Payments Integration
 ☐ notify me if a tenant pays online (sms/email) setting
-☐ Invoice Generation (low priority)
-☐ Other Bills Management (complex; defer implementation)
-☐ add custom error logging to save errors to db
 ☐ create poster to advertise the app to landlords
 ☐ create video tutorial
-
 
 ✔ smaller px on mobile layout @done(25-10-11 23:48)
 ✔ fix payment modal ui issue on mobile smaller screens @done(25-10-12 00:33)
@@ -102,14 +98,19 @@
 
 
 ✔ support automatic sms means no sent by user @done(25-10-18 07:59)
-☐ support daily rent instead of monthly rent
 ☐ support retry mechanism for failed sms/email sending
 ✔ proper date and money formatting throughout the app @done(25-10-18 09:41)
 ✔ enforce date agreement policy: UTC for storage, local timezone for display/input @done(25-10-18 10:00)
 ✔ fetch in parallel where possible to speed up page loads @done(25-10-18 09:40)
 
-☐ adding unit, initital rent says start not 1st
+✔ adding unit, initital rent says start not 1st @done(25-10-19 14:28)
 ✔ be more lenient in phone number not must start with 0 @done(25-10-18 09:40)
 ✔ send sms in next/after @done(25-10-18 09:55)
 
 ☐ db.ts utils let them be explicit they will convert to utc
+
+☐ BACKLOG - future improvements
+    ☐ support daily rent instead of monthly rent
+    ☐ Invoice Generation (low priority)
+    ☐ Other Bills Management (complex; defer implementation)
+    ☐ add custom error logging to save errors to db

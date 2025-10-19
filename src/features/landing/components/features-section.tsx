@@ -16,37 +16,37 @@ const features = [
     {
         icon: <Building2 className="w-8 h-8 text-primary" />,
         title: 'See All Your Properties',
-        description: 'Keep track of all your properties and units in one simple, organized place, from single homes to apartment buildings.',
+        description: 'Keep track of all your properties and units in one simple, organized place.',
     },
     {
         icon: <LayoutGrid className="w-8 h-8 text-primary" />,
-        title: 'Track Empty & Occupied Units',
-        description: 'Instantly see which units are available or filled. This helps you fill empty spots faster and earn more rental income.',
+        title: 'Track Vacant & Occupied Units',
+        description: 'Instantly see which units are available or occupied. This helps you fill empty spots faster and earn more rental income.',
     },
     {
         icon: <Users className="w-8 h-8 text-primary" />,
         title: 'Organize Tenant Information',
-        description: 'Keep all tenant details, lease papers, and payment history stored securely. Find any information you need in seconds.',
+        description: 'Keep all tenant details, and payment history stored securely. Find any information you need in seconds.',
     },
     {
         icon: <CreditCard className="w-8 h-8 text-primary" />,
         title: 'Automate Rent Collection',
-        description: 'Stop chasing rent. Send automatic reminders and let tenants pay online. Easily see who has paid and who is late.',
+        description: 'Stop chasing rent. Send SMS reminders and let tenants pay online. Easily see who has paid and who is late.',
     },
     {
         icon: <Wrench className="w-8 h-8 text-primary" />,
         title: 'Manage Maintenance Easily',
-        description: 'Let tenants report repair needs online. You can track every issue from the moment it\'s reported until the job is done.',
+        description: 'Let tenants report repair needs. You can track every issue from the moment it\'s reported until the job is done.',
     },
     {
         icon: <MessageSquare className="w-8 h-8 text-primary" />,
         title: 'Communicate via SMS',
-        description: 'Send automatic payment reminders, announcements, or messages directly to your tenants\' phones.',
+        description: 'Send SMS payment reminders, announcements, or messages directly to your tenants\' phones.',
     },
     {
         icon: <TrendingUp className="w-8 h-8 text-primary" />,
         title: 'Track Your Expenses',
-        description: 'Record and sort all your property-related costs. Get a clear picture of your profits with simple reports.',
+        description: 'Record and sort all your property-related costs. Get a clear picture of your profits.',
     },
     {
         icon: <Percent className="w-8 h-8 text-primary" />,
@@ -61,7 +61,7 @@ const features = [
     {
         icon: <History className="w-8 h-8 text-primary" />,
         title: 'View Activity History',
-        description: 'A complete activity log shows every important action taken in your account, so you always know what\'s going on.',
+        description: 'A complete activity log shows every important action taken in your workspace, so you always know what\'s going on.',
     },
     {
         icon: <ShieldCheck className="w-8 h-8 text-primary" />,

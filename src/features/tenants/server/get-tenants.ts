@@ -76,6 +76,30 @@ export const getTenants = actionClient
 
 export default getTenants;
 
+async function fetchAvailableUnitsWithCaching({
+  organizationId,
+}: {
+  organizationId: string;
+}) {
+  "use cache";
+  enrollToCaching({
+    model: "Unit",
+    orgId: organizationId,
+  });
+
+  // Fetch unit options (units without an active tenancy) scoped to org
+  const availableUnits = await prisma.unit.findMany({
+    orderBy: { name: "asc" },
+    where: {
+      property: { organizationId },
+      tenancies: { none: { removedAt: null } },
+    },
+    select: { id: true, name: true, property: { select: { name: true } } },
+  });
+
+  return availableUnits;
+}
+
 async function fetchTenantsWithCaching({
   organizationId,
   page,
@@ -205,11 +229,13 @@ async function fetchTenantsWithCaching({
                 },
               },
             },
-            transactions: { 
-              orderBy: { paidAt: "desc" }, take: 1, where:{
-                type:"REAL"
-              }
-             },
+            transactions: {
+              orderBy: { paidAt: "desc" },
+              take: 1,
+              where: {
+                type: "REAL",
+              },
+            },
           },
         },
       },
@@ -251,13 +277,8 @@ async function fetchTenantsWithCaching({
     .reduce((sum, b) => sum + Math.abs(b.balance), 0);
 
   // Fetch unit options (units without an active tenancy) scoped to org
-  const availableUnits = await prisma.unit.findMany({
-    orderBy: { name: "asc" },
-    where: {
-      property: { organizationId },
-      tenancies: { none: { removedAt: null } },
-    },
-    select: { id: true, name: true, property: { select: { name: true } } },
+  const availableUnits = await fetchAvailableUnitsWithCaching({
+    organizationId,
   });
 
   return {

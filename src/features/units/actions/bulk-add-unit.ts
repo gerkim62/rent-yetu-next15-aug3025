@@ -243,7 +243,14 @@ export const bulkAddUnit = actionClient
         orgId: ctx.organization.organizationId,
       }));
 
-      purgeCache([...unitCacheKeys, ...propertyCacheKeys]);
+      purgeCache([
+        ...unitCacheKeys,
+        ...propertyCacheKeys,
+        {
+          model: "Tenant",
+          orgId: ctx.organization.organizationId,
+        },
+      ]);
     }
 
     // Build response message

@@ -45,7 +45,7 @@ export const sendMessage = actionClient
     const results = await Promise.allSettled(
       recipients.map(async (recipient) => {
         const sendResult = await sendSMS({
-          phone: recipient.phoneNumber,
+          phoneNumbers: [recipient.phoneNumber],
           message: recipient.message,
         });
 

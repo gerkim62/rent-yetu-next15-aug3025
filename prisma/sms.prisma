@@ -6,6 +6,9 @@ model SmsSent {
 
     message String
 
+    status  SmsSentStatus
+    failureReason String?
+
     sentBy   User?   @relation(fields: [sentById], references: [id])
     sentById String?
 
@@ -14,6 +17,11 @@ model SmsSent {
 
     createdAt DateTime @default(now())
     updatedAt DateTime @updatedAt
+}
+
+enum SmsSentStatus {
+    sent
+    failed
 }
 
 model SmsTemplate {

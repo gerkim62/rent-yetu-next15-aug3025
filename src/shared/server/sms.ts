@@ -138,7 +138,7 @@ export async function sendPaymentRecordedSms({
     );
 
     const result = await sendSMS({
-      phone: tenant.phone,
+      phoneNumbers: [tenant.phone],
       message,
     });
 
@@ -190,7 +190,7 @@ export async function sendTenantAddedSms({
     message = message.replace(/\[UnitName\]/g, tenancy.unit.name);
 
     const result = await sendSMS({
-      phone: tenant.phone,
+      phoneNumbers: [tenant.phone],
       message,
     });
 
@@ -242,7 +242,7 @@ export async function sendMoveOutSms({
     message = message.replace(/\[UnitName\]/g, tenancy.unit.name);
 
     const result = await sendSMS({
-      phone: tenant.phone,
+      phoneNumbers: [tenant.phone],
       message,
     });
 
@@ -303,7 +303,7 @@ export async function sendRentChangeSms({
     message = message.replace(/\[EffectiveDate\]/g, formatDate(effectiveDate));
 
     const result = await sendSMS({
-      phone: tenant.phone,
+      phoneNumbers: [tenant.phone],
       message,
     });
 

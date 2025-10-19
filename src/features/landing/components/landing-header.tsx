@@ -1,7 +1,9 @@
 "use client";
 
-import { Building2, Menu, X } from 'lucide-react';
+import { Menu, X } from 'lucide-react';
 import { useState } from 'react';
+import { app } from "@/shared/constants/app";
+import Image from "next/image";
 
 export default function LandingHeader() {
     const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -10,8 +12,8 @@ export default function LandingHeader() {
         <header className="bg-background/95 backdrop-blur-sm border-b sticky top-0 z-50">
             <nav className="md:container mx-auto px-4 md:px-6 py-3 md:py-4 flex justify-between items-center">
                 <div className="text-xl md:text-2xl font-bold text-foreground flex items-center">
-                    <Building2 className="inline-block w-6 h-6 md:w-8 md:h-8 text-primary mr-2" />
-                    Propel<span className="text-primary">Rent</span>
+                    <Image src="/logo.png" alt={`${app.name} Logo`} width={32} height={32} className="w-6 h-6 md:w-8 md:h-8 mr-2" />
+                    {app.name}
                 </div>
 
                 {/* Desktop Navigation */}

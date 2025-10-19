@@ -9,7 +9,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: {
-    default: app.name,
+    default: app.name + " | " + app.short_description,
     template: `%s | ${app.name}`,
     absolute: app.name,
   },

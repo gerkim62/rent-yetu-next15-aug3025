@@ -252,7 +252,7 @@ export default async function ExpensesPage({
                         {formatCurrency(expense.amount, "Ksh")}
                       </TableCell>
                       <TableCell>
-                        {format(new Date(expense.date), "PPP", { timeZone: LOCAL_TIMEZONE })}
+                        {format(expense.date, "PPP", { timeZone: LOCAL_TIMEZONE })}
                       </TableCell>
                       <TableCell>
                         <div className="flex items-center gap-2">

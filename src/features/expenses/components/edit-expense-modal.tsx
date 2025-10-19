@@ -3,7 +3,8 @@
 import * as React from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { format, isDate } from "date-fns";
+import { isDate } from "date-fns";
+import { format } from "date-fns-tz";
 import { z } from "zod";
 
 
@@ -65,7 +66,7 @@ export function EditExpenseModal({ children, expense }: EditExpenseModalProps) {
       id: expense.id,
       amount: expense.amount,
       description: expense.description ?? "",
-      date: expense.date ? new Date(expense.date) : undefined,
+      date: expense.date,
       affectedPropertyIds: expense.affectedProperties.map((p) => p.id),
       affectedUnitIds: expense.affectedUnits.map((u) => u.id),
     },

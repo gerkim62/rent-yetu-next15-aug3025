@@ -27,7 +27,9 @@ import { FixRentModal } from "./fix-rent-modal";
 import { ExportRentHistory } from "./export-rent-history";
 import { formatCurrency, formatDate } from "@/lib/format";
 import { Rent } from "@prisma/client";
-import { endOfDay, isAfter, isBefore, startOfDay } from "date-fns";
+import { isAfter, isBefore } from "date-fns";
+import { zonedStartOfDay, zonedEndOfDay } from "@/lib/zoned-date-helpers";
+import { LOCAL_TIMEZONE } from "@/shared/constants/date";
 
 type UnitWithProperty = {
   id: number;
@@ -182,8 +184,8 @@ export function RentHistorySheet({ children, unit }: RentHistorySheetProps) {
                     const now = new Date();
 
                     // Normalize now to within the day if you want day-level precision
-                    const todayStart = startOfDay(now);
-                    const todayEnd = endOfDay(now);
+                    const todayStart = zonedStartOfDay(now, LOCAL_TIMEZONE);
+                    const todayEnd = zonedEndOfDay(now, LOCAL_TIMEZONE);
 
                     const validFrom = new Date(rent.validFrom);
                     const validUntil = rent.validUntil

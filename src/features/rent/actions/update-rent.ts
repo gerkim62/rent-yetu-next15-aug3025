@@ -92,7 +92,7 @@ export const updateRent = actionClient
           unitId,
           amount,
           // effective date
-          validFrom: new Date(effectiveDate),
+          validFrom: effectiveDate,
         },
       });
 

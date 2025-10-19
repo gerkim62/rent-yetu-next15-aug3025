@@ -2,9 +2,7 @@ import { prisma } from "@/lib/prisma";
 import actionClient from "@/lib/safe-action";
 import { authorize } from "@/lib/safe-action/middlewares";
 import { enrollToCaching } from "@/services/caching/utils";
-import { endOfMonth, startOfMonth } from "date-fns";
-import { fromZonedTime } from "date-fns-tz";
-import { getTimezone } from "@/shared/utils/date";
+import { zonedEndOfMonth, zonedStartOfMonth } from "@/lib/zoned-date-helpers";
 import "server-only";
 
 export const getProperties = actionClient
@@ -18,7 +16,7 @@ export const getProperties = actionClient
   )
   .action(async ({ ctx }) => {
     try {
-      const now = fromZonedTime(new Date(), getTimezone());
+      const now = new Date();
       const properties = await fetchPropertiesWithCaching({
         now,
         organizationId: ctx.organization.organizationId,
@@ -106,8 +104,8 @@ async function fetchPropertiesWithCaching({
               transactions: {
                 where: {
                   paidAt: {
-                    gte: startOfMonth(now),
-                    lte: endOfMonth(now),
+                    gte: zonedStartOfMonth(now, "Africa/Nairobi"),
+                    lte: zonedEndOfMonth(now, "Africa/Nairobi"),
                   },
                 },
                 select: {

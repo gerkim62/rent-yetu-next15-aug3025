@@ -1,7 +1,7 @@
 import z from "zod";
-import { startOfDay } from "date-fns";
+import { zonedStartOfDay } from "@/lib/zoned-date-helpers";
 import { formatDate } from "@/lib/format";
-import { isFirstOfMonthInZone as isDate1OfMonthInZone } from "@/lib/date";
+import { isFirstOfMonthInZone as isDate1OfMonthInZone } from "@/lib/zoned-date-helpers";
 import { LOCAL_TIMEZONE } from "@/shared/constants/date";
 
 const createEffectiveDateSchema = (minDate?: Date) => {
@@ -21,7 +21,7 @@ const createEffectiveDateSchema = (minDate?: Date) => {
   if (minDate) {
     schema = schema.refine(
       (date) => {
-        return startOfDay(date) > startOfDay(minDate);
+        return zonedStartOfDay(date, LOCAL_TIMEZONE) > zonedStartOfDay(minDate, LOCAL_TIMEZONE);
       },
       {
         message: `Must be after ${formatDate(minDate)}`,

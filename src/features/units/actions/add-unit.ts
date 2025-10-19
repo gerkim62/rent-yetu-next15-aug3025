@@ -8,9 +8,8 @@ import { prisma } from "@/lib/prisma";
 import { Prisma, Unit } from "@prisma/client";
 import { z } from "zod";
 import { purgeCache } from "@/services/caching/utils";
-import { startOfMonth } from "date-fns";
-import { fromZonedTime } from "date-fns-tz";
-import { getTimezone } from "@/shared/utils/date";
+import { zonedStartOfMonth } from "@/lib/zoned-date-helpers";
+import { LOCAL_TIMEZONE } from "@/shared/constants/date";
 
 const addUnitSchema = z.object({
   name: z.string().min(1, "Unit name is required").max(100),
@@ -64,7 +63,7 @@ export const addUnit = actionClient
             create: {
               amount: parsedInput.rent.amount,
               validUntil: null,
-              validFrom: fromZonedTime(startOfMonth(new Date()), getTimezone()),
+              validFrom: zonedStartOfMonth(new Date(), LOCAL_TIMEZONE),
             },
           },
           propertyId: parsedInput.propertyId,

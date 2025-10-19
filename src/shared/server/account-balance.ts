@@ -6,15 +6,13 @@ import {
   addMonths,
   differenceInCalendarDays,
   differenceInMonths,
-  endOfMonth,
   isAfter,
   isBefore,
   max,
   min,
-  startOfMonth,
 } from "date-fns";
-import { fromZonedTime } from "date-fns-tz";
-import { getTimezone } from "@/shared/utils/date";
+import { zonedStartOfMonth, zonedEndOfMonth } from "@/lib/zoned-date-helpers";
+import { LOCAL_TIMEZONE } from "@/shared/constants/date";
 
 export async function getAccountBalance({
   tenancyId,
@@ -100,9 +98,7 @@ export async function getAccountBalances({
 
     // tenancy period
     const stayStart = new Date(assignedAt);
-    const stayEnd = removedAt
-      ? new Date(removedAt)
-      : fromZonedTime(new Date(), getTimezone());
+    const stayEnd = removedAt ? new Date(removedAt) : new Date();
 
     // 1. Total paid
     const agg = await prisma.transaction.aggregate({
@@ -121,11 +117,8 @@ export async function getAccountBalances({
     });
 
     const activeRent =
-      rents.find(
-        (r) =>
-          !r.validUntil ||
-          isAfter(r.validUntil, fromZonedTime(new Date(), getTimezone()))
-      ) || null;
+      rents.find((r) => !r.validUntil || isAfter(r.validUntil, new Date())) ||
+      null;
 
     // 3. Compute overlap × rent amount
     let totalDue = 0;
@@ -141,16 +134,16 @@ export async function getAccountBalances({
 
       if (!isAfter(overlapStart, overlapEnd)) {
         if (wholeMonthBilling) {
-          const mStart = startOfMonth(overlapStart);
-          const mEnd = startOfMonth(overlapEnd);
+          const mStart = zonedStartOfMonth(overlapStart, LOCAL_TIMEZONE);
+          const mEnd = zonedStartOfMonth(overlapEnd, LOCAL_TIMEZONE);
           const months = differenceInMonths(mEnd, mStart) + 1;
           totalDue += months * Number(rent.amount);
         } else {
           let cursor = overlapStart;
           const finalEnd = overlapEnd;
           while (!isAfter(cursor, finalEnd)) {
-            const monthStart = startOfMonth(cursor);
-            const monthEnd = endOfMonth(cursor);
+            const monthStart = zonedStartOfMonth(cursor, LOCAL_TIMEZONE);
+            const monthEnd = zonedEndOfMonth(cursor, LOCAL_TIMEZONE);
 
             const segmentStart = max([cursor, overlapStart]);
             const segmentEnd = min([finalEnd, monthEnd]);

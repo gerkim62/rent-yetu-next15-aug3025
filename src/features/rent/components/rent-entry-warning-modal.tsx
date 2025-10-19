@@ -11,7 +11,8 @@ import {
 import { Button } from "@/components/ui/button";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { AlertTriangle } from "lucide-react";
-import { eachMonthOfInterval, startOfMonth, subMonths } from "date-fns";
+import { eachMonthOfInterval, subMonths } from "date-fns";
+import { zonedStartOfMonth } from "@/lib/zoned-date-helpers";
 import { LOCAL_TIMEZONE } from "@/shared/constants/date";
 import { format } from "date-fns-tz";
 
@@ -32,8 +33,8 @@ export function RentEntryWarningModal({
   range,
 }: RentEntryWarningModalProps) {
   const months = eachMonthOfInterval({
-    start: startOfMonth(range.start),
-    end: startOfMonth(subMonths(range.end, 1)),
+    start: zonedStartOfMonth(range.start, LOCAL_TIMEZONE),
+    end: zonedStartOfMonth(subMonths(range.end, 1), LOCAL_TIMEZONE)
   });
 
   const monthCount = months.length;

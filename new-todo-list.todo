@@ -105,6 +105,7 @@
 ☐ support daily rent instead of monthly rent
 ☐ support retry mechanism for failed sms/email sending
 ✔ proper date and money formatting throughout the app @done(25-10-18 09:41)
+✔ enforce date agreement policy: UTC for storage, local timezone for display/input @done(25-10-18 10:00)
 ✔ fetch in parallel where possible to speed up page loads @done(25-10-18 09:40)
 
 ☐ adding unit, initital rent says start not 1st

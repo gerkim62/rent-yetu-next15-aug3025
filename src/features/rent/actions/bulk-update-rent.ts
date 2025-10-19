@@ -92,7 +92,7 @@ export const bulkUpdateRent = actionClient
         data: unitIds.map((unitId) => ({
           unitId,
           amount,
-          validFrom: new Date(effectiveDate),
+          validFrom: effectiveDate,
         })),
       });
 
@@ -137,7 +137,7 @@ export const bulkUpdateRent = actionClient
             organizationId: ctx.organization.organizationId,
             tenantId: tenancy.tenantId,
             newRentAmount: amount,
-            effectiveDate: new Date(effectiveDate),
+            effectiveDate: effectiveDate,
             userId: ctx.organization.userId,
           })
         )

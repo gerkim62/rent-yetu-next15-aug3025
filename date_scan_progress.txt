@@ -1,0 +1,24 @@
+Starting date agreement violation scan on October 18, 2025
+
+Files checked:
+- src/features/rent/schemas/rent.ts: Found violation - hardcoded "Africa/Nairobi" instead of LOCAL_TIMEZONE
+- src/lib/format.ts: Found violation - Intl.DateTimeFormat not using LOCAL_TIMEZONE
+- src/features/units/actions/add-unit.ts: Found violation - startOfMonth(new Date()) not converted to UTC using fromZonedTime and getTimezone()
+- src/features/units/actions/bulk-add-unit.ts: Found violation - startOfMonth(new Date()) not converted to UTC using fromZonedTime and getTimezone()
+- src/features/tenants/actions/add-tenant.ts: Found violation - startOfMonth(new Date()) not converted to UTC using fromZonedTime and getTimezone()
+- src/features/tenants/components/end-tenancy-modal.tsx: Found violation - removedAt not converted to UTC before sending using fromZonedTime and LOCAL_TIMEZONE
+- src/features/tenants/components/add-tenant-modal.tsx: Found violation - format not using LOCAL_TIMEZONE
+- src/features/payments/server/get-payments.ts: Found violation - new Date() not converted to UTC for filtering using fromZonedTime and getTimezone()
+- src/features/properties/server/get-properties.ts: Found violation - new Date() not converted to UTC using fromZonedTime and getTimezone()
+- src/features/properties/actions/export-properties.ts: Found violation - new Date() not converted to UTC using fromZonedTime and getTimezone()
+- src/features/expenses/server/get-expense-stats.ts: Found violation - new Date() not converted to UTC using fromZonedTime and getTimezone()
+- src/features/discounts/server/get-discount-stats.ts: Found violation - new Date() not converted to UTC using fromZonedTime and getTimezone()
+- src/shared/utils/db.ts: Found violation - default new Date() not converted to UTC
+- src/features/rent/components/rent-entry-warning-modal.tsx: Found violation - format without LOCAL_TIMEZONE
+- src/lib/diff.ts: Found violation - format without LOCAL_TIMEZONE
+
+Violations found and fixed:
+- All above corrected to use fromZonedTime, getTimezone() for server, LOCAL_TIMEZONE for client
+- src/shared/utils/db.ts: Changed defaults to new Date()
+- src/features/rent/components/rent-entry-warning-modal.tsx: Added timeZone: LOCAL_TIMEZONE to format
+- src/lib/diff.ts: Changed to format from date-fns-tz with timeZone: LOCAL_TIMEZONE

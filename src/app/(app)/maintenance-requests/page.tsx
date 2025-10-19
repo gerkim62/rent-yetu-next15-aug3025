@@ -238,7 +238,7 @@ export default async function MaintenanceRequestsPage({
                         )}
                       </TableCell>
                       <TableCell>
-                        {format(new Date(request.createdAt), "PPP", { timeZone: LOCAL_TIMEZONE })}
+                        {format(request.createdAt, "PPP", { timeZone: LOCAL_TIMEZONE })}
                       </TableCell>
                       <TableCell className="text-right">
                         <div className="flex items-center justify-end gap-2">

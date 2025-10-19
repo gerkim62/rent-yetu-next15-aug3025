@@ -17,8 +17,9 @@ import { getTenanciesForDiscount } from "@/features/discounts/server/get-tenanci
 import { formatCurrency } from "@/lib/format";
 import { ErrorLoading, StatCard, StatsGrid } from "@/shared/components";
 import Pagination from "@/shared/components/pagination";
+import { LOCAL_TIMEZONE } from "@/shared/constants/date";
 import { getProperties } from "@/shared/server/properties";
-import { format } from "date-fns";
+import { format } from "date-fns-tz";
 import { DollarSign, Plus, Receipt, TrendingUp, Users } from "lucide-react";
 import { createLoader } from "nuqs/server";
 
@@ -132,7 +133,9 @@ export default async function DiscountsPage({
           valueClassName="text-2xl font-bold text-primary"
         />
         <StatCard
-          title={`${format(new Date(), "MMMM")} Discounts`}
+            title={`${format(new Date(), "MMMM"), {
+              timeZone: LOCAL_TIMEZONE
+            }} Discounts`}
           value={formatCurrency(thisMonthAmount, "Ksh")}
           description="This month's total"
           icon={TrendingUp}

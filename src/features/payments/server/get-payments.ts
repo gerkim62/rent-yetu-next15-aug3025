@@ -3,9 +3,7 @@ import "server-only";
 import { PaginationInputSchema } from "@/shared/schemas/pagination";
 import { authorize } from "@/lib/safe-action/middlewares";
 import { prisma } from "@/lib/prisma";
-import { startOfMonth, endOfMonth } from "date-fns";
-import { fromZonedTime } from "date-fns-tz";
-import { getTimezone } from "@/shared/utils/date";
+import { zonedStartOfMonth, zonedEndOfMonth } from "@/lib/zoned-date-helpers";
 import { enrollToCaching } from "@/services/caching/utils";
 import z from "zod";
 import { TransactionType, Prisma, TransactionMethod } from "@prisma/client";
@@ -29,10 +27,10 @@ export const getPayments = actionClient
   )
   .action(async ({ parsedInput: { page, limit, search, method }, ctx }) => {
     // Determine date range for current month for aggregate stats
-    const now = fromZonedTime(new Date(), getTimezone());
-    const monthStart = startOfMonth(now);
+    const now = new Date();
+    const monthStart = zonedStartOfMonth(now, "Africa/Nairobi");
     // endOfMonth gives last moment; use lt end + 1ms by adding 1 day boundary pattern with <=, simpler: use gte monthStart and lte endOfMonth
-    const monthEnd = endOfMonth(now);
+    const monthEnd = zonedEndOfMonth(now, "Africa/Nairobi");
 
     try {
       const {

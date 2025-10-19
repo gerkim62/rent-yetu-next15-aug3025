@@ -30,8 +30,7 @@ import { toast } from "sonner";
 import { endTenancy } from "../actions/end-tenancy";
 import { Loader2 } from "lucide-react";
 import { DatePicker } from "@/components/date-picker";
-import { endOfMonth } from "date-fns";
-import { fromZonedTime } from "date-fns-tz";
+import { zonedEndOfMonth } from "@/lib/zoned-date-helpers";
 import { LOCAL_TIMEZONE } from "@/shared/constants/date";
 
 const schema = z.object({
@@ -59,7 +58,7 @@ export function EndTenancyModal({
   const form = useForm<InputType>({
     resolver: zodResolver(schema),
     defaultValues: {
-      removedAt: endOfMonth(new Date()),
+      removedAt: zonedEndOfMonth(new Date(), LOCAL_TIMEZONE),
     },
   });
 
@@ -68,7 +67,7 @@ export function EndTenancyModal({
       if (data?.success) {
         toast.success("Tenancy ended successfully");
         form.reset({
-          removedAt: endOfMonth(new Date()),
+          removedAt: zonedEndOfMonth(new Date(), LOCAL_TIMEZONE),
         });
         setOpen(false);
       } else {
@@ -80,7 +79,7 @@ export function EndTenancyModal({
   });
 
   const onSubmit = (values: InputType) => {
-    execute({ tenancyId, removedAt: fromZonedTime(values.removedAt, LOCAL_TIMEZONE) });
+    execute({ tenancyId, removedAt: (values.removedAt) });
   };
 
   return (

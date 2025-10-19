@@ -18,7 +18,9 @@ import { Label } from "@/components/ui/label";
 import { formatCurrency, formatDate } from "@/lib/format";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Rent } from "@prisma/client";
-import { differenceInMonths, isDate, startOfMonth } from "date-fns";
+import { differenceInMonths, isDate } from "date-fns";
+import { zonedStartOfMonth } from "@/lib/zoned-date-helpers";
+import { LOCAL_TIMEZONE } from "@/shared/constants/date";
 import { Loader2, Plus } from "lucide-react";
 import { useAction } from "next-safe-action/hooks";
 import * as React from "react";
@@ -97,8 +99,8 @@ export function UpdateRentModal({ children, unit }: UpdateRentModalProps) {
 
     // Calculate month difference
     const monthsDiff = differenceInMonths(
-      startOfMonth(effectiveDate),
-      startOfMonth(previousRentDate)
+      zonedStartOfMonth(effectiveDate, LOCAL_TIMEZONE),
+      zonedStartOfMonth(previousRentDate, LOCAL_TIMEZONE)
     );
 
     // Only show warning if spans 2 or more months

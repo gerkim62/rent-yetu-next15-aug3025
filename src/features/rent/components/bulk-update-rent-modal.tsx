@@ -18,7 +18,9 @@ import { Label } from "@/components/ui/label";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { formatCurrency, formatDate } from "@/lib/format";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { differenceInMonths, isDate, startOfMonth } from "date-fns";
+import { differenceInMonths, isDate } from "date-fns";
+import { zonedStartOfMonth } from "@/lib/zoned-date-helpers";
+import { LOCAL_TIMEZONE } from "@/shared/constants/date";
 import { Loader2, Plus } from "lucide-react";
 import { useAction } from "next-safe-action/hooks";
 import * as React from "react";
@@ -146,8 +148,8 @@ export function BulkUpdateRentModal({
     // Check if we need to show warning (2+ months span)
     if (latestValidFrom) {
       const monthsDiff = differenceInMonths(
-        startOfMonth(values.effectiveDate),
-        startOfMonth(latestValidFrom.date)
+        zonedStartOfMonth(values.effectiveDate, LOCAL_TIMEZONE),
+        zonedStartOfMonth(latestValidFrom.date, LOCAL_TIMEZONE)
       );
 
       // Only show warning if spans 2 or more months

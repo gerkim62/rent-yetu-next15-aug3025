@@ -8,9 +8,8 @@ import { purgeCache } from "@/services/caching/utils";
 import { sendTenantAddedSms } from "@/shared/server/sms";
 import { app } from "@/shared/constants/app";
 import { logActivity } from "@/shared/server/logging";
-import { startOfMonth } from "date-fns";
-import { fromZonedTime } from "date-fns-tz";
-import { getTimezone } from "@/shared/utils/date";
+import { zonedStartOfMonth } from "@/lib/zoned-date-helpers";
+import { LOCAL_TIMEZONE } from "@/shared/constants/date";
 import { after } from "next/server";
 import { z } from "zod";
 
@@ -84,7 +83,7 @@ export const addTenant = actionClient
       data: {
         tenantId: tenant.id,
         unitId: parsedInput.unitId,
-        assignedAt: fromZonedTime(startOfMonth(new Date()), getTimezone()),
+        assignedAt: zonedStartOfMonth(new Date(), LOCAL_TIMEZONE),
         transactions: {
           create: {
             amount: parsedInput.openingBalance,

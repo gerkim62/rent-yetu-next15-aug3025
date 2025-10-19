@@ -1,6 +1,5 @@
-import { startOfDay } from "date-fns";
-import { fromZonedTime } from "date-fns-tz";
-import { getTimezone } from "@/shared/utils/date";
+import { zonedStartOfDay } from "@/lib/zoned-date-helpers";
+import { LOCAL_TIMEZONE } from "@/shared/constants/date";
 
 /**
  * Returns a where clause to find rent entries that are active during a stay period.
@@ -11,14 +10,14 @@ import { getTimezone } from "@/shared/utils/date";
  * @returns Prisma where clause for finding overlapping rent entries
  */
 export function getActiveRentWhereClause(
-  start: Date = fromZonedTime(new Date(), getTimezone()),
-  end: Date = fromZonedTime(new Date(), getTimezone())
+  start: Date = new Date(),
+  end: Date = new Date()
 ) {
   return {
     AND: [
-      { validFrom: { lte: startOfDay(end) } },
+      { validFrom: { lte: zonedStartOfDay(end, LOCAL_TIMEZONE) } },
       {
-        OR: [{ validUntil: null }, { validUntil: { gte: startOfDay(start) } }],
+        OR: [{ validUntil: null }, { validUntil: { gte: zonedStartOfDay(start, LOCAL_TIMEZONE) } }],
       },
     ],
   };
@@ -38,23 +37,23 @@ export function getConflictingRentWhereClause(validFrom: Date) {
         // No end date (still active) and starts on or after our start date
         validUntil: null,
         validFrom: {
-          gte: startOfDay(validFrom),
+          gte: zonedStartOfDay(validFrom, LOCAL_TIMEZONE),
         },
       },
       {
         // Has end date and it extends on or after our start date
         validUntil: {
           not: null,
-          gte: startOfDay(validFrom),
+          gte: zonedStartOfDay(validFrom, LOCAL_TIMEZONE),
         },
       },
     ],
   };
 }
 
-export function getActiveTenancyWhereClause(date: Date = fromZonedTime(new Date(), getTimezone())) {
+export function getActiveTenancyWhereClause(date: Date = new Date()) {
   return {
-    assignedAt: { lte: startOfDay(date) },
-    OR: [{ removedAt: null }, { removedAt: { gte: startOfDay(date) } }],
+    assignedAt: { lte: zonedStartOfDay(date, LOCAL_TIMEZONE) },
+    OR: [{ removedAt: null }, { removedAt: { gte: zonedStartOfDay(date, LOCAL_TIMEZONE) } }],
   };
 }

@@ -2,9 +2,7 @@ import actionClient from "@/lib/safe-action";
 import "server-only";
 import { authorize } from "@/lib/safe-action/middlewares";
 import { prisma } from "@/lib/prisma";
-import { startOfMonth, endOfMonth } from "date-fns";
-import { fromZonedTime } from "date-fns-tz";
-import { getTimezone } from "@/shared/utils/date";
+import { zonedStartOfMonth, zonedEndOfMonth } from "@/lib/zoned-date-helpers";
 import { enrollToCaching } from "@/services/caching/utils";
 import { TransactionType } from "@prisma/client";
 
@@ -51,9 +49,9 @@ async function fetchDiscountStatsWithCaching({
     orgId: organizationId,
   });
 
-  const now = fromZonedTime(new Date(), getTimezone());
-  const monthStart = startOfMonth(now);
-  const monthEnd = endOfMonth(now);
+  const now = new Date();
+  const monthStart = zonedStartOfMonth(now, "Africa/Nairobi");
+  const monthEnd = zonedEndOfMonth(now, "Africa/Nairobi");
 
   const baseWhere = {
     tenancy: {

@@ -8,6 +8,7 @@ import { enrollToCaching } from "@/services/caching/utils";
 import z from "zod";
 import { TransactionType, Prisma, TransactionMethod } from "@prisma/client";
 import { getActiveRentWhereClause } from "@/shared/utils/db";
+import { LOCAL_TIMEZONE } from "@/shared/constants/date";
 
 export const getPayments = actionClient
   .inputSchema(
@@ -28,9 +29,9 @@ export const getPayments = actionClient
   .action(async ({ parsedInput: { page, limit, search, method }, ctx }) => {
     // Determine date range for current month for aggregate stats
     const now = new Date();
-    const monthStart = zonedStartOfMonth(now, "Africa/Nairobi");
+    const monthStart = zonedStartOfMonth(now, LOCAL_TIMEZONE);
     // endOfMonth gives last moment; use lt end + 1ms by adding 1 day boundary pattern with <=, simpler: use gte monthStart and lte endOfMonth
-    const monthEnd = zonedEndOfMonth(now, "Africa/Nairobi");
+    const monthEnd = zonedEndOfMonth(now, LOCAL_TIMEZONE);
 
     try {
       const {

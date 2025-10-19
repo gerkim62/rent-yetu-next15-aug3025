@@ -4,6 +4,7 @@ import { authorize } from "@/lib/safe-action/middlewares";
 import { enrollToCaching } from "@/services/caching/utils";
 import { zonedEndOfMonth, zonedStartOfMonth } from "@/lib/zoned-date-helpers";
 import "server-only";
+import { LOCAL_TIMEZONE } from "@/shared/constants/date";
 
 export const getProperties = actionClient
   .use(
@@ -104,8 +105,8 @@ async function fetchPropertiesWithCaching({
               transactions: {
                 where: {
                   paidAt: {
-                    gte: zonedStartOfMonth(now, "Africa/Nairobi"),
-                    lte: zonedEndOfMonth(now, "Africa/Nairobi"),
+                    gte: zonedStartOfMonth(now, LOCAL_TIMEZONE),
+                    lte: zonedEndOfMonth(now, LOCAL_TIMEZONE),
                   },
                 },
                 select: {

@@ -50,8 +50,8 @@ async function fetchDiscountStatsWithCaching({
   });
 
   const now = new Date();
-  const monthStart = zonedStartOfMonth(now, "Africa/Nairobi");
-  const monthEnd = zonedEndOfMonth(now, "Africa/Nairobi");
+  const monthStart = zonedStartOfMonth(now, LOCAL_TIMEZONE);
+  const monthEnd = zonedEndOfMonth(now, LOCAL_TIMEZONE);
 
   const baseWhere = {
     tenancy: {

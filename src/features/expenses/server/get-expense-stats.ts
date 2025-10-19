@@ -4,6 +4,7 @@ import { authorize } from "@/lib/safe-action/middlewares";
 import { enrollToCaching } from "@/services/caching/utils";
 import "server-only";
 import { zonedStartOfMonth, zonedEndOfMonth } from "@/lib/zoned-date-helpers";
+import { LOCAL_TIMEZONE } from "@/shared/constants/date";
 
 export type ExpenseStats = {
   totalExpenses: number;
@@ -55,8 +56,8 @@ async function fetchExpenseStatsWithCaching({
   });
 
   const now = new Date();
-  const startOfMonthDate = zonedStartOfMonth(now, "Africa/Nairobi");
-  const endOfMonthDate = zonedEndOfMonth(now, "Africa/Nairobi");
+  const startOfMonthDate = zonedStartOfMonth(now, LOCAL_TIMEZONE);
+  const endOfMonthDate = zonedEndOfMonth(now, LOCAL_TIMEZONE);
 
   const [totalExpenses, totalAmountResult, thisMonthAmountResult] =
     await Promise.all([

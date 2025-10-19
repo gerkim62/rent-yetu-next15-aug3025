@@ -14,6 +14,7 @@ export const auth = betterAuth({
   trustedOrigins: [
     "http://192.168.137.1:3000",
     "http://localhost:3000",
+    "https://*.rentyetu.co.ke",
     "https://rentyetu.vercel.app",
   ],
   socialProviders: {

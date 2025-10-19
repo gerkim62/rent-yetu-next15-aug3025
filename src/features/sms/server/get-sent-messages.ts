@@ -104,7 +104,7 @@ async function fetchSentMessagesWithCaching({
             email: true,
           },
         },
-
+        error: true,
         recipient: {
           select: {
             id: true,

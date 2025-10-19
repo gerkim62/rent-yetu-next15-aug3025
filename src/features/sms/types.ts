@@ -8,6 +8,11 @@ export type MessageWithDetails = SmsSent & {
     name: string;
     email: string;
   } | null;
+  error?: {
+    clientMessage: string;
+    developerMessage: string;
+    code: number;
+  } | null;
 };
 
 

@@ -33,6 +33,7 @@ export const inviteMember = actionClient
           role: parsedInput.role,
           organizationId:
             parsedInput.organizationId || ctx.organization.organizationId,
+          resend: true,
         },
         headers: headersList,
       });

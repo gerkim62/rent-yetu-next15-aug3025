@@ -12,6 +12,7 @@ import {
   History,
   KeyRound,
   Percent,
+  PlayCircle,
 } from 'lucide-react';
 
 // Main Landing Page Component
@@ -206,9 +207,14 @@ export default function PropertyManagementLandingPage() {
             <a href="#" className="text-muted-foreground hover:text-primary">Tutorials</a>
             <a href="#" className="text-muted-foreground hover:text-primary">User Manual</a>
           </div>
-          <button className="bg-primary text-primary-foreground font-semibold px-5 py-2 rounded-lg hover:bg-primary/90 transition duration-300">
-            Get Started Free
-          </button>
+          <div className="flex items-center space-x-2">
+            <button className="bg-secondary text-secondary-foreground font-semibold px-5 py-2 rounded-lg hover:bg-secondary/80 transition duration-300">
+              Login
+            </button>
+            <button className="bg-primary text-primary-foreground font-semibold px-5 py-2 rounded-lg hover:bg-primary/90 transition duration-300">
+              Get Started Free
+            </button>
+          </div>
         </nav>
       </header>
 
@@ -221,11 +227,14 @@ export default function PropertyManagementLandingPage() {
             <p className="mt-6 text-lg text-muted-foreground max-w-3xl mx-auto">
               One easy-to-use tool to track properties, tenants, and rent payments. Run your rental business without the usual stress.
             </p>
-            <div className="mt-10 flex flex-col sm:flex-row justify-center gap-4">
-              <button className="bg-primary text-primary-foreground font-semibold px-8 py-3 rounded-lg hover:bg-primary/90 transition duration-300 text-lg">
+            <div className="mt-10 flex flex-wrap justify-center items-center gap-4">
+              <button className="bg-primary text-primary-foreground font-semibold px-6 py-3 rounded-lg hover:bg-primary/90 transition duration-300 text-lg">
                 Start Your Free Trial
               </button>
-              <button className="bg-secondary text-secondary-foreground font-semibold px-8 py-3 rounded-lg hover:bg-secondary/80 transition duration-300 text-lg">
+              <a href="https://www.youtube.com" target="_blank" rel="noopener noreferrer" className="bg-secondary text-secondary-foreground font-semibold px-6 py-3 rounded-lg hover:bg-secondary/80 transition duration-300 text-lg inline-flex items-center gap-2">
+                <PlayCircle className="w-5 h-5" /> How It Works
+              </a>
+              <button className="bg-transparent border border-foreground/20 text-foreground font-semibold px-6 py-3 rounded-lg hover:bg-accent transition duration-300 text-lg">
                 Request a Demo
               </button>
             </div>
@@ -303,4 +312,5 @@ export default function PropertyManagementLandingPage() {
     </div>
   );
 }
+
 

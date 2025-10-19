@@ -101,7 +101,7 @@
 ✔ send sms in next/after @done(25-10-18 09:55)
 
 ☐ db.ts utils let them be explicit they will convert to utc
-☐ when add unit, purge tenant cache for that unit
+✔ when add unit, purge all tenant cache @done(25-10-19 19:17)
 
 ☐ subscriptions and payments
 ☐ landing and docs pages

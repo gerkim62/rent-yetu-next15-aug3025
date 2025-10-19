@@ -110,6 +110,10 @@ export const addUnit = actionClient
         id: unit.propertyId,
         orgId: ctx.organization.organizationId,
       },
+      {
+        model: "Tenant",
+        orgId: ctx.organization.organizationId,
+      },
     ]);
 
     return {

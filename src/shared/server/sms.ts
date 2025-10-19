@@ -142,24 +142,35 @@ export async function sendPaymentRecordedSms({
       message,
     });
 
-    if (result.success) {
-      await prisma.smsSent.create({
+    const isSuccess = result.status === "complete" && result.data[0]?.status === "success";
+
+    const smsSent = await prisma.smsSent.create({
+      data: {
+        recipientId: tenantId,
+        message,
+        status: isSuccess ? "sent" : "failed",
+        sentById: userId || null, // Use null if no userId provided
+        organizationId,
+      },
+    });
+
+    if (!isSuccess) {
+      await prisma.sendingError.create({
         data: {
-          recipientId: tenantId,
-          message,
-          sentById: userId || null, // Use null if no userId provided
-          organizationId,
+          code: result.status === "error" ? result.error_code : -1,
+          clientMessage: result.clientMessage,
+          developerMessage: result.developerMessage,
+          smsSentId: smsSent.id,
         },
       });
-      purgeCache([
-        {
-          model: "SmsSent",
-          orgId: organizationId,
-        },
-      ]);
-    } else {
-      console.error("Failed to send payment recorded SMS:", result.message);
     }
+
+    purgeCache([
+      {
+        model: "SmsSent",
+        orgId: organizationId,
+      },
+    ]);
   } catch (error) {
     console.error("Error saving payment recorded SMS:", error);
   }
@@ -194,24 +205,35 @@ export async function sendTenantAddedSms({
       message,
     });
 
-    if (result.success) {
-      await prisma.smsSent.create({
+    const isSuccess = result.status === "complete" && result.data[0]?.status === "success";
+
+    const smsSent = await prisma.smsSent.create({
+      data: {
+        recipientId: tenantId,
+        message,
+        status: isSuccess ? "sent" : "failed",
+        sentById: userId || null, // Use null if no userId provided
+        organizationId,
+      },
+    });
+
+    if (!isSuccess) {
+      await prisma.sendingError.create({
         data: {
-          recipientId: tenantId,
-          message,
-          sentById: userId || null, // Use null if no userId provided
-          organizationId,
+          code: result.status === "error" ? result.error_code : -1,
+          clientMessage: result.clientMessage,
+          developerMessage: result.developerMessage,
+          smsSentId: smsSent.id,
         },
       });
-      purgeCache([
-        {
-          model: "SmsSent",
-          orgId: organizationId,
-        },
-      ]);
-    } else {
-      console.error("Failed to send tenant added SMS:", result.message);
     }
+
+    purgeCache([
+      {
+        model: "SmsSent",
+        orgId: organizationId,
+      },
+    ]);
   } catch (error) {
     console.error("Error saving tenant added SMS:", error);
   }
@@ -246,24 +268,35 @@ export async function sendMoveOutSms({
       message,
     });
 
-    if (result.success) {
-      await prisma.smsSent.create({
+    const isSuccess = result.status === "complete" && result.data[0]?.status === "success";
+
+    const smsSent = await prisma.smsSent.create({
+      data: {
+        recipientId: tenantId,
+        message,
+        status: isSuccess ? "sent" : "failed",
+        sentById: userId || null, // Use null if no userId provided
+        organizationId,
+      },
+    });
+
+    if (!isSuccess) {
+      await prisma.sendingError.create({
         data: {
-          recipientId: tenantId,
-          message,
-          sentById: userId || null, // Use null if no userId provided
-          organizationId,
+          code: result.status === "error" ? result.error_code : -1,
+          clientMessage: result.clientMessage,
+          developerMessage: result.developerMessage,
+          smsSentId: smsSent.id,
         },
       });
-      purgeCache([
-        {
-          model: "SmsSent",
-          orgId: organizationId,
-        },
-      ]);
-    } else {
-      console.error("Failed to send move out SMS:", result.message);
     }
+
+    purgeCache([
+      {
+        model: "SmsSent",
+        orgId: organizationId,
+      },
+    ]);
   } catch (error) {
     console.error("Error saving move out SMS:", error);
   }
@@ -307,24 +340,35 @@ export async function sendRentChangeSms({
       message,
     });
 
-    if (result.success) {
-      await prisma.smsSent.create({
+    const isSuccess = result.status === "complete" && result.data[0]?.status === "success";
+
+    const smsSent = await prisma.smsSent.create({
+      data: {
+        recipientId: tenantId,
+        message,
+        status: isSuccess ? "sent" : "failed",
+        sentById: userId || null, // Use null if no userId provided
+        organizationId,
+      },
+    });
+
+    if (!isSuccess) {
+      await prisma.sendingError.create({
         data: {
-          recipientId: tenantId,
-          message,
-          sentById: userId || null, // Use null if no userId provided
-          organizationId,
+          code: result.status === "error" ? result.error_code : -1,
+          clientMessage: result.clientMessage,
+          developerMessage: result.developerMessage,
+          smsSentId: smsSent.id,
         },
       });
-      purgeCache([
-        {
-          model: "SmsSent",
-          orgId: organizationId,
-        },
-      ]);
-    } else {
-      console.error("Failed to send rent change SMS:", result.message);
     }
+
+    purgeCache([
+      {
+        model: "SmsSent",
+        orgId: organizationId,
+      },
+    ]);
   } catch (error) {
     console.error("Error saving rent change SMS:", error);
   }

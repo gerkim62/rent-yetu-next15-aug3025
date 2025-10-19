@@ -1,31 +1,25 @@
-import "server-only";
 import { env } from "@/env";
-import { z } from "zod";
+import { umsErrorMessages } from "@/services/sms/ums-error-messages";
+import {
+  UmsSmsResponse,
+  umsSmsResponseSchema,
+} from "@/services/sms/ums-schema";
+import "server-only";
 
 interface SendSMSParams {
   phoneNumbers: string[];
   message: string;
 }
 
-const smsResponseSchema = z.object({
-  status: z.string(),
-  message: z.string().optional(),
-});
-
 export async function sendSMS({
   phoneNumbers,
   message,
-}: SendSMSParams): Promise<{
-  success: boolean;
-  message: string;
-}> {
-  if (!env.UMS_API_KEY || !env.UMS_APP_ID) {
-    return {
-      success: false,
-      message: "SMS API credentials not configured",
-    };
+}: SendSMSParams): Promise<
+  UmsSmsResponse & {
+    clientMessage: string;
+    developerMessage: string;
   }
-
+> {
   try {
     const response = await fetch(
       "https://comms.umeskiasoftwares.com/api/v1/sms/send",
@@ -38,7 +32,7 @@ export async function sendSMS({
           api_key: env.UMS_API_KEY,
           app_id: env.UMS_APP_ID,
           sender_id: env.UMS_SENDER_ID,
-          message,
+          message: message,
           phone: phoneNumbers.join(","),
         }),
       }
@@ -46,31 +40,48 @@ export async function sendSMS({
 
     const data = await response.json();
 
-    const parseResult = smsResponseSchema.safeParse(data);
+    console.log("UMS SMS service response:", data);
+
+    const parseResult = umsSmsResponseSchema.safeParse(data);
+
     if (parseResult.success) {
-      const { status, message: responseMessage } = parseResult.data;
-      if (status === "complete") {
+      if (parseResult.data.status === "complete") {
         return {
-          success: true,
-          message: "SMS sent successfully",
-        };
-      } else {
-        return {
-          success: false,
-          message: responseMessage || "Failed to send SMS",
+          ...parseResult.data,
+          clientMessage: "SMS sent successfully",
+          developerMessage:
+            "Response from UMS SMS service: " + JSON.stringify(data),
         };
       }
-    } else {
+
+      const umsErrorMessage = umsErrorMessages[parseResult.data.error_code];
       return {
-        success: false,
-        message: "Invalid response from SMS API",
+        ...parseResult.data,
+        clientMessage: umsErrorMessage?.client || parseResult.data.message,
+        developerMessage:
+          "Response from UMS SMS service: " +
+          JSON.stringify(data) +
+          umsErrorMessage?.developer,
+      };
+    } else {
+      console.error("Invalid SMS service response:", data);
+      return {
+        status: "error",
+        error_code: -1,
+        message: "Invalid response from SMS service",
+        clientMessage: "Failed to send SMS due to an internal error",
+        developerMessage:
+          "Invalid response from UMS SMS service: " + JSON.stringify(data),
       };
     }
   } catch (error) {
     console.error("SMS sending error:", error);
     return {
-      success: false,
-      message: "Failed to send SMS due to network error",
+      status: "error",
+      error_code: -1,
+      message: "Failed to send SMS due to an internal error",
+      clientMessage: "Failed to send SMS due to an internal error",
+      developerMessage: "SMS sending exception: " + JSON.stringify(error),
     };
   }
 }

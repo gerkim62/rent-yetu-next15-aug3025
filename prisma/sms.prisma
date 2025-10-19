@@ -5,15 +5,29 @@ model SmsSent {
     recipientId Int
 
     message String
-
     status  SmsSentStatus
-    failureReason String?
+
+    error SendingError?
 
     sentBy   User?   @relation(fields: [sentById], references: [id])
     sentById String?
 
     organization   Organization @relation(fields: [organizationId], references: [id])
     organizationId String
+
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+}
+
+model SendingError {
+    id Int @id @default(autoincrement())
+
+    clientMessage    String
+    developerMessage String
+    code            Int //if no code from UMS, set to -1
+
+    smsSent   SmsSent @relation(fields: [smsSentId], references: [id])
+    smsSentId Int @unique
 
     createdAt DateTime @default(now())
     updatedAt DateTime @updatedAt

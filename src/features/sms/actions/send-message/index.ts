@@ -49,18 +49,30 @@ export const sendMessage = actionClient
           message: recipient.message,
         });
 
-        if (sendResult.success) {
-          await prisma.smsSent.create({
+        const isSuccess = sendResult.status === "complete" && sendResult.data[0]?.status === "success";
+
+        const smsSent = await prisma.smsSent.create({
+          data: {
+            recipientId: parseInt(recipient.id),
+            message: recipient.message,
+            status: isSuccess ? "sent" : "failed",
+            sentById: ctx.organization.userId,
+            organizationId: ctx.organization.organizationId,
+          },
+        });
+
+        if (!isSuccess) {
+          await prisma.sendingError.create({
             data: {
-              recipientId: parseInt(recipient.id),
-              message: recipient.message,
-              sentById: ctx.organization.userId,
-              organizationId: ctx.organization.organizationId,
+              code: sendResult.status === "error" ? sendResult.error_code : -1,
+              clientMessage: sendResult.clientMessage,
+              developerMessage: sendResult.developerMessage,
+              smsSentId: smsSent.id,
             },
           });
-          return true;
         }
-        return false;
+
+        return isSuccess;
       })
     );
 

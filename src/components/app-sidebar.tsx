@@ -87,7 +87,6 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
 
   const isActive = (url: string | undefined) => {
     if (!url) return false;
-    if (url === "/" && pathname === "/") return true;
     if (url !== "/" && pathname.endsWith(url)) return true;
     return false;
   };

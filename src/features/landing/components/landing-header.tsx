@@ -1,28 +1,70 @@
-import { Building2 } from 'lucide-react';
+"use client";
+
+import { Building2, Menu, X } from 'lucide-react';
+import { useState } from 'react';
 
 export default function LandingHeader() {
+    const [isMenuOpen, setIsMenuOpen] = useState(false);
+
     return (
-        <header className="bg-background border-b sticky top-0 z-50">
+        <header className="bg-background/95 backdrop-blur-sm border-b sticky top-0 z-50">
             <nav className="md:container mx-auto px-4 md:px-6 py-3 md:py-4 flex justify-between items-center">
-                <div className="text-2xl font-bold text-foreground flex items-center">
-                    <Building2 className="inline-block w-8 h-8 text-primary mr-2" />
+                <div className="text-xl md:text-2xl font-bold text-foreground flex items-center">
+                    <Building2 className="inline-block w-6 h-6 md:w-8 md:h-8 text-primary mr-2" />
                     Propel<span className="text-primary">Rent</span>
                 </div>
+
+                {/* Desktop Navigation */}
                 <div className="hidden md:flex items-center space-x-6">
-                    <a href="#features" className="text-muted-foreground hover:text-primary">Features</a>
-                    <a href="#" className="text-muted-foreground hover:text-primary">Pricing</a>
-                    <a href="#" className="text-muted-foreground hover:text-primary">Tutorials</a>
-                    <a href="#" className="text-muted-foreground hover:text-primary">User Manual</a>
+                    <a href="#features" className="text-muted-foreground hover:text-primary transition-colors duration-200">Features</a>
+                    <a href="#" className="text-muted-foreground hover:text-primary transition-colors duration-200">Pricing</a>
+                    <a href="#" className="text-muted-foreground hover:text-primary transition-colors duration-200">Tutorials</a>
+                    <a href="#" className="text-muted-foreground hover:text-primary transition-colors duration-200">User Manual</a>
                 </div>
-                <div className="flex items-center space-x-2">
-                    <button className="bg-secondary text-secondary-foreground font-semibold px-5 py-2 rounded-lg hover:bg-secondary/80 transition duration-300">
+
+                {/* Desktop Buttons */}
+                <div className="hidden md:flex items-center space-x-2">
+                    <button className="bg-secondary text-secondary-foreground font-semibold px-4 py-2 rounded-lg hover:bg-secondary/80 transition duration-300">
                         Login
                     </button>
-                    <button className="bg-primary text-primary-foreground font-semibold px-5 py-2 rounded-lg hover:bg-primary/90 transition duration-300">
+                    <button className="bg-primary text-primary-foreground font-semibold px-4 py-2 rounded-lg hover:bg-primary/90 transition duration-300">
                         Get Started Free
                     </button>
                 </div>
+
+                {/* Mobile Menu Button */}
+                <button
+                    onClick={() => setIsMenuOpen(!isMenuOpen)}
+                    className="md:hidden p-2 rounded-lg hover:bg-accent transition-colors duration-200"
+                    aria-label="Toggle menu"
+                >
+                    {isMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+                </button>
             </nav>
+
+            {/* Mobile Menu */}
+            <div className={`md:hidden overflow-hidden transition-all duration-300 ease-in-out ${isMenuOpen ? 'max-h-96 opacity-100' : 'max-h-0 opacity-0'
+                }`}>
+                <div className="px-4 py-4 space-y-4 bg-background/98 backdrop-blur-sm border-t">
+                    {/* Mobile Navigation Links */}
+                    <div className="flex flex-col space-y-3">
+                        <a href="#features" className="text-muted-foreground hover:text-primary transition-colors duration-200 py-2" onClick={() => setIsMenuOpen(false)}>Features</a>
+                        <a href="#" className="text-muted-foreground hover:text-primary transition-colors duration-200 py-2" onClick={() => setIsMenuOpen(false)}>Pricing</a>
+                        <a href="#" className="text-muted-foreground hover:text-primary transition-colors duration-200 py-2" onClick={() => setIsMenuOpen(false)}>Tutorials</a>
+                        <a href="#" className="text-muted-foreground hover:text-primary transition-colors duration-200 py-2" onClick={() => setIsMenuOpen(false)}>User Manual</a>
+                    </div>
+
+                    {/* Mobile Action Buttons */}
+                    <div className="flex flex-col space-y-2 pt-2 border-t">
+                        <button className="bg-secondary text-secondary-foreground font-semibold px-4 py-3 rounded-lg hover:bg-secondary/80 transition duration-300 text-left">
+                            Login
+                        </button>
+                        <button className="bg-primary text-primary-foreground font-semibold px-4 py-3 rounded-lg hover:bg-primary/90 transition duration-300 text-left">
+                            Get Started Free
+                        </button>
+                    </div>
+                </div>
+            </div>
         </header>
     );
 }

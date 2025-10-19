@@ -1,7 +1,7 @@
 {
   "name": "RentYetu | Rental Management",
   "short_name": "RentYetu",
-  "start_url": "/",
+  "start_url": "/home",
   "display": "standalone",
   "description": "RentYetu is a rental property management system that helps landlords and property managers manage their rental properties and tenants.",
   "icons": [

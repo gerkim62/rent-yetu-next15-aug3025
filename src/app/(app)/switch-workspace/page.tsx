@@ -17,14 +17,14 @@ export default async function SwitchWorkspacePage() {
 
   // If no workspace, redirect to home
   if (organizations.length === 0) {
-    redirect("/");
+    redirect("/home");
   }
 
   return (
     <div className="space-y-6 max-w-3xl mx-auto w-full">
       <div className="flex flex-col gap-4">
         <Button asChild variant="ghost" size="sm" className="w-fit -ml-2">
-          <Link href="/" className="flex items-center gap-2">
+          <Link href="/home" className="flex items-center gap-2">
             <ArrowLeft className="h-4 w-4" />
             Back
           </Link>

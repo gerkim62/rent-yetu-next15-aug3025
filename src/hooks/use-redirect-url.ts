@@ -5,7 +5,7 @@ function useRedirectUrl() {
   const searchParams = useSearchParams();
   const router = useRouter();
 
-  const redirectUrl = searchParams.get(REDIRECT_URL_PARAM_NAME) || "/";
+  const redirectUrl = searchParams.get(REDIRECT_URL_PARAM_NAME) || "/home";
   const goToRedirectUrl = () => router.push(redirectUrl);
   return { redirectUrl, goToRedirectUrl };
 }

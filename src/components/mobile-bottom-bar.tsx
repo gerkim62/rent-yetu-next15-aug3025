@@ -8,7 +8,7 @@ import { HomeIcon, TenantsIcon, UnitsIcon } from '../shared/components/icons';
 const navItems = [
   { icon: CreditCard, label: 'Payments', href: '/payments' },
   { icon: MessageCircle, label: 'Messages', href: '/sms' },
-  { icon: HomeIcon, label: 'Home', href: '/' },
+  { icon: HomeIcon, label: 'Home', href: '/home' },
   { icon: TenantsIcon, label: 'Tenants', href: '/tenants' },
   { icon: UnitsIcon, label: 'Units', href: '/units' },
 ];

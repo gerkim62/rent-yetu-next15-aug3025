@@ -17,7 +17,7 @@ export default function BackOrHomeBtn(props: Props) {
   return (
     <Button
       variant={"ghost"}
-      onClick={() => (canGoBack ? goBack() : router.push("/"))}
+      onClick={() => (canGoBack ? goBack() : router.push("/home"))}
       {...rest}
       className={cn("p-2 py-0!", className)}
     

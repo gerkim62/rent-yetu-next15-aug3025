@@ -173,7 +173,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
               asChild
               className="data-[state=open]:bg-sidebar-accent"
             >
-              <Link href="/" className="flex items-center gap-3 px-3">
+              <Link href="/home" className="flex items-center gap-3 px-3">
                 <div className="flex aspect-square size-8 items-center justify-center rounded-md  text-primary-foreground">
                   <Image
                     src={"/logo.png"}

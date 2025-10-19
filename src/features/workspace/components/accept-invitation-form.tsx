@@ -24,7 +24,7 @@ export function AcceptInvitationForm({
         toast.success("Invitation accepted! Welcome to the workspace.", {
           description: "You now have access to workspace resources.",
         });
-        router.push("/");
+        router.push("/home");
       } else {
         toast.error(data?.message || "Failed to accept invitation", {
           description: "Please contact the workspace admin for assistance.",
@@ -50,7 +50,7 @@ export function AcceptInvitationForm({
   };
 
   const handleReject = () => {
-    router.push("/");
+    router.push("/home");
   };
 
   return (

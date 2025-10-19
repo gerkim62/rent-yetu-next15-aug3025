@@ -31,8 +31,8 @@ const Breadcrumbs: React.FC<BreadcrumbsProps> = ({
   className,
   defaultCrumb = {
     icon: <Home className="h-4 w-4" />,
-    label: "Dashboard",
-    path: "/",
+    label: "Home",
+    path: "/home",
   },
 }) => {
   const { breadcrumbs, loading, count } = useBreadcrumbs();

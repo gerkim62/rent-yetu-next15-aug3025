@@ -35,7 +35,7 @@ Rent Yetu - Property Management System
 ☐ Implement tenant shifting functionality @properties @medium
 
 ## Communication System +communication
-☐ Integrate SMS service provider @communication @high
+✔ Integrate SMS service provider @communication @high @done(25-10-19 21:11)
 ✔ Create custom SMS sending interface @communication @high @done(25-10-10 10:18)
 ☐ Implement rent due reminder SMS @communication @high
 ✔ Create SMS template configuration @communication @medium @done(25-10-10 10:18)

@@ -203,8 +203,9 @@ export default function PropertyManagementLandingPage() {
           </div>
           <div className="hidden md:flex items-center space-x-6">
             <a href="#features" className="text-gray-600 hover:text-blue-600">Features</a>
-            <a href="#testimonials" className="text-gray-600 hover:text-blue-600">Testimonials</a>
             <a href="#" className="text-gray-600 hover:text-blue-600">Pricing</a>
+            <a href="#" className="text-gray-600 hover:text-blue-600">Tutorials</a>
+            <a href="#" className="text-gray-600 hover:text-blue-600">User Manual</a>
           </div>
           <button className="bg-blue-600 text-white font-semibold px-5 py-2 rounded-lg hover:bg-blue-700 transition duration-300">
             Get Started Free
@@ -253,47 +254,6 @@ export default function PropertyManagementLandingPage() {
           </div>
         </section>
 
-        <section id="testimonials" className="py-24 bg-white">
-            <div className="container mx-auto px-6">
-                <div className="text-center mb-16">
-                    <h2 className="text-4xl font-bold text-gray-900">What Other Landlords Are Saying</h2>
-                    <p className="mt-4 text-lg text-gray-600">Here's how PropelRent has helped people just like you.</p>
-                </div>
-                <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-                    <div className="bg-gray-50 p-8 rounded-lg">
-                        <p className="text-gray-700 mb-6">"This tool completely changed how I manage my 10 properties. Collecting rent is so easy now, and I can clearly see my finances. It's a must-have!"</p>
-                        <div className="flex items-center">
-                            <img className="w-12 h-12 rounded-full mr-4 bg-gray-300 object-cover" src="https://placehold.co/100x100/E2E8F0/4A5568?text=JD" alt="Jane Doe"/>
-                            <div>
-                                <p className="font-bold text-gray-900">Jane Doe</p>
-                                <p className="text-sm text-gray-500">Property Owner, Nairobi</p>
-                            </div>
-                        </div>
-                    </div>
-                    <div className="bg-gray-50 p-8 rounded-lg">
-                        <p className="text-gray-700 mb-6">"The messaging and repair tracking have saved me so much time. My tenants are happier, and I feel more organized than ever."</p>
-                        <div className="flex items-center">
-                             <img className="w-12 h-12 rounded-full mr-4 bg-gray-300 object-cover" src="https://placehold.co/100x100/E2E8F0/4A5568?text=JK" alt="John Kamau"/>
-                            <div>
-                                <p className="font-bold text-gray-900">John Kamau</p>
-                                <p className="text-sm text-gray-500">Real Estate Manager</p>
-                            </div>
-                        </div>
-                    </div>
-                    <div className="bg-gray-50 p-8 rounded-lg">
-                        <p className="text-gray-700 mb-6">"Giving my caretaker limited access is a fantastic feature. I can assign tasks without worrying about security, and the history log shows who did what."</p>
-                        <div className="flex items-center">
-                             <img className="w-12 h-12 rounded-full mr-4 bg-gray-300 object-cover" src="https://placehold.co/100x100/E2E8F0/4A5568?text=AO" alt="Aisha Omar"/>
-                            <div>
-                                <p className="font-bold text-gray-900">Aisha Omar</p>
-                                <p className="text-sm text-gray-500">Investor & Landlord</p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
-
         <section className="bg-blue-600 text-white">
           <div className="container mx-auto px-6 py-20 text-center">
             <h2 className="text-4xl font-bold">Ready to Make Property Management Easy?</h2>
@@ -321,10 +281,11 @@ export default function PropertyManagementLandingPage() {
               </ul>
             </div>
             <div>
-              <h4 className="font-bold text-lg mb-4">Company</h4>
+              <h4 className="font-bold text-lg mb-4">Resources</h4>
               <ul>
-                <li className="mb-2"><a href="#" className="text-gray-400 hover:text-white">About Us</a></li>
-                <li className="mb-2"><a href="#" className="text-gray-400 hover:text-white">Contact</a></li>
+                <li className="mb-2"><a href="#" className="text-gray-400 hover:text-white">Tutorials</a></li>
+                <li className="mb-2"><a href="#" className="text-gray-400 hover:text-white">User Manual</a></li>
+                <li className="mb-2"><a href="#" className="text-gray-400 hover:text-white">Contact Us</a></li>
               </ul>
             </div>
             <div>

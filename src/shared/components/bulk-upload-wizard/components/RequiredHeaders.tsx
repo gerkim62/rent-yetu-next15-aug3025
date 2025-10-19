@@ -15,7 +15,7 @@ export const RequiredHeaders = ({ headers }: RequiredHeadersProps) => {
                             </button>
                         </PopoverTrigger>
                         <PopoverContent>
-                            <p className="text-sm">{header.description}</p>
+                            <p className="text-sm whitespace-pre-line">{header.description}</p>
                         </PopoverContent>
                     </Popover>
                 ))}

@@ -7,7 +7,8 @@ import { getReadableActionResult } from "@/lib/safe-action";
 import { RotateCcw, CheckCircle, AlertTriangle } from "lucide-react";
 import { useTransition } from "react";
 import { toast } from "sonner";
-import { useRouter, useSearchParams } from "next/navigation";
+import {  useSearchParams } from "next/navigation";
+import { useRouter } from "nextjs-toploader/app";
 
 interface SmsFiltersProps {
     hasFailedMessages: boolean;

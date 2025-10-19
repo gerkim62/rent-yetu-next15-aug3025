@@ -98,7 +98,7 @@
 
 
 ✔ support automatic sms means no sent by user @done(25-10-18 07:59)
-☐ support retry mechanism for failed sms/email sending
+✔ support retry mechanism for failed sms/email sending @done(25-10-19 19:07)
 ✔ proper date and money formatting throughout the app @done(25-10-18 09:41)
 ✔ enforce date agreement policy: UTC for storage, local timezone for display/input @done(25-10-18 10:00)
 ✔ fetch in parallel where possible to speed up page loads @done(25-10-18 09:40)

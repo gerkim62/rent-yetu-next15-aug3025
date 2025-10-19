@@ -1,6 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { MessageCard } from "@/features/sms/components/message/message-card";
 import { SendMessageDialog } from "@/features/sms/components/send-message-dialog";
+import { SmsFilters } from "@/features/sms/components/sms-filters";
 import { getSentMessages } from "@/features/sms/server/get-sent-messages";
 import { getTemplates } from "@/features/sms/server/get-templates";
 import getTenants from "@/features/sms/server/get-tenants";
@@ -27,13 +28,17 @@ export default async function SMSManagement({
   const awaitedSearchParams = await searchParams;
   const { page, limit } = loadPaginationSearchParams(awaitedSearchParams);
   const { q: search } = loadSearchQuerySearchParams(awaitedSearchParams);
+  const statusParam = awaitedSearchParams["status"];
+  const status = (typeof statusParam === "string" && (statusParam === "sent" || statusParam === "failed")) ? statusParam : null;
 
   // Fetch data on the server
-  const [templatesResult, messagesResult, propertiesResult, tenantsResult] = await Promise.all([
+  const [templatesResult, messagesResult, propertiesResult, tenantsResult, sentCountResult, failedCountResult] = await Promise.all([
     getTemplates(),
-    getSentMessages({ page, limit, search }),
+    getSentMessages({ page, limit, search, status: status || undefined }),
     getProperties(),
-    getTenants()
+    getTenants(),
+    getSentMessages({ page: 1, limit: 1, search, status: "sent" }),
+    getSentMessages({ page: 1, limit: 1, search, status: "failed" }),
   ]);
 
   const templates = templatesResult.data?.success
@@ -47,7 +52,11 @@ export default async function SMSManagement({
     ? propertiesResult.data?.payload
     : [];
 
-  const hasFilters = search || (pagination && pagination.page > 1);
+  const sentCount = sentCountResult.data?.success ? sentCountResult.data?.pagination?.total || 0 : 0;
+  const failedCount = failedCountResult.data?.success ? failedCountResult.data?.pagination?.total || 0 : 0;
+  const totalMessages = sentCount + failedCount;
+
+  const hasFilters = search || status || (pagination && pagination.page > 1);
 
   return (
     <div className="min-h-full bg-background">
@@ -75,6 +84,13 @@ export default async function SMSManagement({
           <SearchInput placeholder="Search messages, senders, recipients..." />
         </div>
 
+        <SmsFilters
+          hasFailedMessages={failedCount > 0}
+          totalMessages={totalMessages}
+          failedCount={failedCount}
+          sentCount={sentCount}
+        />
+
         <div className="space-y-4">
           {pagination && (
             <div className="flex items-center justify-between">
@@ -96,8 +112,12 @@ export default async function SMSManagement({
                   <EmptyTitle>No messages found</EmptyTitle>
                   <EmptyDescription>
                     {hasFilters
-                      ? "Try adjusting your search."
-                      : "No SMS messages have been sent yet."}
+                      ? "Try adjusting your search or filters."
+                      : status === "sent"
+                        ? "No successful messages found."
+                        : status === "failed"
+                          ? "No failed messages found."
+                          : "No SMS messages have been sent yet."}
                   </EmptyDescription>
                 </EmptyHeader>
                 <EmptyContent>

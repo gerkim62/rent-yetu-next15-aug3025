@@ -11,6 +11,7 @@ import z from "zod";
 const Schema = z.object({
   ...PaginationInputSchema.in.shape,
   search: z.string().optional(),
+  status: z.enum(["sent", "failed"]).optional(),
 });
 
 export const getSentMessages = actionClient
@@ -23,7 +24,7 @@ export const getSentMessages = actionClient
       { showForbiddenPage: true }
     )
   )
-  .action(async ({ parsedInput: { page, limit, search }, ctx }) => {
+  .action(async ({ parsedInput: { page, limit, search, status }, ctx }) => {
     try {
       if (!ctx.permitted || !ctx.organization?.organizationId) {
         return {
@@ -38,6 +39,7 @@ export const getSentMessages = actionClient
         limit,
         organizationId: ctx.organization.organizationId,
         search,
+        status,
       });
 
       return {
@@ -62,11 +64,13 @@ async function fetchSentMessagesWithCaching({
   limit,
   organizationId,
   search,
+  status,
 }: {
   page: number;
   limit: number;
   organizationId: string;
   search?: string;
+  status?: "sent" | "failed";
 }): Promise<[MessageWithDetails[], number]> {
   "use cache";
   enrollToCaching({
@@ -76,6 +80,7 @@ async function fetchSentMessagesWithCaching({
 
   const where = {
     organizationId,
+    ...(status && { status }),
     ...(search && {
       OR: [
         { message: { contains: search, mode: "insensitive" as const } },

@@ -108,7 +108,7 @@ export function AddTenantModal({
     },
   });
 
-  const { execute, isPending } = useAction(addTenant, {
+  const { execute, isExecuting } = useAction(addTenant, {
     onSuccess: ({ data }) => {
       if (data?.success) {
         toast.success("Tenant added successfully");
@@ -142,7 +142,7 @@ export function AddTenantModal({
   const balanceType = form.watch("balanceType");
 
   return (
-    <Credenza open={open} onOpenChange={(v) => !isPending && setOpen(v)}>
+    <Credenza open={open} onOpenChange={(v) => !isExecuting && setOpen(v)}>
       <CredenzaTrigger asChild>{children}</CredenzaTrigger>
       <CredenzaContent className="">
         <CredenzaHeader>
@@ -159,7 +159,7 @@ export function AddTenantModal({
               <span className="sr-only">No vacant units available</span>
             </CredenzaBody>
             <CredenzaFooter>
-              <Button asChild disabled={isPending}>
+              <Button asChild disabled={isExecuting}>
                 <Link
                   href="/units"
                   aria-label="Go to units to manage or free a unit"
@@ -168,7 +168,7 @@ export function AddTenantModal({
                 </Link>
               </Button>
               <CredenzaClose asChild>
-                <Button type="button" variant="outline" disabled={isPending}>
+                <Button type="button" variant="outline" disabled={isExecuting}>
                   Close
                 </Button>
               </CredenzaClose>
@@ -187,7 +187,7 @@ export function AddTenantModal({
                         <FormLabel>Assign to Unit</FormLabel>
                         <FormControl>
                           <Select
-                            disabled={isPending}
+                            disabled={isExecuting}
                             value={
                               field.value !== undefined && field.value !== null
                                 ? String(field.value)
@@ -220,7 +220,7 @@ export function AddTenantModal({
                         <FormControl>
                           <Input
                             placeholder="Full name"
-                            disabled={isPending}
+                            disabled={isExecuting}
                             {...field}
                           />
                         </FormControl>
@@ -237,7 +237,7 @@ export function AddTenantModal({
                         <FormControl>
                           <Input
                             placeholder="Phone number"
-                            disabled={isPending}
+                            disabled={isExecuting}
                             {...field}
                           />
                         </FormControl>
@@ -264,7 +264,7 @@ export function AddTenantModal({
                             <FormItem className="flex-shrink-0">
                               <FormControl>
                                 <Select
-                                  disabled={isPending}
+                                  disabled={isExecuting}
                                   value={field.value}
                                   onValueChange={field.onChange}
                                 >
@@ -287,7 +287,7 @@ export function AddTenantModal({
                             <FormItem className="flex-1">
                               <FormControl>
                                 <NumberInput
-                                  disabled={isPending}
+                                  disabled={isExecuting}
                                   {...field}
                                   onChange={field.onChange}
                                   placeholder={
@@ -327,16 +327,16 @@ export function AddTenantModal({
               </CredenzaBody>
               <CredenzaFooter>
                 <CredenzaClose asChild>
-                  <Button type="button" variant="outline" disabled={isPending}>
+                  <Button type="button" variant="outline" disabled={isExecuting}>
                     Cancel
                   </Button>
                 </CredenzaClose>
                 <Button
                   type="submit"
-                  disabled={isPending || !form.watch("unitId")}
+                  disabled={isExecuting || !form.watch("unitId")}
                   className="min-w-[120px]"
                 >
-                  <LoadingSwap isLoading={isPending}>
+                  <LoadingSwap isLoading={isExecuting}>
                     Save Tenant
                   </LoadingSwap>
                 </Button>

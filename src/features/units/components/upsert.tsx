@@ -90,7 +90,6 @@ export function UpsertUnitModal({
   const {
     execute: executeAdd,
     isExecuting: isAdding,
-    isPending: isAddUnitPending,
   } = useAction(addUnit, {
     onSuccess: ({ data }) => {
       if (data?.success && data.payload) {
@@ -108,7 +107,6 @@ export function UpsertUnitModal({
   const {
     execute: executeEdit,
     isExecuting: isEditingUnit,
-    isPending: isEditUnitPending,
   } = useAction(editUnit, {
     onSuccess: ({ data }) => {
       if (data?.success && data.payload) {
@@ -123,8 +121,7 @@ export function UpsertUnitModal({
       toast.error(error.serverError || "An unexpected error occurred"),
   });
 
-  const isLoading =
-    isAdding || isEditingUnit || isEditUnitPending || isAddUnitPending;
+  const isLoading = isAdding || isEditingUnit;
 
   React.useEffect(() => {
     if (open) {

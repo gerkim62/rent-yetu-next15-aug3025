@@ -18,7 +18,7 @@ interface SettingCardProps {
 export const SettingCard = ({
   setting,
 }: SettingCardProps) => {
-  const { execute, isPending } = useAction(toggleSmsSetting, {
+  const { execute, isExecuting } = useAction(toggleSmsSetting, {
     onSuccess: ({ data }) => {
       if (data?.success) {
         console.log("Toggle SMS Setting Success:", data);
@@ -50,11 +50,11 @@ export const SettingCard = ({
             {setting.description}
           </p>
         </div>
-        <LoadingSwap isLoading={isPending}>
+        <LoadingSwap isLoading={isExecuting}>
           <Switch
             checked={enabled}
             onCheckedChange={handleToggle}
-            disabled={isPending}
+            disabled={isExecuting}
           />
         </LoadingSwap>
       </div>

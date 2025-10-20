@@ -50,7 +50,7 @@ export default function RequestCallbackModal({ children }: Props) {
         },
     });
 
-    const { execute, isPending } = useAction(requestCallbackAction, {
+    const { execute, isExecuting } = useAction(requestCallbackAction, {
         onSuccess: ({ data }) => {
             if (data?.success) {
                 const requestId = data.payload?.requestId;
@@ -168,7 +168,7 @@ export default function RequestCallbackModal({ children }: Props) {
                                                 <FormControl>
                                                     <Input
                                                         placeholder="Enter your full name"
-                                                        disabled={isPending}
+                                                        disabled={isExecuting}
                                                         {...field}
                                                     />
                                                 </FormControl>
@@ -186,7 +186,7 @@ export default function RequestCallbackModal({ children }: Props) {
                                                     <Input
                                                         placeholder="your.email@example.com"
                                                         type="email"
-                                                        disabled={isPending}
+                                                        disabled={isExecuting}
                                                         {...field}
                                                     />
                                                 </FormControl>
@@ -204,7 +204,7 @@ export default function RequestCallbackModal({ children }: Props) {
                                                     <Input
                                                         placeholder="+1 (555) 123-4567"
                                                         type="tel"
-                                                        disabled={isPending}
+                                                        disabled={isExecuting}
                                                         {...field}
                                                     />
                                                 </FormControl>
@@ -222,7 +222,7 @@ export default function RequestCallbackModal({ children }: Props) {
                                                     <Textarea
                                                         placeholder="Tell us about your rental needs..."
                                                         className="min-h-[80px]"
-                                                        disabled={isPending}
+                                                        disabled={isExecuting}
                                                         {...field}
                                                     />
                                                 </FormControl>
@@ -235,16 +235,16 @@ export default function RequestCallbackModal({ children }: Props) {
                         </CredenzaBody>
                         <CredenzaFooter>
                             <CredenzaClose asChild>
-                                <Button type="button" variant="outline" disabled={isPending}>
+                                <Button type="button" variant="outline" disabled={isExecuting}>
                                     Cancel
                                 </Button>
                             </CredenzaClose>
                             <Button
                                 type="submit"
-                                disabled={isPending}
+                                disabled={isExecuting}
                                 onClick={form.handleSubmit(execute)}
                             >
-                                <LoadingSwap isLoading={isPending}>
+                                <LoadingSwap isLoading={isExecuting}>
                                     Request Callback
                                 </LoadingSwap>
                             </Button>

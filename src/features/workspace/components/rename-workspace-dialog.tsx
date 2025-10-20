@@ -42,7 +42,7 @@ export function RenameWorkspaceDialog({
   const { refetch: refetchActiveOrganization } =
     authClient.useActiveOrganization();
 
-  const { execute, isPending: isActionPending } = useAction(updateWorkspace, {
+  const { execute, isExecuting: isActionPending } = useAction(updateWorkspace, {
     onSuccess: ({ data }) => {
       if (data?.success) {
         toast.success(data.message);

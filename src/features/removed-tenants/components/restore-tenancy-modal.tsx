@@ -35,7 +35,7 @@ export function RestoreTenancyModal({
 }: RestoreTenancyModalProps) {
   const [open, setOpen] = React.useState(false);
 
-  const { execute, isPending } = useAction(restoreTenancy, {
+  const { execute, isExecuting } = useAction(restoreTenancy, {
     onSuccess: ({ data }) => {
       if (data?.success) {
         toast.success("Tenancy restored successfully");
@@ -53,7 +53,7 @@ export function RestoreTenancyModal({
   };
 
   return (
-    <Credenza open={open} onOpenChange={(v) => !isPending && setOpen(v)}>
+    <Credenza open={open} onOpenChange={(v) => !isExecuting && setOpen(v)}>
       <CredenzaTrigger asChild>{children}</CredenzaTrigger>
       <CredenzaContent className="">
         <CredenzaHeader>
@@ -95,17 +95,17 @@ export function RestoreTenancyModal({
           <Button
             onClick={() => setOpen(false)}
             variant="outline"
-            disabled={isPending}
+            disabled={isExecuting}
             className="min-w-[120px]"
           >
             Cancel
           </Button>
           <Button
             onClick={onSubmit}
-            disabled={isPending}
+            disabled={isExecuting}
             className="min-w-[120px]"
           >
-            <LoadingSwap isLoading={isPending}>
+            <LoadingSwap isLoading={isExecuting}>
               Restore Tenancy
             </LoadingSwap>
           </Button>

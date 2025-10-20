@@ -121,7 +121,7 @@ export function UpsertDiscountModal({
 
   const isEditing = !!discount;
 
-  const { execute: execAdd, isPending: adding } = useAction(addDiscount, {
+  const { execute: execAdd, isExecuting: adding } = useAction(addDiscount, {
     onSuccess: ({ data }) => {
       if (data?.success) {
         toast.success("Discount added");
@@ -135,7 +135,7 @@ export function UpsertDiscountModal({
       toast.error(error.serverError || "An unexpected error occurred"),
   });
 
-  const { execute: execEdit, isPending: editing } = useAction(editDiscount, {
+  const { execute: execEdit, isExecuting: editing } = useAction(editDiscount, {
     onSuccess: ({ data }) => {
       if (data?.success) {
         toast.success("Discount updated");

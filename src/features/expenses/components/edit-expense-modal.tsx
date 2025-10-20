@@ -81,7 +81,7 @@ export function EditExpenseModal({ children, expense }: EditExpenseModalProps) {
   );
   const [calendarOpen, setCalendarOpen] = React.useState(false);
 
-  const { execute, isPending } = useAction(editExpense, {
+  const { execute, isExecuting } = useAction(editExpense, {
     onSuccess: (data) => {
       const { message, success } = getReadableActionResult(data);
       if (success) {
@@ -108,7 +108,7 @@ export function EditExpenseModal({ children, expense }: EditExpenseModalProps) {
       <div
         className="__edit-expense-modal-trigger"
         onClick={() => {
-          if (!isPending) setOpen(true);
+          if (!isExecuting) setOpen(true);
         }}
       >
         {children}
@@ -116,7 +116,7 @@ export function EditExpenseModal({ children, expense }: EditExpenseModalProps) {
       <Credenza
         open={open}
         onOpenChange={(newOpen) => {
-          if (!isPending) {
+          if (!isExecuting) {
             setOpen(newOpen);
           }
         }}
@@ -333,8 +333,8 @@ export function EditExpenseModal({ children, expense }: EditExpenseModalProps) {
               </CredenzaBody>
 
               <CredenzaFooter>
-                <Button type="submit" disabled={isPending}>
-                  <LoadingSwap isLoading={isPending}>
+                <Button type="submit" disabled={isExecuting}>
+                  <LoadingSwap isLoading={isExecuting}>
                     Save Changes
                   </LoadingSwap>
                 </Button>

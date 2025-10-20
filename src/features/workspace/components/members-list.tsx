@@ -86,7 +86,7 @@ export function MembersList({
     roles: string[];
   } | null>(null);
 
-  const { execute: executeRemoveMember, isPending: isRemoving } = useAction(removeMember, {
+  const { execute: executeRemoveMember, isExecuting: isRemoving } = useAction(removeMember, {
     onSuccess: ({ data }) => {
       if (data?.success) {
         toast.success(data.message);
@@ -102,7 +102,7 @@ export function MembersList({
     },
   });
 
-  const { execute: executeUpdateRole, isPending: isUpdatingRole } = useAction(updateMemberRole, {
+  const { execute: executeUpdateRole, isExecuting: isUpdatingRole } = useAction(updateMemberRole, {
     onSuccess: ({ data }) => {
       if (data?.success) {
         toast.success(data.message);

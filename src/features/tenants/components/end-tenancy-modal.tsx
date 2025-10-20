@@ -62,7 +62,7 @@ export function EndTenancyModal({
     },
   });
 
-  const { execute, isPending } = useAction(endTenancy, {
+  const { execute, isExecuting } = useAction(endTenancy, {
     onSuccess: ({ data }) => {
       if (data?.success) {
         toast.success("Tenancy ended successfully");
@@ -83,7 +83,7 @@ export function EndTenancyModal({
   };
 
   return (
-    <Credenza open={open} onOpenChange={(v) => !isPending && setOpen(v)}>
+    <Credenza open={open} onOpenChange={(v) => !isExecuting && setOpen(v)}>
       <CredenzaTrigger asChild>{children}</CredenzaTrigger>
       <CredenzaContent className="">
         <CredenzaHeader>
@@ -106,7 +106,7 @@ export function EndTenancyModal({
                         date={field.value}
                         onDateChange={field.onChange}
                         placeholder="Select date tenant left"
-                        disabled={isPending}
+                        disabled={isExecuting}
                       />
                     </FormControl>
                     <FormMessage />
@@ -116,16 +116,16 @@ export function EndTenancyModal({
             </CredenzaBody>
             <CredenzaFooter>
               <CredenzaClose asChild>
-                <Button type="button" variant="outline" disabled={isPending}>
+                <Button type="button" variant="outline" disabled={isExecuting}>
                   Cancel
                 </Button>
               </CredenzaClose>
               <Button
                 type="submit"
-                disabled={isPending}
+                disabled={isExecuting}
                 className="min-w-[120px]"
               >
-                <LoadingSwap isLoading={isPending}>
+                <LoadingSwap isLoading={isExecuting}>
                   End Tenancy
                 </LoadingSwap>
               </Button>

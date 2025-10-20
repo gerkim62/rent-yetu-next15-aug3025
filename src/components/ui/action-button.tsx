@@ -1,6 +1,6 @@
 "use client";
 
-import { type ComponentProps, type ReactNode, useTransition } from "react";
+import { type ComponentProps, type ReactNode, useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
   Tooltip,
@@ -39,10 +39,11 @@ export function ActionButton({
   cancelText?: string;
   tooltip?: ReactNode;
 }) {
-  const [isLoading, startTransition] = useTransition();
+  const [isLoading, setIsLoading] = useState(false);
 
-  function performAction() {
-    startTransition(async () => {
+  async function performAction() {
+    setIsLoading(true);
+    try {
       const data = await action();
 
       const { message, success } = getReadableActionResult(data);
@@ -52,7 +53,9 @@ export function ActionButton({
       } else {
         toast.error(message || "Error");
       }
-    });
+    } finally {
+      setIsLoading(false);
+    }
   }
 
   const maybeWrapWithTooltip = (node: ReactNode) => {

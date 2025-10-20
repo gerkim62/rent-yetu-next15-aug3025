@@ -41,13 +41,15 @@ export default function LandingHeader() {
                 </div>
 
                 {/* Mobile Menu Button */}
-                <button
+                <Button
+                    variant="ghost"
+                    size="icon"
+                    className="md:hidden"
                     onClick={() => setIsMenuOpen(!isMenuOpen)}
-                    className="md:hidden p-2 rounded-lg hover:bg-accent transition-colors duration-200"
                     aria-label="Toggle menu"
                 >
                     {isMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-                </button>
+                </Button>
             </nav>
 
             {/* Mobile Menu */}

@@ -147,13 +147,15 @@ export default function HeroSection() {
                             Start Your Free Trial
                         </Link>
                     </Button>
-                    <a href="https://www.youtube.com" target="_blank" rel="noopener noreferrer" className="bg-secondary text-secondary-foreground font-semibold px-4 md:px-6 py-2 md:py-3 rounded-lg hover:bg-secondary/80 transition duration-300 text-base md:text-lg inline-flex items-center gap-2">
-                        <PlayCircle className="w-4 md:w-5 h-4 md:h-5" /> How It Works
-                    </a>
+                    <Button asChild variant="secondary">
+                        <a href="https://www.youtube.com" target="_blank" rel="noopener noreferrer">
+                            <PlayCircle className="w-4 md:w-5 h-4 md:h-5" /> How It Works
+                        </a>
+                    </Button>
                     <RequestCallbackModal>
-                        <button className="bg-transparent border border-foreground/20 text-foreground font-semibold px-4 md:px-6 py-2 md:py-3 rounded-lg hover:bg-accent transition duration-300 text-base md:text-lg">
+                        <Button variant="outline">
                             Request a Callback
-                        </button>
+                        </Button>
                     </RequestCallbackModal>
                 </div>
             </div>

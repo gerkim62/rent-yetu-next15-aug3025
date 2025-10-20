@@ -3,7 +3,8 @@
 import { Button } from "@/components/ui/button";
 import useRedirectUrl from "@/hooks/use-redirect-url";
 import { authClient } from "@/lib/auth-client";
-import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
 type Props = {
@@ -11,13 +12,21 @@ type Props = {
 };
 
 export default function AuthButton({ provider = "google" }: Props) {
-  const [isLoading, setIsLoading] = useState(false);
+  const [isSigningIn, setIsSigningIn] = useState(false);
   const { redirectUrl } = useRedirectUrl();
-  let hasRedirected = false;
+  const router = useRouter();
+  const { data: session, isPending: isCheckingAuth } = authClient.useSession();
+  let hasSignInRedirected = false;
+
+  useEffect(() => {
+    if (session?.user) {
+      router.replace(redirectUrl);
+    }
+  }, [session, redirectUrl, router]);
 
   const handleSignIn = async () => {
-    hasRedirected = false;
-    setIsLoading(true);
+    hasSignInRedirected = false;
+    setIsSigningIn(true);
     try {
       const res = await authClient.signIn.social({
         provider,
@@ -33,27 +42,27 @@ export default function AuthButton({ provider = "google" }: Props) {
       }
 
       if (res.data?.redirect) {
-        hasRedirected = true;
+        hasSignInRedirected = true;
       }
     } catch (error) {
       console.error("error during sign in with", provider, error);
       toast.error("Sorry, something went wrong.");
     } finally {
-      if (!hasRedirected) setIsLoading(false);
+      if (!hasSignInRedirected) setIsSigningIn(false);
     }
   };
   return (
     <Button
       onClick={handleSignIn}
-      disabled={isLoading}
-      className="w-full bg-white hover:bg-gray-50 text-gray-700 border border-gray-300 shadow-sm transition-colors duration-200 disabled:opacity-60 disabled:cursor-not-allowed dark:bg-gray-800 dark:hover:bg-gray-700 dark:text-gray-200 dark:border-gray-600"
+      disabled={isSigningIn || isCheckingAuth || !!session?.user}
+      className="w-full bg-white hover:bg-gray-50 text-[#4285F4] border border-[#4285F4] shadow-sm transition-colors duration-200 disabled:opacity-60 disabled:cursor-not-allowed dark:bg-gray-800 dark:hover:bg-gray-700 dark:text-[#4285F4] dark:border-[#4285F4]"
       size="lg"
       variant="outline"
     >
-      {isLoading ? (
+      {isSigningIn ? (
         <>
           <svg
-            className="mr-2 size-5 animate-spin text-gray-500 dark:text-gray-400"
+            className="mr-2 size-5 animate-spin text-gray-700 dark:text-gray-300"
             xmlns="http://www.w3.org/2000/svg"
             fill="none"
             viewBox="0 0 24 24"

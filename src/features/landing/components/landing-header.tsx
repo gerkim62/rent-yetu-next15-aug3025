@@ -4,6 +4,8 @@ import { Menu, X } from 'lucide-react';
 import { useState } from 'react';
 import { app } from "@/shared/constants/app";
 import Image from "next/image";
+import Link from "next/link";
+import { Button } from "@/components/ui/button";
 
 export default function LandingHeader() {
     const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -26,12 +28,16 @@ export default function LandingHeader() {
 
                 {/* Desktop Buttons */}
                 <div className="hidden md:flex items-center space-x-2">
-                    <button className="bg-secondary text-secondary-foreground font-semibold px-4 py-2 rounded-lg hover:bg-secondary/80 transition duration-300">
-                        Login
-                    </button>
-                    <button className="bg-primary text-primary-foreground font-semibold px-4 py-2 rounded-lg hover:bg-primary/90 transition duration-300">
-                        Get Started Free
-                    </button>
+                    <Button asChild variant="secondary">
+                        <Link href="/auth">
+                            Login
+                        </Link>
+                    </Button>
+                    <Button asChild>
+                        <Link href="/auth">
+                            Get Started Free
+                        </Link>
+                    </Button>
                 </div>
 
                 {/* Mobile Menu Button */}
@@ -58,12 +64,16 @@ export default function LandingHeader() {
 
                     {/* Mobile Action Buttons */}
                     <div className="flex flex-col space-y-2 pt-2 border-t">
-                        <button className="bg-secondary text-secondary-foreground font-semibold px-4 py-3 rounded-lg hover:bg-secondary/80 transition duration-300 text-left">
-                            Login
-                        </button>
-                        <button className="bg-primary text-primary-foreground font-semibold px-4 py-3 rounded-lg hover:bg-primary/90 transition duration-300 text-left">
-                            Get Started Free
-                        </button>
+                        <Button asChild variant="secondary" className="justify-start">
+                            <Link href="/auth">
+                                Login
+                            </Link>
+                        </Button>
+                        <Button asChild className="justify-start">
+                            <Link href="/auth">
+                                Get Started Free
+                            </Link>
+                        </Button>
                     </div>
                 </div>
             </div>

@@ -1,4 +1,5 @@
-import RequestCallbackModal from './request-callback-modal';
+import Link from "next/link";
+import { Button } from "@/components/ui/button";
 
 export default function CTASection() {
   return (
@@ -16,8 +17,8 @@ export default function CTASection() {
         <p className="mt-4 text-base md:text-lg text-muted-foreground max-w-2xl mx-auto">
           Join thousands of landlords who are managing their properties without the stress. Try it for free today, no commitment required.
         </p>
-        <RequestCallbackModal>
-          <button className="mt-8 group inline-flex items-center justify-center gap-2 bg-primary text-primary-foreground font-semibold px-8 py-3 rounded-lg hover:bg-primary/90 transition-all duration-300 transform hover:scale-105 shadow-lg shadow-primary/20 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-background focus:ring-primary text-lg">
+              <Button asChild className="mt-8 group inline-flex items-center justify-center gap-2 bg-primary text-primary-foreground font-semibold px-8 py-3 rounded-lg hover:bg-primary/90 transition-all duration-300 transform hover:scale-105 shadow-lg shadow-primary/20 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-background focus:ring-primary text-lg">
+                  <Link href="/auth">
             Get Started Today
             <svg
               xmlns="http://www.w3.org/2000/svg"
@@ -34,8 +35,8 @@ export default function CTASection() {
               <path d="M5 12h14" />
               <path d="m12 5 7 7-7 7" />
             </svg>
-          </button>
-        </RequestCallbackModal>
+                  </Link>
+              </Button>
       </div>
     </section>
   );

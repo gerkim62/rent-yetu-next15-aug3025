@@ -3,6 +3,8 @@
 import { useEffect, useRef } from 'react';
 import { PlayCircle } from 'lucide-react';
 import RequestCallbackModal from './request-callback-modal';
+import Link from "next/link";
+import { Button } from "@/components/ui/button";
 
 export default function HeroSection() {
     const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -140,9 +142,11 @@ export default function HeroSection() {
                     One easy-to-use tool to track properties, tenants, and rent payments. Run your rental business without the usual stress.
                 </p>
                 <div className="mt-6 md:mt-10 flex flex-wrap justify-center items-center gap-3 md:gap-4">
-                    <button className="bg-primary text-primary-foreground font-semibold px-4 md:px-6 py-2 md:py-3 rounded-lg hover:bg-primary/90 transition duration-300 text-base md:text-lg">
-                        Start Your Free Trial
-                    </button>
+                    <Button asChild>
+                        <Link href="/auth">
+                            Start Your Free Trial
+                        </Link>
+                    </Button>
                     <a href="https://www.youtube.com" target="_blank" rel="noopener noreferrer" className="bg-secondary text-secondary-foreground font-semibold px-4 md:px-6 py-2 md:py-3 rounded-lg hover:bg-secondary/80 transition duration-300 text-base md:text-lg inline-flex items-center gap-2">
                         <PlayCircle className="w-4 md:w-5 h-4 md:h-5" /> How It Works
                     </a>

@@ -4,6 +4,7 @@ import { actionClient } from "@/lib/safe-action";
 import { requestCallbackSchema } from "../schemas/request-callback";
 import { sendEmail } from "@/services/email/core/send-email";
 import { prisma } from "@/lib/prisma";
+import { app } from "@/shared/constants/app";
 
 export const requestCallbackAction = actionClient
   .schema(requestCallbackSchema)
@@ -22,7 +23,7 @@ export const requestCallbackAction = actionClient
 
     // Send email notification
     await sendEmail({
-      to: "support@rent-yetu.com", // Replace with actual support email
+      to: app.contact.emails.support,
       subject: `Callback Request from ${name}`,
       html: `
         <h2>New Callback Request</h2>

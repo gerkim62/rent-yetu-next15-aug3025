@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 import { PlayCircle } from 'lucide-react';
+import RequestCallbackModal from './request-callback-modal';
 
 export default function HeroSection() {
     const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -145,9 +146,11 @@ export default function HeroSection() {
                     <a href="https://www.youtube.com" target="_blank" rel="noopener noreferrer" className="bg-secondary text-secondary-foreground font-semibold px-4 md:px-6 py-2 md:py-3 rounded-lg hover:bg-secondary/80 transition duration-300 text-base md:text-lg inline-flex items-center gap-2">
                         <PlayCircle className="w-4 md:w-5 h-4 md:h-5" /> How It Works
                     </a>
-                    <button className="bg-transparent border border-foreground/20 text-foreground font-semibold px-4 md:px-6 py-2 md:py-3 rounded-lg hover:bg-accent transition duration-300 text-base md:text-lg">
-                        Request a Demo
-                    </button>
+                    <RequestCallbackModal>
+                        <button className="bg-transparent border border-foreground/20 text-foreground font-semibold px-4 md:px-6 py-2 md:py-3 rounded-lg hover:bg-accent transition duration-300 text-base md:text-lg">
+                            Request a Callback
+                        </button>
+                    </RequestCallbackModal>
                 </div>
             </div>
             <div className="absolute top-0 left-0 w-full h-full z-0">

@@ -1,3 +1,5 @@
+"use server";
+
 import { actionClient } from "@/lib/safe-action";
 import { requestCallbackSchema } from "../schemas/request-callback";
 import { sendEmail } from "@/services/email/core/send-email";
@@ -29,7 +31,8 @@ ${message ? `Message: ${message}` : ""}
 
     return {
       success: true,
-      message: "Callback request submitted successfully. We'll get back to you soon!",
+      message:
+        "Callback request submitted successfully. We'll get back to you soon!",
       payload: null,
       pagination: false,
       logged: false,

@@ -12,6 +12,7 @@ import {
     CredenzaTrigger,
 } from "@/components/credenza";
 import { Button } from "@/components/ui/button";
+import { LoadingSwap } from "@/components/ui/loading-swap";
 import {
     Form,
     FormControl,
@@ -23,7 +24,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Copy, Loader2, Phone, CheckCircle } from "lucide-react";
+import { Copy, Phone, CheckCircle } from "lucide-react";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -243,8 +244,9 @@ export default function RequestCallbackModal({ children }: Props) {
                                 disabled={isPending}
                                 onClick={form.handleSubmit(execute)}
                             >
-                                {isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                                Request Callback
+                                <LoadingSwap isLoading={isPending}>
+                                    Request Callback
+                                </LoadingSwap>
                             </Button>
                         </CredenzaFooter>
                     </>

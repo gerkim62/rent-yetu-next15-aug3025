@@ -16,6 +16,7 @@ import {
   CredenzaFooter,
 } from "@/components/credenza";
 import { Button } from "@/components/ui/button";
+import { LoadingSwap } from "@/components/ui/loading-swap";
 import {
   Form,
   FormField,
@@ -306,7 +307,9 @@ export function AddExpenseModal({ children }: AddExpenseModalProps) {
 
             <CredenzaFooter>
               <Button type="submit" disabled={isPending}>
-                {isPending ? "Adding Expense..." : "Add Expense"}
+                <LoadingSwap isLoading={isPending}>
+                  Add Expense
+                </LoadingSwap>
               </Button>
             </CredenzaFooter>
           </form>

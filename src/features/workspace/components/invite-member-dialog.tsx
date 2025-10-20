@@ -12,6 +12,7 @@ import {
   CredenzaTrigger,
 } from "@/components/credenza";
 import { Button } from "@/components/ui/button";
+import { LoadingSwap } from "@/components/ui/loading-swap";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
   Form,
@@ -30,7 +31,7 @@ import {
 } from "@/lib/permissions";
 import { RolePopover } from "@/shared/components";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Loader2, UserPlus } from "lucide-react";
+import { UserPlus } from "lucide-react";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -217,8 +218,9 @@ export function InviteMemberDialog({ onSuccess }: InviteMemberDialogProps) {
             disabled={isPending}
             onClick={form.handleSubmit(execute)}
           >
-            {isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-            Send Invitation
+            <LoadingSwap isLoading={isPending}>
+              Send Invitation
+            </LoadingSwap>
           </Button>
         </CredenzaFooter>
       </CredenzaContent>

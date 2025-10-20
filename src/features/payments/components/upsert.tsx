@@ -1,7 +1,6 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Loader2 } from "lucide-react";
 import { useAction } from "next-safe-action/hooks";
 
 import * as React from "react";
@@ -19,6 +18,7 @@ import {
   CredenzaTrigger,
 } from "@/components/credenza";
 import { Button } from "@/components/ui/button";
+import { LoadingSwap } from "@/components/ui/loading-swap";
 import { Calendar } from "@/components/ui/calendar";
 import {
   Form,
@@ -424,8 +424,9 @@ export function UpsertPaymentModal({
                 disabled={isLoading}
                 className="min-w-[120px]"
               >
-                {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                {isEditing ? "Update" : "Record"} Payment
+                <LoadingSwap isLoading={isLoading}>
+                  {isEditing ? "Update" : "Record"} Payment
+                </LoadingSwap>
               </Button>
             </CredenzaFooter>
           </form>

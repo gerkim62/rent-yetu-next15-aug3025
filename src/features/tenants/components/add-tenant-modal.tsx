@@ -6,6 +6,7 @@ import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useAction } from "next-safe-action/hooks";
 import { Button } from "@/components/ui/button";
+import { LoadingSwap } from "@/components/ui/loading-swap";
 import {
   Form,
   FormControl,
@@ -41,7 +42,7 @@ import {
 import { toast } from "sonner";
 import { addTenant } from "../actions/add-tenant";
 import Link from "next/link";
-import { Loader2, Info } from "lucide-react";
+import { Info } from "lucide-react";
 import { NumberInput } from "@/components/ui/number-input";
 import { PhoneNumberSchema } from "@/lib/zod";
 import { format } from "date-fns-tz";
@@ -335,10 +336,9 @@ export function AddTenantModal({
                   disabled={isPending || !form.watch("unitId")}
                   className="min-w-[120px]"
                 >
-                  {isPending && (
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  )}
-                  Save Tenant
+                  <LoadingSwap isLoading={isPending}>
+                    Save Tenant
+                  </LoadingSwap>
                 </Button>
               </CredenzaFooter>
             </form>

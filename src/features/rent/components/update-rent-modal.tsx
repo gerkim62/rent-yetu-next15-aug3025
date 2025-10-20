@@ -2,6 +2,7 @@
 
 import { DatePicker } from "@/components/date-picker";
 import { Button } from "@/components/ui/button";
+import { LoadingSwap } from "@/components/ui/loading-swap";
 import { Card, CardContent } from "@/components/ui/card";
 import {
   Credenza,
@@ -21,7 +22,7 @@ import { Rent } from "@prisma/client";
 import { differenceInMonths, isDate } from "date-fns";
 import { zonedStartOfMonth } from "@/lib/zoned-date-helpers";
 import { LOCAL_TIMEZONE } from "@/shared/constants/date";
-import { Loader2, Plus } from "lucide-react";
+import { Plus } from "lucide-react";
 import { useAction } from "next-safe-action/hooks";
 import * as React from "react";
 import { useForm } from "react-hook-form";
@@ -236,12 +237,10 @@ export function UpdateRentModal({ children, unit }: UpdateRentModalProps) {
                 Cancel
               </Button>
               <Button type="submit" disabled={isPending}>
-                {isPending ? (
-                  <Loader2 className="w-4 h-4 mr-2 animate animate-spin" />
-                ) : (
+                <LoadingSwap isLoading={isPending}>
                   <Plus className="w-4 h-4 mr-2" />
-                )}
-                Save Change
+                  Save Change
+                </LoadingSwap>
               </Button>
             </CredenzaFooter>
           </form>

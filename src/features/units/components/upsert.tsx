@@ -3,11 +3,11 @@
 import * as React from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Loader2 } from "lucide-react";
 import { useAction } from "next-safe-action/hooks";
 
 
 import { Button } from "@/components/ui/button";
+import { LoadingSwap } from "@/components/ui/loading-swap";
 import {
   Form,
   FormControl,
@@ -286,10 +286,9 @@ export function UpsertUnitModal({
                   disabled={isLoading}
                   className="min-w-[120px]"
                 >
-                  {isLoading && (
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  )}
-                  {isEditing ? "Update" : "Add"} Unit
+                  <LoadingSwap isLoading={isLoading}>
+                    {isEditing ? "Update" : "Add"} Unit
+                  </LoadingSwap>
                 </Button>
               </CredenzaFooter>
             </form>

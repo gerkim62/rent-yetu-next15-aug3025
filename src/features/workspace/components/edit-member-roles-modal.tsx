@@ -11,6 +11,7 @@ import {
   CredenzaTitle,
 } from "@/components/credenza";
 import { Button } from "@/components/ui/button";
+import { LoadingSwap } from "@/components/ui/loading-swap";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import {
@@ -19,7 +20,6 @@ import {
   type RoleName,
 } from "@/lib/permissions";
 import { RolePopover } from "@/shared/components";
-import { Loader2 } from "lucide-react";
 import * as React from "react";
 
 interface EditMemberRolesModalProps {
@@ -135,8 +135,9 @@ export function EditMemberRolesModal({
             onClick={handleSave}
             disabled={selectedRoles.length === 0 || isLoading}
           >
-            {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-            Save Changes
+            <LoadingSwap isLoading={isLoading}>
+              Save Changes
+            </LoadingSwap>
           </Button>
         </CredenzaFooter>
       </CredenzaContent>

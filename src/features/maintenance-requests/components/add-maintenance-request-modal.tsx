@@ -15,6 +15,7 @@ import {
   CredenzaFooter,
 } from "@/components/credenza";
 import { Button } from "@/components/ui/button";
+import { LoadingSwap } from "@/components/ui/loading-swap";
 import {
   Form,
   FormField,
@@ -339,7 +340,9 @@ export function AddMaintenanceRequestModal({
             onClick={form.handleSubmit(onSubmit)}
             disabled={isPending}
           >
-            {isPending ? "Creating..." : "Create Request"}
+            <LoadingSwap isLoading={isPending}>
+              Create Request
+            </LoadingSwap>
           </Button>
         </CredenzaFooter>
       </CredenzaContent>

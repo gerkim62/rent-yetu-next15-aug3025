@@ -4,6 +4,7 @@ import * as React from "react";
 import { useAction } from "next-safe-action/hooks";
 
 import { Button } from "@/components/ui/button";
+import { LoadingSwap } from "@/components/ui/loading-swap";
 import {
   Credenza,
   CredenzaBody,
@@ -16,7 +17,6 @@ import {
 } from "@/components/credenza";
 import { toast } from "sonner";
 import { restoreTenancy } from "../actions/restore-tenancy";
-import { Loader2 } from "lucide-react";
 
 type RestoreTenancyModalProps = {
   children: React.ReactNode;
@@ -105,8 +105,9 @@ export function RestoreTenancyModal({
             disabled={isPending}
             className="min-w-[120px]"
           >
-            {isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-            Restore Tenancy
+            <LoadingSwap isLoading={isPending}>
+              Restore Tenancy
+            </LoadingSwap>
           </Button>
         </CredenzaFooter>
       </CredenzaContent>

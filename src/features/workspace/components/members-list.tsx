@@ -3,6 +3,7 @@
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { LoadingSwap } from "@/components/ui/loading-swap";
 import {
   Card,
   CardContent,
@@ -40,7 +41,7 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from "@/components/ui/empty";
-import { Loader2, MoreVertical, Shield, Trash2, Users } from "lucide-react";
+import { MoreVertical, Shield, Trash2, Users } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { removeMember } from "../actions/remove-member";
@@ -262,9 +263,7 @@ export function MembersList({
                       </div>
                     </TableCell>
                     <TableCell className="text-right">
-                      {isLoading ? (
-                        <Loader2 className="h-4 w-4 animate-spin ml-auto" />
-                      ) : (
+                      <LoadingSwap isLoading={isLoading}>
                         <DropdownMenu>
                           <DropdownMenuTrigger asChild>
                             <Button
@@ -319,7 +318,7 @@ export function MembersList({
                             </TooltipProvider>
                           </DropdownMenuContent>
                         </DropdownMenu>
-                      )}
+                      </LoadingSwap>
                     </TableCell>
                   </TableRow>
                 );

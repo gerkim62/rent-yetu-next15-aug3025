@@ -7,6 +7,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useAction } from "next-safe-action/hooks";
 
 import { Button } from "@/components/ui/button";
+import { LoadingSwap } from "@/components/ui/loading-swap";
 import {
   Form,
   FormControl,
@@ -28,7 +29,6 @@ import {
 } from "@/components/credenza";
 import { toast } from "sonner";
 import { endTenancy } from "../actions/end-tenancy";
-import { Loader2 } from "lucide-react";
 import { DatePicker } from "@/components/date-picker";
 import { zonedEndOfMonth } from "@/lib/zoned-date-helpers";
 import { LOCAL_TIMEZONE } from "@/shared/constants/date";
@@ -125,8 +125,9 @@ export function EndTenancyModal({
                 disabled={isPending}
                 className="min-w-[120px]"
               >
-                {isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                End Tenancy
+                <LoadingSwap isLoading={isPending}>
+                  End Tenancy
+                </LoadingSwap>
               </Button>
             </CredenzaFooter>
           </form>

@@ -2,6 +2,7 @@
 
 import { DatePicker } from "@/components/date-picker";
 import { Button } from "@/components/ui/button";
+import { LoadingSwap } from "@/components/ui/loading-swap";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
   Credenza,
@@ -400,9 +401,11 @@ export function BulkUpdateRentModal({
                 type="submit"
                 disabled={selectedUnits.length === 0 || isPending}
               >
-                <Plus className="w-4 h-4 mr-2" />
-                Schedule Changes for {selectedUnits.length} Unit
-                {selectedUnits.length !== 1 ? "s" : ""}
+                <LoadingSwap isLoading={isPending}>
+                  <Plus className="w-4 h-4 mr-2" />
+                  Schedule Changes for {selectedUnits.length} Unit
+                  {selectedUnits.length !== 1 ? "s" : ""}
+                </LoadingSwap>
               </Button>
             </CredenzaFooter>
           </form>

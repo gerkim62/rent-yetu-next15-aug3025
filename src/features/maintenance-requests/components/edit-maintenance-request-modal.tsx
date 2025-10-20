@@ -16,6 +16,7 @@ import {
   CredenzaFooter,
 } from "@/components/credenza";
 import { Button } from "@/components/ui/button";
+import { LoadingSwap } from "@/components/ui/loading-swap";
 import {
   Form,
   FormField,
@@ -371,7 +372,9 @@ export function EditMaintenanceRequestModal({
               onClick={form.handleSubmit(onSubmit)}
               disabled={isPending}
             >
-              {isPending ? "Updating..." : "Save Changes"}
+              <LoadingSwap isLoading={isPending}>
+                Save Changes
+              </LoadingSwap>
             </Button>
           </CredenzaFooter>
         </CredenzaContent>

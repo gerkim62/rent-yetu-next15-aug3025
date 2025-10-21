@@ -104,9 +104,9 @@
 ✔ when add unit, purge all tenant cache @done(25-10-19 19:17)
 
 ☐ dont include -ve when calculating total rent collected for a period
-☐ update prod db ASAP
+✔ update prod db ASAP @done(25-10-21 21:11)
 ☐ show appropriate loading ui on login button when disabled
-☐ home breadcrumb
+✔ home breadcrumb @done(25-10-21 21:08)
 ☐ subscriptions and payments
 ☐ landing and docs pages
 ☐ migrate to next-16

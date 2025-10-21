@@ -10,6 +10,7 @@ import { getAccountBalances } from "@/shared/server/account-balance";
 import { SearchQuerySchema } from "@/shared/schemas/search";
 import z from "zod";
 import { removedTenantFiltersSchema } from "../schemas/filters";
+import { getRemovedTenancyWhereClause } from "@/shared/utils/db";
 
 const Schema = z.object({
   ...PaginationInputSchema.in.shape,
@@ -174,7 +175,7 @@ async function fetchRemovedTenantsWithCaching({
       },
       include: {
         tenancies: {
-          where: { removedAt: { not: null } },
+          where: getRemovedTenancyWhereClause(),
           take: 1,
           orderBy: { removedAt: "desc" },
           include: {

@@ -17,7 +17,10 @@ export function getActiveRentWhereClause(
     AND: [
       { validFrom: { lte: zonedStartOfDay(end, LOCAL_TIMEZONE) } },
       {
-        OR: [{ validUntil: null }, { validUntil: { gte: zonedStartOfDay(start, LOCAL_TIMEZONE) } }],
+        OR: [
+          { validUntil: null },
+          { validUntil: { gte: zonedStartOfDay(start, LOCAL_TIMEZONE) } },
+        ],
       },
     ],
   };
@@ -54,6 +57,15 @@ export function getConflictingRentWhereClause(validFrom: Date) {
 export function getActiveTenancyWhereClause(date: Date = new Date()) {
   return {
     assignedAt: { lte: zonedStartOfDay(date, LOCAL_TIMEZONE) },
-    OR: [{ removedAt: null }, { removedAt: { gte: zonedStartOfDay(date, LOCAL_TIMEZONE) } }],
+    OR: [
+      { removedAt: null },
+      { removedAt: { gte: zonedStartOfDay(date, LOCAL_TIMEZONE) } },
+    ],
+  };
+}
+
+export function getRemovedTenancyWhereClause(date: Date = new Date()) {
+  return {
+    removedAt: { lt: zonedStartOfDay(date, LOCAL_TIMEZONE), not: null },
   };
 }

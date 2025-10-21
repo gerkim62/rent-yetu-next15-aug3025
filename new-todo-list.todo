@@ -115,6 +115,11 @@
 ☐ M-Pesa Payments Integration
 ☐ notify me (landlord, caretaker) if a tenant pays online (sms/email) setting
 ☐ ssr the login page to go directly to destination instead of loading it if logged in
+☐ other payments, eg electricity, water, etc
+☐ tenant portal (view rent due, pay online, view payment history, submit maintenance requests)
+☐ receipt generation and sending (sms/email) upon payment
+☐ separate view of different properties differently
+☐ tenant emergency contact details
 
 ☐ BACKLOG - future improvements
     ☐ support daily rent instead of monthly rent (complex; defer implementation)

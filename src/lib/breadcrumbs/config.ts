@@ -23,6 +23,10 @@ const breadcrumbConfig: BreadcrumbConfig = [
     displayName: "Dashboard",
   }),
   staticRoute({
+    pathSegment: "home",
+    displayName: "Home",
+  }),
+  staticRoute({
     pathSegment: "properties",
     displayName: "Properties",
     // placeholder for future nested dynamic routes
@@ -37,6 +41,10 @@ const breadcrumbConfig: BreadcrumbConfig = [
   staticRoute({
     pathSegment: "tenants",
     displayName: "Tenants",
+  }),
+  staticRoute({
+    pathSegment: "removed-tenants",
+    displayName: "Removed Tenants",
   }),
   staticRoute({
     pathSegment: "rent",

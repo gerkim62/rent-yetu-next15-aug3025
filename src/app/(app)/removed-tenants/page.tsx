@@ -25,27 +25,24 @@ import {
 } from "@/components/ui/table";
 import { UpsertPaymentModal } from "@/features/payments/components/upsert";
 import { ExportRemovedTenants } from "@/features/removed-tenants/components/export-removed-tenants";
+import RemovedTenantsFilters from "@/features/removed-tenants/components/filters";
 import { RestoreTenancyModal } from "@/features/removed-tenants/components/restore-tenancy-modal";
 import { getRemovedTenants } from "@/features/removed-tenants/server/get-removed-tenants";
 import { formatCurrency, formatDate } from "@/lib/format";
+import { cn } from "@/lib/utils";
+import { ErrorLoading, StatCard, StatsGrid } from "@/shared/components";
+import Pagination from "@/shared/components/pagination";
+import { loadPaginationSearchParams } from "@/shared/search-params/pagination";
 import { loadSearchQuerySearchParams } from "@/shared/search-params/search-query";
-import { StatsGrid, StatCard } from "@/shared/components";
 import {
-    ArrowLeft,
     Calendar,
     Mail,
     MapPin,
     Phone,
     Plus,
     UserPlus,
-    Users,
+    Users
 } from "lucide-react";
-import { loadPaginationSearchParams } from "@/shared/search-params/pagination";
-import Pagination from "@/shared/components/pagination";
-import RemovedTenantsFilters from "@/features/removed-tenants/components/filters";
-import { ErrorLoading } from "@/shared/components";
-import Link from "next/link";
-import { cn } from "@/lib/utils";
 
 export default async function RemovedTenantsPage({
     searchParams,
@@ -97,12 +94,6 @@ export default async function RemovedTenantsPage({
                 <div className="flex flex-col items-center justify-between">
                     <div className="flex items-center justify-between gap-4 w-full">
                         <div className="flex items-center gap-4">
-                            <Button variant="outline" size="sm" asChild>
-                                <Link href="/tenants">
-                                    <ArrowLeft className="mr-2 h-4 w-4" />
-                                    Back to Tenants
-                                </Link>
-                            </Button>
                             <h1 className="text-3xl font-bold tracking-tight">Removed Tenants</h1>
                         </div>
                     </div>

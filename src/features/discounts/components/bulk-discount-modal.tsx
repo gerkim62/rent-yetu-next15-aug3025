@@ -111,7 +111,7 @@ export function BulkDiscountModal({
 
   const scopeValue = form.watch("scope");
 
-  const { execute, isExecuting } = useAction(addBulkDiscount, {
+  const { execute, isPending } = useAction(addBulkDiscount, {
     onSuccess: ({ data }) => {
       if (data?.success) {
         toast.success(data.message || "Bulk discounts added");
@@ -144,7 +144,7 @@ export function BulkDiscountModal({
   };
 
   const handleOpenChange = (next: boolean) => {
-    if (!isExecuting) setOpen(next);
+    if (!isPending) setOpen(next);
   };
 
   return (
@@ -170,7 +170,7 @@ export function BulkDiscountModal({
                       <FormLabel>Scope</FormLabel>
                       <FormControl>
                         <Select
-                          disabled={isExecuting}
+                          disabled={isPending}
                           value={field.value}
                           onValueChange={(value) => {
                             field.onChange(value);
@@ -209,7 +209,7 @@ export function BulkDiscountModal({
                         <FormLabel>Property</FormLabel>
                         <FormControl>
                           <Select
-                            disabled={isExecuting}
+                            disabled={isPending}
                             value={field.value ? String(field.value) : ""}
                             onValueChange={(v) => field.onChange(Number(v))}
                           >
@@ -245,7 +245,7 @@ export function BulkDiscountModal({
                         <FormLabel>Select Tenant</FormLabel>
                         <FormControl>
                           <Select
-                            disabled={isExecuting}
+                            disabled={isPending}
                             value={
                               field.value && field.value[0]
                                 ? String(field.value[0])
@@ -345,7 +345,7 @@ export function BulkDiscountModal({
                         <NumberInput
                           step="0.01"
                           placeholder="0.00"
-                          disabled={isExecuting}
+                          disabled={isPending}
                           value={field.value || undefined}
                           onChange={(v) => field.onChange(Number(v))}
                         />
@@ -371,7 +371,7 @@ export function BulkDiscountModal({
                                   "min-w-[220px] grow justify-start text-left font-normal",
                                   !field.value && "text-muted-foreground"
                                 )}
-                                disabled={isExecuting}
+                                disabled={isPending}
                                 type="button"
                               >
                                 <CalendarIcon className="mr-2 h-4 w-4" />
@@ -408,7 +408,7 @@ export function BulkDiscountModal({
                                 className="pl-8 w-[120px]"
                                 type="time"
                                 step={60}
-                                disabled={isExecuting}
+                                disabled={isPending}
                                 value={
                                   field.value
                                     ? `${String(
@@ -445,7 +445,7 @@ export function BulkDiscountModal({
                       <FormControl>
                         <Input
                           placeholder="e.g., Loyalty, Early Pay"
-                          disabled={isExecuting}
+                          disabled={isPending}
                           {...field}
                         />
                       </FormControl>
@@ -458,16 +458,16 @@ export function BulkDiscountModal({
 
             <CredenzaFooter>
               <CredenzaClose asChild>
-                <Button variant="outline" disabled={isExecuting} type="button">
+                <Button variant="outline" disabled={isPending} type="button">
                   Cancel
                 </Button>
               </CredenzaClose>
               <Button
                 type="submit"
-                disabled={isExecuting}
+                disabled={isPending}
                 className="min-w-[120px]"
               >
-                <LoadingSwap isLoading={isExecuting}>
+                <LoadingSwap isLoading={isPending}>
                   Add Discount
                 </LoadingSwap>
               </Button>

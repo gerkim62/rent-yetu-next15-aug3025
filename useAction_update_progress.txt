@@ -1,0 +1,60 @@
+Progress of updating useAction from isExecuting to isPending in 27 files.
+
+Files to update:
+1. src/features/discounts/components/bulk-discount-modal.tsx
+2. src/features/discounts/components/upsert.tsx
+3. src/features/expenses/components/add-expense-modal.tsx
+4. src/features/expenses/components/edit-expense-modal.tsx
+5. src/features/landing/components/request-callback-modal.tsx
+6. src/features/maintenance-requests/components/add-maintenance-request-modal.tsx
+7. src/features/maintenance-requests/components/edit-maintenance-request-modal.tsx
+8. src/features/payments/components/upsert.tsx
+9. src/features/profile/components/logout-all-devices-button.tsx
+10. src/features/profile/components/revoke-session-button.tsx
+11. src/features/properties/components/upsert.tsx
+12. src/features/removed-tenants/components/restore-tenancy-modal.tsx
+13. src/features/rent/components/bulk-update-rent-modal.tsx
+14. src/features/rent/components/fix-rent-modal.tsx
+15. src/features/rent/components/rent-history-sheet.tsx
+16. src/features/rent/components/update-rent-modal.tsx
+17. src/features/sms/components/send-message-dialog/index.tsx
+18. src/features/sms/components/settings/setting-card.tsx
+19. src/features/sms/components/template/create-template-dialog.tsx
+20. src/features/sms/components/template/edit-template-dialog.tsx
+21. src/features/tenants/components/add-tenant-modal.tsx
+22. src/features/tenants/components/end-tenancy-modal.tsx
+23. src/features/units/components/upsert.tsx
+24. src/features/workspace/components/accept-invitation-form.tsx
+25. src/features/workspace/components/invite-member-dialog.tsx
+26. src/features/workspace/components/members-list.tsx
+27. src/features/workspace/components/rename-workspace-dialog.tsx
+
+Completed: 
+1. src/features/discounts/components/upsert.tsx
+2. src/features/discounts/components/bulk-discount-modal.tsx
+3. src/features/expenses/components/add-expense-modal.tsx
+4. src/features/expenses/components/edit-expense-modal.tsx
+5. src/features/landing/components/request-callback-modal.tsx
+6. src/features/maintenance-requests/components/add-maintenance-request-modal.tsx
+7. src/features/maintenance-requests/components/edit-maintenance-request-modal.tsx
+8. src/features/payments/components/upsert.tsx
+9. src/features/profile/components/logout-all-devices-button.tsx
+10. src/features/profile/components/revoke-session-button.tsx
+11. src/features/profile/components/revoke-session-button.tsx
+12. src/features/properties/components/upsert.tsx
+13. src/features/removed-tenants/components/restore-tenancy-modal.tsx
+14. src/features/rent/components/bulk-update-rent-modal.tsx
+15. src/features/rent/components/fix-rent-modal.tsx
+16. src/features/rent/components/rent-history-sheet.tsx
+17. src/features/rent/components/update-rent-modal.tsx
+18. src/features/sms/components/send-message-dialog/index.tsx
+19. src/features/sms/components/settings/setting-card.tsx
+20. src/features/sms/components/template/create-template-dialog.tsx
+21. src/features/sms/components/template/edit-template-dialog.tsx
+22. src/features/tenants/components/add-tenant-modal.tsx
+23. src/features/tenants/components/end-tenancy-modal.tsx
+24. src/features/units/components/upsert.tsx
+25. src/features/workspace/components/accept-invitation-form.tsx
+26. src/features/workspace/components/invite-member-dialog.tsx
+27. src/features/workspace/components/members-list.tsx
+28. src/features/workspace/components/rename-workspace-dialog.tsx

@@ -73,7 +73,7 @@ export function UpdateRentModal({ children, unit }: UpdateRentModalProps) {
 
   const effectiveDate = form.watch("effectiveDate");
 
-  const { execute, isExecuting } = useAction(updateRent, {
+  const { execute, isPending } = useAction(updateRent, {
     onSuccess: ({ data }) => {
       if (data?.success) {
         toast.success("Rent updated successfully");
@@ -152,7 +152,7 @@ export function UpdateRentModal({ children, unit }: UpdateRentModalProps) {
               : new Date(),
         }}
       />
-      <Credenza open={open} onOpenChange={(v) => !isExecuting && setOpen(v)}>
+      <Credenza open={open} onOpenChange={(v) => !isPending && setOpen(v)}>
         <CredenzaTrigger asChild>{children}</CredenzaTrigger>
         <CredenzaContent>
           <CredenzaHeader>
@@ -196,7 +196,7 @@ export function UpdateRentModal({ children, unit }: UpdateRentModalProps) {
                     step="0.01"
                     {...form.register("amount")}
                     placeholder="0.00"
-                    disabled={isExecuting}
+                    disabled={isPending}
                   />
                   {form.formState.errors.amount && (
                     <p className="text-sm text-destructive">
@@ -214,7 +214,7 @@ export function UpdateRentModal({ children, unit }: UpdateRentModalProps) {
                         shouldValidate: true,
                       })
                     }
-                    disabled={isExecuting}
+                    disabled={isPending}
                     placeholder="Pick a date"
                   />
 
@@ -232,12 +232,12 @@ export function UpdateRentModal({ children, unit }: UpdateRentModalProps) {
                 type="button"
                 variant="outline"
                 onClick={() => setOpen(false)}
-                disabled={isExecuting}
+                disabled={isPending}
               >
                 Cancel
               </Button>
-              <Button type="submit" disabled={isExecuting}>
-                <LoadingSwap isLoading={isExecuting}>
+              <Button type="submit" disabled={isPending}>
+                <LoadingSwap isLoading={isPending}>
                   <Plus className="w-4 h-4 mr-2" />
                   Save Change
                 </LoadingSwap>

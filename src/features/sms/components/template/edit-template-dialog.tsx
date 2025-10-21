@@ -47,7 +47,7 @@ export function EditTemplateDialog({
     },
   });
 
-  const { execute, isExecuting } = useAction(updateTemplate, {
+  const { execute, isPending } = useAction(updateTemplate, {
     onSuccess: ({ data }) => {
       if (data?.success) {
         toast.success(data.message);
@@ -129,12 +129,12 @@ export function EditTemplateDialog({
                 type="button"
                 variant="outline"
                 onClick={() => setOpen(false)}
-                disabled={isExecuting}
+                disabled={isPending}
               >
                 Cancel
               </Button>
-              <Button type="submit" disabled={isExecuting}>
-                {isExecuting
+              <Button type="submit" disabled={isPending}>
+                {isPending
                   ? "Updating..."
                   : "Update Template"}
               </Button>

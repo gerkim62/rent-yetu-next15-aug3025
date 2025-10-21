@@ -53,7 +53,7 @@ export function InviteMemberDialog({ onSuccess }: InviteMemberDialogProps) {
     },
   });
 
-  const { execute, isExecuting } = useAction(inviteMember, {
+  const { execute, isPending } = useAction(inviteMember, {
     onSuccess: ({ data }) => {
       if (data?.success) {
         toast.success(data.message);
@@ -96,7 +96,7 @@ export function InviteMemberDialog({ onSuccess }: InviteMemberDialogProps) {
                       <Input
                         placeholder="colleague@example.com"
                         type="email"
-                        disabled={isExecuting}
+                        disabled={isPending}
                         {...field}
                       />
                     </FormControl>
@@ -148,7 +148,7 @@ export function InviteMemberDialog({ onSuccess }: InviteMemberDialogProps) {
                                   checked={
                                     isExplicitlySelected || isAutoEnabled
                                   }
-                                  disabled={isDisabled || isExecuting}
+                                  disabled={isDisabled || isPending}
                                   onCheckedChange={(checked) => {
                                     if (isDisabled) return;
 
@@ -209,16 +209,16 @@ export function InviteMemberDialog({ onSuccess }: InviteMemberDialogProps) {
         </CredenzaBody>
         <CredenzaFooter>
           <CredenzaClose asChild>
-            <Button type="button" variant="outline" disabled={isExecuting}>
+            <Button type="button" variant="outline" disabled={isPending}>
               Cancel
             </Button>
           </CredenzaClose>
           <Button
             type="submit"
-            disabled={isExecuting}
+            disabled={isPending}
             onClick={form.handleSubmit(execute)}
           >
-            <LoadingSwap isLoading={isExecuting}>
+            <LoadingSwap isLoading={isPending}>
               Send Invitation
             </LoadingSwap>
           </Button>

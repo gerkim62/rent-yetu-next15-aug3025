@@ -84,7 +84,7 @@ export function EditMaintenanceRequestModal({
     new Map(maintenanceRequest.affectedUnits.map((u) => [u.id, u.name]))
   );
 
-  const { execute, isExecuting } = useAction(editMaintenanceRequest, {
+  const { execute, isPending } = useAction(editMaintenanceRequest, {
     onSuccess: (data) => {
       const { message, success } = getReadableActionResult(data);
       if (success) {
@@ -111,7 +111,7 @@ export function EditMaintenanceRequestModal({
       <div
         className="__edit-maintenance-request-modal-trigger"
         onClick={() => {
-          if (!isExecuting) setOpen(true);
+          if (!isPending) setOpen(true);
         }}
       >
         {children}
@@ -119,7 +119,7 @@ export function EditMaintenanceRequestModal({
       <Credenza
         open={open}
         onOpenChange={(newOpen) => {
-          if (!isExecuting) {
+          if (!isPending) {
             setOpen(newOpen);
           }
         }}
@@ -370,9 +370,9 @@ export function EditMaintenanceRequestModal({
           <CredenzaFooter>
             <Button
               onClick={form.handleSubmit(onSubmit)}
-              disabled={isExecuting}
+              disabled={isPending}
             >
-              <LoadingSwap isLoading={isExecuting}>
+              <LoadingSwap isLoading={isPending}>
                 Save Changes
               </LoadingSwap>
             </Button>

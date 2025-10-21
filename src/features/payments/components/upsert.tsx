@@ -127,7 +127,7 @@ export function UpsertPaymentModal({
 
   const isEditing = !!payment;
 
-  const { execute: execAdd, isExecuting: adding } = useAction(addPayment, {
+  const { execute: execAdd, isPending: adding } = useAction(addPayment, {
     onSuccess: ({ data }) => {
       if (data?.success) {
         toast.success("Payment recorded");
@@ -141,7 +141,7 @@ export function UpsertPaymentModal({
       toast.error(error.serverError || "An unexpected error occurred"),
   });
 
-  const { execute: execEdit, isExecuting: editing } = useAction(editPayment, {
+  const { execute: execEdit, isPending: editing } = useAction(editPayment, {
     onSuccess: ({ data }) => {
       if (data?.success) {
         toast.success("Payment updated");

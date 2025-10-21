@@ -70,7 +70,7 @@ export function AddMaintenanceRequestModal({
   );
   const [selectedUnits, setSelectedUnits] = useState(new Map<number, string>());
 
-  const { execute, isExecuting } = useAction(addMaintenanceRequest, {
+  const { execute, isPending } = useAction(addMaintenanceRequest, {
     onSuccess: (data) => {
       const { message, success } = getReadableActionResult(data);
       if (success) {
@@ -96,7 +96,7 @@ export function AddMaintenanceRequestModal({
 
       open={open}
       onOpenChange={(newOpen) => {
-        if (!isExecuting) {
+        if (!isPending) {
           setOpen(newOpen);
         }
       }}
@@ -338,9 +338,9 @@ export function AddMaintenanceRequestModal({
         <CredenzaFooter>
           <Button
             onClick={form.handleSubmit(onSubmit)}
-            disabled={isExecuting}
+            disabled={isPending}
           >
-            <LoadingSwap isLoading={isExecuting}>
+            <LoadingSwap isLoading={isPending}>
               Create Request
             </LoadingSwap>
           </Button>

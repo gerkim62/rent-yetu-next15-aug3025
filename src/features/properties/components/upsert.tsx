@@ -79,7 +79,7 @@ export function UpsertPropertyModal({
   // Set up actions
   const {
     execute: executeAddProperty,
-    isExecuting: isAdding,
+    isPending: isAdding,
     isTransitioning: isAddPropertyTransitioning,
   } = useAction(addProperty, {
     onSuccess: ({ data }) => {
@@ -98,7 +98,7 @@ export function UpsertPropertyModal({
 
   const {
     execute: executeEditProperty,
-    isExecuting: isEditingProperty,
+    isPending: isEditingProperty,
     isTransitioning: isEditPropertyTransitioning,
   } = useAction(editProperty, {
     onSuccess: ({ data }) => {

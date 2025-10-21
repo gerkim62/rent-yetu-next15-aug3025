@@ -89,7 +89,7 @@ export function UpsertUnitModal({
 
   const {
     execute: executeAdd,
-    isExecuting: isAdding,
+    isPending: isAdding,
   } = useAction(addUnit, {
     onSuccess: ({ data }) => {
       if (data?.success && data.payload) {
@@ -106,7 +106,7 @@ export function UpsertUnitModal({
 
   const {
     execute: executeEdit,
-    isExecuting: isEditingUnit,
+    isPending: isEditingUnit,
   } = useAction(editUnit, {
     onSuccess: ({ data }) => {
       if (data?.success && data.payload) {

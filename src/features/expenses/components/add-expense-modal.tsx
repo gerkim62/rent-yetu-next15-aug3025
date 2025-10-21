@@ -68,7 +68,7 @@ export function AddExpenseModal({ children }: AddExpenseModalProps) {
   const [selectedUnits, setSelectedUnits] = useState(new Map<number, string>());
   const [calendarOpen, setCalendarOpen] = useState(false);
 
-  const { execute, isExecuting } = useAction(addExpense, {
+  const { execute, isPending } = useAction(addExpense, {
     onSuccess: (data) => {
       const { message, success } = getReadableActionResult(data);
       if (success) {
@@ -94,7 +94,7 @@ export function AddExpenseModal({ children }: AddExpenseModalProps) {
     <Credenza
       open={open}
       onOpenChange={(newOpen) => {
-        if (!isExecuting) {
+        if (!isPending) {
           setOpen(newOpen);
         }
       }}
@@ -306,8 +306,8 @@ export function AddExpenseModal({ children }: AddExpenseModalProps) {
             </CredenzaBody>
 
             <CredenzaFooter>
-              <Button type="submit" disabled={isExecuting}>
-                <LoadingSwap isLoading={isExecuting}>
+              <Button type="submit" disabled={isPending}>
+                <LoadingSwap isLoading={isPending}>
                   Add Expense
                 </LoadingSwap>
               </Button>

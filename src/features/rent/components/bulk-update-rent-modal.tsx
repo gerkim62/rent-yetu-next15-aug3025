@@ -122,7 +122,7 @@ export function BulkUpdateRentModal({
     }
   }, [open, propertyId, form]);
 
-  const { execute, isExecuting } = useAction(bulkUpdateRent, {
+  const { execute, isPending } = useAction(bulkUpdateRent, {
     onSuccess: ({ data }) => {
       if (data?.success) {
         toast.success("Rents updated successfully");
@@ -208,7 +208,7 @@ export function BulkUpdateRentModal({
               : new Date(),
         }}
       />
-      <Credenza open={open} onOpenChange={(v) => !isExecuting && setOpen(v)}>
+      <Credenza open={open} onOpenChange={(v) => !isPending && setOpen(v)}>
         <CredenzaTrigger asChild>{children}</CredenzaTrigger>
         <CredenzaContent className="max-w-2xl">
           <CredenzaHeader>
@@ -270,7 +270,7 @@ export function BulkUpdateRentModal({
                                   onCheckedChange={() =>
                                     toggleUnitSelection(unit.id)
                                   }
-                                  disabled={isExecuting}
+                                  disabled={isPending}
                                 />
                               </div>
                               <div className="flex-1 min-w-0">
@@ -358,7 +358,7 @@ export function BulkUpdateRentModal({
                     step="0.01"
                     {...form.register("amount")}
                     placeholder="0.00"
-                    disabled={isExecuting}
+                    disabled={isPending}
                   />
                   {form.formState.errors.amount && (
                     <p className="text-xs text-destructive">
@@ -376,7 +376,7 @@ export function BulkUpdateRentModal({
                         shouldValidate: true,
                       })
                     }
-                    disabled={isExecuting}
+                    disabled={isPending}
                     placeholder="Pick a date"
                   />
                   {form.formState.errors.effectiveDate && (
@@ -393,15 +393,15 @@ export function BulkUpdateRentModal({
                 type="button"
                 variant="outline"
                 onClick={() => setOpen(false)}
-                disabled={isExecuting}
+                disabled={isPending}
               >
                 Cancel
               </Button>
               <Button
                 type="submit"
-                disabled={selectedUnits.length === 0 || isExecuting}
+                disabled={selectedUnits.length === 0 || isPending}
               >
-                <LoadingSwap isLoading={isExecuting}>
+                <LoadingSwap isLoading={isPending}>
                   <Plus className="w-4 h-4 mr-2" />
                   Schedule Changes for {selectedUnits.length} Unit
                   {selectedUnits.length !== 1 ? "s" : ""}

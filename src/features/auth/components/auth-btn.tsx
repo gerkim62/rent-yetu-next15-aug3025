@@ -3,8 +3,7 @@
 import { Button } from "@/components/ui/button";
 import useRedirectUrl from "@/hooks/use-redirect-url";
 import { authClient } from "@/lib/auth-client";
-import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { toast } from "sonner";
 
 type Props = {
@@ -14,15 +13,7 @@ type Props = {
 export default function AuthButton({ provider = "google" }: Props) {
   const [isSigningIn, setIsSigningIn] = useState(false);
   const { redirectUrl } = useRedirectUrl();
-  const router = useRouter();
-  const { data: session, isPending: isCheckingAuth } = authClient.useSession();
   let hasSignInRedirected = false;
-
-  useEffect(() => {
-    if (session?.user) {
-      router.replace(redirectUrl);
-    }
-  }, [session, redirectUrl, router]);
 
   const handleSignIn = async () => {
     hasSignInRedirected = false;
@@ -54,7 +45,7 @@ export default function AuthButton({ provider = "google" }: Props) {
   return (
     <Button
       onClick={handleSignIn}
-      disabled={isSigningIn || isCheckingAuth || !!session?.user}
+      disabled={isSigningIn}
       className="w-full bg-white hover:bg-gray-50 text-[#4285F4] border border-[#4285F4] shadow-sm transition-colors duration-200 disabled:opacity-60 disabled:cursor-not-allowed dark:bg-gray-800 dark:hover:bg-gray-700 dark:text-[#4285F4] dark:border-[#4285F4]"
       size="lg"
       variant="outline"

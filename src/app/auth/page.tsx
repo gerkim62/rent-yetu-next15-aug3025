@@ -7,6 +7,10 @@ import {
 } from "@/components/ui/card";
 import { app } from "@/shared/constants/app";
 import { BackOrHomeBtnSkeleton } from "@/shared/components/back-or-home-btn";
+import { REDIRECT_URL_PARAM_NAME } from "@/shared/constants/utils";
+import { auth } from "@/lib/auth";
+import { headers } from "next/headers";
+import { redirect } from "next/navigation";
 import dynamic from "next/dynamic";
 
 const AuthButton = dynamic(
@@ -34,7 +38,21 @@ const BackOrHomeBtn = dynamic(
   }
 );
 
-export default function AuthenticatePage() {
+export default async function AuthenticatePage({
+  searchParams,
+}: {
+  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
+}) {
+  const headersList = await headers();
+  const session = await auth.api.getSession({ headers: headersList });
+
+  if (session?.user) {
+    const params = await searchParams;
+    const nextParam = params[REDIRECT_URL_PARAM_NAME];
+    const redirectUrl = typeof nextParam === "string" ? nextParam : "/home";
+    redirect(redirectUrl);
+  }
+
   return (
     <div className="min-h-screen container mx-auto px-4">
       {/* Header with Back button and App name */}

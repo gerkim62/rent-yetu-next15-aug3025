@@ -1,21 +1,11 @@
 "use client";
 
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useAction } from "next-safe-action/hooks";
 import * as React from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { useAction } from "next-safe-action/hooks";
 
-import { Button } from "@/components/ui/button";
-import { LoadingSwap } from "@/components/ui/loading-swap";
-import {
-  Form,
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from "@/components/ui/form";
 import {
   Credenza,
   CredenzaBody,
@@ -27,11 +17,19 @@ import {
   CredenzaTitle,
   CredenzaTrigger,
 } from "@/components/credenza";
+import { DatePicker } from "@/components/date-picker";
+import { Button } from "@/components/ui/button";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
+import { LoadingSwap } from "@/components/ui/loading-swap";
 import { toast } from "sonner";
 import { endTenancy } from "../actions/end-tenancy";
-import { DatePicker } from "@/components/date-picker";
-import { zonedEndOfMonth } from "@/lib/zoned-date-helpers";
-import { LOCAL_TIMEZONE } from "@/shared/constants/date";
 
 const schema = z.object({
   removedAt: z.date(),
@@ -56,19 +54,14 @@ export function EndTenancyModal({
 }: EndTenancyModalProps) {
   const [open, setOpen] = React.useState(false);
   const form = useForm<InputType>({
-    resolver: zodResolver(schema),
-    defaultValues: {
-      removedAt: zonedEndOfMonth(new Date(), LOCAL_TIMEZONE),
-    },
+    resolver: zodResolver(schema)
   });
 
   const { execute, isPending } = useAction(endTenancy, {
     onSuccess: ({ data }) => {
       if (data?.success) {
         toast.success("Tenancy ended successfully");
-        form.reset({
-          removedAt: zonedEndOfMonth(new Date(), LOCAL_TIMEZONE),
-        });
+        form.reset();
         setOpen(false);
       } else {
         toast.error(data?.message || "Failed to end tenancy");

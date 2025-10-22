@@ -21,7 +21,7 @@ export default function LandingHeader() {
                 {/* Desktop Navigation */}
                 <div className="hidden md:flex items-center space-x-6">
                     <a href="#features" className="text-muted-foreground hover:text-primary transition-colors duration-200">Features</a>
-                    <a href="#" className="text-muted-foreground hover:text-primary transition-colors duration-200">Pricing</a>
+                    <a href="#pricing-section" className="text-muted-foreground hover:text-primary transition-colors duration-200">Pricing</a>
                     <a href="#" className="text-muted-foreground hover:text-primary transition-colors duration-200">Tutorials</a>
                     <a href="#" className="text-muted-foreground hover:text-primary transition-colors duration-200">User Manual</a>
                 </div>

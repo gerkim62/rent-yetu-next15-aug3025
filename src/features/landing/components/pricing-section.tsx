@@ -4,6 +4,53 @@ import { Button } from "@/components/ui/button";
 
 // --- Main App Component ---
 
+const pricingPlans = [
+    {
+        name: "Basic",
+        minUnits: 5,
+        maxUnits: 20,
+        price: 1500,
+        currency: "Ksh",
+        period: "per month",
+        isPopular: false,
+        buttonText: "Try for Free",
+        buttonVariant: "secondary" as const,
+    },
+    {
+        name: "Standard",
+        minUnits: 21,
+        maxUnits: 50,
+        price: 3500,
+        currency: "Ksh",
+        period: "per month",
+        isPopular: true,
+        buttonText: "Get Started",
+        buttonVariant: "default" as const,
+    },
+    {
+        name: "Premium",
+        minUnits: 51,
+        maxUnits: 100,
+        price: 5000,
+        currency: "Ksh",
+        period: "per month",
+        isPopular: false,
+        buttonText: "Get Started",
+        buttonVariant: "secondary" as const,
+    },
+    {
+        name: "Enterprise",
+        minUnits: 101,
+        maxUnits: null,
+        price: "Contact Us",
+        currency: "",
+        period: "for pricing",
+        isPopular: false,
+        buttonText: "Contact Sales",
+        buttonVariant: "secondary" as const,
+    },
+];
+
 export default function PricingSection() {
     return (
         <div 
@@ -27,87 +74,62 @@ export default function PricingSection() {
 
                 {/* Pricing Grid */}
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-
-                    {/* Card 1: Basic */}
-                    <div className="flex flex-col bg-card/50 backdrop-blur-sm border-border/50 hover:border-primary/50 transition-all duration-300 hover:shadow-xl hover:shadow-primary/10 p-6 rounded-lg border">
-                        <div className="pb-6">
-                            <h3 className="text-2xl text-card-foreground">Basic</h3>
-                            <p className="text-base text-muted-foreground">5-20 units</p>
-                        </div>
-                        <div className="flex-grow pt-4">
-                            <div className="mb-2">
-                                <div className="flex items-baseline gap-1">
-                                    <span className="text-2xl font-semibold text-muted-foreground">Ksh</span>
-                                    <span className="text-5xl font-bold tracking-tight text-card-foreground">1,500</span>
+                    {pricingPlans.map((plan) => (
+                        <div
+                            key={plan.name}
+                            className={`flex flex-col ${plan.isPopular
+                                ? "relative overflow-hidden border-2 shadow-xl md:scale-105 hover:shadow-2xl transition-all duration-300 bg-primary/10 border-primary/50 hover:border-primary"
+                                    : "bg-card/50 backdrop-blur-sm border-border/50 hover:border-primary/50 transition-all duration-300 hover:shadow-xl hover:shadow-primary/10"
+                                } p-6 rounded-lg border`}
+                        >
+                            {plan.isPopular && (
+                                <Badge className="absolute -right-12.5 top-5 rotate-45 w-40 justify-center shadow-md bg-primary border-0 text-primary-foreground">
+                                    Most Popular
+                                </Badge>
+                            )}
+                            <div className="pb-6">
+                                <h3 className={`text-2xl ${plan.isPopular ? "text-primary" : "text-card-foreground"}`}>
+                                    {plan.name}
+                                </h3>
+                                <p className={`text-base ${plan.isPopular ? "text-primary/80" : "text-muted-foreground"}`}>
+                                    {plan.maxUnits ? `${plan.minUnits}-${plan.maxUnits} units` : `Above ${plan.minUnits - 1} units`}
+                                </p>
+                            </div>
+                            <div className="flex-grow pt-4">
+                                <div className="mb-2">
+                                    {typeof plan.price === 'number' ? (
+                                        <>
+                                            <div className="flex items-baseline gap-1">
+                                                <span className={`text-2xl font-semibold ${plan.isPopular ? "text-primary" : "text-muted-foreground"}`}>
+                                                    {plan.currency}
+                                                </span>
+                                                <span className={`text-5xl font-bold tracking-tight ${plan.isPopular ? "text-primary" : "text-card-foreground"}`}>
+                                                    {plan.price.toLocaleString()}
+                                                </span>
+                                            </div>
+                                            <span className={`text-sm ${plan.isPopular ? "text-primary/80" : "text-muted-foreground"}`}>
+                                                {plan.period}
+                                            </span>
+                                        </>
+                                    ) : (
+                                        <>
+                                            <span className={`text-4xl font-bold tracking-tight block mb-1 ${plan.isPopular ? "text-primary" : "text-card-foreground"}`}>
+                                                {plan.price}
+                                            </span>
+                                            <span className={`text-base ${plan.isPopular ? "text-primary/80" : "text-muted-foreground"}`}>
+                                                {plan.period}
+                                            </span>
+                                        </>
+                                    )}
                                 </div>
-                                <span className="text-sm text-muted-foreground">per month</span>
+                            </div>
+                            <div className="pt-4">
+                                <Button variant={plan.buttonVariant} className="w-full h-11 text-base font-semibold">
+                                    {plan.buttonText}
+                                </Button>
                             </div>
                         </div>
-                        <div className="pt-4">
-                            <Button variant="secondary" className="w-full h-11 text-base font-semibold">Try for Free</Button>
-                        </div>
-                    </div>
-
-                    {/* Card 2: Standard (Highlighted) */}
-                    <div className="flex flex-col relative overflow-hidden border-2 shadow-xl md:scale-105 hover:shadow-2xl transition-all duration-300 bg-primary/10 border-primary/50 hover:border-primary p-6 rounded-lg">
-                        <Badge className="absolute -right-12.5 top-5 rotate-45 w-40 justify-center shadow-md bg-primary border-0 text-primary-foreground">
-                            Most Popular
-                        </Badge>
-                        <div className="pb-6">
-                            <h3 className="text-2xl text-primary">Standard</h3>
-                            <p className="text-base text-primary/80">21-50 units</p>
-                        </div>
-                        <div className="flex-grow pt-4">
-                            <div className="mb-2">
-                                <div className="flex items-baseline gap-1">
-                                    <span className="text-2xl font-semibold text-primary">Ksh</span>
-                                    <span className="text-5xl font-bold tracking-tight text-primary">3,500</span>
-                                </div>
-                                <span className="text-sm text-primary/80">per month</span>
-                            </div>
-                        </div>
-                        <div className="pt-4">
-                            <Button variant="default" className="w-full h-11 text-base font-semibold shadow-lg shadow-primary/25">Get Started</Button>
-                        </div>
-                    </div>
-
-                    {/* Card 3: Premium */}
-                    <div className="flex flex-col bg-card/50 backdrop-blur-sm border-border/50 hover:border-primary/50 transition-all duration-300 hover:shadow-xl hover:shadow-primary/10 p-6 rounded-lg border">
-                        <div className="pb-6">
-                            <h3 className="text-2xl text-card-foreground">Premium</h3>
-                            <p className="text-base text-muted-foreground">51-100 units</p>
-                        </div>
-                        <div className="flex-grow pt-4">
-                            <div className="mb-2">
-                                <div className="flex items-baseline gap-1">
-                                    <span className="text-2xl font-semibold text-muted-foreground">Ksh</span>
-                                    <span className="text-5xl font-bold tracking-tight text-card-foreground">5,000</span>
-                                </div>
-                                <span className="text-sm text-muted-foreground">per month</span>
-                            </div>
-                        </div>
-                        <div className="pt-4">
-                            <Button variant="secondary" className="w-full h-11 text-base font-semibold">Get Started</Button>
-                        </div>
-                    </div>
-
-                    {/* Card 4: Enterprise */}
-                    <div className="flex flex-col bg-card/50 backdrop-blur-sm border-border/50 hover:border-primary/50 transition-all duration-300 hover:shadow-xl hover:shadow-primary/10 p-6 rounded-lg border">
-                        <div className="pb-6">
-                            <h3 className="text-2xl text-card-foreground">Enterprise</h3>
-                            <p className="text-base text-muted-foreground">Above 100 units</p>
-                        </div>
-                        <div className="flex-grow pt-4">
-                            <div className="mb-2">
-                                <span className="text-4xl font-bold tracking-tight block mb-1 text-card-foreground">Contact Us</span>
-                                <span className="text-base text-muted-foreground">for pricing</span>
-                            </div>
-                        </div>
-                        <div className="pt-4">
-                            <Button variant="secondary" className="w-full h-11 text-base font-semibold">Contact Sales</Button>
-                        </div>
-                    </div>
-
+                    ))}
                 </div>
             </div>
         </div>

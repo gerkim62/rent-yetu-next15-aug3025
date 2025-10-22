@@ -103,6 +103,8 @@
 ☐ db.ts utils let them be explicit they will convert to utc
 ✔ when add unit, purge all tenant cache @done(25-10-19 19:17)
 
+☐ fix all invalid links in the landing page
+
 ☐ dont include -ve when calculating total rent collected for a period
 ✔ update prod db ASAP @done(25-10-21 21:11)
 ☐ show appropriate loading ui on login button when disabled

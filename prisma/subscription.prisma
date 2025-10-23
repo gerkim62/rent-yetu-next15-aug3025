@@ -1,13 +1,17 @@
-model PlanSubscription {
+model Subscription {
     id Int @id @default(autoincrement())
 
     startDate DateTime
     endDate   DateTime?
     planName  PlanName
 
-    transaction SubscriptionTransaction @relation(fields: [subscriptionTransactionId], references: [id])
+    amountPaid Float
 
-    subscriptionTransactionId Int
+    organization   Organization @relation(fields: [organizationId], references: [id])
+    organizationId String
+
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
 }
 
 enum PlanName {
@@ -17,11 +21,16 @@ enum PlanName {
     Enterprise
 }
 
-model SubscriptionTransaction {
+model SmsPurchase {
     id Int @id @default(autoincrement())
 
-    amount          Float
-    transactionDate DateTime @default(now())
+    smsCount  Int
+    totalCost Float
+    purchaseDate DateTime
 
-    PlanSubscription PlanSubscription[]
+    organization   Organization @relation(fields: [organizationId], references: [id])
+    organizationId String
+
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
 }

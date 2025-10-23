@@ -1,5 +1,22 @@
-import { staticRoute } from "./factory";
+import { staticRoute, dynamicRoute } from "./factory";
 import { BreadcrumbConfig } from "@/types/breadcrumbs";
+import { getPropertyName } from "@/features/properties/actions/get-property-name";
+import { getReadableActionResult } from "@/lib/safe-action";
+
+// Client-safe function to resolve property name for breadcrumbs
+async function resolvePropertyName(propertyId: string): Promise<string> {
+  try {
+    const result = await getPropertyName({ id: parseInt(propertyId) });
+    const readableResult = getReadableActionResult(result);
+    if (readableResult.success && typeof readableResult.data === "string") {
+      return readableResult.data;
+    }
+    throw new Error(readableResult.message || "Failed to fetch property name");
+  } catch (error) {
+    console.error("Failed to resolve property name:", error);
+    return `Property ...`;
+  }
+}
 
 // Breadcrumb configuration for application routes under / (root) and /(app)
 // Assumptions (no dynamic id folders present yet):
@@ -29,9 +46,11 @@ const breadcrumbConfig: BreadcrumbConfig = [
   staticRoute({
     pathSegment: "properties",
     displayName: "Properties",
-    // placeholder for future nested dynamic routes
     subRoutes: [
-      // example for future: dynamicRoute({ pathSegment: ":propertyId", resolveDisplayName: id => `Property ${id}` })
+      dynamicRoute({
+        pathSegment: ":propertyId",
+        resolveDisplayName: resolvePropertyName,
+      }),
     ],
   }),
   staticRoute({

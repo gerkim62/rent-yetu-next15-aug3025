@@ -28,6 +28,7 @@ import TenantsFilters from "@/features/tenants/components/filters";
 import { ExportTenants } from "@/features/tenants/components/export-tenants";
 import { AddTenantModal } from "@/features/tenants/components/add-tenant-modal";
 import { EndTenancyModal } from "@/features/tenants/components/end-tenancy-modal";
+import { EditEmergencyContactDialog } from "@/features/tenants/components/edit-emergency-contact-dialog";
 import { getTenants } from "@/features/tenants/server/get-tenants";
 import { formatCurrency, formatDate } from "@/lib/format";
 import { loadSearchQuerySearchParams } from "@/shared/search-params/search-query";
@@ -310,6 +311,18 @@ export default async function TenantsPage({
                                   {t.email || "No email provided"}
                                 </p>
                               )}
+                              <EditEmergencyContactDialog
+                                tenantId={t.id}
+                                tenantName={t.name}
+                                currentEmergencyContact={t.emergencyContact}
+                              >
+                                <Button
+                                  variant="link"
+                                  className="h-auto p-0 text-xs underline-offset-2 hover:underline"
+                                >
+                                  Emergency Contact
+                                </Button>
+                              </EditEmergencyContactDialog>
                             </div>
                           </TableCell>
                           <TableCell>

@@ -1,0 +1,27 @@
+model PlanSubscription {
+    id Int @id @default(autoincrement())
+
+    startDate DateTime
+    endDate   DateTime?
+    planName  PlanName
+
+    transaction SubscriptionTransaction @relation(fields: [subscriptionTransactionId], references: [id])
+
+    subscriptionTransactionId Int
+}
+
+enum PlanName {
+    Free
+    Basic
+    Premium
+    Enterprise
+}
+
+model SubscriptionTransaction {
+    id Int @id @default(autoincrement())
+
+    amount          Float
+    transactionDate DateTime @default(now())
+
+    PlanSubscription PlanSubscription[]
+}

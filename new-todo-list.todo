@@ -105,18 +105,19 @@
 
 ☐ fix all invalid links in the landing page
 
-☐ dont include -ve when calculating total rent collected for a period
+✔ dont include -ve when calculating total rent collected for a period @done(25-10-23 12:46)
 ✔ update prod db ASAP @done(25-10-21 21:11)
-☐ show appropriate loading ui on login button when disabled
+✔ show appropriate loading ui on login button when disabled @done(25-10-23 12:40)
 ✔ home breadcrumb @done(25-10-21 21:08)
 ☐ subscriptions and payments
-☐ landing and docs pages
+✔ landing and @done(25-10-23 12:41)
+☐ docs pages
 ☐ migrate to next-16
 ☐ create poster to advertise the app to landlords
 ☐ create video tutorial
 ☐ M-Pesa Payments Integration
 ☐ notify me (landlord, caretaker) if a tenant pays online (sms/email) setting
-☐ ssr the login page to go directly to destination instead of loading it if logged in
+✔ ssr the login page to go directly to destination instead of loading it if logged in @done(25-10-23 12:44)
 ☐ other payments, eg electricity, water, etc
 ☐ tenant portal (view rent due, pay online, view payment history, submit maintenance requests)
 ☐ receipt generation and sending (sms/email) upon payment

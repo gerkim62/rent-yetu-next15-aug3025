@@ -241,8 +241,12 @@ export default async function PropertiesPage() {
                         <TableCell className="font-medium">
                           <div className="flex flex-col gap-1">
                             <div className="flex items-center">
-                              <Building2 className="mr-2 h-4 w-4" />
-                              <p>{property.name}</p>
+                              <Button variant="link" className="px-0 h-auto justify-start" asChild>
+                                <Link href={`/properties/${property.id}`}>
+                                  <Building2 className="mr-2 h-4 w-4" />
+                                  <p>{property.name}</p>
+                                </Link>
+                              </Button>
                             </div>
                             <div className="flex items-center text-sm italic text-muted-foreground">
                               <MapPin className="mr-1 h-3 w-3" />

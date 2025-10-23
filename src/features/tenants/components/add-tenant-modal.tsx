@@ -58,6 +58,7 @@ const schema = z.object({
   balanceAmount: z.number({
     error: "Required",
   }).nonnegative("Amount cannot be negative"),
+  emergencyContact: z.string().optional(),
 }).refine(
   (data) => {
     if (data.balanceType === "owes") {
@@ -104,7 +105,8 @@ export function AddTenantModal({
     defaultValues: {
       name: "",
       phone: "",
-      unitId: units?.[0]?.id
+      unitId: units?.[0]?.id,
+      emergencyContact: "",
     },
   });
 
@@ -116,6 +118,7 @@ export function AddTenantModal({
           name: "",
           phone: "",
           unitId: units?.[0]?.id,
+          emergencyContact: "",
         });
         setOpen(false);
       } else {
@@ -136,6 +139,7 @@ export function AddTenantModal({
       phone: values.phone,
       unitId: values.unitId,
       openingBalance,
+      emergencyContact: values.emergencyContact || undefined,
     });
   };
 
@@ -237,6 +241,23 @@ export function AddTenantModal({
                         <FormControl>
                           <Input
                             placeholder="Phone number"
+                            disabled={isPending}
+                            {...field}
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="emergencyContact"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Emergency Contact</FormLabel>
+                        <FormControl>
+                          <Input
+                            placeholder="Emergency contact details"
                             disabled={isPending}
                             {...field}
                           />

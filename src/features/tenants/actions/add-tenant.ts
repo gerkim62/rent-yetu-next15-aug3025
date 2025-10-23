@@ -20,6 +20,7 @@ const AddTenantSchema = z.object({
   openingBalance: z.number({
     error: "Opening balance must be a number",
   }),
+  emergencyContact: z.string().optional(),
 });
 
 export const addTenant = actionClient
@@ -76,6 +77,7 @@ export const addTenant = actionClient
         name: parsedInput.name,
         phone: parsedInput.phone,
         email: null,
+        emergencyContact: parsedInput.emergencyContact || null,
       },
     });
 

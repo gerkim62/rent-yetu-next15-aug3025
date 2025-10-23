@@ -200,7 +200,7 @@ async function fetchPaymentsWithCaching({
     prisma.transaction.aggregate({
       _sum: { amount: true },
       _count: true,
-      where: { ...baseWhere, paidAt: { gte: monthStart, lte: monthEnd } },
+      where: { ...baseWhere, paidAt: { gte: monthStart, lte: monthEnd }, amount: { gt: 0 } },
     }),
     prisma.tenancy.findMany({
       where: {
@@ -223,7 +223,7 @@ async function fetchPaymentsWithCaching({
     }),
     prisma.transaction.aggregate({
       _sum: { amount: true },
-      where: baseWhere,
+      where: { ...baseWhere, amount: { gt: 0 } },
     }),
   ]);
 

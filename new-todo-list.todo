@@ -128,3 +128,4 @@
     ☐ Other Bills Management (complex; defer implementation) (low priority)
     ☐ Invoice Generation (low priority)
     ☐ add custom error logging to save errors to db (not necessary now)
+    ☐ add advert feature for properties

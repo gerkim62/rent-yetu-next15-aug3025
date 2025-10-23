@@ -1,28 +1,27 @@
-import { notFound } from "next/navigation";
+import { Button } from "@/components/ui/button";
+import {
+    Card,
+    CardContent,
+    CardHeader,
+    CardTitle
+} from "@/components/ui/card";
 import { getProperty } from "@/features/properties/server/get-property";
 import { formatCurrency } from "@/lib/format";
-import { StatCard, StatsGrid, ErrorLoading } from "@/shared/components";
-import { format } from "date-fns-tz";
+import { ErrorLoading, StatCard, StatsGrid } from "@/shared/components";
 import { LOCAL_TIMEZONE } from "@/shared/constants/date";
+import { format } from "date-fns-tz";
 import {
     Building,
     Building2,
     DollarSign,
     Home,
     MapPin,
-    Users,
     TrendingDown,
     TrendingUp,
+    Users,
 } from "lucide-react";
-import {
-    Card,
-    CardContent,
-    CardDescription,
-    CardHeader,
-    CardTitle,
-} from "@/components/ui/card";
 import Link from "next/link";
-import { Button } from "@/components/ui/button";
+import { notFound } from "next/navigation";
 
 export const dynamic = "force-dynamic";
 
@@ -110,7 +109,7 @@ export default async function PropertyPage({ params }: PropertyPageProps) {
                     <StatCard
                         title="Expected Monthly Rent"
                         value={formatCurrency(property.expectedMonthlyRent, "Ksh")}
-                        description="Rent expected from occupied units"
+                        description="Expected from occupied units"
                         icon={Building2}
                     />
                 </StatsGrid>

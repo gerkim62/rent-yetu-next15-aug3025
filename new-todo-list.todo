@@ -99,34 +99,35 @@
 ✔ adding unit, initital rent says start not 1st @done(25-10-19 14:28)
 ✔ be more lenient in phone number not must start with 0 @done(25-10-18 09:40)
 ✔ send sms in next/after @done(25-10-18 09:55)
-
-☐ db.ts utils let them be explicit they will convert to utc
 ✔ when add unit, purge all tenant cache @done(25-10-19 19:17)
-
-☐ fix all invalid links in the landing page
 
 ✔ dont include -ve when calculating total rent collected for a period @done(25-10-23 12:46)
 ✔ update prod db ASAP @done(25-10-21 21:11)
 ✔ show appropriate loading ui on login button when disabled @done(25-10-23 12:40)
 ✔ home breadcrumb @done(25-10-21 21:08)
-☐ subscriptions and payments
 ✔ landing and @done(25-10-23 12:41)
+✔ ssr the login page to go directly to destination instead of loading it if logged in @done(25-10-23 12:44)
+✔ separate view of different properties differently @done(25-10-23 15:01)
+
+
+☐ fix all invalid links in the landing page
 ☐ docs pages
 ☐ migrate to next-16
 ☐ create poster to advertise the app to landlords
 ☐ create video tutorial
 ☐ M-Pesa Payments Integration
 ☐ notify me (landlord, caretaker) if a tenant pays online (sms/email) setting
-✔ ssr the login page to go directly to destination instead of loading it if logged in @done(25-10-23 12:44)
-☐ other payments, eg electricity, water, etc
-☐ tenant portal (view rent due, pay online, view payment history, submit maintenance requests)
-☐ receipt generation and sending (sms/email) upon payment
-☐ separate view of different properties differently
-☐ tenant emergency contact details
 
 ☐ BACKLOG - future improvements
     ☐ support daily rent instead of monthly rent (complex; defer implementation)
-    ☐ Other Bills Management (complex; defer implementation) (low priority)
     ☐ Invoice Generation (low priority)
     ☐ add custom error logging to save errors to db (not necessary now)
     ☐ add advert feature for properties
+    ☐ db.ts utils let them be explicit they will convert to utc
+
+Important:
+    ☐ subscriptions and payments
+    ☐ tenant emergency contact details 
+    ☐ other payments, eg electricity, water, etc
+    ☐ tenant portal (view rent due, pay online, view payment history, submit maintenance requests)
+    ☐ receipt generation and sending (sms/email) upon payment

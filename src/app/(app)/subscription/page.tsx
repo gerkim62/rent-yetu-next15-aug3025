@@ -53,7 +53,7 @@ export default async function SubscriptionPage() {
                     <CardContent className="h-full pb-0">
                         {activeSubscription ? (
                             <div className="space-y-4">
-                                <div className="flex items-center justify-between p-3 bg-secondary/50 rounded-lg">
+                                <div className="flex items-center justify-between p-3 bg-muted rounded-lg">
                                     <span className="text-sm font-medium text-muted-foreground">Plan</span>
                                     <Badge variant="default" className="text-sm px-3 py-1">
                                         {activeSubscription.planName}

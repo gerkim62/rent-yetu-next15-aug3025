@@ -15,6 +15,7 @@ import {
     Settings,
     type LucideIcon,
     LucideProps,
+    Crown,
 } from "lucide-react";
 import { TenantsIcon, UnitsIcon } from "@/shared/components/icons";
 
@@ -31,6 +32,7 @@ const sections: Section[] = [
     { title: "Tenants", href: "/tenants", description: "Manage tenants and arrears.", icon: TenantsIcon },
     { title: "Payments", href: "/payments", description: "View and Record tenant payments", icon: CreditCard },
     { title: "Manage Rent", href: "/rent", description: "View and Manage rent amounts", icon: DollarSign },
+    { title: "Subscription", href: "/subscription", description: "Manage your subscription and SMS balance.", icon: Crown },
     { title: "Expenses", href: "/expenses", description: "Track property expenses and their costs.", icon: Receipt },
     { title: "Discounts", href: "/discounts", description: "Manage tenant discounts and concessions.", icon: Percent },
     { title: "Maintenance", href: "/maintenance-requests", description: "Track maintenance requests and costs.", icon: Wrench },

@@ -31,6 +31,7 @@ import {
   Shield,
   Users,
   Wrench,
+  Crown,
 } from "lucide-react";
 import { Route } from "next";
 import Image from "next/image";
@@ -67,6 +68,7 @@ const financialNavigation: NavigationItem[] = [
   { title: "Expenses", url: "/expenses", icon: Receipt },
   { title: "Discounts", url: "/discounts", icon: Percent },
   { title: "Manage Rent", url: "/rent", icon: DollarSign },
+  { title: "Subscription", url: "/subscription", icon: Crown },
 ];
 
 // Operations items

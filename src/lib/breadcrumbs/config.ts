@@ -74,6 +74,10 @@ const breadcrumbConfig: BreadcrumbConfig = [
     displayName: "Payments",
   }),
   staticRoute({
+    pathSegment: "subscription",
+    displayName: "Subscription",
+  }),
+  staticRoute({
     pathSegment: "discounts",
     displayName: "Discounts",
   }),

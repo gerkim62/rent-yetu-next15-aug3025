@@ -78,3 +78,13 @@ export function getActiveSubscriptionWhereClause(date: Date = new Date()) {
     ],
   };
 }
+
+export function getActiveCustomPriceWhereClause(date: Date = new Date()) {
+  return {
+    activeSince: { lte: zonedStartOfDay(date, LOCAL_TIMEZONE) },
+    OR: [
+      { activeUntil: null },
+      { activeUntil: { gte: zonedStartOfDay(date, LOCAL_TIMEZONE) } },
+    ],
+  };
+}

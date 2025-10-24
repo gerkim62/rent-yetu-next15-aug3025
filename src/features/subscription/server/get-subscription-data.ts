@@ -2,7 +2,10 @@ import actionClient from "@/lib/safe-action";
 import "server-only";
 import { authorize } from "@/lib/safe-action/middlewares";
 import { prisma } from "@/lib/prisma";
-import { getActiveSubscriptionWhereClause } from "@/shared/utils/db";
+import {
+  getActiveSubscriptionWhereClause,
+  getActiveCustomPriceWhereClause,
+} from "@/shared/utils/db";
 import { z } from "zod";
 import { enrollToCaching } from "@/services/caching/utils";
 
@@ -20,7 +23,24 @@ async function fetchSubscriptionDataWithCaching(organizationId: string) {
   const activeSubscription = await prisma.subscription.findFirst({
     where: {
       organizationId,
+      startDate: {
+        lte: new Date(),
+      },
       ...getActiveSubscriptionWhereClause(),
+    },
+    orderBy: {
+      startDate: "desc",
+    },
+  });
+
+  // Get active custom price
+  const activeCustomPrice = await prisma.customPrice.findFirst({
+    where: {
+      organizationId,
+      ...getActiveCustomPriceWhereClause(),
+    },
+    orderBy: {
+      activeSince: "desc",
     },
   });
 
@@ -44,6 +64,7 @@ async function fetchSubscriptionDataWithCaching(organizationId: string) {
 
   return {
     activeSubscription,
+    activeCustomPrice,
     smsData: {
       totalPurchased: totalSmsPurchased,
       totalSent: totalSmsSent,

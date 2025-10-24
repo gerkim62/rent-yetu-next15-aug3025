@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { formatCurrency, formatDate } from "@/lib/format";
 import { LipaNaMpesaModal } from "@/components/lipa-na-mpesa-modal";
 import { pricingPlans } from "@/shared/constants/plans";
+import { ContactSalesDialog } from "@/shared/components/contact-sales-dialog";
 import { getReadableActionResult } from "@/lib/safe-action";
 
 
@@ -16,7 +17,7 @@ export default async function SubscriptionPage() {
         return <div>Error: {getReadableActionResult(result).message}</div>;
     }
 
-    const { activeSubscription, smsData } = result.data.payload;
+    const { activeSubscription, activeCustomPrice, smsData } = result.data.payload;
 
     return (
         <div className="container mx-auto py-8">
@@ -97,40 +98,75 @@ export default async function SubscriptionPage() {
                         <p className="text-muted-foreground">Select a subscription plan that fits your property management needs</p>
                     </div>
 
-                    <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
-                        {pricingPlans.map((plan) => (
-                            <Card key={plan.name} className={`relative ${plan.isPopular ? 'border-primary shadow-lg' : ''}`}>
-                                {plan.isPopular && (
-                                    <div className="absolute -top-3 left-1/2 transform -translate-x-1/2">
-                                        <Badge className="bg-primary text-primary-foreground">Most Popular</Badge>
-                                    </div>
-                                )}
+                    {activeCustomPrice ? (
+                        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
+                            <Card className="relative border-primary shadow-lg md:col-span-2 lg:col-span-4">
+                                <div className="absolute -top-3 left-1/2 transform -translate-x-1/2">
+                                    <Badge className="bg-primary text-primary-foreground">Custom Plan</Badge>
+                                </div>
                                 <CardHeader className="text-center">
-                                    <CardTitle className="text-xl">{plan.name}</CardTitle>
+                                    <CardTitle className="text-xl">Custom Pricing</CardTitle>
                                     <div className="text-3xl font-bold">
-                                        {typeof plan.monthlyPrice === 'number' ? (
-                                            <>
-                                                KES {plan.monthlyPrice.toLocaleString()}
-                                            </>
-                                        ) : (
-                                                plan.monthlyPrice
-                                        )}
+                                        KES {activeCustomPrice.monthlyPrice.toLocaleString()}
                                     </div>
                                     <p className="text-sm text-muted-foreground">per month</p>
                                     <p className="text-sm text-muted-foreground">
-                                        {plan.minUnits}-{plan.maxUnits || '∞'} units
+                                        Tailored for your organization
                                     </p>
                                 </CardHeader>
                                 <CardContent className="text-center">
                                     <LipaNaMpesaModal>
-                                        <Button variant={plan.buttonVariant} className="w-full">
-                                            Pay {typeof plan.monthlyPrice === 'number' ? `KES ${plan.monthlyPrice.toLocaleString()}` : plan.monthlyPrice}
+                                        <Button variant="default" className="w-full">
+                                            Pay KES {activeCustomPrice.monthlyPrice.toLocaleString()}
                                         </Button>
                                     </LipaNaMpesaModal>
                                 </CardContent>
                             </Card>
-                        ))}
-                    </div>
+                        </div>
+                    ) : (
+                            <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
+                                {pricingPlans.map((plan) => (
+                                    <Card key={plan.name} className={`relative ${plan.isPopular ? 'border-primary shadow-lg' : ''}`}>
+                                        {plan.isPopular && (
+                                            <div className="absolute -top-3 left-1/2 transform -translate-x-1/2">
+                                                <Badge className="bg-primary text-primary-foreground">Most Popular</Badge>
+                                            </div>
+                                        )}
+                                        <CardHeader className="text-center">
+                                            <CardTitle className="text-xl">{plan.name}</CardTitle>
+                                            <div className="text-3xl font-bold">
+                                                {typeof plan.monthlyPrice === 'number' ? (
+                                                    <>
+                                                        KES {plan.monthlyPrice.toLocaleString()}
+                                                    </>
+                                                ) : (
+                                                    plan.monthlyPrice
+                                                )}
+                                            </div>
+                                            <p className="text-sm text-muted-foreground">per month</p>
+                                            <p className="text-sm text-muted-foreground">
+                                                {plan.minUnits}-{plan.maxUnits || '∞'} units
+                                            </p>
+                                        </CardHeader>
+                                        <CardContent className="text-center">
+                                        {plan.monthlyPrice === "Contact Us" ? (
+                                            <ContactSalesDialog>
+                                                <Button variant={plan.buttonVariant} className="w-full">
+                                                    {plan.buttonText}
+                                                </Button>
+                                            </ContactSalesDialog>
+                                        ) : (
+                                                <LipaNaMpesaModal>
+                                                    <Button variant={plan.buttonVariant} className="w-full">
+                                                        Pay KES {Number(plan.monthlyPrice).toLocaleString()}
+                                                    </Button>
+                                                </LipaNaMpesaModal>
+                                        )}
+                                    </CardContent>
+                                </Card>
+                            ))}
+                            </div>
+                    )}
                 </div>
             )}
         </div>

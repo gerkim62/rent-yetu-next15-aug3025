@@ -20,7 +20,6 @@ import { ErrorLoading } from "@/shared/components";
 import { Empty, EmptyHeader, EmptyTitle, EmptyDescription } from "@/components/ui/empty";
 import Link from "next/link";
 import { isNonEmptyArray } from "@/types/utils";
-import { ClientOnly } from "@/components/client-only";
 
 export default async function RentPage({
   searchParams,
@@ -171,19 +170,17 @@ export default async function RentPage({
                     Choose a property to view and manage its rents.
                   </EmptyDescription>
                 </EmptyHeader>
-                <div className="flex justify-center">
-                  <ClientOnly>
-                    <FilterBar
-                      filters={[
-                        {
-                          searchParam: "property",
-                          placeholder: "Select Property",
-                          options: propertyOptionsForFilter,
-                        },
-                      ]}
-                    />
-                  </ClientOnly>
-                </div>
+                  <ul className="flex flex-col gap-2 items-center">
+                    {properties.map((property) => (
+                      <li key={property.id}>
+                        <Button asChild variant="link">
+                          <Link href={`/rent?property=${property.id}`}>
+                            {property.name}
+                          </Link>
+                        </Button>
+                      </li>
+                    ))}
+                  </ul>
               </Empty>
             )
           ) : (

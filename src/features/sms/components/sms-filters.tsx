@@ -55,7 +55,7 @@ export function SmsFilters({
     };
 
     return (
-        <div className="flex items-center justify-between mb-6">
+        <div className="flex flex-wrap items-center justify-between gap-2 mb-6">
             <Tabs value={currentStatus} onValueChange={handleStatusChange}>
                 <TabsList>
                     <TabsTrigger value="all" className="flex items-center gap-2">

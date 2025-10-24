@@ -398,13 +398,16 @@ export function BulkUpdateRentModal({
                 Cancel
               </Button>
               <Button
+                className=""
                 type="submit"
                 disabled={selectedUnits.length === 0 || isPending}
               >
                 <LoadingSwap isLoading={isPending}>
-                  <Plus className="w-4 h-4 mr-2" />
-                  Schedule Changes for {selectedUnits.length} Unit
-                  {selectedUnits.length !== 1 ? "s" : ""}
+                  <span className="flex items-center">
+                    <Plus className="w-4 h-4 mr-2" />
+                    Save for {selectedUnits.length} Unit
+                    {selectedUnits.length !== 1 ? "s" : ""}
+                  </span>
                 </LoadingSwap>
               </Button>
             </CredenzaFooter>

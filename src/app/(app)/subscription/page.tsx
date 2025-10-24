@@ -4,85 +4,177 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { formatCurrency, formatDate } from "@/lib/format";
 import { LipaNaMpesaModal } from "@/components/lipa-na-mpesa-modal";
-import { pricingPlans } from "@/shared/constants/plans";
-import { ContactSalesDialog } from "@/shared/components/contact-sales-dialog";
 import { getReadableActionResult } from "@/lib/safe-action";
-
-
+import { SubscriptionPricingSection } from "@/features/subscription/components/subscription-pricing-section";
+import { CreditCard, MessageSquare, Calendar, ArrowRight, Sparkles } from "lucide-react";
 
 export default async function SubscriptionPage() {
     const result = await getSubscriptionData({});
 
     if (!result?.data?.success || !result.data.payload) {
-        return <div>Error: {getReadableActionResult(result).message}</div>;
+        return (
+            <div className="container mx-auto py-8">
+                <Card className="border-destructive">
+                    <CardContent className="pt-6">
+                        <p className="text-destructive">Error: {getReadableActionResult(result).message}</p>
+                    </CardContent>
+                </Card>
+            </div>
+        );
     }
 
     const { activeSubscription, activeCustomPrice, smsData } = result.data.payload;
+    const smsPercentage = smsData.totalPurchased > 0
+        ? (smsData.remaining / smsData.totalPurchased) * 100
+        : 0;
 
     return (
-        <div className="container mx-auto py-8">
-            <h1 className="text-3xl font-bold mb-8">Subscription</h1>
+        <div className="">
+            {/* Header Section */}
+            <div className="mb-8">
+                <h1 className="text-4xl font-bold tracking-tight mb-2">Subscription Management</h1>
+                <p className="text-muted-foreground text-lg">
+                    Manage your subscription and SMS balance
+                </p>
+            </div>
 
+            {/* Main Cards Grid */}
             <div className="grid gap-6 md:grid-cols-2 mb-8">
-                <Card>
+                {/* Subscription Card */}
+                <Card className="relative overflow-hidden transition-all hover:shadow-lg h-full">
+                    <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-primary/10 to-transparent rounded-full -mr-16 -mt-16" />
                     <CardHeader>
-                        <CardTitle>Current Subscription</CardTitle>
+                        <div className="flex items-center gap-2 mb-2">
+                            <CreditCard className="h-5 w-5 text-primary" />
+                            <CardTitle>Current Subscription</CardTitle>
+                        </div>
                         <CardDescription>Your active subscription details</CardDescription>
                     </CardHeader>
-                    <CardContent>
+                    <CardContent className="h-full pb-0">
                         {activeSubscription ? (
-                            <div className="space-y-2">
-                                <div className="flex items-center gap-2">
-                                    <span className="font-medium">Plan:</span>
-                                    <Badge variant="secondary">{activeSubscription.planName}</Badge>
+                            <div className="space-y-4">
+                                <div className="flex items-center justify-between p-3 bg-secondary/50 rounded-lg">
+                                    <span className="text-sm font-medium text-muted-foreground">Plan</span>
+                                    <Badge variant="default" className="text-sm px-3 py-1">
+                                        {activeSubscription.planName}
+                                    </Badge>
                                 </div>
-                                <div>
-                                    <span className="font-medium">Start Date:</span>{" "}
-                                    {formatDate(activeSubscription.startDate)}
-                                </div>
-                                {activeSubscription.endDate && (
-                                    <div>
-                                        <span className="font-medium">End Date:</span>{" "}
-                                        {formatDate(activeSubscription.endDate)}
+
+                                <div className="space-y-3">
+                                    <div className="flex items-center justify-between">
+                                        <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                                            <Calendar className="h-4 w-4" />
+                                            <span>Start Date</span>
+                                        </div>
+                                        <span className="font-medium">{formatDate(activeSubscription.startDate)}</span>
                                     </div>
-                                )}
-                                <div>
-                                    <span className="font-medium">Amount Paid:</span>{" "}
-                                    {formatCurrency(activeSubscription.amountPaid, "KES")}
+
+                                    {activeSubscription.endDate && (
+                                        <div className="flex items-center justify-between">
+                                            <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                                                <Calendar className="h-4 w-4" />
+                                                <span>End Date</span>
+                                            </div>
+                                            <span className="font-medium">{formatDate(activeSubscription.endDate)}</span>
+                                        </div>
+                                    )}
+
+                                    <div className="flex items-center justify-between pt-2 border-t">
+                                        <span className="text-sm text-muted-foreground">Amount Paid</span>
+                                        <span className="text-lg font-bold">
+                                            {formatCurrency(activeSubscription.amountPaid, "KES")}
+                                        </span>
+                                    </div>
                                 </div>
                             </div>
                         ) : (
-                            <p className="text-muted-foreground">No active subscription</p>
+                                <div className="flex flex-col h-full">
+                                    <div className="flex-grow"></div>
+                                    <div className="flex flex-col items-center p-6">
+                                        <Sparkles className="h-12 w-12 text-muted-foreground mb-3" />
+                                        <p className="text-muted-foreground mb-4 text-center">No active subscription</p>
+                                    </div>
+                                    <div className="flex-grow"></div>
+                                    <a
+                                        href="#subscription-pricing-section"
+                                        className="flex items-center justify-center gap-2 w-full bg-primary text-primary-foreground hover:bg-primary/90 h-10 px-4 py-2 rounded-md font-medium transition-colors"
+                                    >
+                                        Choose a Plan
+                                        <ArrowRight className="h-4 w-4" />
+                                    </a>
+                                </div>
                         )}
                     </CardContent>
                 </Card>
 
-                <Card>
+                {/* SMS Balance Card */}
+                <Card className="relative overflow-hidden transition-all hover:shadow-lg">
+                    <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-primary/10 to-transparent rounded-full -mr-16 -mt-16" />
                     <CardHeader>
-                        <CardTitle>SMS Balance</CardTitle>
+                        <div className="flex items-center gap-2 mb-2">
+                            <MessageSquare className="h-5 w-5 text-primary" />
+                            <CardTitle>SMS Balance</CardTitle>
+                        </div>
                         <CardDescription>Your SMS usage and remaining balance</CardDescription>
                     </CardHeader>
                     <CardContent>
-                        <div className="space-y-2">
-                            <div>
-                                <span className="font-medium">SMS Purchased:</span>{" "}
-                                {smsData.totalPurchased}
+                        <div className="space-y-4">
+                            {/* SMS Stats */}
+                            <div className="grid grid-cols-2 gap-3">
+                                <div className="p-3 bg-muted rounded-lg">
+                                    <p className="text-xs text-muted-foreground mb-1">Purchased</p>
+                                    <p className="text-2xl font-bold">{smsData.totalPurchased}</p>
+                                </div>
+                                <div className="p-3 bg-muted rounded-lg">
+                                    <p className="text-xs text-muted-foreground mb-1">Sent</p>
+                                    <p className="text-2xl font-bold">{smsData.totalSent}</p>
+                                </div>
                             </div>
-                            <div>
-                                <span className="font-medium">SMS Sent:</span>{" "}
-                                {smsData.totalSent}
+
+                            {/* Progress Bar */}
+                            <div className="space-y-2">
+                                <div className="flex justify-between text-sm">
+                                    <span className="text-muted-foreground">Remaining</span>
+                                    <span className="font-medium">{smsData.remaining} SMS</span>
+                                </div>
+                                <div className="h-3 bg-secondary rounded-full overflow-hidden">
+                                    <div
+                                        className={`h-full transition-all rounded-full ${smsPercentage > 50 ? 'bg-primary' :
+                                            smsPercentage > 20 ? 'bg-primary/70' : 'bg-destructive'
+                                            }`}
+                                        style={{ width: `${Math.max(smsPercentage, 2)}%` }}
+                                    />
+                                </div>
                             </div>
-                            <div className="pt-2 border-t">
-                                <span className="font-medium text-lg">SMS Remaining:</span>{" "}
-                                <span className={`text-lg font-bold ${smsData.remaining > 0 ? 'text-green-600' : 'text-red-600'}`}>
-                                    {smsData.remaining}
-                                </span>
+
+                            {/* Remaining Balance Highlight */}
+                            <div className="p-4 bg-muted rounded-lg border border-border">
+                                <div className="flex items-baseline justify-between">
+                                    <span className="text-sm font-medium text-foreground">Available</span>
+                                    <div className="text-right">
+                                        <span className={`text-3xl font-bold ${smsData.remaining > 100
+                                            ? 'text-green-600 dark:text-green-500'
+                                            : smsData.remaining > 20
+                                                ? 'text-yellow-600 dark:text-yellow-500'
+                                                : 'text-destructive'
+                                            }`}>
+                                            {smsData.remaining}
+                                        </span>
+                                        <span className="text-sm text-muted-foreground ml-1">SMS</span>
+                                    </div>
+                                </div>
                             </div>
-                            <div className="pt-4">
-                                <h4 className="font-medium mb-2">Top Up SMS (1 SMS = 1 KSH)</h4>
+
+                            {/* Top Up Section */}
+                            <div className="pt-2 space-y-3">
+                                <div className="flex items-center justify-between text-sm">
+                                    <span className="font-medium">Top Up SMS</span>
+                                    <Badge variant="outline" className="text-xs">1 SMS = 1 KSH</Badge>
+                                </div>
                                 <LipaNaMpesaModal>
-                                    <Button variant="outline">
-                                        Buy SMS
+                                    <Button className="w-full" size="lg">
+                                        <MessageSquare className="h-4 w-4 mr-2" />
+                                        Buy SMS Credits
                                     </Button>
                                 </LipaNaMpesaModal>
                             </div>
@@ -91,82 +183,10 @@ export default async function SubscriptionPage() {
                 </Card>
             </div>
 
+            {/* Pricing Section */}
             {!activeSubscription && (
-                <div className="space-y-6">
-                    <div className="text-center">
-                        <h2 className="text-2xl font-bold mb-2">Choose Your Plan</h2>
-                        <p className="text-muted-foreground">Select a subscription plan that fits your property management needs</p>
-                    </div>
-
-                    {activeCustomPrice ? (
-                        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
-                            <Card className="relative border-primary shadow-lg md:col-span-2 lg:col-span-4">
-                                <div className="absolute -top-3 left-1/2 transform -translate-x-1/2">
-                                    <Badge className="bg-primary text-primary-foreground">Custom Plan</Badge>
-                                </div>
-                                <CardHeader className="text-center">
-                                    <CardTitle className="text-xl">Custom Pricing</CardTitle>
-                                    <div className="text-3xl font-bold">
-                                        KES {activeCustomPrice.monthlyPrice.toLocaleString()}
-                                    </div>
-                                    <p className="text-sm text-muted-foreground">per month</p>
-                                    <p className="text-sm text-muted-foreground">
-                                        Tailored for your organization
-                                    </p>
-                                </CardHeader>
-                                <CardContent className="text-center">
-                                    <LipaNaMpesaModal>
-                                        <Button variant="default" className="w-full">
-                                            Pay KES {activeCustomPrice.monthlyPrice.toLocaleString()}
-                                        </Button>
-                                    </LipaNaMpesaModal>
-                                </CardContent>
-                            </Card>
-                        </div>
-                    ) : (
-                            <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
-                                {pricingPlans.map((plan) => (
-                                    <Card key={plan.name} className={`relative ${plan.isPopular ? 'border-primary shadow-lg' : ''}`}>
-                                        {plan.isPopular && (
-                                            <div className="absolute -top-3 left-1/2 transform -translate-x-1/2">
-                                                <Badge className="bg-primary text-primary-foreground">Most Popular</Badge>
-                                            </div>
-                                        )}
-                                        <CardHeader className="text-center">
-                                            <CardTitle className="text-xl">{plan.name}</CardTitle>
-                                            <div className="text-3xl font-bold">
-                                                {typeof plan.monthlyPrice === 'number' ? (
-                                                    <>
-                                                        KES {plan.monthlyPrice.toLocaleString()}
-                                                    </>
-                                                ) : (
-                                                    plan.monthlyPrice
-                                                )}
-                                            </div>
-                                            <p className="text-sm text-muted-foreground">per month</p>
-                                            <p className="text-sm text-muted-foreground">
-                                                {plan.minUnits}-{plan.maxUnits || '∞'} units
-                                            </p>
-                                        </CardHeader>
-                                        <CardContent className="text-center">
-                                        {plan.monthlyPrice === "Contact Us" ? (
-                                            <ContactSalesDialog>
-                                                <Button variant={plan.buttonVariant} className="w-full">
-                                                    {plan.buttonText}
-                                                </Button>
-                                            </ContactSalesDialog>
-                                        ) : (
-                                                <LipaNaMpesaModal>
-                                                    <Button variant={plan.buttonVariant} className="w-full">
-                                                        Pay KES {Number(plan.monthlyPrice).toLocaleString()}
-                                                    </Button>
-                                                </LipaNaMpesaModal>
-                                        )}
-                                    </CardContent>
-                                </Card>
-                            ))}
-                            </div>
-                    )}
+                <div id="subscription-pricing-section" className="scroll-mt-8">
+                    <SubscriptionPricingSection activeCustomPrice={activeCustomPrice} />
                 </div>
             )}
         </div>

@@ -1,55 +1,9 @@
 // Import shadcn/ui components
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { pricingPlans } from "@/shared/constants/plans";
 
-// --- Main App Component ---
 
-const pricingPlans = [
-    {
-        name: "Basic",
-        minUnits: 5,
-        maxUnits: 20,
-        price: 1500,
-        currency: "Ksh",
-        period: "per month",
-        isPopular: false,
-        buttonText: "Try for Free",
-        buttonVariant: "secondary" as const,
-    },
-    {
-        name: "Standard",
-        minUnits: 21,
-        maxUnits: 50,
-        price: 3500,
-        currency: "Ksh",
-        period: "per month",
-        isPopular: true,
-        buttonText: "Get Started",
-        buttonVariant: "default" as const,
-    },
-    {
-        name: "Premium",
-        minUnits: 51,
-        maxUnits: 100,
-        price: 5000,
-        currency: "Ksh",
-        period: "per month",
-        isPopular: false,
-        buttonText: "Get Started",
-        buttonVariant: "secondary" as const,
-    },
-    {
-        name: "Enterprise",
-        minUnits: 101,
-        maxUnits: null,
-        price: "Contact Us",
-        currency: "",
-        period: "for pricing",
-        isPopular: false,
-        buttonText: "Contact Sales",
-        buttonVariant: "secondary" as const,
-    },
-];
 
 export default function PricingSection() {
     return (

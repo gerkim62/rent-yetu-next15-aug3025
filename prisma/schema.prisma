@@ -96,6 +96,7 @@ model Organization {
   smsSettings          SmsSetting[]
   subscriptions        Subscription[]
   smsPurchases         SmsPurchase[]
+  customPrices         CustomPrice[]
   // my_fields_end
 
   @@unique([slug])

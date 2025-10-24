@@ -24,9 +24,24 @@ enum PlanName {
 model SmsPurchase {
     id Int @id @default(autoincrement())
 
-    smsCount  Int
-    totalCost Float
+    smsCount     Int
+    totalCost    Float
     purchaseDate DateTime
+
+    organization   Organization @relation(fields: [organizationId], references: [id])
+    organizationId String
+
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+}
+
+model CustomPrice {
+    id Int @id @default(autoincrement())
+
+    monthlyPrice Float
+
+    activeSince DateTime
+    activeUntil DateTime?
 
     organization   Organization @relation(fields: [organizationId], references: [id])
     organizationId String

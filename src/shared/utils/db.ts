@@ -69,3 +69,12 @@ export function getRemovedTenancyWhereClause(date: Date = new Date()) {
     removedAt: { lt: zonedStartOfDay(date, LOCAL_TIMEZONE), not: null },
   };
 }
+
+export function getActiveSubscriptionWhereClause(date: Date = new Date()) {
+  return {
+    OR: [
+      { endDate: null },
+      { endDate: { gte: zonedStartOfDay(date, LOCAL_TIMEZONE) } },
+    ],
+  };
+}

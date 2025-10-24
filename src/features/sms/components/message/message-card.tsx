@@ -42,13 +42,13 @@ export function MessageCard({ message }: MessageCardProps) {
         : "bg-card/30 hover:bg-card/50 hover:shadow-lg"
     }`}>
       <div className="border-b border-border/50 pb-4 mb-4">
-        <div className="flex items-center justify-between mb-2">
+        <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
           <div className="flex items-center gap-2">
             <span className="text-sm font-medium text-muted-foreground">To:</span>
             <RecipientDialog recipient={message.recipient}>
               <Badge variant="outline" className="text-sm bg-primary/10 text-primary border-primary/20 hover:bg-primary/20 transition-colors cursor-pointer">
                 <User className="w-3 h-3 mr-1" />
-                {message.recipient.name}
+                <span className="truncate">{message.recipient.name}</span>
               </Badge>
             </RecipientDialog>
           </div>
@@ -70,7 +70,7 @@ export function MessageCard({ message }: MessageCardProps) {
               )}
             </Badge>
             <span className="text-sm font-medium text-muted-foreground">By:</span>
-            <span className="text-sm text-foreground font-medium">
+            <span className="text-sm text-foreground font-medium truncate">
               {message.sentBy?.name || "System"}
             </span>
           </div>

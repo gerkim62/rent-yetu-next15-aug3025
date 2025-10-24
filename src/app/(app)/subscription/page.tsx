@@ -79,7 +79,7 @@ export default async function SubscriptionPage() {
                             </div>
                             <div className="pt-4">
                                 <h4 className="font-medium mb-2">Top Up SMS (1 SMS = 1 KSH)</h4>
-                                <LipaNaMpesaModal accountNumber="1234567890">
+                                <LipaNaMpesaModal>
                                     <Button variant="outline">
                                         Buy SMS
                                     </Button>
@@ -108,23 +108,23 @@ export default async function SubscriptionPage() {
                                 <CardHeader className="text-center">
                                     <CardTitle className="text-xl">{plan.name}</CardTitle>
                                     <div className="text-3xl font-bold">
-                                        {typeof plan.price === 'number' ? (
+                                        {typeof plan.monthlyPrice === 'number' ? (
                                             <>
-                                                {plan.currency} {plan.price.toLocaleString()}
+                                                KES {plan.monthlyPrice.toLocaleString()}
                                             </>
                                         ) : (
-                                            plan.price
+                                                plan.monthlyPrice
                                         )}
                                     </div>
-                                    <p className="text-sm text-muted-foreground">{plan.period}</p>
+                                    <p className="text-sm text-muted-foreground">per month</p>
                                     <p className="text-sm text-muted-foreground">
                                         {plan.minUnits}-{plan.maxUnits || '∞'} units
                                     </p>
                                 </CardHeader>
                                 <CardContent className="text-center">
-                                    <LipaNaMpesaModal accountNumber="1234567890">
+                                    <LipaNaMpesaModal>
                                         <Button variant={plan.buttonVariant} className="w-full">
-                                            Pay {typeof plan.price === 'number' ? `${plan.currency} ${plan.price.toLocaleString()}` : plan.price}
+                                            Pay {typeof plan.monthlyPrice === 'number' ? `KES ${plan.monthlyPrice.toLocaleString()}` : plan.monthlyPrice}
                                         </Button>
                                     </LipaNaMpesaModal>
                                 </CardContent>

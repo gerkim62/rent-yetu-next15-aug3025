@@ -12,12 +12,10 @@ import { app } from "@/shared/constants/app";
 
 interface LipaNaMpesaModalProps {
     children: React.ReactNode;
-    accountNumber: string;
 }
 
 export function LipaNaMpesaModal({
     children,
-    accountNumber: _accountNumber,
 }: LipaNaMpesaModalProps) {
     return (
         <Dialog>

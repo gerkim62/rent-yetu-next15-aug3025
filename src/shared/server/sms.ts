@@ -142,7 +142,8 @@ export async function sendPaymentRecordedSms({
       message,
     });
 
-    const isSuccess = result.status === "complete" && result.data[0]?.status === "success";
+    const isSuccess =
+      result.status === "complete" && result.data[0]?.status === "success";
 
     const smsSent = await prisma.smsSent.create({
       data: {
@@ -169,7 +170,7 @@ export async function sendPaymentRecordedSms({
       {
         model: "SmsSent",
         orgId: organizationId,
-        mode: "swr",
+        mode: "swr" as const,
       },
     ]);
   } catch (error) {
@@ -206,7 +207,8 @@ export async function sendTenantAddedSms({
       message,
     });
 
-    const isSuccess = result.status === "complete" && result.data[0]?.status === "success";
+    const isSuccess =
+      result.status === "complete" && result.data[0]?.status === "success";
 
     const smsSent = await prisma.smsSent.create({
       data: {
@@ -233,7 +235,7 @@ export async function sendTenantAddedSms({
       {
         model: "SmsSent",
         orgId: organizationId,
-        mode: "swr",
+        mode: "swr" as const,
       },
     ]);
   } catch (error) {
@@ -270,7 +272,8 @@ export async function sendMoveOutSms({
       message,
     });
 
-    const isSuccess = result.status === "complete" && result.data[0]?.status === "success";
+    const isSuccess =
+      result.status === "complete" && result.data[0]?.status === "success";
 
     const smsSent = await prisma.smsSent.create({
       data: {
@@ -297,7 +300,7 @@ export async function sendMoveOutSms({
       {
         model: "SmsSent",
         orgId: organizationId,
-        mode: "swr",
+        mode: "swr" as const,
       },
     ]);
   } catch (error) {
@@ -343,7 +346,8 @@ export async function sendRentChangeSms({
       message,
     });
 
-    const isSuccess = result.status === "complete" && result.data[0]?.status === "success";
+    const isSuccess =
+      result.status === "complete" && result.data[0]?.status === "success";
 
     const smsSent = await prisma.smsSent.create({
       data: {
@@ -370,7 +374,7 @@ export async function sendRentChangeSms({
       {
         model: "SmsSent",
         orgId: organizationId,
-        mode: "swr",
+        mode: "swr" as const,
       },
     ]);
   } catch (error) {

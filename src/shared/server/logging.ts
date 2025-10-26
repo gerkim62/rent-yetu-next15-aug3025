@@ -43,7 +43,7 @@ export async function logActivity(
       model: "Activity",
       id: activity.id,
       orgId: activity.organizationId,
-      mode: "swr",
+      mode: "swr" as const,
     });
   });
 

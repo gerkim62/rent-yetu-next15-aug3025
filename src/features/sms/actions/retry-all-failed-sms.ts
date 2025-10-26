@@ -113,6 +113,7 @@ export const retryAllFailedSms = actionClient
           {
             model: "SmsSent",
             orgId: ctx.organization.organizationId,
+            mode: "immediate" as const,
           },
         ]);
 

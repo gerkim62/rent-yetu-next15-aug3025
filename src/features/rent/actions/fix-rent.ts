@@ -82,16 +82,19 @@ export const fixRent = actionClient
         model: "Rent",
         orgId: ctx.organization.organizationId,
         id,
+        mode: "immediate" as const,
       },
       {
         model: "Unit",
         orgId: ctx.organization.organizationId,
         id: rent.unit.id,
+        mode: "swr" as const,
       },
       {
         model: "Property",
         orgId: ctx.organization.organizationId,
         id: rent.unit.property.id,
+        mode: "swr" as const,
       },
     ]);
 

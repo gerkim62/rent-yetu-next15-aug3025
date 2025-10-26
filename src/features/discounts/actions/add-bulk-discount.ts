@@ -123,11 +123,13 @@ export const addBulkDiscount = actionClient
       {
         model: "Transaction",
         orgId: ctx.organization?.organizationId ?? "",
+        mode: "immediate" as const,
       },
       ...validTenancies.map((t) => ({
         model: "Tenancy" as const,
         orgId: ctx.organization?.organizationId ?? "",
         id: t.id,
+        mode: "swr" as const,
       })),
     ]);
 

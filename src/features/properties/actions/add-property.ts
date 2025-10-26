@@ -82,10 +82,12 @@ export const addProperty = actionClient
         model: "Property",
         id: property.id,
         orgId: ctx.organization.organizationId,
+        mode: "immediate" as const,
       },
       {
         model: "Unit",
         orgId: ctx.organization.organizationId,
+        mode: "swr" as const,
       },
     ]);
 

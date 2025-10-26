@@ -85,11 +85,13 @@ export const deleteDiscount = actionClient
         model: "Transaction",
         orgId: ctx.organization.organizationId,
         id,
+        mode: "immediate" as const,
       },
       {
         model: "Tenancy",
         orgId: ctx.organization.organizationId,
         id: existingDiscount.tenancyId,
+        mode: "swr" as const,
       },
     ]);
 

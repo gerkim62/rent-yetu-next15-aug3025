@@ -74,6 +74,7 @@ export const deleteTemplate = actionClient
         {
           model: "SmsTemplate",
           orgId: ctx.organization.organizationId,
+          mode: "immediate" as const,
         },
       ]);
 

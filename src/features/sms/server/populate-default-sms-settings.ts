@@ -55,10 +55,12 @@ export async function populateDefaultSmsSettings(organizationId: string) {
     {
       model: "SmsTemplate",
       orgId: organizationId,
+      mode: "swr" as const,
     },
     {
       model: "SmsSetting",
       orgId: organizationId,
+      mode: "swr" as const,
     },
   ]);
 

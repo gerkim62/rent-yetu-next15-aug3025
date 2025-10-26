@@ -123,16 +123,19 @@ export const addTenant = actionClient
         model: "Tenancy",
         orgId: ctx.organization.organizationId,
         id: tenancy.id,
+        mode: "swr" as const,
       },
       {
         model: "Unit",
         orgId: ctx.organization.organizationId,
         id: tenancy.unitId,
+        mode: "swr" as const,
       },
       {
         model: "Tenant",
         orgId: ctx.organization.organizationId,
         id: tenant.id,
+        mode: "immediate" as const,
       },
     ]);
 

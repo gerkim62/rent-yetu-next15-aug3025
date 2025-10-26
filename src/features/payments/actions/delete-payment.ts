@@ -79,8 +79,14 @@ export const deletePayment = actionClient
         model: "Transaction",
         orgId: ctx.organization.organizationId,
         id: deleted.id,
-      },  { model: "Tenancy", orgId: ctx.organization.organizationId, id: existing.tenancy.id },
-     
+        mode: "immediate" as const,
+      },
+      {
+        model: "Tenancy",
+        orgId: ctx.organization.organizationId,
+        id: existing.tenancy.id,
+        mode: "swr" as const,
+      },
     ]);
     return {
       success: true,

@@ -86,6 +86,7 @@ export const deleteProperty = actionClient
       model: "Property",
       id: deleted.id,
       orgId: ctx.organization.organizationId,
+      mode: "immediate" as const,
     });
 
     return {

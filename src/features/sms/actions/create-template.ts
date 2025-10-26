@@ -51,6 +51,7 @@ export const createTemplate = actionClient
         {
           model: "SmsTemplate",
           orgId: ctx.organization.organizationId,
+          mode: "immediate" as const,
         },
       ]);
 

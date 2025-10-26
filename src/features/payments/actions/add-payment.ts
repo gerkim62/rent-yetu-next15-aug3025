@@ -97,11 +97,13 @@ export const addPayment = actionClient
         model: "Transaction",
         orgId: ctx.organization.organizationId,
         id: payment.id,
+        mode: "immediate" as const,
       },
       {
         model: "Tenancy",
         orgId: ctx.organization.organizationId,
         id: tenancy.id,
+        mode: "swr" as const,
       },
     ]);
 

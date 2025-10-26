@@ -89,11 +89,13 @@ export const deleteUnit = actionClient
         model: "Unit",
         orgId: ctx.organization.organizationId,
         id: deleted.id,
+        mode: "immediate" as const,
       },
       {
         model: "Property",
         id: deleted.propertyId,
         orgId: ctx.organization.organizationId,
+        mode: "swr" as const,
       },
     ]);
 

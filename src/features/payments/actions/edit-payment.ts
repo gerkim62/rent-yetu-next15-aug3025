@@ -158,11 +158,13 @@ export const editPayment = actionClient
         model: "Transaction",
         orgId: ctx.organization.organizationId,
         id: updated.id,
+        mode: "immediate" as const,
       },
       {
         model: "Tenancy",
         orgId: ctx.organization.organizationId,
         id: updated.tenancy.id,
+        mode: "swr" as const,
       },
     ]);
 

@@ -64,6 +64,7 @@ export const addExpense = actionClient
           model: "Expense",
           orgId: ctx.organization.organizationId,
           id: expense.id,
+          mode: "immediate" as const,
         },
       ]);
 

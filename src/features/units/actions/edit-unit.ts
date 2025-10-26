@@ -126,11 +126,13 @@ export const editUnit = actionClient
           model: "Unit",
           orgId: ctx.organization.organizationId,
           id: updated.id,
+          mode: "immediate" as const,
         },
         {
           model: "Property",
           id: updated.propertyId,
           orgId: ctx.organization.organizationId,
+          mode: "swr" as const,
         },
       ]);
 

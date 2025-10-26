@@ -244,11 +244,12 @@ export const bulkAddUnit = actionClient
       }));
 
       purgeCache([
-        ...unitCacheKeys,
-        ...propertyCacheKeys,
+        ...unitCacheKeys.map(key => ({ ...key, mode: "immediate" as const })),
+        ...propertyCacheKeys.map(key => ({ ...key, mode: "swr" as const })),
         {
           model: "Tenant",
           orgId: ctx.organization.organizationId,
+          mode: "swr" as const,
         },
       ]);
     }

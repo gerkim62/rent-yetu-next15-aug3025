@@ -86,16 +86,19 @@ export const endTenancy = actionClient
         model: "Tenancy",
         orgId: ctx.organization.organizationId,
         id: tenancy.id,
+        mode: "swr" as const,
       },
       {
         model: "Unit",
         orgId: ctx.organization.organizationId,
         id: tenancy.unitId,
+        mode: "swr" as const,
       },
       {
         model: "Tenant",
         orgId: ctx.organization.organizationId,
         id: tenancy.tenantId,
+        mode: "immediate" as const,
       },
     ]);
 

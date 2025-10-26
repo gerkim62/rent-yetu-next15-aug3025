@@ -78,11 +78,13 @@ export const addDiscount = actionClient
         model: "Transaction",
         orgId: ctx.organization.organizationId,
         id: discount.id,
+        mode: "immediate" as const,
       },
       {
         model: "Tenancy",
         orgId: ctx.organization.organizationId,
         id: tenancy.id,
+        mode: "swr" as const,
       },
     ]);
 

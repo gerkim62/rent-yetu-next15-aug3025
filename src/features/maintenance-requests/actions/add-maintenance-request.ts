@@ -72,6 +72,7 @@ export const addMaintenanceRequest = actionClient
           model: "MaintenanceRequest",
           orgId: ctx.organization.organizationId,
           id: maintenanceRequest.id,
+          mode: "immediate" as const,
         },
       ]);
 

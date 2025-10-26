@@ -86,10 +86,12 @@ export const updateTemplate = actionClient
           model: "SmsTemplate",
           orgId: ctx.organization.organizationId,
           id: template.id,
+          mode: "immediate" as const,
         },
         {
           model: "SmsSetting",
           orgId: ctx.organization.organizationId,
+          mode: "swr" as const,
         },
       ]);
 

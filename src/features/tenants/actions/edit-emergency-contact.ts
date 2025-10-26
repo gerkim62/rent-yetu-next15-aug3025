@@ -76,6 +76,7 @@ export const editEmergencyContact = actionClient
         model: "Tenant",
         orgId: ctx.organization.organizationId,
         id: tenant.id,
+        mode: "immediate" as const,
       },
     ]);
 

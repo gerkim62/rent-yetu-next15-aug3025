@@ -94,6 +94,7 @@ export const editProperty = actionClient
       model: "Property",
       id: property.id,
       orgId: ctx.organization.organizationId,
+      mode: "immediate" as const,
     });
 
     return {

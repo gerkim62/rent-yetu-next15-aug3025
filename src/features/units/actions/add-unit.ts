@@ -104,15 +104,18 @@ export const addUnit = actionClient
         model: "Unit",
         orgId: ctx.organization.organizationId,
         id: unit.id,
+        mode: "immediate" as const,
       },
       {
         model: "Property",
         id: unit.propertyId,
         orgId: ctx.organization.organizationId,
+        mode: "swr" as const,
       },
       {
         model: "Tenant",
         orgId: ctx.organization.organizationId,
+        mode: "swr" as const,
       },
     ]);
 

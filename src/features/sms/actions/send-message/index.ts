@@ -86,6 +86,7 @@ export const sendMessage = actionClient
         {
           model: "SmsSent",
           orgId: ctx.organization.organizationId,
+          mode: "immediate" as const,
         },
       ]);
       // Log activity for sent messages

@@ -58,6 +58,7 @@ export const toggleSmsSetting = actionClient
         {
           model: "SmsSetting",
           orgId: ctx.organization.organizationId,
+          mode: "immediate" as const,
         },
       ]);
 

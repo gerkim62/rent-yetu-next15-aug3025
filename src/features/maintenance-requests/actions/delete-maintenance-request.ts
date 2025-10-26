@@ -74,6 +74,7 @@ export const deleteMaintenanceRequest = actionClient
           model: "MaintenanceRequest",
           orgId: ctx.organization.organizationId,
           id: existing.id,
+          mode: "immediate" as const,
         },
       ]);
 

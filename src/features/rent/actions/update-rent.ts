@@ -138,16 +138,19 @@ export const updateRent = actionClient
         model: "Rent",
         orgId: ctx.organization.organizationId,
         id: result.id,
+        mode: "immediate" as const,
       },
       {
         model: "Unit",
         orgId: ctx.organization.organizationId,
         id: unitId,
+        mode: "swr" as const,
       },
       {
         model: "Property",
         orgId: ctx.organization.organizationId,
         id: unit.property.id,
+        mode: "swr" as const,
       },
     ]);
 

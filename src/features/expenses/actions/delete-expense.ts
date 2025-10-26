@@ -77,6 +77,7 @@ export const deleteExpense = actionClient
           model: "Expense",
           orgId: ctx.organization.organizationId,
           id: parsedInput.id,
+          mode: "immediate" as const,
         },
       ]);
 

@@ -119,14 +119,18 @@ async function fetchTenantsWithCaching({
   });
 
   const mandatoryWhereClause: Prisma.TenantWhereInput = {
-    tenancies: {
-      some: {
-        ...getActiveTenancyWhereClause(),
-        unit: {
-          property: { organizationId },
+    OR: [
+      {
+        tenancies: {
+          some: {
+            ...getActiveTenancyWhereClause(),
+            unit: {
+              property: { organizationId },
+            },
+          },
         },
       },
-    },
+    ],
   };
 
   const or: Prisma.TenantWhereInput[] = [
@@ -208,7 +212,7 @@ async function fetchTenantsWithCaching({
       orderBy: { id: "desc" },
       where: {
         ...(searchQuery ? whereSearchClause : {}),
-        ...mandatoryWhereClause,
+        AND: mandatoryWhereClause,
       },
       include: {
         tenancies: {

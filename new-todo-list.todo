@@ -112,7 +112,6 @@
 
 ☐ fix all invalid links in the landing page
 ☐ docs pages
-☐ migrate to next-16
 ☐ create poster to advertise the app to landlords
 ☐ create video tutorial
 ☐ M-Pesa Payments Integration
@@ -131,3 +130,11 @@ Important:
     ☐ other payments, eg electricity, water, etc
     ☐ tenant portal (view rent due, pay online, view payment history, submit maintenance requests)
     ☐ receipt generation and sending (sms/email) upon payment
+
+k
+    
+☐ migrate to next-16
+    ☐ - update dependencies
+    ☐ - fix caching issues (specify mode whether immediate or swr )
+    ☐ - test breaking issues
+    ☐ - verify all pages work as expected

@@ -106,9 +106,9 @@ Rent Yetu - Property Management System
 ## Settings & Configuration +settings
 ☐ Create settings page layout @settings @medium
 ✔ Implement auto SMS reminder configuration @settings @high @done(25-10-10 10:19)
-☐ Add reminder schedule options (daily, weekly, monthly) @settings @high
-☐ Configure specific reminder dates (e.g., 5th and 20th) @settings @high
-☐ Create arrears reminder message templates @settings @medium
+✘ Add reminder schedule options (daily, weekly, monthly) @settings @high @cancelled(25-10-26 14:36)
+✘ Configure specific reminder dates (e.g., 5th and 20th) @settings @high @cancelled(25-10-26 14:36)
+✘ Create arrears reminder message templates @settings @medium @cancelled(25-10-26 14:36)
 ☐ Set arrears threshold configuration @settings @medium
 ☐ Add per-property reminder enable/disable @settings @medium
 ☐ Configure SMS provider settings @settings @medium

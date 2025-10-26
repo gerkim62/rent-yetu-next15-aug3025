@@ -7,6 +7,7 @@ import { prisma } from "@/lib/prisma";
 import { z } from "zod";
 import { logActivity } from "@/shared/server/logging";
 import { purgeCache } from "@/services/caching/utils";
+import { getActiveTenancyWhereClause } from "@/shared/utils/db";
 
 export const restoreTenancy = actionClient
   .use(
@@ -48,6 +49,29 @@ export const restoreTenancy = actionClient
       return {
         success: false,
         message: "This tenancy does not exist or is not removed",
+        logged: false,
+      } as const;
+    }
+
+    // Check if the unit has been assigned another tenant
+    const activeTenancy = await prisma.tenancy.findFirst({
+      where: {
+        unitId: tenancy.unitId,
+        ...getActiveTenancyWhereClause(),
+        unit: {
+          property: { organizationId: ctx.organization.organizationId },
+        },
+      },
+      select: {
+        id: true,
+        tenant: { select: { name: true } },
+      },
+    });
+
+    if (activeTenancy) {
+      return {
+        success: false,
+        message: `Cannot restore tenancy. Unit '${tenancy.unit.name}' is currently assigned to tenant '${activeTenancy.tenant.name}'`,
         logged: false,
       } as const;
     }

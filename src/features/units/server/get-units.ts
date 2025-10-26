@@ -7,7 +7,7 @@ import { prisma } from "@/lib/prisma";
 import { createPaginationMeta } from "@/shared/utils/pagination";
 import { enrollToCaching } from "@/services/caching/utils";
 import { Prisma } from "@prisma/client";
-import { getActiveRentWhereClause } from "@/shared/utils/db";
+import { getActiveRentWhereClause, getActiveTenancyWhereClause } from "@/shared/utils/db";
 
 export const getUnits = actionClient
   .inputSchema(unitsFilterSchema.extend(PaginationInputSchema.in.shape))
@@ -40,9 +40,9 @@ export const getUnits = actionClient
       // Status filter
       if (status !== "all") {
         if (status === "occupied") {
-          andFilters.push({ tenancies: { some: { removedAt: null } } });
+          andFilters.push({ tenancies: { some: getActiveTenancyWhereClause() } });
         } else if (status === "vacant") {
-          andFilters.push({ tenancies: { none: { removedAt: null } } });
+          andFilters.push({ tenancies: { none: getActiveTenancyWhereClause() } });
         }
       }
 
@@ -202,7 +202,7 @@ async function fetchUnitsWithCaching({
       include: {
         property: { select: { id: true, name: true, location: true } },
         tenancies: {
-          where: { removedAt: null },
+          where: getActiveTenancyWhereClause(),
           select: {
             id: true,
             tenant: { select: { id: true, name: true } },
@@ -228,7 +228,7 @@ async function fetchUnitsWithCaching({
     prisma.unit.count({
       where: {
         ...statsWhere,
-        tenancies: { some: { removedAt: null } },
+        tenancies: { some: getActiveTenancyWhereClause() },
       },
     }),
     // Sum rent amounts for occupied units
@@ -236,7 +236,7 @@ async function fetchUnitsWithCaching({
       where: {
         unit: {
           ...statsWhere,
-          tenancies: { some: { removedAt: null } },
+          tenancies: { some: getActiveTenancyWhereClause() },
         },
         ...getActiveRentWhereClause(),
       },

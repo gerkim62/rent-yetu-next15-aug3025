@@ -7,6 +7,7 @@ import { createPaginationMeta } from "@/shared/utils/pagination";
 import { MessageWithDetails } from "../types";
 import "server-only";
 import z from "zod";
+import { getActiveTenancyWhereClause } from "@/shared/utils/db";
 
 const Schema = z.object({
   ...PaginationInputSchema.in.shape,
@@ -116,7 +117,7 @@ async function fetchSentMessagesWithCaching({
             name: true,
             phone: true,
             tenancies: {
-              where: { removedAt: null },
+              where: getActiveTenancyWhereClause(),
               take: 1,
               orderBy: { id: "desc" },
               include: {

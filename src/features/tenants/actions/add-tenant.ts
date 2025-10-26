@@ -12,6 +12,7 @@ import { zonedStartOfMonth } from "@/lib/zoned-date-helpers";
 import { LOCAL_TIMEZONE } from "@/shared/constants/date";
 import { after } from "next/server";
 import { z } from "zod";
+import { getActiveTenancyWhereClause } from "@/shared/utils/db";
 
 const AddTenantSchema = z.object({
   name: z.string().min(1, "Name is required"),
@@ -58,7 +59,7 @@ export const addTenant = actionClient
 
     // Prevent assigning tenant to an occupied unit (active tenancy exists)
     const activeTenancy = await prisma.tenancy.findFirst({
-      where: { unitId: parsedInput.unitId, removedAt: null },
+      where: { unitId: parsedInput.unitId, ...getActiveTenancyWhereClause() },
       select: { id: true },
     });
 

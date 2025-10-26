@@ -4,6 +4,7 @@ import actionClient from "@/lib/safe-action";
 import { authorize } from "@/lib/safe-action/middlewares";
 import { prisma } from "@/lib/prisma";
 import { enrollToCaching } from "@/services/caching/utils";
+import { getActiveRentWhereClause, getActiveTenancyWhereClause } from "@/shared/utils/db";
 
 async function fetchUnitsWithCaching({
   organizationId,
@@ -35,6 +36,7 @@ async function fetchUnitsWithCaching({
         },
       },
       rentHistory: {
+        where: getActiveRentWhereClause(),
         orderBy: {
           validFrom: "desc",
         },
@@ -44,9 +46,7 @@ async function fetchUnitsWithCaching({
         },
       },
       tenancies: {
-        where: {
-          removedAt: null,
-        },
+        where: getActiveTenancyWhereClause(),
         select: {
           assignedAt: true,
           tenant: {

@@ -6,6 +6,7 @@ import { prisma } from "@/lib/prisma";
 import { enrollToCaching } from "@/services/caching/utils";
 import { zonedEndOfMonth, zonedStartOfMonth } from "@/lib/zoned-date-helpers";
 import { LOCAL_TIMEZONE } from "@/shared/constants/date";
+import { getActiveTenancyWhereClause } from "@/shared/utils/db";
 
 async function fetchPropertiesWithCaching({
   organizationId,
@@ -40,9 +41,7 @@ async function fetchPropertiesWithCaching({
         select: {
           id: true,
           tenancies: {
-            where: {
-              removedAt: null,
-            },
+            where: getActiveTenancyWhereClause(now),
             select: {
               id: true,
               transactions: {

@@ -7,7 +7,7 @@ import { zonedStartOfMonth, zonedEndOfMonth } from "@/lib/zoned-date-helpers";
 import { enrollToCaching } from "@/services/caching/utils";
 import z from "zod";
 import { TransactionType, Prisma, TransactionMethod } from "@prisma/client";
-import { getActiveRentWhereClause } from "@/shared/utils/db";
+import { getActiveRentWhereClause, getActiveTenancyWhereClause } from "@/shared/utils/db";
 import { LOCAL_TIMEZONE } from "@/shared/constants/date";
 
 export const getPayments = actionClient
@@ -204,7 +204,7 @@ async function fetchPaymentsWithCaching({
     }),
     prisma.tenancy.findMany({
       where: {
-        removedAt: null,
+        ...getActiveTenancyWhereClause(),
         unit: {
           property: { organizationId },
         },

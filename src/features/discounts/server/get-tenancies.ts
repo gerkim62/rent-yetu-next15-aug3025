@@ -3,6 +3,7 @@ import "server-only";
 import { authorize } from "@/lib/safe-action/middlewares";
 import { prisma } from "@/lib/prisma";
 import { enrollToCaching } from "@/services/caching/utils";
+import { getActiveTenancyWhereClause } from "@/shared/utils/db";
 
 export const getTenanciesForDiscount = actionClient
   .use(
@@ -49,7 +50,7 @@ async function fetchTenanciesWithCaching({
 
   const tenancies = await prisma.tenancy.findMany({
     where: {
-      removedAt: null,
+      ...getActiveTenancyWhereClause(),
       unit: {
         property: { organizationId },
       },

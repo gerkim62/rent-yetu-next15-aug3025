@@ -5,6 +5,7 @@ import { enrollToCaching } from "@/services/caching/utils";
 import { zonedEndOfMonth, zonedStartOfMonth } from "@/lib/zoned-date-helpers";
 import "server-only";
 import { LOCAL_TIMEZONE } from "@/shared/constants/date";
+import { getActiveTenancyWhereClause } from "@/shared/utils/db";
 
 export const getProperties = actionClient
   .use(
@@ -97,9 +98,7 @@ async function fetchPropertiesWithCaching({
         select: {
           id: true,
           tenancies: {
-            where: {
-              removedAt: null,
-            },
+            where: getActiveTenancyWhereClause(),
             select: {
               id: true,
               transactions: {

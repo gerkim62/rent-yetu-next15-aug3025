@@ -65,6 +65,10 @@ export default async function TenantsPage({
 
   const tenantsRes = await getTenants({ page, limit, q, withArrears });
 
+  console.log({
+    tenantsRes
+  })
+
   if (!tenantsRes?.data?.success || !tenantsRes?.data?.payload) {
     return (
       <div className="space-y-8">

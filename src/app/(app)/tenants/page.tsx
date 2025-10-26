@@ -65,9 +65,9 @@ export default async function TenantsPage({
 
   const tenantsRes = await getTenants({ page, limit, q, withArrears });
 
-  console.log({
-    tenantsRes
-  })
+  console.log(
+    JSON.stringify(tenantsRes, null, 2)
+  )
 
   if (!tenantsRes?.data?.success || !tenantsRes?.data?.payload) {
     return (

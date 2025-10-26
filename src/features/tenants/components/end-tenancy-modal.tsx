@@ -76,56 +76,69 @@ export function EndTenancyModal({
   };
 
   return (
-    <Credenza open={open} onOpenChange={(v) => !isPending && setOpen(v)}>
-      <CredenzaTrigger asChild>{children}</CredenzaTrigger>
-      <CredenzaContent className="">
-        <CredenzaHeader>
-          <CredenzaTitle>End Tenancy</CredenzaTitle>
-          <CredenzaDescription>
-            Select the date when {tenantName} left {unitName} at {propertyName}.
-          </CredenzaDescription>
-        </CredenzaHeader>
-        <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-            <CredenzaBody>
-              <FormField
-                control={form.control}
-                name="removedAt"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Date Tenant Left</FormLabel>
-                    <FormControl>
-                      <DatePicker
-                        date={field.value}
-                        onDateChange={field.onChange}
-                        placeholder="Select date tenant left"
-                        disabled={isPending}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            </CredenzaBody>
-            <CredenzaFooter>
-              <CredenzaClose asChild>
-                <Button type="button" variant="outline" disabled={isPending}>
-                  Cancel
+    <div>
+      <div
+        className="__end-tenancy-modal-trigger"
+        onClick={() => setOpen(true)}
+      >
+        {children}
+      </div>
+      <Credenza open={open} onOpenChange={(v) => !isPending && setOpen(v)}>
+        <CredenzaTrigger
+          className="__end-tenancy-modal-trigger [&:nth-child(2)]:hidden"
+          asChild
+        >
+          {children}
+        </CredenzaTrigger>
+        <CredenzaContent className="">
+          <CredenzaHeader>
+            <CredenzaTitle>End Tenancy</CredenzaTitle>
+            <CredenzaDescription>
+              Select the date when {tenantName} left {unitName} at {propertyName}.
+            </CredenzaDescription>
+          </CredenzaHeader>
+          <Form {...form}>
+            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+              <CredenzaBody>
+                <FormField
+                  control={form.control}
+                  name="removedAt"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Date Tenant Left</FormLabel>
+                      <FormControl>
+                        <DatePicker
+                          date={field.value}
+                          onDateChange={field.onChange}
+                          placeholder="Select date tenant left"
+                          disabled={isPending}
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </CredenzaBody>
+              <CredenzaFooter>
+                <CredenzaClose asChild>
+                  <Button type="button" variant="outline" disabled={isPending}>
+                    Cancel
+                  </Button>
+                </CredenzaClose>
+                <Button
+                  type="submit"
+                  disabled={isPending}
+                  className="min-w-[120px]"
+                >
+                  <LoadingSwap isLoading={isPending}>
+                    End Tenancy
+                  </LoadingSwap>
                 </Button>
-              </CredenzaClose>
-              <Button
-                type="submit"
-                disabled={isPending}
-                className="min-w-[120px]"
-              >
-                <LoadingSwap isLoading={isPending}>
-                  End Tenancy
-                </LoadingSwap>
-              </Button>
-            </CredenzaFooter>
-          </form>
-        </Form>
-      </CredenzaContent>
-    </Credenza>
+              </CredenzaFooter>
+            </form>
+          </Form>
+        </CredenzaContent>
+      </Credenza>
+    </div>
   );
 }

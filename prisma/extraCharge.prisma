@@ -1,0 +1,16 @@
+model ExtraCharge {
+  id          String   @id @default(cuid())
+  unitId      String
+  name        String   // e.g., "Garbage Fee", "Water Bill"
+  amount      Decimal
+  frequency   ChargeFrequency // enum: MONTHLY, ONCE, CUSTOM
+  dueDate     DateTime?
+  isRecurring Boolean  @default(false)
+  active      Boolean  @default(true)
+//   unit        Unit     @relation(fields: [unitId], references: [id])
+}
+enum ChargeFrequency {
+  MONTHLY
+  ONCE
+  CUSTOM
+}

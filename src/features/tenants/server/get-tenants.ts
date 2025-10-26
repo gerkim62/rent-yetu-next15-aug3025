@@ -93,7 +93,7 @@ async function fetchAvailableUnitsWithCaching({
     orderBy: { name: "asc" },
     where: {
       property: { organizationId },
-      tenancies: { none: { removedAt: null } },
+      tenancies: { none: getActiveTenancyWhereClause() },
     },
     select: { id: true, name: true, property: { select: { name: true } } },
   });
@@ -216,7 +216,7 @@ async function fetchTenantsWithCaching({
       },
       include: {
         tenancies: {
-          where: { removedAt: null },
+          where: getActiveTenancyWhereClause(),
           take: 1,
           orderBy: { id: "desc" },
           include: {

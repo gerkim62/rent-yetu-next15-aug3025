@@ -1,7 +1,7 @@
 import "server-only";
 
 import { Prisma } from "@prisma/client";
-import { revalidateTag, unstable_cacheTag } from "next/cache";
+import { revalidateTag, cacheTag, updateTag } from "next/cache";
 import { GLOBAL_CACHE_TAG } from "./constants";
 
 type ModelName = keyof typeof Prisma.ModelName;
@@ -24,6 +24,10 @@ type CachingFnArgs = {
   model: ModelName;
   id?: number;
 };
+
+type PurgeCacheInput =
+  | (CachingFnArgs & { mode: "swr" | "immediate" })
+  | (CachingFnArgs & { mode: "swr" | "immediate" })[];
 
 function getCacheTags({
   model,
@@ -55,12 +59,12 @@ function getCacheTags({
   return tags;
 }
 
-function purgeCache(input: CachingFnArgs | CachingFnArgs[]) {
+function purgeCache(input: PurgeCacheInput) {
   const argsArray = Array.isArray(input) ? input : [input];
   const purgedTags = new Set<CacheTag>();
 
   console.log(`CACHING: Tags purge requested for`, argsArray);
-  for (const { model, id, orgId } of argsArray) {
+  for (const { model, id, orgId, mode } of argsArray) {
     const tags = getCacheTags({
       model,
       id,
@@ -72,7 +76,11 @@ function purgeCache(input: CachingFnArgs | CachingFnArgs[]) {
 
     tags.forEach((tag) => {
       if (purgedTags.has(tag)) return; //skip if already purged
-      revalidateTag(tag);
+      if (mode === "swr") {
+        revalidateTag(tag, "max");
+      } else if (mode === "immediate") {
+        updateTag(tag);
+      }
       purgedTags.add(tag);
     });
   }
@@ -99,17 +107,17 @@ function enrollToCaching(inputs: CachingFnArgs[] | CachingFnArgs) {
   const uniqueTags = Array.from(new Set(tags));
 
   console.log(`CACHING: Tags enroll requested.`, uniqueTags);
-  unstable_cacheTag(...uniqueTags);
+  cacheTag(...uniqueTags);
   console.log(`CACHING: Tags enroll done.`, uniqueTags.length, "tags enrolled");
 }
 
 function purgeGlobalCache() {
-  revalidateTag(GLOBAL_CACHE_TAG);
+  revalidateTag(GLOBAL_CACHE_TAG, "max");
   console.log("CACHING: Global cache purge requested, done", GLOBAL_CACHE_TAG);
 }
 
 function purgeOrgCache(orgId: string) {
-  revalidateTag(`${GLOBAL_CACHE_TAG}:ORG_${orgId}`);
+  revalidateTag(`${GLOBAL_CACHE_TAG}:ORG_${orgId}`, "max");
   console.log(
     "CACHING: Org cache purge requested, done",
     `${GLOBAL_CACHE_TAG}:ORG_${orgId}`

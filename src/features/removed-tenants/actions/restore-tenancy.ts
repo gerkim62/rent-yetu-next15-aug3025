@@ -15,9 +15,11 @@ export const restoreTenancy = actionClient
       tenant: ["manage"],
     })
   )
-  .inputSchema(z.object({
-    tenancyId: z.number().int().positive(),
-  }))
+  .inputSchema(
+    z.object({
+      tenancyId: z.number().int().positive(),
+    })
+  )
   .action(async ({ parsedInput: { tenancyId }, ctx }) => {
     if (!ctx.permitted || !ctx.organization?.organizationId) {
       return {

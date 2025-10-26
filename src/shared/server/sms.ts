@@ -169,6 +169,7 @@ export async function sendPaymentRecordedSms({
       {
         model: "SmsSent",
         orgId: organizationId,
+        mode: "swr",
       },
     ]);
   } catch (error) {
@@ -232,6 +233,7 @@ export async function sendTenantAddedSms({
       {
         model: "SmsSent",
         orgId: organizationId,
+        mode: "swr",
       },
     ]);
   } catch (error) {
@@ -295,6 +297,7 @@ export async function sendMoveOutSms({
       {
         model: "SmsSent",
         orgId: organizationId,
+        mode: "swr",
       },
     ]);
   } catch (error) {
@@ -367,6 +370,7 @@ export async function sendRentChangeSms({
       {
         model: "SmsSent",
         orgId: organizationId,
+        mode: "swr",
       },
     ]);
   } catch (error) {

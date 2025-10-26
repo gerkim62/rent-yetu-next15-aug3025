@@ -81,7 +81,7 @@ async function fetchRemovedTenantsWithCaching({
       {
         tenancies: {
           some: {
-            removedAt: { not: null },
+            ...getRemovedTenancyWhereClause(),
             unit: {
               property: { organizationId },
             },
@@ -155,7 +155,7 @@ async function fetchRemovedTenantsWithCaching({
   const allTenancyIds = await prisma.tenancy.findMany({
     where: {
       unit: { property: { organizationId } },
-      removedAt: { not: null },
+      ...getRemovedTenancyWhereClause(),
     },
     select: { id: true },
   });

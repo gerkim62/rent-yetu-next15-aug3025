@@ -1,16 +1,16 @@
 "use server";
 
+import { upsertUnitSchema } from "@/features/units/schemas/upsert-unit";
+import { prisma } from "@/lib/prisma";
 import actionClient from "@/lib/safe-action";
 import { authorize } from "@/lib/safe-action/middlewares";
-import { after } from "next/server";
-import { logActivity } from "@/shared/server/logging";
-import { prisma } from "@/lib/prisma";
-import { Unit } from "@prisma/client";
-import { z } from "zod";
+import { zonedStartOfDay, zonedStartOfMonth } from "@/lib/zoned-date-helpers";
 import { purgeCache } from "@/services/caching/utils";
-import { zonedStartOfMonth } from "@/lib/zoned-date-helpers";
 import { LOCAL_TIMEZONE } from "@/shared/constants/date";
-import { upsertUnitSchema } from "@/features/units/schemas/upsert-unit";
+import { logActivity } from "@/shared/server/logging";
+import { Unit } from "@prisma/client";
+import { after } from "next/server";
+import { z } from "zod";
 
 const bulkAddUnitSchema = z.object({
   units: z.array(upsertUnitSchema).min(1, "At least one unit must be provided"),
@@ -124,7 +124,7 @@ export const bulkAddUnit = actionClient
                 ...(unitInput.tenant && {
                   tenancies: {
                     create: {
-                      assignedAt: zonedStartOfMonth(new Date(), LOCAL_TIMEZONE),
+                      assignedAt: zonedStartOfDay(new Date(), LOCAL_TIMEZONE),
                       removedAt: null,
                       tenant: {
                         create: {

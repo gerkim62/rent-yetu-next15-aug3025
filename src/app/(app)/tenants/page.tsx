@@ -68,8 +68,8 @@ export default async function TenantsPage({
 
   const tenantsRes = await getTenants({ page, limit, q, withArrears });
 
-    const zonedStartOfDayDate = zonedStartOfDay(new Date(), LOCAL_TIMEZONE);
-    console.log("Zoned Start of Day Date:", zonedStartOfDayDate.toISOString());
+  const zonedStartOfDayDate = zonedStartOfDay(new Date(), LOCAL_TIMEZONE);
+  console.log("Zoned Start of Day Date:", zonedStartOfDayDate.toISOString());
 
   if (!tenantsRes?.data?.success || !tenantsRes?.data?.payload) {
     return (

@@ -18,17 +18,22 @@ import { Badge } from "@/components/ui/badge";
 // --- MODIFICATION 1: Import new icons ---
 import { FileText, Database, Users, Building, Plus, Pencil, Trash2 } from 'lucide-react';
 
+// --- Import shared components ---
+import { StatsGrid } from "@/shared/components/stats-grid";
+import { StatCard } from "@/shared/components/stat-card";
+import DetailsViewDialog from "@/shared/components/details-view-dialog";
+
 
 // --- Mock Data ---
 
-const mockUsers = {
-  'user_1': { id: 'user_1', name: 'Alice Smith' },
-  'user_2': { id: 'user_2', name: 'Bob Johnson' },
+const mockUsers: Record<string, { id: string; name: string; email: string }> = {
+  'user_1': { id: 'user_1', name: 'Alice Smith', email: 'alice.smith@example.com' },
+  'user_2': { id: 'user_2', name: 'Bob Johnson', email: 'bob.johnson@example.com' },
 };
 
-const mockTenants = {
-  1: { id: 1, name: 'Main St. Apartments' },
-  2: { id: 2, name: 'Oakside Properties' },
+const mockTenants: Record<number, { id: number; name: string; phone: string; email: string; emergencyContact: string }> = {
+  1: { id: 1, name: 'Main St. Apartments', phone: '+1-555-0123', email: 'contact@mainstapts.com', emergencyContact: 'John Doe: +1-555-0124' },
+  2: { id: 2, name: 'Oakside Properties', phone: '+1-555-0567', email: 'info@oaksideprops.com', emergencyContact: 'Jane Smith: +1-555-0568' },
 };
 
 const mockDocuments = [
@@ -124,51 +129,35 @@ export default function App() {
       </header>
 
       {/* Stats Cards */}
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4 mb-6">
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Total Documents</CardTitle>
-            <FileText className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{stats.totalDocuments}</div>
-            <p className="text-xs text-muted-foreground">files uploaded</p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Total Storage Used</CardTitle>
-            <Database className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{stats.totalStorage}</div>
-            <p className="text-xs text-muted-foreground">across all files</p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Uploading Users</CardTitle>
-            <Users className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{stats.uploadingUsers}</div>
-            <p className="text-xs text-muted-foreground">unique users</p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Active Tenants</CardTitle>
-            <Building className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{stats.activeTenants}</div>
-            <p className="text-xs text-muted-foreground">with documents</p>
-          </CardContent>
-        </Card>
-      </div>
+      <StatsGrid>
+        <StatCard
+          title="Total Documents"
+          value={stats.totalDocuments}
+          description="files uploaded"
+          icon={FileText}
+        />
+        <StatCard
+          title="Total Storage Used"
+          value={stats.totalStorage}
+          description="across all files"
+          icon={Database}
+        />
+        <StatCard
+          title="Uploading Users"
+          value={stats.uploadingUsers}
+          description="unique users"
+          icon={Users}
+        />
+        <StatCard
+          title="Active Tenants"
+          value={stats.activeTenants}
+          description="with documents"
+          icon={Building}
+        />
+      </StatsGrid>
 
       {/* Documents Table */}
-      <Card>
+      <Card className='mt-4'>
         <CardHeader className="flex flex-row items-center justify-between">
           <div>
             <CardTitle>Recent Documents</CardTitle>
@@ -242,16 +231,31 @@ export default function App() {
                 <TableRow key={doc.id}>
                   <TableCell className="font-medium">
                     {doc.name}
-                    <div className="text-xs text-muted-foreground">{doc.organization}</div>
                   </TableCell>
                   <TableCell>
                     {doc.tenantId ? (
-                      <Badge variant="secondary">{mockTenants[doc.tenantId].name}</Badge>
+                      <DetailsViewDialog
+                        title={mockTenants[doc.tenantId].name}
+                        description={`Phone: ${mockTenants[doc.tenantId].phone}${mockTenants[doc.tenantId].email ? `\nEmail: ${mockTenants[doc.tenantId].email}` : ''}${mockTenants[doc.tenantId].emergencyContact ? `\nEmergency Contact: ${mockTenants[doc.tenantId].emergencyContact}` : ''}`}
+                      >
+                        <Button variant="link" className="h-auto p-0 font-normal">
+                          {mockTenants[doc.tenantId].name}
+                        </Button>
+                      </DetailsViewDialog>
                     ) : (
                       <span className="text-muted-foreground">—</span>
                     )}
                   </TableCell>
-                  <TableCell>{mockUsers[doc.uploadedById].name}</TableCell>
+                  <TableCell>
+                    <DetailsViewDialog
+                      title={mockUsers[doc.uploadedById].name}
+                      description={`Email: ${mockUsers[doc.uploadedById].email}`}
+                    >
+                      <Button variant="link" className="h-auto p-0 font-normal">
+                        {mockUsers[doc.uploadedById].name}
+                      </Button>
+                    </DetailsViewDialog>
+                  </TableCell>
                   <TableCell>{formatBytes(doc.sizeBytes)}</TableCell>
                   <TableCell>{formatDate(doc.createdAt)}</TableCell>
                   

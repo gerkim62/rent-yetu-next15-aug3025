@@ -17,6 +17,7 @@ const statement = {
   maintenance: ["manage", "read"],
   unit: ["manage", "read"],
   sms: ["manage", "read"],
+  document: ["manage", "read"],
 } as const;
 
 // how to accept sth like { activity: ["view"] }
@@ -35,9 +36,9 @@ const ac = createAccessControl(statement);
 // ============================================================================
 
 // 1. SUPER ADMIN - Complete control
-const superAdmin = ac.newRole({ 
-  ...defaultStatements, 
-  ...toMutable(statement) 
+const superAdmin = ac.newRole({
+  ...defaultStatements,
+  ...toMutable(statement),
 });
 
 // 2. WORKSPACE ADMINISTRATION
@@ -54,6 +55,7 @@ const workspaceAdmin = ac.newRole({
   maintenance: [],
   unit: [],
   sms: [],
+  document: [],
 });
 
 const workspaceViewer = ac.newRole({
@@ -64,20 +66,24 @@ const workspaceViewer = ac.newRole({
 const propertyManager = ac.newRole({
   property: ["manage", "read"],
   unit: ["manage", "read"],
+  document: [],
 });
 
 const propertyViewer = ac.newRole({
   property: ["read"],
   unit: ["read"],
+  document: [],
 });
 
 // 4. TENANT MANAGEMENT
 const tenantManager = ac.newRole({
   tenant: ["manage", "read"],
+  document: ["manage", "read"],
 });
 
 const tenantViewer = ac.newRole({
   tenant: ["read"],
+  document: ["read"],
 });
 
 // 5. FINANCIAL MANAGEMENT
@@ -85,41 +91,58 @@ const financialManager = ac.newRole({
   rent: ["manage", "read"],
   payment: ["manage", "read"],
   discount: ["manage", "read"],
+  document: [],
 });
 
 const rentManager = ac.newRole({
   rent: ["manage", "read"],
+  document: [],
 });
 
 const paymentRecorder = ac.newRole({
   payment: ["manage", "read"],
   discount: ["manage", "read"],
+  document: [],
 });
 
 const financialViewer = ac.newRole({
   rent: ["read"],
   payment: ["read"],
   discount: ["read"],
+  document: [],
 });
 
 // 6. MAINTENANCE & OPERATIONS
 const maintenanceManager = ac.newRole({
   maintenance: ["manage", "read"],
   expense: ["manage", "read"],
+  document: [],
 });
 
 const maintenanceViewer = ac.newRole({
   maintenance: ["read"],
   expense: ["read"],
+  document: [],
 });
 
 const communicationManager = ac.newRole({
   sms: ["manage", "read"],
+  document: [],
+});
+
+// 8. DOCUMENT MANAGEMENT
+const documentManager = ac.newRole({
+  document: ["manage", "read"],
+});
+
+const documentViewer = ac.newRole({
+  document: ["read"],
 });
 
 // 7. AUDIT & REPORTING
 const activityAuditor = ac.newRole({
   activity: ["read"],
+  document: [],
 });
 
 const fullViewer = ac.newRole({
@@ -133,22 +156,23 @@ const fullViewer = ac.newRole({
   unit: ["read"],
   expense: ["read"],
   activity: ["read"],
+  document: ["read"],
 });
 
 /**
  * ============================================================================
  * ROLES CONFIGURATION - SINGLE SOURCE OF TRUTH
  * ============================================================================
- * 
+ *
  * This is the centralized location for all role definitions in the application.
- * 
+ *
  * ROLE PHILOSOPHY: Composable, Granular Roles
  * --------------------------------------------
  * Users can have MULTIPLE roles. Roles are designed to be:
  * - Single-purpose (each controls one domain)
  * - Composable (combine roles for custom permission sets)
  * - Granular (fine-grained access control)
- * 
+ *
  * ROLE CATEGORIES:
  * ----------------
  * 1. Super Admin:      Complete system control
@@ -158,7 +182,7 @@ const fullViewer = ac.newRole({
  * 5. Financial:        Rent, payments, and discounts
  * 6. Maintenance:      Maintenance requests and expenses
  * 7. Audit:            Activity logs and reporting
- * 
+ *
  * COMMON ROLE COMBINATIONS:
  * -------------------------
  * - Property Owner:        super-admin
@@ -169,14 +193,14 @@ const fullViewer = ac.newRole({
  * - Front Desk:            payment-recorder + tenant-viewer + property-viewer
  * - Auditor:               activity-auditor + full-viewer
  * - Investor:              full-viewer
- * 
+ *
  * HOW TO ADD A NEW ROLE:
  * ----------------------
  * 1. Define the role permissions above using ac.newRole({...})
  * 2. Add the role to the `roles` object with a kebab-case key
  * 3. Add the role to the `roleMetadata` array with id, label, and description
  * 4. (Optional) Update getRoleBadgeVariant() for custom badge styling
- * 
+ *
  * EXAMPLE - Adding a "reports-viewer" role:
  * ------------------------------------------
  * // 1. Define the role permissions
@@ -186,30 +210,30 @@ const fullViewer = ac.newRole({
  *   tenant: ["read"],
  *   payment: ["read"],
  * });
- * 
+ *
  * // 2. Add to roles object
  * const roles = {
  *   ...existingRoles,
  *   "reports-viewer": reportsViewer, // <-- Add here
  * } as const;
- * 
+ *
  * // 3. Add to roleMetadata
  * export const roleMetadata = [
  *   ...existingMetadata,
- *   { 
- *     id: "reports-viewer", 
- *     label: "Reports Viewer", 
- *     description: "View reports and analytics" 
+ *   {
+ *     id: "reports-viewer",
+ *     label: "Reports Viewer",
+ *     description: "View reports and analytics"
  *   },
  * ] as const;
- * 
+ *
  * That's it! The new role will automatically appear in:
  * - Invite member dialog checkboxes
  * - Edit member roles dialog
  * - Member list badges
  * - Invitation list badges
  * - All Zod validation schemas
- * 
+ *
  * ============================================================================
  */
 
@@ -230,6 +254,8 @@ const roles = {
   "activity-auditor": activityAuditor,
   "full-viewer": fullViewer,
   "communication-manager": communicationManager,
+  "document-manager": documentManager,
+  "document-viewer": documentViewer,
 } as const;
 
 // Role metadata for UI display - SINGLE SOURCE OF TRUTH
@@ -257,6 +283,8 @@ export const roleMetadata = [
       "activity-auditor",
       "full-viewer",
       "communication-manager",
+      "document-manager",
+      "document-viewer",
     ] as const,
   },
 
@@ -293,7 +321,7 @@ export const roleMetadata = [
     id: "tenant-manager",
     label: "Tenant Manager",
     description: "Manage tenants and tenancies",
-    autoEnables: ["tenant-viewer",] as const,
+    autoEnables: ["tenant-viewer"] as const,
   },
   {
     id: "tenant-viewer",
@@ -364,7 +392,22 @@ export const roleMetadata = [
       "financial-viewer",
       "maintenance-viewer",
       "activity-auditor",
+      "document-viewer",
     ] as const,
+  },
+
+  // Document Management
+  {
+    id: "document-manager",
+    label: "Document Manager",
+    description: "Manage documents and file uploads",
+    autoEnables: ["document-viewer"] as const,
+  },
+  {
+    id: "document-viewer",
+    label: "Document Viewer",
+    description: "View and download documents",
+    autoEnables: [] as const,
   },
 ] as const;
 

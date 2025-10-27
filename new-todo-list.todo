@@ -133,8 +133,8 @@ Important:
 
 k
     
-☐ migrate to next-16
-    ☐ - update dependencies
-    ☐ - fix caching issues (specify mode whether immediate or swr )
+✔ migrate to next-16 @done(25-10-26 23:33)
+    ✔ - update dependencies @done(25-10-26 23:33)
+    ✔ - fix caching issues (specify mode whether immediate or swr ) @done(25-10-26 23:33)
     ☐ - test breaking issues
     ☐ - verify all pages work as expected

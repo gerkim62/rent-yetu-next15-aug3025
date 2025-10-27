@@ -124,6 +124,8 @@ export const bulkAddUnit = actionClient
                 ...(unitInput.tenant && {
                   tenancies: {
                     create: {
+                      assignedAt: zonedStartOfMonth(new Date(), LOCAL_TIMEZONE),
+                      removedAt: null,
                       tenant: {
                         create: {
                           name: unitInput.tenant.name,

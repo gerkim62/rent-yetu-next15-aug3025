@@ -25,7 +25,7 @@ import { LOCAL_TIMEZONE } from "@/shared/constants/date";
 import { Plus } from "lucide-react";
 import { useAction } from "next-safe-action/hooks";
 import * as React from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
 import { updateRent } from "../actions/update-rent";
@@ -71,7 +71,7 @@ export function UpdateRentModal({ children, unit }: UpdateRentModalProps) {
     },
   });
 
-  const effectiveDate = form.watch("effectiveDate");
+  const effectiveDate = useWatch({ control: form.control, name: "effectiveDate" });
 
   const { execute, isPending } = useAction(updateRent, {
     onSuccess: ({ data }) => {

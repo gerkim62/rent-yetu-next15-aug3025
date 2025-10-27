@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useAction } from "next-safe-action/hooks";
@@ -143,7 +143,8 @@ export function AddTenantModal({
     });
   };
 
-  const balanceType = form.watch("balanceType");
+  const balanceType = useWatch({ control: form.control, name: "balanceType" });
+  const unitId = useWatch({ control: form.control, name: "unitId" });
 
   return (
     <Credenza open={open} onOpenChange={(v) => !isPending && setOpen(v)}>
@@ -354,7 +355,7 @@ export function AddTenantModal({
                 </CredenzaClose>
                 <Button
                   type="submit"
-                  disabled={isPending || !form.watch("unitId")}
+                  disabled={isPending || !unitId}
                   className="min-w-[120px]"
                 >
                   <LoadingSwap isLoading={isPending}>

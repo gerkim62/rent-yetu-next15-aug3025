@@ -24,7 +24,6 @@ const useBack = ({
   storageKeyPrefix = "",
   initialPageParam = DEFAULT_INITIAL_PAGE_PARAM,
 }: UseBackOptions = {}) => {
-  const [canGoBack, setCanGoBack] = useState(false);
   const [navigating, setNavigating] = useState(false);
 
   const [initialPageQueryWasAdded, setInitialPageQueryWasAdded] =
@@ -69,28 +68,19 @@ const useBack = ({
     setInitialPageQueryWasAdded,
   ]);
 
-  useEffect(() => {
-    const isCantBackPath = cantBackAfterPaths.includes(pathname);
-    const isInitialPageParamPresent = searchParams.has(initialPageParam);
-    const isInitialPath = pathname === initialPath;
+  const isCantBackPath = cantBackAfterPaths.includes(pathname);
+  const isInitialPageParamPresent = searchParams.has(initialPageParam);
+  const isInitialPath = pathname === initialPath;
 
-    // Can't go back if:
-    // 1. Current path is in cantBackAfterPaths, OR
-    // 2. We're on initial path AND the initial page param is present
-    setCanGoBack(
-      !(isCantBackPath || (isInitialPath && isInitialPageParamPresent))
-    );
-  }, [
-    cantBackAfterPaths,
-    initialPageParam,
-    initialPath,
-    pathname,
-    searchParams,
-  ]);
+  // Can't go back if:
+  // 1. Current path is in cantBackAfterPaths, OR
+  // 2. We're on initial path AND the initial page param is present
+  const computedCanGoBack = !(isCantBackPath || (isInitialPath && isInitialPageParamPresent));
 
   // listen navigation changes
   useEffect(() => {
-    setNavigating(false);
+    // Reset navigating state when pathname changes
+    setTimeout(() => setNavigating(false), 0);
   }, [pathname]);
   const handleBack = () => {
     back();
@@ -98,7 +88,7 @@ const useBack = ({
   };
 
   return {
-    canGoBack: !navigating && canGoBack,
+    canGoBack: !navigating && computedCanGoBack,
     goBack: handleBack,
   };
 };

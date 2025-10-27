@@ -33,9 +33,9 @@ export default async function DocumentsPage({
   searchParams,
 }: PageProps<"/documents">) {
   const awaitedSearchParams = await searchParams;
-  const { q } = loadSearchQuerySearchParams(awaitedSearchParams as any);
-  const { page, limit } = loadPaginationSearchParams(awaitedSearchParams as any);
-  const filters = loadDocumentsFiltersSearchParams(awaitedSearchParams as any);
+  const { q } = loadSearchQuerySearchParams(awaitedSearchParams);
+  const { page, limit } = loadPaginationSearchParams(awaitedSearchParams);
+  const filters = loadDocumentsFiltersSearchParams(awaitedSearchParams);
 
   const documentsRes = await getDocuments({
     page,
@@ -65,10 +65,10 @@ export default async function DocumentsPage({
     );
   }
 
-  const documents = documentsRes.data.payload as any[];
+  const documents = documentsRes.data.payload;
   const pagination = documentsRes.data.pagination;
   const stats = documentsRes.data.stats;
-  const tenantOptions = (documentsRes.data.tenantOptions || []) as any[];
+  const tenantOptions = documentsRes.data.tenantOptions || [];
 
   return (
     <div className="min-h-full bg-background">

@@ -109,7 +109,7 @@ export function EditTenantDetailsDialog({
         <CredenzaHeader>
           <CredenzaTitle>Edit Tenant Details</CredenzaTitle>
           <CredenzaDescription>
-            Update {tenant.name}'s contact information.
+            Update {tenant.name}&apos;s contact information.
           </CredenzaDescription>
         </CredenzaHeader>
         <CredenzaBody>
@@ -185,4 +185,4 @@ export function EditTenantDetailsDialog({
       </CredenzaContent>
     </Credenza>
   );
-}``
+}

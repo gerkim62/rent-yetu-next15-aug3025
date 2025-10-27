@@ -6,6 +6,43 @@ import RequestCallbackModal from './request-callback-modal';
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 
+class Particle {
+    x: number;
+    y: number;
+    directionX: number;
+    directionY: number;
+    size: number;
+    color: string;
+
+    constructor(x: number, y: number, directionX: number, directionY: number, size: number, color: string) {
+        this.x = x;
+        this.y = y;
+        this.directionX = directionX;
+        this.directionY = directionY;
+        this.size = size;
+        this.color = color;
+    }
+
+    draw(ctx: CanvasRenderingContext2D) {
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2, false);
+        ctx.fillStyle = 'rgba(147, 197, 253, 0.5)';
+        ctx.fill();
+    }
+
+    update(ctx: CanvasRenderingContext2D, canvas: HTMLCanvasElement) {
+        if (this.x > canvas.clientWidth || this.x < 0) {
+            this.directionX = -this.directionX;
+        }
+        if (this.y > canvas.clientHeight || this.y < 0) {
+            this.directionY = -this.directionY;
+        }
+        this.x += this.directionX;
+        this.y += this.directionY;
+        this.draw(ctx);
+    }
+}
+
 export default function HeroSection() {
     const canvasRef = useRef<HTMLCanvasElement>(null);
 
@@ -29,43 +66,6 @@ export default function HeroSection() {
             ctx.scale(dpr, dpr);
         };
 
-        class Particle {
-            x: number;
-            y: number;
-            directionX: number;
-            directionY: number;
-            size: number;
-            color: string;
-
-            constructor(x: number, y: number, directionX: number, directionY: number, size: number, color: string) {
-                this.x = x;
-                this.y = y;
-                this.directionX = directionX;
-                this.directionY = directionY;
-                this.size = size;
-                this.color = color;
-            }
-
-            draw() {
-                ctx.beginPath();
-                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2, false);
-                ctx.fillStyle = 'rgba(147, 197, 253, 0.5)';
-                ctx.fill();
-            }
-
-            update() {
-                if (this.x > safeCanvas.clientWidth || this.x < 0) {
-                    this.directionX = -this.directionX;
-                }
-                if (this.y > safeCanvas.clientHeight || this.y < 0) {
-                    this.directionY = -this.directionY;
-                }
-                this.x += this.directionX;
-                this.y += this.directionY;
-                this.draw();
-            }
-        }
-
         function init() {
             setCanvasDimensions();
             particlesArray.length = 0;
@@ -86,7 +86,7 @@ export default function HeroSection() {
             for (let i = 0; i < particlesArray.length; i++) {
                 const particle = particlesArray[i];
                 if (particle) {
-                    particle.update();
+                    particle.update(ctx, safeCanvas);
                 }
             }
             connect();

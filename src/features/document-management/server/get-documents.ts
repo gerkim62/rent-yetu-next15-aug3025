@@ -51,7 +51,7 @@ export const getDocuments = actionClient
         message: "Documents fetched successfully",
         logged: false as const,
         payload: documents,
-        pagination: createPaginationMeta({ page: page as number, limit: limit as number, total: count }),
+        pagination: createPaginationMeta({ page, limit, total: count }),
         stats: {
           totalDocuments: count,
           totalStorage,
@@ -101,10 +101,11 @@ async function fetchDocumentsWithCaching({
   });
 
   // Build where clause
-  const whereClause: any = {
-    // Note: Adjust this based on your actual document schema
-    // For now, assuming documents are scoped by organization through tenant relationships
-  };
+  const whereClause: {
+    name?: { contains: string; mode: "insensitive" };
+    tenantId?: number;
+    createdAt?: { gte?: Date; lte?: Date };
+  } = {};
 
   if (searchQuery) {
     whereClause.name = {

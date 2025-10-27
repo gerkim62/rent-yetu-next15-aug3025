@@ -5,7 +5,7 @@ import { CalendarIcon } from "lucide-react";
 import { useAction } from "next-safe-action/hooks";
 
 import * as React from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 
 import {
   Credenza,
@@ -109,7 +109,7 @@ export function BulkDiscountModal({
     },
   });
 
-  const scopeValue = form.watch("scope");
+  const scopeValue = useWatch({ control: form.control, name: "scope" });
 
   const { execute, isPending } = useAction(addBulkDiscount, {
     onSuccess: ({ data }) => {

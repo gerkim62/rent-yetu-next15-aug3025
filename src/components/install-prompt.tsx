@@ -19,7 +19,7 @@ declare global {
   }
 }
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { Download, X } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -38,6 +38,7 @@ export function InstallPrompt() {
 
   const [isVisible, setIsVisible] = useState(false);
   const [deferredEvent, setDeferredEvent] = useState<BeforeInstallPromptEvent | null>(null);
+  const deferredEventRef = useRef<BeforeInstallPromptEvent | null>(null);
   const [installPromptDismissedUntil, setInstallPromptDismissedUntil] =
     useLocalStorage<number | null>(INSTALL_PROMPT_KEY, null);
   const [promptManuallyClosed, setPromptManuallyClosed] =
@@ -51,7 +52,8 @@ export function InstallPrompt() {
       event.preventDefault();
       console.log("preventDefault called");
 
-      // Store the event in both state and window for backward compatibility
+      // Store the event in both ref and window for backward compatibility
+      deferredEventRef.current = event;
       window.deferredInstallPrompt = event;
       setDeferredEvent(event);
 
@@ -73,16 +75,22 @@ export function InstallPrompt() {
     window.addEventListener("beforeinstallprompt", handleBeforeInstallPrompt);
 
     // Check if event already fired before component mounted
-    if (window.deferredInstallPrompt) {
+    if (window.deferredInstallPrompt && !deferredEventRef.current) {
       console.log("Found existing deferredInstallPrompt");
-      setDeferredEvent(window.deferredInstallPrompt);
+      deferredEventRef.current = window.deferredInstallPrompt;
+      // Use callback to avoid direct setState in effect
+      setTimeout(() => {
+        if (window.deferredInstallPrompt) {
+          setDeferredEvent(window.deferredInstallPrompt);
+        }
+      }, 0);
 
       // Only auto-show if user hasn't manually closed it before
       if (!promptManuallyClosed) {
         const now = Date.now();
         if (!installPromptDismissedUntil || now >= installPromptDismissedUntil) {
           console.log("Setting isVisible to true from existing event");
-          setIsVisible(true);
+          setTimeout(() => setIsVisible(true), 0);
         }
       }
     }

@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { DataPreviewTable } from '../components/DataPreviewTable';
 import { ValidationErrors } from '../components/ValidationErrors';
@@ -11,10 +11,15 @@ interface ReviewDataStepProps<T> extends StepProps {
 
 export const ReviewDataStep = <T,>({ wizardState, onBack, validate, onUpload }: ReviewDataStepProps<T>) => {
     const [validationErrors, setValidationErrors] = useState<ValidationError[]>([]);
+    const prevParsedDataRef = useRef(wizardState.parsedData);
 
     // Clear validation errors when parsedData changes (new file uploaded)
     useEffect(() => {
-        setValidationErrors([]);
+        if (prevParsedDataRef.current !== wizardState.parsedData) {
+            // Use setTimeout to avoid direct setState in effect
+            setTimeout(() => setValidationErrors([]), 0);
+            prevParsedDataRef.current = wizardState.parsedData;
+        }
     }, [wizardState.parsedData]);
 
     const handleUpload = () => {

@@ -35,7 +35,16 @@ export default async function DocumentsPage({
   const awaitedSearchParams = await searchParams;
   const { q } = loadSearchQuerySearchParams(awaitedSearchParams);
   const { page, limit } = loadPaginationSearchParams(awaitedSearchParams);
-  const filters = loadDocumentsFiltersSearchParams(awaitedSearchParams);
+
+  // Filter out undefined values for filters function
+  const filteredSearchParams: Record<string, string | string[]> = {};
+  Object.entries(awaitedSearchParams).forEach(([key, value]) => {
+    if (value !== undefined) {
+      filteredSearchParams[key] = value;
+    }
+  });
+
+  const filters = loadDocumentsFiltersSearchParams(filteredSearchParams);
 
   const documentsRes = await getDocuments({
     page,

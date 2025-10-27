@@ -1,7 +1,11 @@
 import { z } from "zod";
 
 export const DocumentsFiltersSchema = z.object({
-  tenantId: z.string().optional().transform(val => val ? parseInt(val) : undefined),
+  tenantId: z.string().optional().transform(val => {
+    if (!val || val === "all") return undefined;
+    const parsed = parseInt(val);
+    return isNaN(parsed) ? undefined : parsed;
+  }),
   dateFrom: z.string().optional().transform(val => val ? new Date(val) : undefined),
   dateTo: z.string().optional().transform(val => val ? new Date(val) : undefined),
 });

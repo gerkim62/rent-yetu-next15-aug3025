@@ -11,7 +11,7 @@ interface DocumentsFiltersProps {
 
 export default function DocumentsFilters({ tenantOptions = [] }: DocumentsFiltersProps) {
   const tenantFilterOptions: FilterOption<string>[] = [
-    { label: "All Tenants", value: "" },
+    { label: "All Tenants", value: "all" },
     ...tenantOptions.map(tenant => ({
       label: tenant.label,
       value: tenant.id.toString(),
@@ -28,7 +28,7 @@ export default function DocumentsFilters({ tenantOptions = [] }: DocumentsFilter
             placeholder: "Filter by Tenant",
             options: isNonEmptyArray(tenantFilterOptions)
               ? tenantFilterOptions
-              : [{ label: "No tenants", value: "" }],
+              : [{ label: "No tenants", value: "none" }],
           },
         ]}
       />

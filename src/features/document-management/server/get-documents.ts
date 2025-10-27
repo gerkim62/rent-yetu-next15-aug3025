@@ -126,30 +126,43 @@ async function fetchDocumentsWithCaching({
 
   // Fetch documents with pagination
   const [documents, totalCount] = await Promise.all([
-    prisma.document.findMany({
-      take: limit,
-      skip: (page - 1) * limit,
-      orderBy: { createdAt: "desc" },
-      where: whereClause,
-      include: {
-        tenant: {
-          select: {
-            id: true,
-            name: true,
-            phone: true,
-            email: true,
-            emergencyContact: true,
+    prisma.document
+      .findMany({
+        take: limit,
+        skip: (page - 1) * limit,
+        orderBy: { createdAt: "desc" },
+        where: whereClause,
+        include: {
+          tenant: {
+            select: {
+              id: true,
+              name: true,
+              phone: true,
+              email: true,
+              emergencyContact: true,
+            },
+          },
+          uploadedBy: {
+            select: {
+              id: true,
+              name: true,
+              email: true,
+            },
           },
         },
-        uploadedBy: {
-          select: {
-            id: true,
-            name: true,
-            email: true,
-          },
-        },
-      },
-    }),
+      })
+      .then((docs) =>
+        docs.map((doc) => ({
+          ...doc,
+          tenant: doc.tenant
+            ? {
+                ...doc.tenant,
+                email: doc.tenant.email || undefined,
+                emergencyContact: doc.tenant.emergencyContact || undefined,
+              }
+            : null,
+        }))
+      ),
     prisma.document.count({ where: whereClause }),
   ]);
 

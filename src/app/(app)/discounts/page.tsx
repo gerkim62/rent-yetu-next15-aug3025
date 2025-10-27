@@ -23,7 +23,7 @@ import { format } from "date-fns-tz";
 import { DollarSign, Plus, Receipt, TrendingUp, Users } from "lucide-react";
 import { createLoader } from "nuqs/server";
 
-export const dynamic = "force-dynamic";
+
 
 export default async function DiscountsPage({
   searchParams,

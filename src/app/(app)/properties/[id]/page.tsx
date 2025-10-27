@@ -23,7 +23,7 @@ import {
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
-export const dynamic = "force-dynamic";
+
 
 interface PropertyPageProps {
     params: Promise<{ id: string }>;

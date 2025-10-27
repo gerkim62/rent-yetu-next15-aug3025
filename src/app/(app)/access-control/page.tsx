@@ -9,7 +9,7 @@ import { ArrowLeftRight } from "lucide-react";
 import Link from "next/link";
 import { getWorkspaces } from "@/features/workspace/server/get-workspaces";
 
-export const dynamic = "force-dynamic";
+
 
 type Member = {
   id: string;

@@ -40,7 +40,7 @@ import { LOCAL_TIMEZONE } from "@/shared/constants/date";
 import { Wrench, Pencil, Plus, Trash2 } from "lucide-react";
 import Link from "next/link";
 
-export const dynamic = "force-dynamic";
+
 
 export default async function MaintenanceRequestsPage({
   searchParams,

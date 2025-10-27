@@ -1,17 +1,19 @@
 model Tenant {
-    id Int @id @default(autoincrement()) 
+  id Int @id @default(autoincrement())
 
-    name String  
-    phone String
-    email String? 
-    emergencyContact String?
+  name             String
+  phone            String
+  email            String?
+  emergencyContact String?
 
-    attributes AttributeValue[]
+  attributes AttributeValue[]
 
-    tenancies Tenancy[]
+  tenancies Tenancy[]
 
-    smsReceived SmsSent[]
+  smsReceived SmsSent[]
 
-    createdAt DateTime @default(now())
-    updatedAt DateTime @updatedAt
+  documents Document[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }

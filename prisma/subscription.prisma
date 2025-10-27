@@ -1,51 +1,51 @@
 model Subscription {
-    id Int @id @default(autoincrement())
+  id Int @id @default(autoincrement())
 
-    startDate DateTime
-    endDate   DateTime?
-    planName  PlanName
+  startDate DateTime
+  endDate   DateTime?
+  planName  PlanName
 
-    amountPaid Float
+  amountPaid Float
 
-    organization   Organization @relation(fields: [organizationId], references: [id])
-    organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id])
+  organizationId String
 
-    createdAt DateTime @default(now())
-    updatedAt DateTime @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
 
 enum PlanName {
-    Free
-    Basic
-    Premium
-    Enterprise
+  Free
+  Basic
+  Premium
+  Enterprise
 }
 
 model SmsPurchase {
-    id Int @id @default(autoincrement())
+  id Int @id @default(autoincrement())
 
-    smsCount     Int
-    totalCost    Float
-    purchaseDate DateTime
+  smsCount     Int
+  totalCost    Float
+  purchaseDate DateTime
 
-    organization   Organization @relation(fields: [organizationId], references: [id])
-    organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id])
+  organizationId String
 
-    createdAt DateTime @default(now())
-    updatedAt DateTime @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
 
 model CustomPrice {
-    id Int @id @default(autoincrement())
+  id Int @id @default(autoincrement())
 
-    monthlyPrice Float
+  monthlyPrice Float
 
-    activeSince DateTime
-    activeUntil DateTime?
+  activeSince DateTime
+  activeUntil DateTime?
 
-    organization   Organization @relation(fields: [organizationId], references: [id])
-    organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id])
+  organizationId String
 
-    createdAt DateTime @default(now())
-    updatedAt DateTime @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }

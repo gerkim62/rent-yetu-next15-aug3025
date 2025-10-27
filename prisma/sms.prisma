@@ -1,98 +1,97 @@
 model SmsSent {
-    id Int @id @default(autoincrement())
+  id Int @id @default(autoincrement())
 
-    recipient   Tenant @relation(fields: [recipientId], references: [id])
-    recipientId Int
+  recipient   Tenant @relation(fields: [recipientId], references: [id])
+  recipientId Int
 
-    message String
-    status  SmsSentStatus
+  message String
+  status  SmsSentStatus
 
-    error SendingError?
+  error SendingError?
 
-    sentBy   User?   @relation(fields: [sentById], references: [id])
-    sentById String?
+  sentBy   User?   @relation(fields: [sentById], references: [id])
+  sentById String?
 
-    organization   Organization @relation(fields: [organizationId], references: [id])
-    organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id])
+  organizationId String
 
-    createdAt DateTime @default(now())
-    updatedAt DateTime @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
 
 model SendingError {
-    id Int @id @default(autoincrement())
+  id Int @id @default(autoincrement())
 
-    clientMessage    String
-    developerMessage String
-    code            Int //if no code from UMS, set to -1
+  clientMessage    String
+  developerMessage String
+  code             Int //if no code from UMS, set to -1
 
-    smsSent   SmsSent @relation(fields: [smsSentId], references: [id])
-    smsSentId Int @unique
+  smsSent   SmsSent @relation(fields: [smsSentId], references: [id])
+  smsSentId Int     @unique
 
-    createdAt DateTime @default(now())
-    updatedAt DateTime @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
 
 enum SmsSentStatus {
-    sent
-    failed
+  sent
+  failed
 }
 
 model SmsTemplate {
-    id      Int    @id @default(autoincrement())
-    name    String 
-    content String
+  id      Int    @id @default(autoincrement())
+  name    String
+  content String
 
-    event TemplateEvent @default(general)
+  event TemplateEvent @default(general)
 
-    organization   Organization @relation(fields: [organizationId], references: [id])
-    organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id])
+  organizationId String
 
-    associatedSetting SmsSetting[]
+  associatedSetting SmsSetting[]
 
-    @@unique([name, organizationId])
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
-    createdAt DateTime @default(now())
-    updatedAt DateTime @updatedAt
+  @@unique([name, organizationId])
 }
 
 model SmsSetting {
-    id Int @id @default(autoincrement())
+  id Int @id @default(autoincrement())
 
-    title       String
-    description String
+  title       String
+  description String
 
-    key     SettingKey 
+  key SettingKey
 
+  enabled Boolean @default(false)
 
-    enabled Boolean @default(false)
+  template   SmsTemplate @relation(fields: [templateId], references: [id])
+  templateId Int
 
-    template   SmsTemplate @relation(fields: [templateId], references: [id])
-    templateId Int
+  organization   Organization @relation(fields: [organizationId], references: [id])
+  organizationId String
 
-    organization   Organization @relation(fields: [organizationId], references: [id])
-    organizationId String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
-    @@unique([title, organizationId])
-    @@unique([key, organizationId])
-
-    createdAt DateTime @default(now())
-    updatedAt DateTime @updatedAt
+  @@unique([title, organizationId])
+  @@unique([key, organizationId])
 }
 
 enum TemplateEvent {
-    new_tenant
-    payment_added
-    online_payment
-    move_out
-    rent_change
-    general
+  new_tenant
+  payment_added
+  online_payment
+  move_out
+  rent_change
+  general
 }
 
 enum SettingKey {
-    new_tenancy_sms_to_tenant
-    payment_recorded_sms_to_tenant
-    online_payment_sms_to_tenant
-    move_out_sms_to_tenant
-    rent_change_sms_to_tenant
+  new_tenancy_sms_to_tenant
+  payment_recorded_sms_to_tenant
+  online_payment_sms_to_tenant
+  move_out_sms_to_tenant
+  rent_change_sms_to_tenant
 }

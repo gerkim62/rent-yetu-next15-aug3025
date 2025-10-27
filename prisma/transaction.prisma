@@ -1,28 +1,28 @@
 model Transaction {
-    id Int @id @default(autoincrement())
+  id Int @id @default(autoincrement())
 
-    amount Float 
+  amount Float
 
-    paidAt DateTime          @default(now())
-    method TransactionMethod
-    type   TransactionType // some transactions are virtual (e.g. adjustments or waivers)
+  paidAt DateTime          @default(now())
+  method TransactionMethod
+  type   TransactionType // some transactions are virtual (e.g. adjustments or waivers)
 
-    description String?
-    reference   String?
+  description String?
+  reference   String?
 
-    tenancy   Tenancy @relation(fields: [tenancyId], references: [id])
-    tenancyId Int
+  tenancy   Tenancy @relation(fields: [tenancyId], references: [id])
+  tenancyId Int
 
-    createdAt DateTime @default(now())
-    updatedAt      DateTime         @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
 
 enum TransactionMethod {
-    CASH
-    ONLINE
-    MOBILE_MONEY
-    CHEQUE
-    BANK_TRANSFER
+  CASH
+  ONLINE
+  MOBILE_MONEY
+  CHEQUE
+  BANK_TRANSFER
 }
 
 enum TransactionType {

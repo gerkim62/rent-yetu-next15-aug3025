@@ -1,17 +1,17 @@
 model Rent {
-    id Int @id @default(autoincrement())
+  id Int @id @default(autoincrement())
 
-    // New one-to-many relation: each Rent belongs to exactly one Unit
-    unit   Unit @relation(fields: [unitId], references: [id], onDelete: Cascade)
-    unitId Int
+  // New one-to-many relation: each Rent belongs to exactly one Unit
+  unit   Unit @relation(fields: [unitId], references: [id], onDelete: Cascade)
+  unitId Int
 
-    amount Float
-    validFrom DateTime
-    validUntil DateTime?
+  amount     Float
+  validFrom  DateTime
+  validUntil DateTime?
 
-    createdAt DateTime @default(now())
-    updatedAt DateTime @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
-    @@unique([unitId, validFrom])
-    @@index([unitId, validFrom])
+  @@unique([unitId, validFrom])
+  @@index([unitId, validFrom])
 }

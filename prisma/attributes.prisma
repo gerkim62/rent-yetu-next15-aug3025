@@ -1,36 +1,30 @@
-
-
 model AttributeDefinition {
-  id             String   @id @default(cuid())
+  id String @id @default(cuid())
 
-  name           String   // e.g. "Phone Number", "Department"
-  required       Boolean  // whether tenant must enter it
-  description    String?  // optional description / hint
+  name        String // e.g. "Phone Number", "Department"
+  required    Boolean // whether tenant must enter it
+  description String? // optional description / hint
 
-  active        Boolean  @default(true) // whether this attribute is currently active
+  active Boolean @default(true) // whether this attribute is currently active
 
   organization   Organization @relation(fields: [organizationId], references: [id])
   organizationId String
 
-  values         AttributeValue[]
+  values AttributeValue[]
 
-    createdAt DateTime @default(now())
+  createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
-
 }
 
-
-
 model AttributeValue {
-  id                    String   @id @default(cuid())
-  value                 String   // the actual value entered
+  id    String @id @default(cuid())
+  value String // the actual value entered
 
-  tenant                  Tenant @relation(fields: [tenantId], references: [id])
-  tenantId                Int
-  attribute             AttributeDefinition @relation(fields: [attributeId], references: [id])
-  attributeId            String
+  tenant      Tenant              @relation(fields: [tenantId], references: [id])
+  tenantId    Int
+  attribute   AttributeDefinition @relation(fields: [attributeId], references: [id])
+  attributeId String
 
-    createdAt DateTime @default(now())
+  createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
-
 }

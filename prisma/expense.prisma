@@ -1,19 +1,19 @@
 model Expense {
-    id         Int       @id @default(autoincrement())
+  id Int @id @default(autoincrement())
 
-    amount      Float
-    description String?
-    date        DateTime  @default(now())
+  amount      Float
+  description String?
+  date        DateTime @default(now())
 
-    addedBy     User      @relation(fields: [addedById], references: [id])
-    addedById   String
+  addedBy   User   @relation(fields: [addedById], references: [id])
+  addedById String
 
-    affectedProperties Property[]
-    affectedUnits      Unit[]
+  affectedProperties Property[]
+  affectedUnits      Unit[]
 
-    organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-    organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  organizationId String
 
-    createdAt   DateTime  @default(now())
-    updatedAt   DateTime  @updatedAt
-    }
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}

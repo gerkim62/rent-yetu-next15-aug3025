@@ -1,0 +1,14 @@
+model Document {
+  id Int @id @default(autoincrement())
+
+  name         String
+  organization String
+  tenantId     Int?
+  tenant       Tenant? @relation(fields: [tenantId], references: [id])
+  size         Int
+
+  // other uploadthing things
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}

@@ -11,12 +11,15 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { FileUpload, FileUploadDropzone, FileUploadTrigger } from "@/components/ui/file-upload";
 // import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 
 
 // --- MODIFICATION 1: Import new icons ---
-import { FileText, Database, Users, Building, Plus, Pencil, Trash2 } from 'lucide-react';
+import { FileText, Database, Users, Building, Plus, Pencil, Trash2, Check, ChevronsUpDown } from 'lucide-react';
 
 // --- Import shared components ---
 import { StatsGrid } from "@/shared/components/stats-grid";
@@ -107,6 +110,9 @@ function formatDate(date) {
 export default function App() {
   const [documents, setDocuments] = useState(mockDocuments);
   const [isModalOpen, setIsModalOpen] = useState(false);
+    const [selectedTenantId, setSelectedTenantId] = useState<number | null>(null);
+    const [comboboxOpen, setComboboxOpen] = useState(false);
+    const [uploadedFiles, setUploadedFiles] = useState<File[]>([]);
 
   // Calculate stats
   const stats = useMemo(() => {
@@ -167,7 +173,12 @@ export default function App() {
           </div>
           <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
             <DialogTrigger asChild>
-              <Button onClick={() => setIsModalOpen(true)}>
+                          <Button onClick={() => {
+                              setIsModalOpen(true);
+                              setSelectedTenantId(null);
+                              setUploadedFiles([]);
+                              setComboboxOpen(false);
+                          }}>
                 <Plus className="mr-2 h-4 w-4" /> Add Document
               </Button>
             </DialogTrigger>
@@ -190,21 +201,108 @@ export default function App() {
                     <Label htmlFor="doc-tenant" className="text-right">
                       Tenant
                     </Label>
-                    {/* In a real app, this would be a real Select component */}
-                    <Input id="doc-tenant" placeholder="Select a tenant (optional)" className="col-span-3" />
+                                      <div className="col-span-3">
+                                          <Popover open={comboboxOpen} onOpenChange={setComboboxOpen}>
+                                              <PopoverTrigger asChild>
+                                                  <Button
+                                                      variant="outline"
+                                                      role="combobox"
+                                                      aria-expanded={comboboxOpen}
+                                                      className="w-full justify-between h-9"
+                                                  >
+                                                      {selectedTenantId && mockTenants[selectedTenantId]
+                                                          ? mockTenants[selectedTenantId].name
+                                                          : "Select a tenant (optional)"}
+                                                      <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                                                  </Button>
+                                              </PopoverTrigger>
+                                              <PopoverContent className="w-[400px] p-0">
+                                                  <Command>
+                                                      <CommandInput placeholder="Search tenants..." />
+                                                      <CommandList>
+                                                          <CommandEmpty>No tenant found.</CommandEmpty>
+                                                          <CommandGroup>
+                                                              {Object.values(mockTenants).map((tenant) => (
+                                                                  <CommandItem
+                                                                      key={tenant.id}
+                                                                      value={tenant.name}
+                                                                      onSelect={() => {
+                                                                          setSelectedTenantId(tenant.id);
+                                                                          setComboboxOpen(false);
+                                                                      }}
+                                                                  >
+                                                                      <Check
+                                                                          className={`mr-2 h-4 w-4 ${selectedTenantId === tenant.id ? "opacity-100" : "opacity-0"
+                                                                              }`}
+                                                                      />
+                                                                      <div className="flex flex-col">
+                                                                          <span className="font-medium">{tenant.name}</span>
+                                                                          <span className="text-xs text-muted-foreground">
+                                                                              {tenant.phone}
+                                                                          </span>
+                                                                      </div>
+                                                                  </CommandItem>
+                                                              ))}
+                                                          </CommandGroup>
+                                                      </CommandList>
+                                                  </Command>
+                                              </PopoverContent>
+                                          </Popover>
+                                      </div>
                   </div>
-                  <div className="grid grid-cols-4 items-center gap-4">
-                    <Label htmlFor="doc-file" className="text-right">
+                                  <div className="grid grid-cols-4 items-start gap-4">
+                                      <Label htmlFor="doc-file" className="text-right pt-2">
                       File
                     </Label>
-                    <Input id="doc-file" type="file" className="col-span-3 file:text-foreground" />
+                                      <div className="col-span-3">
+                                          <FileUpload
+                                              value={uploadedFiles}
+                                              onValueChange={setUploadedFiles}
+                                              accept=".pdf,.doc,.docx,.png,.jpg,.jpeg,.txt"
+                                              maxFiles={1}
+                                              maxSize={10 * 1024 * 1024} // 10MB
+                                          >
+                                              <FileUploadDropzone>
+                                                  <div className="flex flex-col items-center gap-3 text-center">
+                                                      <div className="flex items-center justify-center rounded-full border-2 border-dashed border-border p-4">
+                                                          <FileText className="w-8 h-8 text-muted-foreground" />
+                                                      </div>
+                                                      <div>
+                                                          <p className="font-medium text-sm">
+                                                              Drop file here or click to browse
+                                                          </p>
+                                                          <p className="text-muted-foreground text-xs mt-1">
+                                                              PDF, DOC, DOCX, PNG, JPG, max 10MB
+                                                          </p>
+                                                      </div>
+                                                  </div>
+                                                  <FileUploadTrigger asChild>
+                                                      <Button
+                                                          variant="outline"
+                                                          size="sm"
+                                                          className="mt-4"
+                                                      >
+                                                          Browse Files
+                                                      </Button>
+                                                  </FileUploadTrigger>
+                                              </FileUploadDropzone>
+                                          </FileUpload>
+                                      </div>
                   </div>
                 </div>
                 <DialogFooter>
-                  <Button variant="ghost" onClick={() => setIsModalOpen(false)}>Cancel</Button>
+                                  <Button variant="ghost" onClick={() => {
+                                      setIsModalOpen(false);
+                                      setSelectedTenantId(null);
+                                      setUploadedFiles([]);
+                                  }}>Cancel</Button>
                   <Button onClick={() => {
                     // Add upload logic here
+                                      console.log('Selected tenant:', selectedTenantId);
+                                      console.log('Uploaded files:', uploadedFiles);
                     setIsModalOpen(false);
+                                      setSelectedTenantId(null);
+                                      setUploadedFiles([]);
                   }}>
                     Upload
                   </Button>

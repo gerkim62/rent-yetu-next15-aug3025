@@ -39,7 +39,7 @@ const SERVER_ERROR = {
 } as const;
 
 export function getReadableActionResult(result: ActionResult | undefined) {
-  console.log("getting action result for:", JSON.stringify(result));
+ 
   // Handle missing result
   if (!result) {
     return NO_RESULT_ERROR;

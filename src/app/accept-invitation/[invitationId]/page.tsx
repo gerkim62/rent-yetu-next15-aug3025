@@ -7,7 +7,7 @@ import {
 } from "@/components/ui/card";
 import { AcceptInvitationForm } from "@/features/workspace/components/accept-invitation-form";
 import { auth } from "@/lib/auth";
-import { headers } from "next/headers";
+import { getHeadersSafely } from "@/lib/cached-auth-fns";
 import { redirect } from "next/navigation";
 import { REDIRECT_URL_PARAM_NAME } from "@/shared/constants/utils";
 import { ErrorLoading } from "@/shared/components";
@@ -24,7 +24,7 @@ export default async function AcceptInvitationPage({
 }: AcceptInvitationPageProps) {
   const { invitationId } = await params;
 
-  const headersList = await headers();
+  const headersList = await getHeadersSafely();
   const session = await auth.api.getSession({
     headers: headersList,
   });

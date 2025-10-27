@@ -9,7 +9,7 @@ import { app } from "@/shared/constants/app";
 import { BackOrHomeBtnSkeleton } from "@/shared/components/back-or-home-btn";
 import { REDIRECT_URL_PARAM_NAME } from "@/shared/constants/utils";
 import { auth } from "@/lib/auth";
-import { headers } from "next/headers";
+import { getHeadersSafely } from "@/lib/cached-auth-fns";
 import { redirect } from "next/navigation";
 import dynamic from "next/dynamic";
 
@@ -43,7 +43,7 @@ export default async function AuthenticatePage({
 }: {
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }) {
-  const headersList = await headers();
+  const headersList = await getHeadersSafely();
   const session = await auth.api.getSession({ headers: headersList });
 
   if (session?.user) {

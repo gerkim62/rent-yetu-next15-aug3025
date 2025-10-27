@@ -1,12 +1,14 @@
 import "server-only";
 
 import { auth } from "@/lib/auth";
-import { headers } from "next/headers";
+import { getHeadersSafely } from "@/lib/cached-auth-fns";
 import { UAParser } from "ua-parser-js";
 
 export async function getProfile() {
+  const headersList = await getHeadersSafely();
+
   const session = await auth.api.getSession({
-    headers: await headers(),
+    headers: headersList,
   });
 
   if (!session) {
@@ -16,7 +18,7 @@ export async function getProfile() {
   // Use Better Auth's internal adapter to fetch all sessions for this user
   // This is the recommended approach instead of querying Prisma directly
   const allSessions = await auth.api.listSessions({
-    headers: await headers(),
+    headers: headersList,
   });
 
   // Parse user agents on the server side

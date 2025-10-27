@@ -7,13 +7,13 @@ import { AccessControl } from "better-auth/plugins/access";
 
 export const getServerSession = cache(async () =>
   auth.api.getSession({
-    headers: await headers(),
+    headers: await getHeadersSafely(),
   })
 );
 
 export const getHasPermission = cache(
   async (statements: AccessControl["statements"]) => {
-    const requestHeaders = await headers();
+    const requestHeaders = await getHeadersSafely();
     const hasPermission = await auth.api.hasPermission({
       headers: requestHeaders,
       body: {
@@ -27,8 +27,20 @@ export const getHasPermission = cache(
 
 export const getActiveMember = cache(async () => {
   const activeMember = await auth.api.getActiveMember({
-    headers: await headers(),
+    headers: await getHeadersSafely(),
   });
 
   return activeMember;
 });
+
+async function getHeadersSafely() {
+  try {
+    return await headers();
+  } catch (error) {
+    // During prerendering, headers() throws an error
+    // Return empty headers object as fallback
+    return new Headers();
+  }
+}
+
+export { getHeadersSafely };

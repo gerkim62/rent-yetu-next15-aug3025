@@ -4,7 +4,7 @@ import actionClient from "@/lib/safe-action";
 import { authorize } from "@/lib/safe-action/middlewares";
 import { auth } from "@/lib/auth";
 import { z } from "zod";
-import { headers } from "next/headers";
+import { getHeadersSafely } from "@/lib/cached-auth-fns";
 
 const getWorkspaceMembersSchema = z.object({
   organizationId: z.string().optional(),
@@ -22,7 +22,7 @@ export const getWorkspaceMembers = actionClient
   .inputSchema(getWorkspaceMembersSchema)
   .action(async ({ parsedInput, ctx }) => {
     try {
-      const headersList = await headers();
+      const headersList = await getHeadersSafely();
       const result = await auth.api.listMembers({
         query: {
           organizationId:

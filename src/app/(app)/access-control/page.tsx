@@ -1,6 +1,5 @@
 
 import { Separator } from "@/components/ui/separator";
-import { authClient } from "@/lib/auth-client";
 import { getWorkspaceInvitations } from "@/features/workspace/server/get-workspace-invitations";
 import { getWorkspaceMembers } from "@/features/workspace/server/get-workspace-members";
 import { AccessControl } from "@/features/workspace/components/access-control";
@@ -8,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { ArrowLeftRight } from "lucide-react";
 import Link from "next/link";
 import { getWorkspaces } from "@/features/workspace/server/get-workspaces";
+import { getServerSession } from "@/lib/cached-auth-fns";
 
 
 
@@ -42,7 +42,7 @@ export default async function AccessControlPage() {
     await Promise.all([
       getWorkspaceMembers({}),
       getWorkspaceInvitations({}),
-      authClient.getSession(),
+      getServerSession(),
       getWorkspaces(),
     ]);
 
@@ -54,7 +54,7 @@ export default async function AccessControlPage() {
   )
     ? [...invitationsResult.data.payload]
     : [];
-  const currentUserId = session?.data?.user?.id;
+  const currentUserId = session?.user?.id;
   const hasMultipleOrganizations =
     (workspacesData?.organizations?.length || 0) > 1;
 

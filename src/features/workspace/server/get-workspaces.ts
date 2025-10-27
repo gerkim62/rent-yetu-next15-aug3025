@@ -1,10 +1,12 @@
 import "server-only";
 import { auth } from "@/lib/auth";
-import { headers } from "next/headers";
+import { getHeadersSafely } from "@/lib/cached-auth-fns";
 
 export async function getWorkspaces() {
+  const headersList = await getHeadersSafely();
+
   const session = await auth.api.getSession({
-    headers: await headers(),
+    headers: headersList,
   });
 
   if (!session?.user) {
@@ -12,11 +14,11 @@ export async function getWorkspaces() {
   }
 
   const organizations = await auth.api.listOrganizations({
-    headers: await headers(),
+    headers: headersList,
   });
 
   const activeOrg = await auth.api.getFullOrganization({
-    headers: await headers(),
+    headers: headersList,
   });
 
   return {

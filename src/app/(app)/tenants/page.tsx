@@ -29,6 +29,7 @@ import { ExportTenants } from "@/features/tenants/components/export-tenants";
 import { AddTenantModal } from "@/features/tenants/components/add-tenant-modal";
 import { EndTenancyModal } from "@/features/tenants/components/end-tenancy-modal";
 import { EditEmergencyContactDialog } from "@/features/tenants/components/edit-emergency-contact-dialog";
+import { EditTenantDetailsDialog } from "@/features/tenants/components/edit-tenant-details-dialog";
 import { getTenants } from "@/features/tenants/server/get-tenants";
 import { formatCurrency, formatDate } from "@/lib/format";
 import { loadSearchQuerySearchParams } from "@/shared/search-params/search-query";
@@ -51,6 +52,8 @@ import Link from "next/link";
 import { ErrorLoading } from "@/shared/components";
 // 
 import { cn } from "@/lib/utils";
+import { LOCAL_TIMEZONE } from "@/shared/constants/date";
+import { zonedStartOfDay } from "@/lib/zoned-date-helpers";
 
 export default async function TenantsPage({
   searchParams,
@@ -65,9 +68,8 @@ export default async function TenantsPage({
 
   const tenantsRes = await getTenants({ page, limit, q, withArrears });
 
-  console.log(
-    JSON.stringify(tenantsRes, null, 2)
-  )
+    const zonedStartOfDayDate = zonedStartOfDay(new Date(), LOCAL_TIMEZONE);
+    console.log("Zoned Start of Day Date:", zonedStartOfDayDate.toISOString());
 
   if (!tenantsRes?.data?.success || !tenantsRes?.data?.payload) {
     return (
@@ -261,13 +263,24 @@ export default async function TenantsPage({
                         <TableRow key={t.id} className="group">
                           <TableCell>
                             <div className="space-y-1">
-                              <div>
-                                {/* 
-                                removing this causes the ppayment btn to not populate correctly intermittently
-                                */}
-                                <p hidden>{JSON.stringify(t)}</p>
-
-                                {t.name}
+                              <div className="flex items-center gap-2">
+                                <p>{t.name}</p>
+                                <EditTenantDetailsDialog
+                                  tenant={{
+                                    id: t.id,
+                                    name: t.name,
+                                    phone: t.phone,
+                                    email: t.email,
+                                  }}
+                                >
+                                  <Button
+                                    variant="link"
+                                    size="sm"
+                                    className="h-auto p-0 text-xs underline-offset-2 hover:underline"
+                                  >
+                                    Edit
+                                  </Button>
+                                </EditTenantDetailsDialog>
                               </div>
                               {tenancy && (
                                 <EndTenancyModal

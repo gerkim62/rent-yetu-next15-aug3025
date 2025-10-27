@@ -13,7 +13,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { FileUpload, FileUploadDropzone, FileUploadTrigger } from "@/components/ui/file-upload";
+import { FileUpload, FileUploadDropzone, FileUploadTrigger, FileUploadList, FileUploadItem, FileUploadItemPreview, FileUploadItemMetadata, FileUploadItemDelete } from "@/components/ui/file-upload";
 // import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 
@@ -190,104 +190,118 @@ export default function App() {
                     Upload a new file and associate it with a tenant or organization.
                   </DialogDescription>
                 </DialogHeader>
-                <div className="grid gap-4 py-4">
-                  <div className="grid grid-cols-4 items-center gap-4">
-                    <Label htmlFor="doc-name" className="text-right">
+                <div className="space-y-4 py-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="doc-name">
                       Name
                     </Label>
-                    <Input id="doc-name" placeholder="Lease Agreement.pdf" className="col-span-3" />
+                    <Input id="doc-name" placeholder="Lease Agreement.pdf" />
                   </div>
-                  <div className="grid grid-cols-4 items-center gap-4">
-                    <Label htmlFor="doc-tenant" className="text-right">
+                  <div className="space-y-2">
+                    <Label htmlFor="doc-tenant">
                       Tenant
                     </Label>
-                                      <div className="col-span-3">
-                                          <Popover open={comboboxOpen} onOpenChange={setComboboxOpen}>
-                                              <PopoverTrigger asChild>
-                                                  <Button
-                                                      variant="outline"
-                                                      role="combobox"
-                                                      aria-expanded={comboboxOpen}
-                                                      className="w-full justify-between h-9"
-                                                  >
-                                                      {selectedTenantId && mockTenants[selectedTenantId]
-                                                          ? mockTenants[selectedTenantId].name
-                                                          : "Select a tenant (optional)"}
-                                                      <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
-                                                  </Button>
-                                              </PopoverTrigger>
-                                              <PopoverContent className="w-[400px] p-0">
-                                                  <Command>
-                                                      <CommandInput placeholder="Search tenants..." />
-                                                      <CommandList>
-                                                          <CommandEmpty>No tenant found.</CommandEmpty>
-                                                          <CommandGroup>
-                                                              {Object.values(mockTenants).map((tenant) => (
-                                                                  <CommandItem
-                                                                      key={tenant.id}
-                                                                      value={tenant.name}
-                                                                      onSelect={() => {
-                                                                          setSelectedTenantId(tenant.id);
-                                                                          setComboboxOpen(false);
-                                                                      }}
-                                                                  >
-                                                                      <Check
-                                                                          className={`mr-2 h-4 w-4 ${selectedTenantId === tenant.id ? "opacity-100" : "opacity-0"
-                                                                              }`}
-                                                                      />
-                                                                      <div className="flex flex-col">
-                                                                          <span className="font-medium">{tenant.name}</span>
-                                                                          <span className="text-xs text-muted-foreground">
-                                                                              {tenant.phone}
-                                                                          </span>
-                                                                      </div>
-                                                                  </CommandItem>
-                                                              ))}
-                                                          </CommandGroup>
-                                                      </CommandList>
-                                                  </Command>
-                                              </PopoverContent>
-                                          </Popover>
-                                      </div>
+                    <Popover open={comboboxOpen} onOpenChange={setComboboxOpen}>
+                      <PopoverTrigger asChild>
+                        <Button
+                          variant="outline"
+                          role="combobox"
+                          aria-expanded={comboboxOpen}
+                          className="w-full justify-between h-9"
+                        >
+                          {selectedTenantId && mockTenants[selectedTenantId]
+                            ? mockTenants[selectedTenantId].name
+                            : "Select a tenant (optional)"}
+                          <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                        </Button>
+                      </PopoverTrigger>
+                      <PopoverContent className="w-[400px] p-0">
+                        <Command>
+                          <CommandInput placeholder="Search tenants..." />
+                          <CommandList>
+                            <CommandEmpty>No tenant found.</CommandEmpty>
+                            <CommandGroup>
+                              {Object.values(mockTenants).map((tenant) => (
+                                <CommandItem
+                                  key={tenant.id}
+                                  value={tenant.name}
+                                  onSelect={() => {
+                                    setSelectedTenantId(tenant.id);
+                                    setComboboxOpen(false);
+                                  }}
+                                >
+                                  <Check
+                                    className={`mr-2 h-4 w-4 ${selectedTenantId === tenant.id ? "opacity-100" : "opacity-0"
+                                      }`}
+                                  />
+                                  <div className="flex flex-col">
+                                    <span className="font-medium">{tenant.name}</span>
+                                    <span className="text-xs text-muted-foreground">
+                                      {tenant.phone}
+                                    </span>
+                                  </div>
+                                </CommandItem>
+                              ))}
+                            </CommandGroup>
+                          </CommandList>
+                        </Command>
+                      </PopoverContent>
+                    </Popover>
                   </div>
-                                  <div className="grid grid-cols-4 items-start gap-4">
-                                      <Label htmlFor="doc-file" className="text-right pt-2">
+                  <div className="space-y-2">
+                    <Label htmlFor="doc-file">
                       File
                     </Label>
-                                      <div className="col-span-3">
-                                          <FileUpload
-                                              value={uploadedFiles}
-                                              onValueChange={setUploadedFiles}
-                                              accept=".pdf,.doc,.docx,.png,.jpg,.jpeg,.txt"
-                                              maxFiles={1}
-                                              maxSize={10 * 1024 * 1024} // 10MB
-                                          >
-                                              <FileUploadDropzone>
-                                                  <div className="flex flex-col items-center gap-3 text-center">
-                                                      <div className="flex items-center justify-center rounded-full border-2 border-dashed border-border p-4">
-                                                          <FileText className="w-8 h-8 text-muted-foreground" />
-                                                      </div>
-                                                      <div>
-                                                          <p className="font-medium text-sm">
-                                                              Drop file here or click to browse
-                                                          </p>
-                                                          <p className="text-muted-foreground text-xs mt-1">
-                                                              PDF, DOC, DOCX, PNG, JPG, max 10MB
-                                                          </p>
-                                                      </div>
-                                                  </div>
-                                                  <FileUploadTrigger asChild>
-                                                      <Button
-                                                          variant="outline"
-                                                          size="sm"
-                                                          className="mt-4"
-                                                      >
-                                                          Browse Files
-                                                      </Button>
-                                                  </FileUploadTrigger>
-                                              </FileUploadDropzone>
-                                          </FileUpload>
-                                      </div>
+                    <FileUpload
+                      value={uploadedFiles}
+                      onValueChange={setUploadedFiles}
+                      accept=".pdf,.doc,.docx,.png,.jpg,.jpeg,.txt"
+                      maxFiles={1}
+                      maxSize={10 * 1024 * 1024} // 10MB
+                    >
+                      <FileUploadDropzone>
+                        <div className="flex flex-col items-center gap-3 text-center">
+                          <div className="flex items-center justify-center rounded-full border-2 border-dashed border-border p-4">
+                            <FileText className="w-8 h-8 text-muted-foreground" />
+                          </div>
+                          <div>
+                            <p className="font-medium text-sm">
+                              Drop file here or click to browse
+                            </p>
+                            <p className="text-muted-foreground text-xs mt-1">
+                              PDF, DOC, DOCX, PNG, JPG, max 10MB
+                            </p>
+                          </div>
+                        </div>
+                        <FileUploadTrigger asChild>
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            className="mt-4"
+                          >
+                            Browse Files
+                          </Button>
+                        </FileUploadTrigger>
+                      </FileUploadDropzone>
+
+                      <FileUploadList>
+                        {uploadedFiles.map((file, index) => (
+                          <FileUploadItem key={index} value={file}>
+                            <FileUploadItemPreview />
+                            <FileUploadItemMetadata />
+                            <FileUploadItemDelete asChild>
+                              <Button
+                                variant="ghost"
+                                size="icon"
+                                className="h-7 w-7"
+                              >
+                                ×
+                              </Button>
+                            </FileUploadItemDelete>
+                          </FileUploadItem>
+                        ))}
+                      </FileUploadList>
+                    </FileUpload>
                   </div>
                 </div>
                 <DialogFooter>

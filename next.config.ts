@@ -4,11 +4,11 @@ import { PrismaPlugin } from "@prisma/nextjs-monorepo-workaround-plugin";
 
 const nextConfig: NextConfig = {
   typedRoutes: true,
+  cacheComponents: true,
   experimental: {
-    cacheComponents: true,
     useCache: true,
     authInterrupts: true,
-    turbopackFileSystemCacheForDev: true
+    turbopackFileSystemCacheForDev: true,
   },
   logging: {
     incomingRequests: true,

@@ -5,10 +5,19 @@ model Document {
   organization String
   tenantId     Int?
   tenant       Tenant? @relation(fields: [tenantId], references: [id])
-  size         Int
+  sizeBytes    Int
 
-  // other uploadthing things
+  uploadedById String
+  uploadedBy   User   @relation(fields: [uploadedById], references: [id])
 
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  key             String
+  storageProvider FileStorageProvider
+  createdAt       DateTime            @default(now())
+  updatedAt       DateTime            @updatedAt
+
+  @@unique([key, storageProvider])
+}
+
+enum FileStorageProvider {
+  UPLOADTHING
 }

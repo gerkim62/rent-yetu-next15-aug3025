@@ -13,6 +13,7 @@ export const env = createEnv({
     UMS_API_KEY: z.string(),
     UMS_APP_ID: z.string(),
     UMS_SENDER_ID: z.string(),
+    UPLOADTHING_TOKEN: z.string(),
   },
   client: {
     NEXT_PUBLIC_APP_URL: z.url(),
@@ -32,6 +33,8 @@ export const env = createEnv({
     UMS_API_KEY: process.env["UMS_API_KEY"],
     UMS_APP_ID: process.env["UMS_APP_ID"],
     UMS_SENDER_ID: process.env["UMS_SENDER_ID"],
+
+    UPLOADTHING_TOKEN: process.env["UPLOADTHING_TOKEN"],
 
     NEXT_PUBLIC_APP_URL: process.env["NEXT_PUBLIC_APP_URL"],
   },

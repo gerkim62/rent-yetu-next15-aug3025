@@ -2,6 +2,11 @@
 
 import { ThemeSwitcher } from "@/components/theme-switcher";
 import { app } from "@/shared/constants/app";
+import { Suspense } from "react";
+
+function CopyrightYear() {
+    return <>{new Date().getFullYear()}</>;
+}
 
 export default function Footer() {
     return (
@@ -31,7 +36,7 @@ export default function Footer() {
                 </div>
                 <div className="mt-6 md:mt-10 pt-4 md:pt-8 border-t flex flex-col md:flex-row justify-between items-center gap-4">
                     <div className="text-center md:text-left text-muted-foreground">
-                        &copy; {new Date().getFullYear()} {app.name}. All rights reserved.
+                        &copy; <Suspense fallback="2025"><CopyrightYear /></Suspense> {app.name}. All rights reserved.
                     </div>
                     <div className="flex items-center gap-2">
                         <span className="text-sm text-muted-foreground"></span>

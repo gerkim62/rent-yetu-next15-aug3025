@@ -2,10 +2,12 @@
 
 import { Separator } from "@/components/ui/separator";
 import { SidebarTrigger } from "@/components/ui/sidebar";
+import { Skeleton } from "@/components/ui/skeleton";
 import useScrollAwareNav from "@/hooks/use-scroll-aware-nav";
 import { cn } from "@/lib/utils";
 import UserButton from "./user-button";
 import Breadcrumbs from "@/components/breadcrumbs";
+import { Suspense } from "react";
 
 const AppHeader = () => {
   const { showNav } = useScrollAwareNav();
@@ -21,7 +23,14 @@ const AppHeader = () => {
       <div className="flex items-center gap-2 px-2 sm:px-4 flex-1 min-w-0">
         <SidebarTrigger className="-ml-1" />
         <Separator orientation="vertical" className="mx-1 h-5" />
-        <Breadcrumbs className="hidden xs:block" />
+        <Suspense fallback={
+          <div className="flex items-center gap-1">
+            <Skeleton className="h-4 w-4" />
+            <Skeleton className="h-4 w-16" />
+          </div>
+        }>
+          <Breadcrumbs className="hidden xs:block" />
+        </Suspense>
       </div>
 
       <div className="flex items-center gap-3 pr-2 sm:pr-4">

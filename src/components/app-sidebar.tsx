@@ -38,6 +38,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import * as React from "react";
+import { Suspense } from "react";
 
 interface NavigationItem {
   title: string;
@@ -84,7 +85,7 @@ const systemNavigation: NavigationItem[] = [
   { title: "Settings", url: "/settings", icon: Settings },
 ];
 
-export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
+function SidebarNavigation() {
   const pathname = usePathname();
 
   const isActive = (url: string | undefined) => {
@@ -165,6 +166,58 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   );
 
   return (
+    <SidebarContent className="gap-0 overflow-x-hidden scrollbar-thin">
+      {/* Property Management */}
+      <SidebarGroup className="py-4">
+        <SidebarGroupLabel className="px-2 text-xs font-medium text-sidebar-foreground/70 uppercase tracking-wider">
+          Property Management
+        </SidebarGroupLabel>
+        <SidebarGroupContent>
+          {renderNavigationGroup(propertyNavigation)}
+        </SidebarGroupContent>
+      </SidebarGroup>
+
+      <SidebarSeparator className="mx-4" />
+
+      {/* Financial Management */}
+      <SidebarGroup className="py-4">
+        <SidebarGroupLabel className="px-2 text-xs font-medium text-sidebar-foreground/70 uppercase tracking-wider">
+          Financial
+        </SidebarGroupLabel>
+        <SidebarGroupContent>
+          {renderNavigationGroup(financialNavigation)}
+        </SidebarGroupContent>
+      </SidebarGroup>
+
+      <SidebarSeparator className="mx-4" />
+
+      {/* Operations */}
+      <SidebarGroup className="py-4">
+        <SidebarGroupLabel className="px-2 text-xs font-medium text-sidebar-foreground/70 uppercase tracking-wider">
+          Operations
+        </SidebarGroupLabel>
+        <SidebarGroupContent>
+          {renderNavigationGroup(operationsNavigation)}
+        </SidebarGroupContent>
+      </SidebarGroup>
+
+      <SidebarSeparator className="mx-4" />
+
+      {/* System */}
+      <SidebarGroup className="py-4">
+        <SidebarGroupLabel className="px-2 text-xs font-medium text-sidebar-foreground/70 uppercase tracking-wider">
+          System
+        </SidebarGroupLabel>
+        <SidebarGroupContent>
+          {renderNavigationGroup(systemNavigation)}
+        </SidebarGroupContent>
+      </SidebarGroup>
+    </SidebarContent>
+  );
+}
+
+export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
+  return (
     <Sidebar variant="inset" className="border-r " {...props}>
       <SidebarHeader className="border-b py-0! pb-2! border-sidebar-border">
         <SidebarMenu>
@@ -198,53 +251,15 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         </SidebarMenu>
       </SidebarHeader>
 
-      <SidebarContent className="gap-0 overflow-x-hidden scrollbar-thin">
-        {/* Property Management */}
-        <SidebarGroup className="py-4">
-          <SidebarGroupLabel className="px-2 text-xs font-medium text-sidebar-foreground/70 uppercase tracking-wider">
-            Property Management
-          </SidebarGroupLabel>
-          <SidebarGroupContent>
-            {renderNavigationGroup(propertyNavigation)}
-          </SidebarGroupContent>
-        </SidebarGroup>
-
-        <SidebarSeparator className="mx-4" />
-
-        {/* Financial Management */}
-        <SidebarGroup className="py-4">
-          <SidebarGroupLabel className="px-2 text-xs font-medium text-sidebar-foreground/70 uppercase tracking-wider">
-            Financial
-          </SidebarGroupLabel>
-          <SidebarGroupContent>
-            {renderNavigationGroup(financialNavigation)}
-          </SidebarGroupContent>
-        </SidebarGroup>
-
-        <SidebarSeparator className="mx-4" />
-
-        {/* Operations */}
-        <SidebarGroup className="py-4">
-          <SidebarGroupLabel className="px-2 text-xs font-medium text-sidebar-foreground/70 uppercase tracking-wider">
-            Operations
-          </SidebarGroupLabel>
-          <SidebarGroupContent>
-            {renderNavigationGroup(operationsNavigation)}
-          </SidebarGroupContent>
-        </SidebarGroup>
-
-        <SidebarSeparator className="mx-4" />
-
-        {/* System */}
-        <SidebarGroup className="py-4">
-          <SidebarGroupLabel className="px-2 text-xs font-medium text-sidebar-foreground/70 uppercase tracking-wider">
-            System
-          </SidebarGroupLabel>
-          <SidebarGroupContent>
-            {renderNavigationGroup(systemNavigation)}
-          </SidebarGroupContent>
-        </SidebarGroup>
-      </SidebarContent>
+      <Suspense fallback={
+        <div className="flex-1 space-y-2 p-4">
+          {Array.from({ length: 8 }).map((_, i) => (
+            <div key={i} className="h-8 bg-muted animate-pulse rounded" />
+          ))}
+        </div>
+      }>
+        <SidebarNavigation />
+      </Suspense>
 
       <SidebarRail />
     </Sidebar>

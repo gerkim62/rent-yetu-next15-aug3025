@@ -49,11 +49,11 @@ import Link from "next/link";
 
 
 export default async function PropertiesPage() {
-  const now = new Date();
-  const currentMonthName = format(now, "LLLL", { timeZone: LOCAL_TIMEZONE }); // Full month name, e.g., "September"
-
   // Fetch real properties data from database
   const result = await getProperties();
+
+  const now = new Date();
+  const currentMonthName = format(now, "LLLL", { timeZone: LOCAL_TIMEZONE }); // Full month name, e.g., "September"
 
   if (!result?.data?.success || !result?.data?.payload) {
     return (

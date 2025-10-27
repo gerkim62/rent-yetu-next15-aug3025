@@ -1,8 +1,6 @@
-import { NextResponse } from "next/server";
-
 export async function GET() {
-  return new NextResponse(null, {
-    status: 204,
+  return new Response("", {
+    status: 200,
     headers: {
       "cache-control": "no-store, no-cache, must-revalidate, proxy-revalidate",
       pragma: "no-cache",

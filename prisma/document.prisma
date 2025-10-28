@@ -11,6 +11,7 @@ model Document {
   uploadedBy   User   @relation(fields: [uploadedById], references: [id])
 
   key             String
+  url             String
   storageProvider FileStorageProvider
   createdAt       DateTime            @default(now())
   updatedAt       DateTime            @updatedAt

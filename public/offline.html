@@ -279,7 +279,7 @@
             cache: "no-cache",
           });
 
-          if (response.status === 204) {
+          if (response.ok) {
             stopPeriodicCheck();
             window.location.reload();
           }

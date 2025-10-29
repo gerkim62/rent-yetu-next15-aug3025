@@ -21,6 +21,7 @@ import { useUploadThing } from "@/lib/uploadthing";
 import { useDropzone } from "react-dropzone";
 import { FileText, Check, ChevronsUpDown, X } from "lucide-react";
 import { createDocument } from "../actions/create-document";
+import { deleteUploadedFile } from "../actions/delete-uploaded-file";
 import { useAction } from "next-safe-action/hooks";
 import { toast } from "sonner";
 import { Progress } from "@/components/ui/progress";
@@ -119,6 +120,20 @@ export function AddDocumentModal({ tenantOptions, children }: AddDocumentModalPr
     },
   });
 
+  const { execute: removeFile, isPending: isDeletingFile } = useAction(deleteUploadedFile, {
+    onSuccess: ({ data }) => {
+      if (data.success) {
+        setUploadedFile(null);
+      } else {
+        toast.error(data.message || "Failed to remove file");
+      }
+    },
+    onError: (error) => {
+      console.error(error);
+      toast.error("Failed to remove file");
+    },
+  });
+
   const { getRootProps, getInputProps, isDragActive } = useDropzone({
     accept: {
       // Documents
@@ -175,8 +190,10 @@ export function AddDocumentModal({ tenantOptions, children }: AddDocumentModalPr
   };
 
   const handleCancel = () => {
+    if (uploadedFile) {
+      removeFile({ fileKey: uploadedFile.fileKey });
+    }
     form.reset();
-    setUploadedFile(null);
     setIsOpen(false);
   };
 
@@ -317,12 +334,20 @@ export function AddDocumentModal({ tenantOptions, children }: AddDocumentModalPr
                       </div>
                     </div>
                     <Button
+                        type="button"
                       variant="ghost"
                       size="icon"
-                      onClick={() => setUploadedFile(null)}
+                        onClick={() => {
+                          if (uploadedFile) {
+                            removeFile({ fileKey: uploadedFile.fileKey });
+                          }
+                        }}
+                        disabled={isDeletingFile}
                       className="h-8 w-8"
                     >
-                      <X className="w-4 h-4" />
+                        <LoadingSwap isLoading={isDeletingFile}>
+                          <X className="w-4 h-4" />
+                        </LoadingSwap>
                     </Button>
                   </div>
                 </div>

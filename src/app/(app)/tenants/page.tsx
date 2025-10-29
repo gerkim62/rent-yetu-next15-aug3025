@@ -24,36 +24,34 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { UpsertPaymentModal } from "@/features/payments/components/upsert";
-import TenantsFilters from "@/features/tenants/components/filters";
-import { ExportTenants } from "@/features/tenants/components/export-tenants";
 import { AddTenantModal } from "@/features/tenants/components/add-tenant-modal";
-import { EndTenancyModal } from "@/features/tenants/components/end-tenancy-modal";
 import { EditEmergencyContactDialog } from "@/features/tenants/components/edit-emergency-contact-dialog";
 import { EditTenantDetailsDialog } from "@/features/tenants/components/edit-tenant-details-dialog";
+import { EndTenancyModal } from "@/features/tenants/components/end-tenancy-modal";
+import { ExportTenants } from "@/features/tenants/components/export-tenants";
+import TenantsFilters from "@/features/tenants/components/filters";
+import { loadTenantsFiltersSearchParams } from "@/features/tenants/search-params/filters";
 import { getTenants } from "@/features/tenants/server/get-tenants";
 import { formatCurrency, formatDate } from "@/lib/format";
+import { ErrorLoading, StatCard, StatsGrid } from "@/shared/components";
+import Pagination from "@/shared/components/pagination";
+import { loadPaginationSearchParams } from "@/shared/search-params/pagination";
 import { loadSearchQuerySearchParams } from "@/shared/search-params/search-query";
-import { StatsGrid, StatCard } from "@/shared/components";
 import {
   Calendar,
   CheckCircle,
   Mail,
-  MapPin,
   Pencil,
   Phone,
   Plus,
   UserMinus,
-  Users,
+  Users
 } from "lucide-react";
-import { loadPaginationSearchParams } from "@/shared/search-params/pagination";
-import Pagination from "@/shared/components/pagination";
-import { loadTenantsFiltersSearchParams } from "@/features/tenants/search-params/filters";
 import Link from "next/link";
-import { ErrorLoading } from "@/shared/components";
 // 
 import { cn } from "@/lib/utils";
-import { LOCAL_TIMEZONE } from "@/shared/constants/date";
 import { zonedStartOfDay } from "@/lib/zoned-date-helpers";
+import { LOCAL_TIMEZONE } from "@/shared/constants/date";
 
 export default async function TenantsPage({
   searchParams,
@@ -238,13 +236,13 @@ export default async function TenantsPage({
                 <Table>
                   <TableHeader>
                     <TableRow>
-                      <TableHead>Tenant</TableHead>
-                      <TableHead>Property & Unit</TableHead>
-                      <TableHead>Contact</TableHead>
-                      <TableHead>Rent</TableHead>
-                      <TableHead>Balance</TableHead>
-                      <TableHead>Last Payment</TableHead>
-                      <TableHead>Join Date</TableHead>
+                            <TableHead className="w-[180px]">Tenant</TableHead>
+                            <TableHead className="w-[160px]">Property & Unit</TableHead>
+                            <TableHead className="w-[140px]">Contact</TableHead>
+                            <TableHead className="w-[110px]">Rent</TableHead>
+                            <TableHead className="w-[140px]">Balance</TableHead>
+                            <TableHead className="w-[160px]">Last Payment</TableHead>
+                            <TableHead className="w-[120px]">Join Date</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -261,11 +259,11 @@ export default async function TenantsPage({
                         : [];
 
                       return (
-                        <TableRow key={t.id} className="group">
-                          <TableCell>
-                            <div className="space-y-1">
+                        <TableRow key={t.id} className="group h-[88px]">
+                          <TableCell className="align-top py-4">
+                            <div className="flex flex-col gap-2">
                               <div className="flex items-center gap-2">
-                                <p>{t.name}</p>
+                                <p className="font-medium text-sm truncate">{t.name}</p>
                                 <EditTenantDetailsDialog
                                   tenant={{
                                     id: t.id,
@@ -275,11 +273,11 @@ export default async function TenantsPage({
                                   }}
                                 >
                                   <Button
-                                    variant="link"
-                                    size="sm"
-                                    className="h-auto p-0 text-xs underline-offset-2 hover:underline"
+                                    variant="ghost"
+                                    size="icon"
+                                    className="h-6 w-6 shrink-0 opacity-0 group-hover:opacity-100 transition-opacity"
                                   >
-                                    Edit
+                                    <Pencil className="h-3 w-3" />
                                   </Button>
                                 </EditTenantDetailsDialog>
                               </div>
@@ -291,41 +289,40 @@ export default async function TenantsPage({
                                   propertyName={tenancy.unit.property.name}
                                 >
                                   <Button
-                                    variant="destructive"
+                                    variant="outline"
                                     size="sm"
-                                    className="py-0! h-6 px-2 text-xs font-normal opacity-80 hover:opacity-100 gap-1 rounded-sm"
+                                    className="h-7 px-2 text-xs font-normal gap-1.5 border-destructive/20 text-destructive hover:bg-destructive hover:text-destructive-foreground"
                                   >
-                                    <UserMinus />
-                                    Remove tenant
+                                    <UserMinus className="h-3 w-3" />
+                                    Remove
                                   </Button>
                                 </EndTenancyModal>
                               )}
                             </div>
                           </TableCell>
-                          <TableCell>
+                          <TableCell className="align-top py-4">
                             {tenancy ? (
-                              <div className="space-y-1">
-                                <p className="font-medium flex items-center gap-1">
-                                  <MapPin className="h-3 w-3" />
-                                  {tenancy.unit.property.name}
+                              <div className="flex flex-col gap-1.5">
+                                <p className="font-medium text-sm flex items-center gap-1.5 truncate">
+                                  <span className="truncate">{tenancy.unit.property.name}</span>
                                 </p>
-                                <Badge variant="outline" className="text-xs">
+                                <Badge variant="secondary" className="text-xs w-fit">
                                   {tenancy.unit.name}
                                 </Badge>
                               </div>
                             ) : (
-                              <span className="text-muted-foreground">-</span>
+                                <span className="text-muted-foreground text-sm">—</span>
                             )}
                           </TableCell>
-                          <TableCell>
-                            <div className="space-y-1">
-                              <p className="text-sm flex items-center gap-1">
-                                <Phone className="h-3 w-3" />
-                                {t.phone}
+                          <TableCell className="align-top py-4">
+                            <div className="flex flex-col gap-1.5">
+                              <p className="text-sm flex items-center gap-1.5">
+                                <Phone className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+                                <span className="truncate">{t.phone}</span>
                               </p>
                               {tenancy && (
-                                <p className={cn("text-xs text-muted-foreground flex items-center gap-1", !t.email && "italic text-xs")}>
-                                  <Mail className="h-3 w-3" />
+                                <p className={cn("text-xs text-muted-foreground flex items-center gap-1", !t.email && "italic")}>
+                                  <Mail className="h-3 w-3 shrink-0" />
                                   {t.email || "No email provided"}
                                 </p>
                               )}
@@ -336,39 +333,47 @@ export default async function TenantsPage({
                               >
                                 <Button
                                   variant="link"
-                                  className="h-auto p-0 text-xs underline-offset-2 hover:underline"
+                                  className="h-auto p-0 text-xs text-muted-foreground hover:text-foreground w-fit"
                                 >
-                                  Emergency Contact
+                                  Emergency
                                 </Button>
                               </EditEmergencyContactDialog>
                             </div>
                           </TableCell>
-                          <TableCell>
+                          <TableCell className="align-top py-4">
                             {tenancy ? (
-                              <div className="font-medium">
-                                {formatCurrency(
-                                  t.activeRent?.amount ?? 0,
-                                  "Ksh"
-                                )}
-                                <p className="text-xs text-muted-foreground italic">
-                                  Monthly
+                              <div>
+                                <div className="font-semibold text-sm">
+                                  {formatCurrency(
+                                    t.activeRent?.amount ?? 0,
+                                    "Ksh"
+                                  )}
+                                </div>
+                                <p className="text-xs text-muted-foreground mt-0.5">
+                                  /month
                                 </p>
                               </div>
                             ) : (
-                              <span className="text-muted-foreground">-</span>
+                                <span className="text-muted-foreground text-sm">—</span>
                             )}
                           </TableCell>
-                          <TableCell>
+                          <TableCell className="align-top py-4">
                             {tenancy ? (
                               (() => {
                                 const bal = t.balance ?? 0;
-                                const cls =
-                                  bal > 0 ? "text-destructive" : "text-primary";
+                                const isArrears = bal > 0;
                                 return (
                                   <div className="flex flex-col gap-2">
-                                    <div className={`font-semibold ${cls}`}>
-                                      {formatCurrency(Math.abs(bal), "Ksh")}
-                                      {bal < 0 ? " Unpaid" : " Advance"}
+                                    <div>
+                                      <div className={cn(
+                                        "font-semibold text-sm",
+                                        isArrears ? "text-destructive" : "text-primary"
+                                      )}>
+                                        {formatCurrency(Math.abs(bal), "Ksh")}
+                                      </div>
+                                      <p className="text-xs text-muted-foreground mt-0.5">
+                                        {isArrears ? "Arrears" : "Advance"}
+                                      </p>
                                     </div>
                                     <UpsertPaymentModal
                                       tenancies={[
@@ -380,28 +385,27 @@ export default async function TenantsPage({
                                     >
                                       <Button
                                         size="sm"
-                                        variant={
-                                          bal > 0 ? "destructive" : "secondary"
-                                        }
-                                        className="h-6 px-2 text-xs w-min"
+                                        variant={isArrears ? "default" : "secondary"}
+                                        className="h-7 px-2 text-xs w-fit gap-1"
                                       >
-                                        <Plus /> Payment
+                                        <Plus className="h-3 w-3" />
+                                        Payment
                                       </Button>
                                     </UpsertPaymentModal>
                                   </div>
                                 );
                               })()
                             ) : (
-                              <span className="text-muted-foreground">-</span>
+                                <span className="text-muted-foreground text-sm">—</span>
                             )}
                           </TableCell>
-                          <TableCell>
+                          <TableCell className="align-top py-4">
                             {last ? (
-                              <div className="space-y-0.5">
-                                <div className="flex items-center gap-2">
-                                  <div className="font-mono font-semibold">
+                              <div className="flex flex-col gap-1">
+                                <div className="flex items-center gap-1.5">
+                                  <span className="font-semibold text-sm">
                                     {formatCurrency(last.amount, "Ksh")}
-                                  </div>
+                                  </span>
                                   <UpsertPaymentModal
                                     tenancies={tenancyOption}
                                     payment={{
@@ -415,38 +419,34 @@ export default async function TenantsPage({
                                     }}
                                   >
                                     <Button
-                                      className="p-0! mb-1 -ml-0"
-                                      variant={"ghost"}
+                                      variant="ghost"
+                                      size="icon"
+                                      className="h-5 w-5 opacity-0 group-hover:opacity-100 transition-opacity"
                                     >
-                                      <Pencil size={10} className="" />
+                                      <Pencil className="h-3 w-3" />
                                     </Button>
                                   </UpsertPaymentModal>
                                 </div>
                                 <div className="text-xs text-muted-foreground flex items-center gap-1">
-                                  <Calendar className="h-3 w-3" />
-                                  {formatDate(new Date(last.paidAt))} •{" "}
-                                  {String(last.method).replaceAll("_", " ")}
+                                  <Calendar className="h-3 w-3 shrink-0" />
+                                  <span className="truncate">{formatDate(new Date(last.paidAt))}</span>
                                 </div>
-                                {last.reference && (
-                                  <div className="text-xs text-muted-foreground">
-                                    Ref: {last.reference}
-                                  </div>
-                                )}
+                                <p className="text-xs text-muted-foreground truncate">
+                                  {String(last.method).replaceAll("_", " ")}
+                                </p>
                               </div>
                             ) : (
-                              <span className="text-muted-foreground">-</span>
+                                <span className="text-muted-foreground text-sm">—</span>
                             )}
                           </TableCell>
-                          <TableCell>
+                          <TableCell className="align-top py-4">
                             {tenancy?.assignedAt ? (
-                              <div className="text-sm">
-                                <div className="flex items-center gap-1">
-                                  <Calendar className="h-3 w-3" />
-                                  {formatDate(new Date(tenancy.assignedAt))}
-                                </div>
+                              <div className="text-sm flex items-center gap-1.5">
+                                <Calendar className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+                                <span className="truncate">{formatDate(new Date(tenancy.assignedAt))}</span>
                               </div>
                             ) : (
-                              <span className="text-muted-foreground">-</span>
+                                <span className="text-muted-foreground text-sm">—</span>
                             )}
                           </TableCell>
                         </TableRow>

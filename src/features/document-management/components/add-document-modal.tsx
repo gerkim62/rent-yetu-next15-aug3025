@@ -17,12 +17,13 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { UploadButton } from "@/lib/uploadthing";
+import { useUploadThing } from "@/lib/uploadthing";
+import { useDropzone } from "react-dropzone";
 import { FileText, Check, ChevronsUpDown, X } from "lucide-react";
 import { createDocument } from "../actions/create-document";
 import { useAction } from "next-safe-action/hooks";
 import { toast } from "sonner";
-import { LoadingSwap } from "@/components/ui/loading-swap";
+import { Progress } from "@/components/ui/progress";
 import {
   Form,
   FormField,
@@ -33,6 +34,7 @@ import {
 } from "@/components/ui/form";
 import { getReadableActionResult } from "@/lib/safe-action";
 import { z } from "zod";
+import { LoadingSwap } from "@/components/ui/loading-swap";
 
 const addDocumentSchema = z.object({
   name: z.string().min(1, "Document name is required"),
@@ -71,6 +73,36 @@ export function AddDocumentModal({ tenantOptions, children }: AddDocumentModalPr
     fileType: string;
   } | null>(null);
 
+  const [uploadProgress, setUploadProgress] = useState(0);
+
+  const { startUpload, isUploading } = useUploadThing("documentUploader", {
+    onClientUploadComplete: (res) => {
+      if (res && res[0]) {
+        const file = res[0];
+        setUploadedFile({
+          fileUrl: file.url,
+          fileKey: file.key,
+          name: file.name,
+          uploadedBy: "", // Will be set by server
+          fileName: file.name,
+          fileSize: file.size,
+          fileType: file.type.split('/')[1] || 'unknown', // Use MIME type for better accuracy
+        });
+        setUploadProgress(0); // Reset progress after completion
+        // Auto-fill document name if empty
+        if (!form.getValues("name")) {
+          const autoName = file.name.replace(/\.[^/.]+$/, "");
+          form.setValue("name", autoName);
+        }
+      }
+    },
+    onUploadError: (error: Error) => {
+      toast.error(`Upload failed: ${error.message}`);
+      setUploadProgress(0);
+    },
+    onUploadProgress: setUploadProgress,
+  });
+
   const { execute, isPending } = useAction(createDocument, {
     onSuccess: (data) => {
       const { message, success } = getReadableActionResult(data);
@@ -84,6 +116,48 @@ export function AddDocumentModal({ tenantOptions, children }: AddDocumentModalPr
     onError: (error) => {
       console.error(error);
       toast.error("Failed to upload document");
+    },
+  });
+
+  const { getRootProps, getInputProps, isDragActive } = useDropzone({
+    accept: {
+      // Documents
+      "application/pdf": [],
+      "application/msword": [],
+      "application/vnd.openxmlformats-officedocument.wordprocessingml.document": [],
+      "application/vnd.ms-excel": [],
+      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": [],
+      "application/vnd.ms-powerpoint": [],
+      "application/vnd.openxmlformats-officedocument.presentationml.presentation": [],
+      "application/rtf": [],
+      "application/vnd.oasis.opendocument.text": [],
+      "application/vnd.oasis.opendocument.spreadsheet": [],
+      "application/vnd.oasis.opendocument.presentation": [],
+
+      // Text files
+      "text/plain": [],
+      "text/csv": [],
+      "application/json": [],
+      "application/xml": [],
+      "text/xml": [],
+
+      // Images
+      "image/png": [],
+      "image/jpeg": [],
+      "image/gif": [],
+      "image/bmp": [],
+      "image/tiff": [],
+      "image/webp": [],
+      "image/svg+xml": [],
+
+      // Archives
+      "application/zip": [],
+    },
+    maxFiles: 1,
+    onDrop: (files) => {
+      if (files && files[0]) {
+        startUpload([files[0]]);
+      }
     },
   });
 
@@ -132,14 +206,6 @@ export function AddDocumentModal({ tenantOptions, children }: AddDocumentModalPr
                     <Input
                       placeholder="Lease Agreement.pdf"
                       {...field}
-                      onChange={(e) => {
-                        field.onChange(e);
-                        // Auto-fill if uploaded file exists and name is empty
-                        if (uploadedFile && !e.target.value) {
-                          const autoName = uploadedFile.fileName.replace(/\.[^/.]+$/, "");
-                          form.setValue("name", autoName);
-                        }
-                      }}
                     />
                   </FormControl>
                   <FormMessage />
@@ -208,48 +274,32 @@ export function AddDocumentModal({ tenantOptions, children }: AddDocumentModalPr
             <div className="space-y-2">
               <Label>File</Label>
               {!uploadedFile ? (
-                <div className="border-2 border-dashed border-border rounded-lg p-6">
-                  <div className="flex flex-col items-center gap-4 text-center">
+                <div
+                  {...getRootProps()}
+                  className={`border-2 border-dashed rounded-lg p-6 text-center cursor-pointer transition ${isDragActive
+                      ? "border-primary bg-primary/5"
+                      : "border-border hover:border-primary/50"
+                    } ${isUploading ? "opacity-50 cursor-not-allowed" : ""}`}
+                >
+                  <input {...getInputProps()} />
+                  <div className="flex flex-col items-center gap-4">
                     <div className="flex items-center justify-center rounded-full border-2 border-dashed border-border p-3">
                       <FileText className="w-8 h-8 text-muted-foreground" />
                     </div>
                     <div>
                       <p className="font-medium text-sm">
-                        Upload a document
+                        {isDragActive ? "Drop the file here" : "Drag & drop or click to upload"}
                       </p>
                       <p className="text-muted-foreground text-xs">
-                        PDF, DOC, DOCX, TXT, PNG, JPG up to 16MB
+                        Documents, images up to 16MB
                       </p>
+                      {isUploading && (
+                        <div className="w-full mt-2">
+                          <Progress value={uploadProgress} className="h-2" />
+                          <p className="text-primary text-xs mt-1">{uploadProgress}%</p>
+                        </div>
+                      )}
                     </div>
-                    <UploadButton
-                      endpoint="documentUploader"
-                      onClientUploadComplete={(res) => {
-                        if (res && res[0]) {
-                          const file = res[0];
-                          setUploadedFile({
-                            fileUrl: file.url,
-                            fileKey: file.key,
-                            name: file.name,
-                            uploadedBy: "", // Will be set by server
-                            fileName: file.name,
-                            fileSize: file.size,
-                            fileType: file.name.split('.').pop() || 'unknown',
-                          });
-                          // Auto-fill document name if empty
-                          if (!form.getValues("name")) {
-                            const autoName = file.name.replace(/\.[^/.]+$/, "");
-                            form.setValue("name", autoName);
-                          }
-                        }
-                      }}
-                      onUploadError={(error: Error) => {
-                        toast.error(`Upload failed: ${error.message}`);
-                      }}
-                      appearance={{
-                        button: "w-full bg-primary text-primary-foreground hover:bg-primary/90",
-                        container: "w-full",
-                      }}
-                    />
                   </div>
                 </div>
               ) : (
@@ -284,7 +334,7 @@ export function AddDocumentModal({ tenantOptions, children }: AddDocumentModalPr
           <Button type="button" variant="ghost" onClick={handleCancel} disabled={isPending}>
             Cancel
           </Button>
-          <Button type="submit" form="add-document-form" disabled={!uploadedFile || isPending}>
+          <Button type="submit" form="add-document-form" disabled={!uploadedFile || isPending || isUploading}>
             <LoadingSwap isLoading={isPending}>
               Upload
             </LoadingSwap>

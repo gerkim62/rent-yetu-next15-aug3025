@@ -94,6 +94,10 @@ const breadcrumbConfig: BreadcrumbConfig = [
     displayName: "Maintenance Requests",
   }),
   staticRoute({
+    pathSegment: "documents",
+    displayName: "Documents",
+  }),
+  staticRoute({
     pathSegment: "checklist",
     displayName: "Checklist",
   }),

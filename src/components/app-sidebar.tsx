@@ -22,6 +22,7 @@ import {
   Building2,
   CreditCard,
   DollarSign,
+  FileText,
   HistoryIcon,
   Home,
   MessageSquare,
@@ -75,6 +76,7 @@ const financialNavigation: NavigationItem[] = [
 // Operations items
 const operationsNavigation: NavigationItem[] = [
   { title: "Maintenance", url: "/maintenance-requests", icon: Wrench },
+  { title: "Documents", url: "/documents", icon: FileText },
   { title: "Messages", url: "/sms", icon: MessageSquare },
 ];
 

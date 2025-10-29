@@ -1,5 +1,7 @@
 
+import { ActionButton } from "@/components/ui/action-button";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import {
   Table,
   TableBody,
@@ -10,11 +12,9 @@ import {
 } from "@/components/ui/table";
 import { formatDate } from "@/lib/format";
 import DetailsViewDialog from "@/shared/components/details-view-dialog";
-import { Button } from "@/components/ui/button";
-import { ExternalLink, Edit, Trash2 } from "lucide-react";
-import { RenameDocumentDialog } from "./rename-document-dialog";
-import { ActionButton } from "@/components/ui/action-button";
+import { ExternalLink, Pencil, Trash2 } from "lucide-react";
 import { deleteDocument } from "../actions/delete-document";
+import { RenameDocumentDialog } from "./rename-document-dialog";
 
 function formatBytes(bytes: number, decimals = 2): string {
   if (bytes === 0) return '0 Bytes';
@@ -115,7 +115,7 @@ export function DocumentTable({ documents }: DocumentTableProps) {
                         size="icon"
                         className="h-8 w-8"
                       >
-                        <Edit className="h-4 w-4" />
+                        <Pencil className="h-4 w-4" />
                       </Button>
                     </RenameDocumentDialog>
                     <ActionButton

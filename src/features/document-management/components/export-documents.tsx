@@ -2,6 +2,7 @@
 
 import ExportCSV from "@/shared/components/export-csv";
 import { formatDateTime } from "@/lib/format";
+import { exportDocuments } from "../actions/export-documents";
 
 type ExportDocumentsProps = {
   visibleData: Array<Record<string, unknown>>;
@@ -9,11 +10,18 @@ type ExportDocumentsProps = {
 
 export function ExportDocuments({ visibleData }: ExportDocumentsProps) {
   const getAllData = async () => {
-    // TODO: Implement export action when needed
-    // For now, just return visible data
+    const result = await exportDocuments();
+
+    if (!result?.data?.success || !result.data.payload) {
+      return {
+        success: false as const,
+        message: result?.data?.message || "Failed to fetch documents for export",
+      };
+    }
+
     return {
       success: true as const,
-      data: visibleData,
+      data: result.data.payload,
     };
   };
 

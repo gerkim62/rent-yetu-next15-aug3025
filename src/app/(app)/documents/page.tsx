@@ -139,6 +139,7 @@ export default async function DocumentsPage({
                   visibleData={documents.map((doc) => ({
                     "Document ID": doc.id,
                     "Document Name": doc.name,
+                    "Document URL": doc.url,
                     "Tenant Name": doc.tenant?.name || "",
                     "Uploaded By": doc.uploadedBy.name,
                     "File Size (bytes)": doc.sizeBytes,

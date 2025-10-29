@@ -3,6 +3,7 @@
 import actionClient from "@/lib/safe-action";
 import { authorize } from "@/lib/safe-action/middlewares";
 import { prisma } from "@/lib/prisma";
+import { purgeCache } from "@/services/caching/utils";
 import z from "zod";
 
 const Schema = z.object({
@@ -63,6 +64,13 @@ export const createDocument = actionClient
               },
             },
           },
+        });
+
+        // Purge cache for documents
+        purgeCache({
+          model: "Document",
+          orgId: organizationId,
+          mode: "immediate",
         });
 
         return {

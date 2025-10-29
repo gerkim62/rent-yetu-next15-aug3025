@@ -5,6 +5,7 @@ import { authorize } from "@/lib/safe-action/middlewares";
 import { z } from "zod";
 import { deleteFileFromUploadthing } from "@/lib/uploadthing-server";
 import { after } from "next/server";
+import { prisma } from "@/lib/prisma";
 
 const Schema = z.object({
   fileKey: z.string(),
@@ -20,8 +21,29 @@ export const deleteUploadedFile = actionClient
       { showForbiddenPage: true }
     )
   )
-  .action(async ({ parsedInput: { fileKey } }) => {
+  .action(async ({ parsedInput: { fileKey }, ctx }) => {
     try {
+      const organizationId = ctx.organization.organizationId;
+
+      // Check if file exists for a different organization
+      const existingDocument = await prisma.document.findFirst({
+        where: {
+          key: fileKey,
+          organization: {
+            not: organizationId,
+          },
+        },
+      });
+
+      if (existingDocument) {
+        return {
+          success: false as const,
+          message: "This file cannot be deleted as it belongs to another organization",
+          logged: false as const,
+          pagination: false as const,
+        };
+      }
+
       // Delete from UploadThing
       after(async () => {
         await deleteFileFromUploadthing(fileKey);

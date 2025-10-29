@@ -32,7 +32,9 @@ import { toast } from "sonner";
 import { endTenancy } from "../actions/end-tenancy";
 
 const schema = z.object({
-  removedAt: z.date(),
+  removedAt: z.date({
+    error: "Move-out date is required",
+  }),
 });
 
 type InputType = z.infer<typeof schema>;

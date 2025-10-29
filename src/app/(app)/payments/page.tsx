@@ -1,4 +1,6 @@
 import { ActionButton } from "@/components/ui/action-button";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar"; // Added
+import { Badge } from "@/components/ui/badge"; // Added
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -49,7 +51,15 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 
-
+// Helper function to get initials from a name
+const getInitials = (name: string) => {
+  return name
+    .split(" ")
+    .map((n) => n[0])
+    .join("")
+    .substring(0, 2)
+    .toUpperCase();
+};
 
 export default async function PaymentsPage({
   searchParams,
@@ -86,15 +96,9 @@ export default async function PaymentsPage({
 
   const { method } = loadPaymentMethodSearchParams(awaitedSearchParams);
 
-  console.log(`payment method param:`, method);
-
   const paymentsResult = await getPayments({ page, limit, search, method });
 
-  console.log(paymentsResult);
-
   const pagination = paymentsResult.data?.pagination;
-
-  console.log(!paymentsResult?.data?.success, !paymentsResult?.data?.payload);
 
   if (!paymentsResult?.data?.success || !paymentsResult?.data?.payload) {
     return (
@@ -160,62 +164,58 @@ export default async function PaymentsPage({
   return (
     <div className="min-h-full bg-background">
       <div className="space-y-8">
-      <div className="flex flex-col items-center justify-between">
-        <div className="flex items-center justify-between gap-4 w-full">
-          <h1 className="text-3xl font-bold tracking-tight">Payments</h1>
-          <UpsertPaymentModal tenancies={tenancyOptions}>
-            <Button>
-              <Plus />
-              <span className="hidden -mr-1 xs:inline">Record</span> Payment
-            </Button>
-          </UpsertPaymentModal>
+        <div className="flex flex-col items-center justify-between">
+          <div className="flex items-center justify-between gap-4 w-full">
+            <h1 className="text-3xl font-bold tracking-tight">Payments</h1>
+            <UpsertPaymentModal tenancies={tenancyOptions}>
+              <Button>
+                <Plus />
+                <span className="hidden -mr-1 xs:inline">Record</span> Payment
+              </Button>
+            </UpsertPaymentModal>
+          </div>
+          <p className="text-muted-foreground mt-1 w-full">
+            Track payments{" "}
+            <span className="hidden sm:inline">made by tenants</span>
+          </p>
         </div>
-        <p className="text-muted-foreground mt-1 w-full">
-          Track payments{" "}
-          <span className="hidden sm:inline">made by tenants</span>
-        </p>
-      </div>
 
-      {/* Summary Cards (based on available DB fields) */}
-      <StatsGrid>
-        <StatCard
-          title="This Month Received"
-          value={formatCurrency(thisMonthAmount, "Ksh")}
-          description="Amount collected"
-          icon={Calendar}
-          valueClassName="text-2xl font-bold "
-        />
-        <StatCard
-          title="Payments This Month"
-          value={thisMonthCount}
-          description="Number of payments"
-          icon={CheckCircle}
-          iconClassName="h-4 w-4 "
-        />
-        <StatCard
-          title="Total Received"
-          value={formatCurrency(totalReceivedAllTime, "Ksh")}
-          description="Across all time"
-          icon={DollarSign}
-        />
-        <StatCard
-          title="Total Payments"
-          value={totalPaymentsAllTime}
-          description="All-time records"
-          icon={Building2}
-        />
-      </StatsGrid>
+        {/* Summary Cards (based on available DB fields) */}
+        <StatsGrid>
+          <StatCard
+            title="This Month Received"
+            value={formatCurrency(thisMonthAmount, "Ksh")}
+            description="Amount collected"
+            icon={Calendar}
+            valueClassName="text-2xl font-bold "
+          />
+          <StatCard
+            title="Payments This Month"
+            value={thisMonthCount}
+            description="Number of payments"
+            icon={CheckCircle}
+            iconClassName="h-4 w-4 "
+          />
+          <StatCard
+            title="Total Received"
+            value={formatCurrency(totalReceivedAllTime, "Ksh")}
+            description="Across all time"
+            icon={DollarSign}
+          />
+          <StatCard
+            title="Total Payments"
+            value={totalPaymentsAllTime}
+            description="All-time records"
+            icon={Building2}
+          />
+        </StatsGrid>
 
-      {/* Filters (presentational only; unchanged per request) */}
+        {/* Filters (presentational only; unchanged per request) */}
         <Card className="bg-card rounded-xl shadow-none border-0 sm:shadow-sm sm:border py-0 sm:py-4">
-          <CardHeader
-            className="px-0 sm:px-4"
-          >
+          <CardHeader className="px-0 sm:px-4">
             <div className="flex items-center justify-between">
               <div>
-                <CardTitle
-                  className=""
-                >Payment Management</CardTitle>
+                <CardTitle className="">Payment Management</CardTitle>
                 <CardDescription>Track rent payments</CardDescription>
               </div>
               <ExportPayments
@@ -239,225 +239,263 @@ export default async function PaymentsPage({
             </div>
           </CardHeader>
           <CardContent className="p-0 sm:py-4 sm:px-4 pt-0 sm:-mt-6">
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-4">
-            <div className="flex-1">
-              <SearchInput placeholder="Search by tenant, unit, property, reference..." />
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-4">
+              <div className="flex-1">
+                <SearchInput placeholder="Search by tenant, unit, property, reference..." />
+              </div>
+              <FilterBar
+                filters={[
+                  {
+                    searchParam: "method",
+                    placeholder: "Payment Method",
+
+                    options: [
+                      {
+                        label: "All Methods",
+                        value: "ALL",
+                      },
+                      ...Object.values(TransactionMethod).map((m) => ({
+                        label: m.replaceAll("_", " "),
+                        value: m,
+                      })),
+                    ],
+                  },
+                ]}
+              />
             </div>
-            <FilterBar
-              filters={[
-                {
-                  searchParam: "method",
-                  placeholder: "Payment Method",
-
-                  options: [
-                    {
-                      label: "All Methods",
-                      value: "ALL",
-                    },
-                    ...Object.values(TransactionMethod).map((m) => ({
-                      label: m.replaceAll("_", " "),
-                      value: m,
-                    })),
-                  ],
-                },
-              ]}
-            />
-          </div>
           </CardContent>
-      </Card>
+        </Card>
 
-      {/* Payments Table */}
+        {/* Payments Table */}
         <Card className="bg-card rounded-xl shadow-none border-0 sm:shadow-sm sm:border py-0 sm:py-4">
           <CardContent className="p-0 sm:px-4 border sm:border-0 rounded ">
-          <div className="flex items-center justify-between mt-4">
+            <div className="flex items-center justify-between mt-4">
               <p className="text-sm text-muted-foreground px-2">
-              Showing {payments.length} payments
-            </p>
-          </div>
-          {payments.length === 0 ? (
-            <div className="py-8">
-              <Empty>
-                <EmptyHeader>
-                  <EmptyMedia variant="icon">
-                    <DollarSign />
-                  </EmptyMedia>
-                  <EmptyTitle>No payments found</EmptyTitle>
-                  <EmptyDescription>
-                    {search || method
-                      ? "Try adjusting your search or filters."
-                      : "Get started by recording your first payment."}
-                  </EmptyDescription>
-                </EmptyHeader>
-                <EmptyContent>
-                  {search || method ? (
-                    <Button asChild variant="link" size="sm">
-                      <Link scroll={false} href={"/payments"}>
-                        Clear Filters
-                      </Link>
-                    </Button>
-                  ) : (
-                    <UpsertPaymentModal tenancies={tenancyOptions}>
-                      <Button size="sm">
-                        <Plus className="h-4 w-4 mr-1" />
-                        Add Payment
-                      </Button>
-                    </UpsertPaymentModal>
-                  )}
-                </EmptyContent>
-              </Empty>
+                Showing {payments.length} payments
+              </p>
             </div>
-          ) : (
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Tenant</TableHead>
-                  <TableHead>Unit</TableHead>
-                  <TableHead>Amount</TableHead>
-                  <TableHead>Paid At</TableHead>
-                  <TableHead>Method</TableHead>
-                  <TableHead>Reference</TableHead>
-                  <TableHead>Description</TableHead>
-                  <TableHead className="text-right">Actions</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {payments.map((p) => (
-                  <TableRow key={p.id} className="group">
-                    <TableCell>
-                      <div className="space-y-1">
-                        <p className="font-medium">{p.tenantName}</p>
-                        <p className="text-sm text-muted-foreground">
-                          {p.tenantEmail}
-                        </p>
-                      </div>
-                    </TableCell>
-                    <TableCell>
-                      <div className="">
-                        <div className="flex items-center">
-                          <Button className="px-0!" asChild variant="link">
-                            <Link
-                              href={{
-                                pathname: `/units`,
-                                query: {
-                                  q: p.unitName,
-                                },
-                              }}
-                            >
-                              {p.unitName}
-                            </Link>
-                          </Button>
-                        </div>
-                        <div>
-                          <Button
-                            className="p-0! -mt-2 mb-1.5 text-sm italic"
-                            asChild
-                            variant="link"
-                          >
-                            <Link
-                              href={`/properties/${p.propertyId}`}
-                            >
-                              {p.propertyName}
-                            </Link>
-                          </Button>
-                        </div>
-                      </div>
-                    </TableCell>
-                    <TableCell>
-                      <div className="font-mono font-semibold">
-                        {formatCurrency(p.amount, "Ksh")}
-                      </div>
-                    </TableCell>
-                    <TableCell>
-                      {(() => {
-                        const date =
-                          typeof p.paidAt === "string"
-                            ? new Date(p.paidAt)
-                            : p.paidAt;
-                        if (isNaN(date.getTime())) return "-";
-                        return (
-                          <div className="space-y-1">
-                            <div>{formatDate(date)}</div>
-                            <div className="text-sm text-muted-foreground">
-                              {formatTime(date)}
+            {payments.length === 0 ? (
+              <div className="py-8">
+                <Empty>
+                  <EmptyHeader>
+                    <EmptyMedia variant="icon">
+                      <DollarSign />
+                    </EmptyMedia>
+                    <EmptyTitle>No payments found</EmptyTitle>
+                    <EmptyDescription>
+                      {search || method
+                        ? "Try adjusting your search or filters."
+                        : "Get started by recording your first payment."}
+                    </EmptyDescription>
+                  </EmptyHeader>
+                  <EmptyContent>
+                    {search || method ? (
+                      <Button asChild variant="link" size="sm">
+                        <Link scroll={false} href={"/payments"}>
+                          Clear Filters
+                        </Link>
+                      </Button>
+                    ) : (
+                      <UpsertPaymentModal tenancies={tenancyOptions}>
+                        <Button size="sm">
+                          <Plus className="h-4 w-4 mr-1" />
+                          Add Payment
+                        </Button>
+                      </UpsertPaymentModal>
+                    )}
+                  </EmptyContent>
+                </Empty>
+              </div>
+            ) : (
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    {/* --- TABLE HEADER (RESPONSIVE) --- */}
+                    <TableHead>Tenant</TableHead>
+                    <TableHead className="hidden lg:table-cell">Unit</TableHead>
+                    <TableHead>Amount</TableHead>
+                    <TableHead className="hidden md:table-cell">
+                      Paid At
+                    </TableHead>
+                    <TableHead className="hidden lg:table-cell">
+                      Method
+                    </TableHead>
+                    <TableHead className="hidden xl:table-cell">
+                      Reference
+                    </TableHead>
+                    <TableHead className="hidden xl:table-cell">
+                      Description
+                    </TableHead>
+                    <TableHead className="text-right">Actions</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {payments.map((p) => {
+                    const initials = getInitials(p.tenantName);
+                    return (
+                      <TableRow
+                        key={p.id}
+                        className="group hover:bg-muted/50 transition-colors"
+                      >
+                        {/* --- TENANT CELL (AVATAR) --- */}
+                        <TableCell>
+                          <div className="flex items-center gap-3">
+                            <Avatar className="h-9 w-9 hidden sm:flex">
+                              {/* <AvatarImage src={p.tenantAvatarUrl} /> */}
+                              <AvatarFallback>{initials}</AvatarFallback>
+                            </Avatar>
+                            <div className="space-y-0.5">
+                              <p className="font-medium">{p.tenantName}</p>
+                              <p className="text-sm text-muted-foreground hidden md:block">
+                                {p.tenantEmail}
+                              </p>
                             </div>
                           </div>
-                        );
-                      })()}
-                    </TableCell>
-                    <TableCell>
-                      {String(p.method).replaceAll("_", " ")}
-                    </TableCell>
-                    <TableCell>{p.reference || "-"}</TableCell>
-                    <TableCell className="max-w-[260px]">
-                      {p.description ? (
-                        p.description.length > 20 ? (
-                          <DetailsViewDialog
-                            title="Payment Description"
-                            description={p.description}
-                          >
-                            <button className="text-left text-primary hover:text-primary/80 underline decoration-dotted cursor-pointer truncate max-w-full">
-                              {p.description.slice(0, 20)}...
-                            </button>
-                          </DetailsViewDialog>
-                        ) : (
-                          <span title={p.description}>{p.description}</span>
-                        )
-                      ) : (
-                        "-"
-                      )}
-                    </TableCell>
-                    <TableCell className="text-right">
-                      <div className="flex items-center justify-end gap-2">
-                        <UpsertPaymentModal
-                          tenancies={tenancyOptions}
-                          payment={{
-                            id: p.id,
-                            amount: p.amount,
-                            paidAt: p.paidAt,
-                            method: toTransactionMethod(String(p.method)),
-                            description: p.description ?? undefined,
-                            reference: p.reference ?? undefined,
-                            tenancyId: p.tenancyId,
-                          }}
-                        >
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            className="h-8 w-8 p-0"
-                          >
-                            <Pencil className="h-4 w-4" />
-                            <span className="sr-only">Edit payment</span>
-                          </Button>
-                        </UpsertPaymentModal>
-                        <ActionButton
-                          action={deletePayment.bind(null, {
-                            id: Number(p.id),
-                          })}
-                          requireAreYouSure
-                          areYouSureDescription="This will permanently delete this payment."
-                          yesText="Yes, delete"
-                          variant="ghost"
-                          size="sm"
-                          className="h-8 w-8 p-0 text-destructive hover:text-destructive"
-                        >
-                          <Trash2 className="h-4 w-4" />
-                          <span className="sr-only">Delete payment</span>
-                        </ActionButton>
-                      </div>
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          )}
-              {pagination && pagination.totalPages > 1 && (
-            <Pagination
-              existingSearchParams={awaitedSearchParams}
-              {...pagination}
-            />
-          )}
+                        </TableCell>
+
+                        {/* --- UNIT CELL (CLEANED UP) --- */}
+                        <TableCell className="hidden lg:table-cell">
+                          <div className="flex flex-col">
+                            <Button
+                              asChild
+                              variant="link"
+                              className="justify-start p-0 h-auto"
+                            >
+                              <Link
+                                href={{
+                                  pathname: `/units`,
+                                  query: {
+                                    q: p.unitName,
+                                  },
+                                }}
+                              >
+                                {p.unitName}
+                              </Link>
+                            </Button>
+                            <Button
+                              asChild
+                              variant="link"
+                              className="justify-start p-0 h-auto text-sm text-muted-foreground italic"
+                            >
+                              <Link href={`/properties/${p.propertyId}`}>
+                                {p.propertyName}
+                              </Link>
+                            </Button>
+                          </div>
+                        </TableCell>
+
+                        {/* --- AMOUNT CELL --- */}
+                        <TableCell>
+                          <div className="font-mono font-semibold">
+                            {formatCurrency(p.amount, "Ksh")}
+                          </div>
+                        </TableCell>
+
+                        {/* --- PAID AT CELL (RESPONSIVE) --- */}
+                        <TableCell className="hidden md:table-cell">
+                          {(() => {
+                            const date =
+                              typeof p.paidAt === "string"
+                                ? new Date(p.paidAt)
+                                : p.paidAt;
+                            if (isNaN(date.getTime())) return "-";
+                            return (
+                              <div className="space-y-1">
+                                <div>{formatDate(date)}</div>
+                                <div className="text-sm text-muted-foreground">
+                                  {formatTime(date)}
+                                </div>
+                              </div>
+                            );
+                          })()}
+                        </TableCell>
+
+                        {/* --- METHOD CELL (BADGE) --- */}
+                        <TableCell className="hidden lg:table-cell">
+                          <Badge variant="outline" className="capitalize">
+                            {String(p.method).replaceAll("_", " ").toLowerCase()}
+                          </Badge>
+                        </TableCell>
+
+                        {/* --- REFERENCE CELL (RESPONSIVE) --- */}
+                        <TableCell className="hidden xl:table-cell">
+                          {p.reference || "-"}
+                        </TableCell>
+
+                        {/* --- DESCRIPTION CELL (RESPONSIVE) --- */}
+                        <TableCell className="hidden xl:table-cell max-w-[260px]">
+                          {p.description ? (
+                            p.description.length > 20 ? (
+                              <DetailsViewDialog
+                                title="Payment Description"
+                                description={p.description}
+                              >
+                                <button className="text-left text-primary hover:text-primary/80 underline decoration-dotted cursor-pointer truncate max-w-full">
+                                  {p.description.slice(0, 20)}...
+                                </button>
+                              </DetailsViewDialog>
+                            ) : (
+                              <span title={p.description}>{p.description}</span>
+                            )
+                          ) : (
+                            "-"
+                          )}
+                        </TableCell>
+
+                        {/* --- ACTIONS CELL --- */}
+                        <TableCell className="text-right">
+                          <div className="flex items-center justify-end gap-2">
+                            <UpsertPaymentModal
+                              tenancies={tenancyOptions}
+                              payment={{
+                                id: p.id,
+                                amount: p.amount,
+                                paidAt: p.paidAt,
+                                method: toTransactionMethod(String(p.method)),
+                                description: p.description ?? undefined,
+                                reference: p.reference ?? undefined,
+                                tenancyId: p.tenancyId,
+                              }}
+                            >
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                className="h-8 w-8 p-0"
+                              >
+                                <Pencil className="h-4 w-4" />
+                                <span className="sr-only">Edit payment</span>
+                              </Button>
+                            </UpsertPaymentModal>
+                            <ActionButton
+                              action={deletePayment.bind(null, {
+                                id: Number(p.id),
+                              })}
+                              requireAreYouSure
+                              areYouSureDescription="This will permanently delete this payment."
+                              yesText="Yes, delete"
+                              variant="ghost"
+                              size="sm"
+                              className="h-8 w-8 p-0 text-destructive hover:text-destructive"
+                            >
+                              <Trash2 className="h-4 w-4" />
+                              <span className="sr-only">Delete payment</span>
+                            </ActionButton>
+                          </div>
+                        </TableCell>
+                      </TableRow>
+                    );
+                  })}
+                </TableBody>
+              </Table>
+            )}
+            {pagination && pagination.totalPages > 1 && (
+              <Pagination
+                existingSearchParams={awaitedSearchParams}
+                {...pagination}
+              />
+            )}
           </CardContent>
-      </Card>
+        </Card>
       </div>
     </div>
   );

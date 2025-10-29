@@ -5,6 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { createPaginationMeta } from "@/shared/utils/pagination";
 import { enrollToCaching } from "@/services/caching/utils";
 import z from "zod";
+import { Prisma } from "@prisma/client";
 
 const Schema = z.object({
   page: z.number().int().min(1).catch(1),
@@ -103,17 +104,65 @@ async function fetchDocumentsWithCaching({
   });
 
   // Build where clause
-  const whereClause: {
-    name?: { contains: string; mode: "insensitive" };
-    tenantId?: number;
-    createdAt?: { gte?: Date; lte?: Date };
-  } = {};
+  const whereClause: Prisma.DocumentWhereInput = {};
 
   if (searchQuery) {
-    whereClause.name = {
-      contains: searchQuery,
-      mode: "insensitive",
-    };
+    whereClause.OR = [
+      {
+        name: {
+          contains: searchQuery,
+          mode: "insensitive",
+        },
+      },
+      {
+        tenant: {
+          name: {
+            contains: searchQuery,
+            mode: "insensitive",
+          },
+        },
+      },
+      {
+        tenant: {
+          phone: {
+            contains: searchQuery,
+            mode: "insensitive",
+          },
+        },
+      },
+      {
+        tenant: {
+          email: {
+            contains: searchQuery,
+            mode: "insensitive",
+          },
+        },
+      },
+      {
+        tenant: {
+          emergencyContact: {
+            contains: searchQuery,
+            mode: "insensitive",
+          },
+        },
+      },
+      {
+        uploadedBy: {
+          name: {
+            contains: searchQuery,
+            mode: "insensitive",
+          },
+        },
+      },
+      {
+        uploadedBy: {
+          email: {
+            contains: searchQuery,
+            mode: "insensitive",
+          },
+        },
+      },
+    ];
   }
 
   if (tenantId) {

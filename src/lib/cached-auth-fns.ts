@@ -37,7 +37,7 @@ async function getHeadersSafely() {
   try {
     return await headers();
   } catch (_error) {
-    console.log("gracefully handling headers error", _error);
+    // console.log("gracefully handling headers error", _error);
     // During prerendering, headers() throws an error
     // Return empty headers object as fallback
     return new Headers();

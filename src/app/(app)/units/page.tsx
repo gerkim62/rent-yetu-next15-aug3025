@@ -324,12 +324,7 @@ export default async function UnitsPage({ searchParams }: PageProps<"/units">) {
                                 variant={"link"}
                               >
                                 <Link
-                                  href={{
-                                    pathname: "/properties",
-                                    query: {
-                                      q: unit.property,
-                                    },
-                                  }}
+                                  href={`/properties/${unit.propertyId}`}
                                   className="italic text-muted-foreground hover:text-primary"
                                 >
                                   {unit.property}

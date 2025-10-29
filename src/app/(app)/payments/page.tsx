@@ -354,12 +354,7 @@ export default async function PaymentsPage({
                             variant="link"
                           >
                             <Link
-                              href={{
-                                pathname: `/properties`,
-                                query: {
-                                  q: p.propertyName,
-                                },
-                              }}
+                              href={`/properties/${p.propertyId}`}
                             >
                               {p.propertyName}
                             </Link>

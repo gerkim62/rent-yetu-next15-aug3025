@@ -81,7 +81,7 @@ export function AddDocumentModal({ tenantOptions, children }: AddDocumentModalPr
       if (res && res[0]) {
         const file = res[0];
         setUploadedFile({
-          fileUrl: file.url,
+          fileUrl: file.ufsUrl,
           fileKey: file.key,
           name: file.name,
           uploadedBy: "", // Will be set by server
@@ -109,7 +109,11 @@ export function AddDocumentModal({ tenantOptions, children }: AddDocumentModalPr
       const { message, success } = getReadableActionResult(data);
       if (success) {
         toast.success(message || "Document uploaded successfully");
-        handleCancel();
+        console.warn("NOT deleting file because document was successfully saved to database");
+        // Clean up and close modal without deleting the file
+        form.reset();
+        setUploadedFile(null);
+        setIsOpen(false);
       } else {
         toast.error(message || "Failed to upload document");
       }
@@ -191,14 +195,28 @@ export function AddDocumentModal({ tenantOptions, children }: AddDocumentModalPr
 
   const handleCancel = () => {
     if (uploadedFile) {
+      console.warn("Deleting file because user cancelled or closed modal before completing upload");
       removeFile({ fileKey: uploadedFile.fileKey });
+    } else {
+      console.warn("NOT deleting file because no file was uploaded");
     }
     form.reset();
+    setUploadedFile(null);
     setIsOpen(false);
   };
 
   return (
-    <Dialog open={isOpen} onOpenChange={setIsOpen}>
+    <Dialog open={isOpen} onOpenChange={(open) => {
+      if (!open) {
+        // Prevent closing if currently uploading
+        if (isUploading || isPending) {
+          return;
+        }
+        handleCancel();
+      } else {
+        setIsOpen(true);
+      }
+    }}>
       <DialogTrigger asChild>
         {children}
       </DialogTrigger>
@@ -294,11 +312,13 @@ export function AddDocumentModal({ tenantOptions, children }: AddDocumentModalPr
                 <div
                   {...getRootProps()}
                   className={`border-2 border-dashed rounded-lg p-6 text-center cursor-pointer transition ${isDragActive
-                      ? "border-primary bg-primary/5"
-                      : "border-border hover:border-primary/50"
+                    ? "border-primary bg-primary/5"
+                    : "border-border hover:border-primary/50"
                     } ${isUploading ? "opacity-50 cursor-not-allowed" : ""}`}
                 >
-                  <input {...getInputProps()} />
+                  <input
+                    disabled={isUploading || isPending}
+                    {...getInputProps()} />
                   <div className="flex flex-col items-center gap-4">
                     <div className="flex items-center justify-center rounded-full border-2 border-dashed border-border p-3">
                       <FileText className="w-8 h-8 text-muted-foreground" />
@@ -339,6 +359,7 @@ export function AddDocumentModal({ tenantOptions, children }: AddDocumentModalPr
                       size="icon"
                         onClick={() => {
                           if (uploadedFile) {
+                          console.warn("Deleting file because user clicked X button to remove file");
                             removeFile({ fileKey: uploadedFile.fileKey });
                           }
                         }}
@@ -356,7 +377,7 @@ export function AddDocumentModal({ tenantOptions, children }: AddDocumentModalPr
           </form>
         </Form>
         <DialogFooter>
-          <Button type="button" variant="ghost" onClick={handleCancel} disabled={isPending}>
+          <Button type="button" variant="ghost" onClick={handleCancel} disabled={isPending || isUploading}>
             Cancel
           </Button>
           <Button type="submit" form="add-document-form" disabled={!uploadedFile || isPending || isUploading}>

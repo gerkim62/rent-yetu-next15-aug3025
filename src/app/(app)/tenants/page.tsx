@@ -244,6 +244,7 @@ export default async function TenantsPage({
                       <TableHead>Rent</TableHead>
                       <TableHead>Balance</TableHead>
                       <TableHead>Last Payment</TableHead>
+                      <TableHead>Join Date</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -431,6 +432,18 @@ export default async function TenantsPage({
                                     Ref: {last.reference}
                                   </div>
                                 )}
+                              </div>
+                            ) : (
+                              <span className="text-muted-foreground">-</span>
+                            )}
+                          </TableCell>
+                          <TableCell>
+                            {tenancy?.assignedAt ? (
+                              <div className="text-sm">
+                                <div className="flex items-center gap-1">
+                                  <Calendar className="h-3 w-3" />
+                                  {formatDate(new Date(tenancy.assignedAt))}
+                                </div>
                               </div>
                             ) : (
                               <span className="text-muted-foreground">-</span>

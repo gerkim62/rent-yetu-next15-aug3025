@@ -164,6 +164,9 @@ export default async function RemovedTenantsPage({
                                             "Removal Date": tenancy?.removedAt
                                                 ? new Date(tenancy.removedAt).toISOString().split("T")[0]
                                                 : "",
+                                            "Join Date": tenancy?.assignedAt
+                                                ? new Date(tenancy.assignedAt).toISOString().split("T")[0]
+                                                : "",
                                         };
                                     })}
                                 />
@@ -215,6 +218,7 @@ export default async function RemovedTenantsPage({
                                                     <TableHead>Rent</TableHead>
                                                     <TableHead>Balance</TableHead>
                                                     <TableHead>Removal Date</TableHead>
+                                                        <TableHead>Join Date</TableHead>
                                                 </TableRow>
                                             </TableHeader>
                                             <TableBody>
@@ -335,6 +339,18 @@ export default async function RemovedTenantsPage({
                                                                         <div className="flex items-center gap-1">
                                                                             <Calendar className="h-3 w-3" />
                                                                             {formatDate(new Date(tenancy.removedAt))}
+                                                                        </div>
+                                                                    </div>
+                                                                ) : (
+                                                                    <span className="text-muted-foreground">-</span>
+                                                                )}
+                                                            </TableCell>
+                                                            <TableCell>
+                                                                {tenancy?.assignedAt ? (
+                                                                    <div className="text-sm">
+                                                                        <div className="flex items-center gap-1">
+                                                                            <Calendar className="h-3 w-3" />
+                                                                            {formatDate(new Date(tenancy.assignedAt))}
                                                                         </div>
                                                                     </div>
                                                                 ) : (

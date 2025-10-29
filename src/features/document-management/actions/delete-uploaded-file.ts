@@ -46,6 +46,7 @@ export const deleteUploadedFile = actionClient
 
       // Delete from UploadThing
       after(async () => {
+        console.log("deleting uploaded file from ut", fileKey);
         await deleteFileFromUploadthing(fileKey);
       });
 

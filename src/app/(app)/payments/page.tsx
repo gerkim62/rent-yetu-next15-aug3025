@@ -310,35 +310,35 @@ export default async function PaymentsPage({
               <Table>
                 <TableHeader>
                   <TableRow>
-                    {/* --- TABLE HEADER (RESPONSIVE) --- */}
-                    <TableHead>Tenant</TableHead>
-                    <TableHead className="hidden lg:table-cell">Unit</TableHead>
-                    <TableHead>Amount</TableHead>
-                    <TableHead className="hidden md:table-cell">
-                      Paid At
-                    </TableHead>
-                    <TableHead className="hidden lg:table-cell">
-                      Method
-                    </TableHead>
-                    <TableHead className="hidden xl:table-cell">
-                      Reference
-                    </TableHead>
-                    <TableHead className="hidden xl:table-cell">
-                      Description
-                    </TableHead>
-                    <TableHead className="text-right">Actions</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {payments.map((p) => {
-                    const initials = getInitials(p.tenantName);
-                    return (
-                      <TableRow
-                        key={p.id}
-                        className="group hover:bg-muted/50 transition-colors"
-                      >
-                        {/* --- TENANT CELL (AVATAR) --- */}
-                        <TableCell>
+                      {/* --- TABLE HEADER (RESPONSIVE) --- */}
+                      <TableHead>Tenant</TableHead>
+                      <TableHead className="hidden lg:table-cell">Unit</TableHead>
+                      <TableHead>Amount</TableHead>
+                      <TableHead className="hidden md:table-cell">
+                        Paid At
+                      </TableHead>
+                      <TableHead className="hidden lg:table-cell">
+                        Method
+                      </TableHead>
+                      <TableHead className="hidden xl:table-cell">
+                        Reference
+                      </TableHead>
+                      <TableHead className="hidden xl:table-cell">
+                        Description
+                      </TableHead>
+                      <TableHead className="text-right">Actions</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {payments.map((p) => {
+                      const initials = getInitials(p.tenantName);
+                      return (
+                        <TableRow
+                          key={p.id}
+                          className="group hover:bg-muted/50 transition-colors"
+                        >
+                          {/* --- TENANT CELL (AVATAR) --- */}
+                          <TableCell>
                           <div className="flex items-center gap-3">
                             <Avatar className="h-9 w-9 hidden sm:flex">
                               {/* <AvatarImage src={p.tenantAvatarUrl} /> */}

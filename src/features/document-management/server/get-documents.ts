@@ -269,7 +269,7 @@ async function calculateTotalStats(organizationId: string) {
   };
 }
 
-async function fetchTenantOptionsWithCaching({
+export async function fetchTenantOptionsWithCaching({
   organizationId,
 }: {
   organizationId: string;

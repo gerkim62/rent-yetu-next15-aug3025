@@ -14,7 +14,7 @@ import { formatDate } from "@/lib/format";
 import DetailsViewDialog from "@/shared/components/details-view-dialog";
 import { ExternalLink, Pencil, Trash2 } from "lucide-react";
 import { deleteDocument } from "../actions/delete-document";
-import { RenameDocumentDialog } from "./rename-document-dialog";
+import { EditDocumentDialog } from "./edit-document-dialog";
 
 function formatBytes(bytes: number, decimals = 2): string {
   if (bytes === 0) return '0 Bytes';
@@ -107,7 +107,7 @@ export function DocumentTable({ documents }: DocumentTableProps) {
                 <TableCell>{formatDate(doc.createdAt)}</TableCell>
                 <TableCell>
                   <div className="flex items-center gap-2">
-                    <RenameDocumentDialog
+                    <EditDocumentDialog
                       document={doc}
                     >
                       <Button
@@ -117,7 +117,7 @@ export function DocumentTable({ documents }: DocumentTableProps) {
                       >
                         <Pencil className="h-4 w-4" />
                       </Button>
-                    </RenameDocumentDialog>
+                    </EditDocumentDialog>
                     <ActionButton
                       action={deleteDocument.bind(null, {
                         documentId: (doc.id),

@@ -25,55 +25,57 @@ export const getDocuments = actionClient
       { showForbiddenPage: true }
     )
   )
-  .action(async ({ parsedInput: { page, limit, q, tenantId, dateFrom, dateTo }, ctx }) => {
-    try {
-      const organizationId = ctx.organization.organizationId;
+  .action(
+    async ({
+      parsedInput: { page, limit, q, tenantId, dateFrom, dateTo },
+      ctx,
+    }) => {
+      try {
+        const organizationId = ctx.organization.organizationId;
+        console.log("DEBUG: organizationId", organizationId);
 
-      const {
-        documents,
-        count,
-        totalStorage,
-        uploadingUsers,
-        activeTenants,
-        tenantOptions,
-      } = await fetchDocumentsWithCaching({
-        organizationId,
-        page,
-        limit,
-        searchQuery: q,
-        tenantId,
-        dateFrom,
-        dateTo,
-      });
+        const { documents, count, tenantOptions, totalStats } =
+          await fetchDocumentsWithCaching({
+            organizationId,
+            page,
+            limit,
+            searchQuery: q,
+            tenantId,
+            dateFrom,
+            dateTo,
+          });
 
-      return {
-        success: true as const,
-        message: "Documents fetched successfully",
-        logged: false as const,
-        payload: documents,
-        pagination: createPaginationMeta({ page, limit, total: count }),
-        stats: {
-          totalDocuments: count,
-          totalStorage,
-          uploadingUsers,
-          activeTenants,
-        },
-        tenantOptions: tenantOptions.map(t => ({
-          id: t.id,
-          label: t.name,
-          phone: t.phone,
-          email: t.email || undefined,
-        })),
-      };
-    } catch (error) {
-      console.error("Error fetching documents:", error);
-      return {
-        success: false as const,
-        message: "Failed to fetch documents",
-        logged: false as const,
-      };
+        console.log(
+          "DEBUG: fetched documents count",
+          documents.length,
+          "total count",
+          count
+        );
+
+        return {
+          success: true as const,
+          message: "Documents fetched successfully",
+          logged: false as const,
+          payload: documents,
+          pagination: createPaginationMeta({ page, limit, total: count }),
+          stats: totalStats,
+          tenantOptions: tenantOptions.map((t) => ({
+            id: t.id,
+            label: t.name,
+            phone: t.phone,
+            email: t.email || undefined,
+          })),
+        };
+      } catch (error) {
+        console.error("Error fetching documents:", error);
+        return {
+          success: false as const,
+          message: "Failed to fetch documents",
+          logged: false as const,
+        };
+      }
     }
-  });
+  );
 
 export default getDocuments;
 
@@ -166,23 +168,8 @@ async function fetchDocumentsWithCaching({
     prisma.document.count({ where: whereClause }),
   ]);
 
-  // Calculate stats
-  const totalSize = await prisma.document.aggregate({
-    where: whereClause,
-    _sum: { sizeBytes: true },
-  });
-
-  const uniqueUsers = await prisma.document.findMany({
-    where: whereClause,
-    select: { uploadedById: true },
-    distinct: ["uploadedById"],
-  });
-
-  const uniqueTenants = await prisma.document.findMany({
-    where: whereClause,
-    select: { tenantId: true },
-    distinct: ["tenantId"],
-  });
+  // Calculate total stats (for all documents in organization)
+  const totalStats = await calculateTotalStats(organizationId);
 
   // Get tenant options for the add modal
   const tenantOptions = await fetchTenantOptionsWithCaching({
@@ -192,10 +179,44 @@ async function fetchDocumentsWithCaching({
   return {
     documents,
     count: totalCount,
+    tenantOptions,
+    totalStats,
+  };
+}
+
+async function calculateTotalStats(organizationId: string) {
+  "use cache";
+  enrollToCaching({
+    model: "Document",
+    orgId: organizationId,
+  });
+
+  const [totalDocuments, totalSize, uniqueUsers, uniqueTenants] =
+    await Promise.all([
+      prisma.document.count({
+        where: { organization: organizationId },
+      }),
+      prisma.document.aggregate({
+        where: { organization: organizationId },
+        _sum: { sizeBytes: true },
+      }),
+      prisma.document.findMany({
+        where: { organization: organizationId },
+        select: { uploadedById: true },
+        distinct: ["uploadedById"],
+      }),
+      prisma.document.findMany({
+        where: { organization: organizationId },
+        select: { tenantId: true },
+        distinct: ["tenantId"],
+      }),
+    ]);
+
+  return {
+    totalDocuments,
     totalStorage: totalSize._sum.sizeBytes || 0,
     uploadingUsers: uniqueUsers.length,
-    activeTenants: uniqueTenants.filter(t => t.tenantId).length,
-    tenantOptions,
+    activeTenants: uniqueTenants.filter((t) => t.tenantId).length,
   };
 }
 

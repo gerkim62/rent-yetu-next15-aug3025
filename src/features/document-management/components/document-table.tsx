@@ -1,4 +1,3 @@
-"use client";
 
 import { Badge } from "@/components/ui/badge";
 import {
@@ -11,6 +10,11 @@ import {
 } from "@/components/ui/table";
 import { formatDate } from "@/lib/format";
 import DetailsViewDialog from "@/shared/components/details-view-dialog";
+import { Button } from "@/components/ui/button";
+import { ExternalLink, Edit, Trash2 } from "lucide-react";
+import { RenameDocumentDialog } from "./rename-document-dialog";
+import { ActionButton } from "@/components/ui/action-button";
+import { deleteDocument } from "../actions/delete-document";
 
 function formatBytes(bytes: number, decimals = 2): string {
   if (bytes === 0) return '0 Bytes';
@@ -24,6 +28,7 @@ function formatBytes(bytes: number, decimals = 2): string {
 interface Document {
   id: number;
   name: string;
+  url: string;
   sizeBytes: number;
   createdAt: Date;
   tenant?: {
@@ -56,13 +61,23 @@ export function DocumentTable({ documents }: DocumentTableProps) {
               <TableHead>Uploaded By</TableHead>
               <TableHead>Size</TableHead>
               <TableHead>Date Added</TableHead>
+              <TableHead>Actions</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {documents.map((doc) => (
               <TableRow key={doc.id}>
                 <TableCell className="font-medium">
-                  {doc.name}
+                  <Button variant="link" asChild className="p-0 h-auto font-medium">
+                    <a
+                      href={doc.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      {doc.name}
+                      <ExternalLink className="w-3 h-3 ml-1" />
+                    </a>
+                  </Button>
                 </TableCell>
                 <TableCell>
                   {doc.tenant ? (
@@ -90,6 +105,35 @@ export function DocumentTable({ documents }: DocumentTableProps) {
                 </TableCell>
                 <TableCell>{formatBytes(doc.sizeBytes)}</TableCell>
                 <TableCell>{formatDate(doc.createdAt)}</TableCell>
+                <TableCell>
+                  <div className="flex items-center gap-2">
+                    <RenameDocumentDialog
+                      document={doc}
+                    >
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="h-8 w-8"
+                      >
+                        <Edit className="h-4 w-4" />
+                      </Button>
+                    </RenameDocumentDialog>
+                    <ActionButton
+                      action={deleteDocument.bind(null, {
+                        documentId: (doc.id),
+                      })}
+                      requireAreYouSure
+                      areYouSureDescription="This will permanently delete this document."
+                      yesText="Yes, delete"
+                      variant="ghost"
+                      size="sm"
+                      className="h-8 w-8 p-0 text-destructive hover:text-destructive"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                      <span className="sr-only">Delete payment</span>
+                    </ActionButton>
+                  </div>
+                </TableCell>
               </TableRow>
             ))}
           </TableBody>

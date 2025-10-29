@@ -77,6 +77,7 @@ export const endTenancy = actionClient
       await sendMoveOutSms({
         organizationId: ctx.organization.organizationId,
         tenantId: tenancy.tenantId,
+        moveOutDate: removedAt,
         userId: ctx.organization.userId,
       });
     });

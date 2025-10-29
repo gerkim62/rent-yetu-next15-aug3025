@@ -246,10 +246,12 @@ export async function sendTenantAddedSms({
 export async function sendMoveOutSms({
   organizationId,
   tenantId,
+  moveOutDate,
   userId,
 }: {
   organizationId: string;
   tenantId: number;
+  moveOutDate: Date;
   userId?: string;
 }) {
   try {
@@ -266,6 +268,7 @@ export async function sendMoveOutSms({
     message = message.replace(/\[TenantName\]/g, tenant.name);
     message = message.replace(/\[PropertyName\]/g, tenancy.unit.property.name);
     message = message.replace(/\[UnitName\]/g, tenancy.unit.name);
+    message = message.replace(/\[MoveOutDate\]/g, formatDate(moveOutDate));
 
     const result = await sendSMS({
       phoneNumbers: [tenant.phone],

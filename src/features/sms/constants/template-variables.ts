@@ -19,7 +19,7 @@ const TEMPLATE_VARIABLES = [
   },
   {
     event: "move_out",
-    placeholders: [...GENERAL_EVENT_PLACEHOLDERS],
+    placeholders: ["MoveOutDate", ...GENERAL_EVENT_PLACEHOLDERS],
   },
   {
     event: "rent_change",

@@ -63,7 +63,7 @@ export const SMS_SETTINGS_WITH_TEMPLATES: SmsSettingWithTemplate[] = [
     key: "move_out_sms_to_tenant",
     template: {
       name: "Move-out Notification",
-      content: `Hi [TenantName], you've been moved out from [PropertyName]. We wish you the best ahead!`,
+      content: `Hi [TenantName], you've been moved out from [PropertyName] on [MoveOutDate]. We wish you the best ahead!`,
     },
     event: "move_out",
   },

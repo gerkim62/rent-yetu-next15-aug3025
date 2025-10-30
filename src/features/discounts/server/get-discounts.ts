@@ -3,7 +3,7 @@ import "server-only";
 import { authorize } from "@/lib/safe-action/middlewares";
 import { prisma } from "@/lib/prisma";
 import { enrollToCaching } from "@/services/caching/utils";
-import { TransactionType, Prisma } from "@prisma/client";
+import { PaymentType, Prisma } from "@prisma/client";
 import { getDiscountsSchema } from "../schemas/get-discounts";
 
 export const getDiscounts = actionClient
@@ -67,11 +67,11 @@ async function fetchDiscountsWithCaching({
 }) {
   "use cache";
   enrollToCaching({
-    model: "Transaction",
+    model: "RentPayment",
     orgId: organizationId,
   });
 
-  const searchConditions: Prisma.TransactionWhereInput[] = [];
+  const searchConditions: Prisma.RentPaymentWhereInput[] = [];
   if (search) {
     searchConditions.push(
       { description: { contains: search, mode: "insensitive" } },
@@ -96,7 +96,7 @@ async function fetchDiscountsWithCaching({
     searchConditions.push({ amount: { equals: parseFloat(search) } });
   }
 
-  const baseWhere: Prisma.TransactionWhereInput = {
+  const baseWhere: Prisma.RentPaymentWhereInput = {
     tenancy: {
       unit: {
         property: {
@@ -105,11 +105,11 @@ async function fetchDiscountsWithCaching({
         },
       },
     },
-    type: TransactionType.VIRTUAL,
+    type: PaymentType.VIRTUAL,
   };
 
   const [discounts, totalDiscounts] = await Promise.all([
-    prisma.transaction.findMany({
+    prisma.rentPayment.findMany({
       take: limit,
       skip: (page - 1) * limit,
       orderBy: { paidAt: "desc" },
@@ -137,7 +137,7 @@ async function fetchDiscountsWithCaching({
         },
       },
     }),
-    prisma.transaction.count({
+    prisma.rentPayment.count({
       where: {
         ...baseWhere,
         ...(searchConditions.length > 0 && { OR: searchConditions }),

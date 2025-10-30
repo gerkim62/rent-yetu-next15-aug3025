@@ -175,7 +175,7 @@ async function fetchTenantsWithCaching({
     {
       tenancies: {
         some: {
-          transactions: {
+          rentPayments: {
             some: {
               OR: [
                 { reference: { contains: searchQuery, mode: "insensitive" } },
@@ -230,7 +230,7 @@ async function fetchTenantsWithCaching({
                 },
               },
             },
-            transactions: {
+            rentPayments: {
               orderBy: { paidAt: "desc" },
               take: 1,
               where: {

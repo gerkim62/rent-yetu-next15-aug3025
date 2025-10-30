@@ -133,7 +133,7 @@ async function fetchRemovedTenantsWithCaching({
     {
       tenancies: {
         some: {
-          transactions: {
+          rentPayments: {
             some: {
               OR: [
                 { reference: { contains: searchQuery, mode: "insensitive" } },
@@ -188,7 +188,7 @@ async function fetchRemovedTenantsWithCaching({
                 },
               },
             },
-            transactions: { orderBy: { paidAt: "desc" }, take: 1 },
+            rentPayments: { orderBy: { paidAt: "desc" }, take: 1 },
           },
         },
       },

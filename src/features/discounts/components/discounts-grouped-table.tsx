@@ -19,14 +19,14 @@ import { LOCAL_TIMEZONE } from "@/shared/constants/date";
 import { UpsertDiscountModal } from "./upsert";
 import { BulkDiscountModal } from "./bulk-discount-modal";
 import { deleteDiscount } from "../actions/delete-discount";
-import { TransactionMethod } from "@prisma/client";
+import { PaymentMethod } from "@prisma/client";
 import Link from "next/link";
 
 interface Discount {
   id?: number;
   amount: number;
   paidAt: Date | string;
-  method?: keyof typeof TransactionMethod;
+  method?: keyof typeof PaymentMethod;
   description?: string | null;
   type?: string;
   tenancyId?: number;

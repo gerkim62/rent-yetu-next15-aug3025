@@ -134,7 +134,7 @@ export const bulkAddUnit = actionClient
                         },
                       },
                       ...(unitInput.tenant.balance !== 0 && {
-                        transactions: {
+                        rentPayments: {
                           create: {
                             amount: unitInput.tenant.balance,
                             type: "VIRTUAL",

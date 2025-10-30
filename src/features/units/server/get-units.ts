@@ -40,13 +40,17 @@ export const getUnits = actionClient
       // Status filter
       if (status !== "all") {
         if (status === "occupied") {
-          andFilters.push({ tenancies: { some: getActiveTenancyWhereClause() } });
+          andFilters.push({
+            tenancies: { some: getActiveTenancyWhereClause() },
+          });
         } else if (status === "vacant") {
-          andFilters.push({ tenancies: { none: getActiveTenancyWhereClause() } });
+          andFilters.push({
+            tenancies: { none: getActiveTenancyWhereClause() },
+          });
         }
       }
 
-      // Search across unit name, property name/location, tenant name, attributes, transactions
+      // Search across unit name, property name/location, tenant name, attributes, rent payments
       if (trimmedSearch) {
         const or: Prisma.UnitWhereInput[] = [
           { name: { contains: trimmedSearch, mode: "insensitive" } },
@@ -72,7 +76,7 @@ export const getUnits = actionClient
           {
             tenancies: {
               some: {
-                transactions: {
+                rentPayments: {
                   some: {
                     OR: [
                       {

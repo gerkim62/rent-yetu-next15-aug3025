@@ -5,7 +5,7 @@ import { authorize } from "@/lib/safe-action/middlewares";
 import { after } from "next/server";
 import { logActivity } from "@/shared/server/logging";
 import { prisma } from "@/lib/prisma";
-import { TransactionType } from "@prisma/client";
+import { PaymentType } from "@prisma/client";
 import { purgeCache } from "@/services/caching/utils";
 import { addDiscountSchema } from "../schemas/add-discount";
 
@@ -46,7 +46,7 @@ export const addDiscount = actionClient
       } as const;
     }
 
-    const discount = await prisma.transaction.create({
+    const discount = await prisma.rentPayment.create({
       data: {
         amount: parsedInput.amount,
         paidAt: parsedInput.paidAt ?? new Date(),
@@ -56,7 +56,7 @@ export const addDiscount = actionClient
           reference: parsedInput.reference,
         }),
         tenancyId: parsedInput.tenancyId,
-        type: TransactionType.VIRTUAL,
+        type: PaymentType.VIRTUAL,
       },
     });
 
@@ -65,7 +65,7 @@ export const addDiscount = actionClient
       await logActivity({
         action: actionDescription,
         status: "SUCCEEDED",
-        entityType: "Transaction",
+        entityType: "RentPayment",
         metadata: discount,
         entityId: String(discount.id),
         organizationId: ctx.organization?.organizationId || null,
@@ -75,7 +75,7 @@ export const addDiscount = actionClient
 
     purgeCache([
       {
-        model: "Transaction",
+        model: "RentPayment",
         orgId: ctx.organization.organizationId,
         id: discount.id,
         mode: "immediate" as const,

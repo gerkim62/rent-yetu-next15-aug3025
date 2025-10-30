@@ -70,7 +70,7 @@ async function fetchRemovedTenantsWithCaching({
               },
             },
           },
-          transactions: {
+          rentPayments: {
             orderBy: {
               paidAt: "desc",
             },
@@ -112,7 +112,7 @@ export const exportRemovedTenants = actionClient
     // Transform into UI-ready format
     const formatted = tenants.map((tenant) => {
       const tenancy = tenant.tenancies[0];
-      const lastPayment = tenancy?.transactions[0];
+      const lastPayment = tenancy?.rentPayments[0];
       const rentAmount = tenancy?.unit.rentHistory[0]?.amount ?? 0;
       const balance = tenancy?.id ? balances[tenancy.id] : null;
 
@@ -126,7 +126,11 @@ export const exportRemovedTenants = actionClient
         "Monthly Rent (Ksh)": rentAmount.toFixed(2),
         "Final Balance (Ksh)": (balance?.balance ?? 0).toFixed(2),
         "Balance Status":
-          (balance?.balance ?? 0) > 0 ? "Arrears" : (balance?.balance ?? 0) < 0 ? "Advance" : "Paid",
+          (balance?.balance ?? 0) > 0
+            ? "Arrears"
+            : (balance?.balance ?? 0) < 0
+              ? "Advance"
+              : "Paid",
         "Last Payment Amount (Ksh)": lastPayment?.amount.toFixed(2) ?? "",
         "Last Payment Date": lastPayment?.paidAt
           ? lastPayment.paidAt.toISOString().split("T")[0]

@@ -4,7 +4,7 @@ import actionClient from "@/lib/safe-action";
 import { authorize } from "@/lib/safe-action/middlewares";
 import { prisma } from "@/lib/prisma";
 import { enrollToCaching } from "@/services/caching/utils";
-import { TransactionType } from "@prisma/client";
+import { PaymentType } from "@prisma/client";
 
 async function fetchDiscountsWithCaching({
   organizationId,
@@ -13,16 +13,16 @@ async function fetchDiscountsWithCaching({
 }) {
   "use cache";
   enrollToCaching([
-    { model: "Transaction", orgId: organizationId },
+    { model: "RentPayment", orgId: organizationId },
     { model: "Tenancy", orgId: organizationId },
     { model: "Tenant", orgId: organizationId },
     { model: "Unit", orgId: organizationId },
     { model: "Property", orgId: organizationId },
   ]);
 
-  return prisma.transaction.findMany({
+  return prisma.rentPayment.findMany({
     where: {
-      type: TransactionType.VIRTUAL,
+      type: PaymentType.VIRTUAL,
       tenancy: {
         unit: {
           property: {

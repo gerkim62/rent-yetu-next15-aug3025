@@ -94,9 +94,9 @@ Every line of code must be **type-safe, validated, consistent, and compliant**.
 
 ⚙️ After Changing Code
 
-please use ur internal file chacker, dont lint or build untill ur internal file checker returns that no problems found. ur internal file checker is more efficient
+please use ur internal get_errors tool, dont lint or build untill ur internal get_errors tool returns that no problems found. ur get_errors checker is more efficient
 
-use ur internal file checker as many times as needed until no problems found. it is free and unlimited, and it is very fast. i love it.
+use ur get_errors as many times as needed until no problems found. it is free and unlimited, and it is very fast. you should love it.
 
 Run lint for changed files
 pnpm lint
@@ -104,11 +104,11 @@ pnpm lint
 
 Ensure your modified files comply with all linting and safety rules.
 
-Run lint for the entire codebase
+Run lint for the entire codebase, (after get_errors returns no problems found)
 Once the changed files pass, run lint across the entire project to confirm nothing else is broken.
 
 Build the codebase
-
+get_errors for the workspace and then if no errors,
 pnpm build
 
 
@@ -142,10 +142,10 @@ Either action will trigger build-time errors in Next.js.
 
 All calls to logAction must follow this strict, non-vague message format:
 
-[Action] [EntityType] '[EntityName]' (#[ID]) [Details]
+[Action] [EntityType] '[EntityName]' [Details]
 
 ✅ Example
-Create Tenant 'John Doe' (#123) with email 'john.doe@example.com'
+Create Tenant 'John Doe' with email 'john.doe@example.com'
 
 ✅ Format Breakdown
 Part	Required	Description
@@ -159,7 +159,7 @@ Vague or incomplete log messages are strictly prohibited.
 Each logAction entry must make sense on its own without requiring metadata.
 ✅ Example of a clear message:
 
-Update Policy 'Comprehensive Cover' (#78) — changed status from 'Pending' to 'Approved'
+Update Policy 'Comprehensive Cover' — changed status from 'Pending' to 'Approved'
 
 
 ❌ Example of a vague message (not allowed):

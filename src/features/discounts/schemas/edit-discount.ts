@@ -1,4 +1,4 @@
-import { TransactionMethod } from "@prisma/client";
+import { PaymentMethod } from "@prisma/client";
 import { z } from "zod";
 
 export const editDiscountSchema = z.object({
@@ -8,7 +8,7 @@ export const editDiscountSchema = z.object({
     .positive("Discount amount must be positive")
     .optional(),
   paidAt: z.coerce.date().optional(),
-  method: z.nativeEnum(TransactionMethod).optional(),
+  method: z.enum(PaymentMethod).optional(),
   description: z.string().nullable().optional(),
   reference: z.string().nullable().optional(),
   tenancyId: z.number().int().positive().optional(),

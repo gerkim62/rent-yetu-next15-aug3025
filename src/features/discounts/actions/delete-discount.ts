@@ -31,7 +31,7 @@ export const deleteDiscount = actionClient
     const { id } = parsedInput;
 
     // Ensure discount exists and belongs to the organization
-    const existingDiscount = await prisma.transaction.findFirst({
+    const existingDiscount = await prisma.rentPayment.findFirst({
       where: {
         id,
         type: "VIRTUAL",
@@ -62,7 +62,7 @@ export const deleteDiscount = actionClient
       } as const;
     }
 
-    await prisma.transaction.delete({
+    await prisma.rentPayment.delete({
       where: { id },
     });
 
@@ -72,7 +72,7 @@ export const deleteDiscount = actionClient
       await logActivity({
         action: actionDescription,
         status: "SUCCEEDED",
-        entityType: "Transaction",
+        entityType: "RentPayment",
         metadata: existingDiscount,
         entityId: String(id),
         organizationId: ctx.organization?.organizationId || null,
@@ -82,7 +82,7 @@ export const deleteDiscount = actionClient
 
     purgeCache([
       {
-        model: "Transaction",
+        model: "RentPayment",
         orgId: ctx.organization.organizationId,
         id,
         mode: "immediate" as const,

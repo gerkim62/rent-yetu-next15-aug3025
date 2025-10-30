@@ -1,0 +1,12 @@
+enum PaymentMethod {
+    CASH
+    ONLINE
+    MOBILE_MONEY
+    CHEQUE
+    BANK_TRANSFER
+}
+
+enum PaymentType {
+    VIRTUAL
+    REAL
+}

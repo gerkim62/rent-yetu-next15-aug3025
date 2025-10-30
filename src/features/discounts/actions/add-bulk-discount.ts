@@ -5,7 +5,7 @@ import { authorize } from "@/lib/safe-action/middlewares";
 import { after } from "next/server";
 import { logActivity } from "@/shared/server/logging";
 import { prisma } from "@/lib/prisma";
-import { TransactionType } from "@prisma/client";
+import { PaymentType } from "@prisma/client";
 import { purgeCache } from "@/services/caching/utils";
 import { addBulkDiscountSchema } from "../schemas/add-bulk-discount";
 
@@ -84,19 +84,19 @@ export const addBulkDiscount = actionClient
       } as const;
     }
 
-    // Create discount transactions for all tenancies
+    // Create discount rent payments for all tenancies
     const discountDate = paidAt ?? new Date();
 
     const discounts = await prisma.$transaction(
       validTenancies.map((tenancy) =>
-        prisma.transaction.create({
+        prisma.rentPayment.create({
           data: {
             amount,
             paidAt: discountDate,
             method,
             description,
             tenancyId: tenancy.id,
-            type: TransactionType.VIRTUAL,
+            type: PaymentType.VIRTUAL,
           },
         })
       )
@@ -107,7 +107,7 @@ export const addBulkDiscount = actionClient
       await logActivity({
         action: actionDescription,
         status: "SUCCEEDED",
-        entityType: "Transaction",
+        entityType: "RentPayment",
         metadata: {
           scope,
           count: discounts.length,
@@ -118,10 +118,10 @@ export const addBulkDiscount = actionClient
       });
     });
 
-    // Purge cache for all affected tenancies and transactions
+    // Purge cache for all affected tenancies and rent payments
     purgeCache([
       {
-        model: "Transaction",
+        model: "RentPayment",
         orgId: ctx.organization?.organizationId ?? "",
         mode: "immediate" as const,
       },

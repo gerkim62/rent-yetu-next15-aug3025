@@ -25,7 +25,7 @@ type PropertyWithDetails = {
     id: number;
     tenancies: {
       id: number;
-      transactions: {
+      rentPayments: {
         amount: number;
       }[];
     }[];
@@ -83,7 +83,7 @@ export const getProperty = actionClient
       const monthlyRevenue = property.units.reduce((sum: number, u) => {
         let unitRevenue = 0;
         for (const tenancy of u.tenancies) {
-          for (const transaction of tenancy.transactions) {
+          for (const transaction of tenancy.rentPayments) {
             unitRevenue += transaction.amount;
           }
         }
@@ -160,7 +160,7 @@ async function fetchPropertyWithCaching({
             where: getActiveTenancyWhereClause(),
             select: {
               id: true,
-              transactions: {
+              rentPayments: {
                 where: {
                   paidAt: {
                     gte: zonedStartOfMonth(new Date(), LOCAL_TIMEZONE),

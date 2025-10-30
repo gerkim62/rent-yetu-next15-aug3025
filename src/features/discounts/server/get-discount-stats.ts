@@ -4,7 +4,7 @@ import { authorize } from "@/lib/safe-action/middlewares";
 import { prisma } from "@/lib/prisma";
 import { zonedStartOfMonth, zonedEndOfMonth } from "@/lib/zoned-date-helpers";
 import { enrollToCaching } from "@/services/caching/utils";
-import { TransactionType } from "@prisma/client";
+import { PaymentType } from "@prisma/client";
 import { LOCAL_TIMEZONE } from "@/shared/constants/date";
 
 export const getDiscountStats = actionClient
@@ -46,7 +46,7 @@ async function fetchDiscountStatsWithCaching({
 }) {
   "use cache";
   enrollToCaching({
-    model: "Transaction",
+    model: "RentPayment",
     orgId: organizationId,
   });
 
@@ -60,16 +60,16 @@ async function fetchDiscountStatsWithCaching({
         property: { organizationId },
       },
     },
-    type: TransactionType.VIRTUAL,
+    type: PaymentType.VIRTUAL,
   };
 
   const [totalStats, thisMonthStats, tenantsWithDiscounts] = await Promise.all([
-    prisma.transaction.aggregate({
+    prisma.rentPayment.aggregate({
       _sum: { amount: true },
       _count: true,
       where: baseWhere,
     }),
-    prisma.transaction.aggregate({
+    prisma.rentPayment.aggregate({
       _sum: { amount: true },
       _count: true,
       where: {
@@ -77,7 +77,7 @@ async function fetchDiscountStatsWithCaching({
         paidAt: { gte: monthStart, lte: monthEnd },
       },
     }),
-    prisma.transaction.groupBy({
+    prisma.rentPayment.groupBy({
       by: ["tenancyId"],
       where: baseWhere,
       _count: true,

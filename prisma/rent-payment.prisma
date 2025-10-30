@@ -1,0 +1,18 @@
+model RentPayment {
+  id Int @id @default(autoincrement())
+
+  amount Float
+
+  paidAt DateTime      @default(now())
+  method PaymentMethod
+  type   PaymentType // some transactions are virtual (e.g. adjustments or waivers)
+
+  description String?
+  reference   String?
+
+  tenancy   Tenancy @relation(fields: [tenancyId], references: [id])
+  tenancyId Int
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}

@@ -46,7 +46,7 @@ import {
 } from "@/components/ui/select";
 import { formatDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import { TransactionMethod } from "@prisma/client";
+import { PaymentMethod } from "@prisma/client";
 import { toast } from "sonner";
 import { addDiscount } from "../actions/add-discount";
 import { editDiscount } from "../actions/edit-discount";
@@ -64,7 +64,7 @@ interface DiscountShape {
   id?: number;
   amount: number;
   paidAt: Date | string;
-  method?: keyof typeof TransactionMethod;
+  method?: keyof typeof PaymentMethod;
   description?: string | null;
   reference?: string | null;
   tenancyId: number;
@@ -312,10 +312,10 @@ export function UpsertDiscountModal({
                                 value={
                                   field.value
                                     ? `${String(
-                                        field.value.getHours()
-                                      ).padStart(2, "0")}:${String(
-                                        field.value.getMinutes()
-                                      ).padStart(2, "0")}`
+                                      field.value.getHours()
+                                    ).padStart(2, "0")}:${String(
+                                      field.value.getMinutes()
+                                    ).padStart(2, "0")}`
                                     : ""
                                 }
                                 onChange={(e) =>

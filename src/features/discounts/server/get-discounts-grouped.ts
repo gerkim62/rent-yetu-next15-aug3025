@@ -3,7 +3,7 @@ import "server-only";
 import { authorize } from "@/lib/safe-action/middlewares";
 import { prisma } from "@/lib/prisma";
 import { enrollToCaching } from "@/services/caching/utils";
-import { TransactionType, Prisma } from "@prisma/client";
+import { PaymentType, Prisma } from "@prisma/client";
 import { getDiscountsSchema } from "../schemas/get-discounts";
 
 export const getDiscountsGrouped = actionClient
@@ -68,7 +68,7 @@ async function fetchGroupedDiscountsWithCaching({
 }) {
   "use cache";
   enrollToCaching({
-    model: "Transaction",
+    model: "RentPayment",
     orgId: organizationId,
   });
 
@@ -125,9 +125,9 @@ async function fetchGroupedDiscountsWithCaching({
             },
           },
         },
-        transactions: {
+        rentPayments: {
           where: {
-            type: TransactionType.VIRTUAL,
+            type: PaymentType.VIRTUAL,
           },
           orderBy: {
             paidAt: "desc",
@@ -159,7 +159,7 @@ async function fetchGroupedDiscountsWithCaching({
 
   // Transform into grouped format with totals
   const groupedDiscounts = tenancies.map((tenancy) => {
-    const totalDiscount = tenancy.transactions.reduce(
+    const totalDiscount = tenancy.rentPayments.reduce(
       (sum, t) => sum + t.amount,
       0
     );
@@ -168,9 +168,9 @@ async function fetchGroupedDiscountsWithCaching({
       tenancyId: tenancy.id,
       tenant: tenancy.tenant,
       unit: tenancy.unit,
-      discounts: tenancy.transactions,
+      discounts: tenancy.rentPayments,
       totalDiscount,
-      discountCount: tenancy.transactions.length,
+      discountCount: tenancy.rentPayments.length,
     };
   });
 

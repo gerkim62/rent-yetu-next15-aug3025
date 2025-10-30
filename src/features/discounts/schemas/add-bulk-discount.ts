@@ -1,4 +1,4 @@
-import { TransactionMethod } from "@prisma/client";
+import { PaymentMethod } from "@prisma/client";
 import { z } from "zod";
 
 export const addBulkDiscountSchema = z
@@ -7,7 +7,7 @@ export const addBulkDiscountSchema = z
     tenancyIds: z.array(z.number().int().positive()).default([]),
     amount: z.coerce.number().positive("Discount amount must be positive"),
     paidAt: z.coerce.date().optional(),
-    method: z.enum(TransactionMethod).default(TransactionMethod.CASH),
+    method: z.enum(PaymentMethod).default(PaymentMethod.CASH),
     description: z.string().min(1, "Description is required"),
     propertyId: z.number().int().positive().optional(), // For property-wide scope
   })

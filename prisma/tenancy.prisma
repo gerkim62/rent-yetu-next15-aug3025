@@ -6,7 +6,7 @@ model Tenancy {
   unit     Unit   @relation(fields: [unitId], references: [id])
   unitId   Int
 
-  transactions Transaction[]
+  rentPayments RentPayment[]
 
   assignedAt DateTime  @default(now())
   removedAt  DateTime?

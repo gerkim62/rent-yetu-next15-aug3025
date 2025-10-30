@@ -87,7 +87,7 @@ export const addTenant = actionClient
         tenantId: tenant.id,
         unitId: parsedInput.unitId,
         assignedAt: zonedStartOfMonth(new Date(), LOCAL_TIMEZONE),
-        transactions: {
+        rentPayments: {
           create: {
             amount: parsedInput.openingBalance,
             type: "REAL",

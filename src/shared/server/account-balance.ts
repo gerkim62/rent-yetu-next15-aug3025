@@ -88,7 +88,7 @@ export async function getAccountBalances({
     orgIds.flatMap((orgId) => [
       { model: "Tenancy", orgId },
       { model: "Rent", orgId },
-      { model: "Transaction", orgId },
+      { model: "RentPayment", orgId },
     ])
   );
 
@@ -101,7 +101,7 @@ export async function getAccountBalances({
     const stayEnd = removedAt ? new Date(removedAt) : new Date();
 
     // 1. Total paid
-    const agg = await prisma.transaction.aggregate({
+    const agg = await prisma.rentPayment.aggregate({
       where: { tenancyId },
       _sum: { amount: true },
     });

@@ -7,7 +7,10 @@ import { zonedStartOfMonth, zonedEndOfMonth } from "@/lib/zoned-date-helpers";
 import { enrollToCaching } from "@/services/caching/utils";
 import z from "zod";
 import { PaymentType, Prisma, PaymentMethod } from "@prisma/client";
-import { getActiveRentWhereClause, getActiveTenancyWhereClause } from "@/shared/utils/db";
+import {
+  getActiveRentWhereClause,
+  getActiveTenancyWhereClause,
+} from "@/shared/utils/db";
 import { LOCAL_TIMEZONE } from "@/shared/constants/date";
 
 export const getPayments = actionClient
@@ -200,7 +203,11 @@ async function fetchPaymentsWithCaching({
     prisma.rentPayment.aggregate({
       _sum: { amount: true },
       _count: true,
-      where: { ...baseWhere, paidAt: { gte: monthStart, lte: monthEnd }, amount: { gt: 0 } },
+      where: {
+        ...baseWhere,
+        paidAt: { gte: monthStart, lte: monthEnd },
+        amount: { gt: 0 },
+      },
     }),
     prisma.tenancy.findMany({
       where: {

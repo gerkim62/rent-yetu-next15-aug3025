@@ -6,7 +6,7 @@ import { prisma } from "@/lib/prisma";
 import { zonedStartOfMonth, zonedEndOfMonth } from "@/lib/zoned-date-helpers";
 import { enrollToCaching } from "@/services/caching/utils";
 import z from "zod";
-import { TransactionType, Prisma, TransactionMethod } from "@prisma/client";
+import { PaymentType, Prisma, PaymentMethod } from "@prisma/client";
 import { getActiveRentWhereClause, getActiveTenancyWhereClause } from "@/shared/utils/db";
 import { LOCAL_TIMEZONE } from "@/shared/constants/date";
 
@@ -15,7 +15,7 @@ export const getPayments = actionClient
     z.object({
       ...PaginationInputSchema.in.shape,
       search: z.string().catch(""),
-      method: z.enum(TransactionMethod).nullable(),
+      method: z.enum(PaymentMethod).nullable(),
     })
   )
   .use(
@@ -105,15 +105,15 @@ async function fetchPaymentsWithCaching({
   monthStart: Date;
   monthEnd: Date;
   search: string;
-  method: TransactionMethod | null;
+  method: PaymentMethod | null;
 }) {
   "use cache";
   enrollToCaching({
-    model: "Transaction",
+    model: "RentPayment",
     orgId: organizationId,
   });
 
-  const searchConditions: Prisma.TransactionWhereInput[] = [];
+  const searchConditions: Prisma.RentPaymentWhereInput[] = [];
   if (search) {
     searchConditions.push(
       { description: { contains: search, mode: "insensitive" } },
@@ -144,7 +144,7 @@ async function fetchPaymentsWithCaching({
         property: { organizationId },
       },
     },
-    type: TransactionType.REAL,
+    type: PaymentType.REAL,
   };
 
   const [
@@ -154,7 +154,7 @@ async function fetchPaymentsWithCaching({
     activeTenancies,
     totalAmountAllTimeAgg,
   ] = await Promise.all([
-    prisma.transaction.findMany({
+    prisma.rentPayment.findMany({
       take: limit,
       skip: (page - 1) * limit,
       orderBy: { paidAt: "desc" },
@@ -194,10 +194,10 @@ async function fetchPaymentsWithCaching({
         },
       },
     }),
-    prisma.transaction.count({
+    prisma.rentPayment.count({
       where: baseWhere,
     }),
-    prisma.transaction.aggregate({
+    prisma.rentPayment.aggregate({
       _sum: { amount: true },
       _count: true,
       where: { ...baseWhere, paidAt: { gte: monthStart, lte: monthEnd }, amount: { gt: 0 } },
@@ -221,7 +221,7 @@ async function fetchPaymentsWithCaching({
       },
       orderBy: { id: "desc" },
     }),
-    prisma.transaction.aggregate({
+    prisma.rentPayment.aggregate({
       _sum: { amount: true },
       where: { ...baseWhere, amount: { gt: 0 } },
     }),

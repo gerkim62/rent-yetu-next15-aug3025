@@ -1,9 +1,9 @@
-import { TransactionMethod } from "@prisma/client";
+import { PaymentMethod } from "@prisma/client";
 import type { ParserBuilder, SearchParams } from "nuqs/server";
 import { createLoader, createSerializer, parseAsStringEnum } from "nuqs/server";
 import z from "zod";
 type PaymentMethodSearchParams = {
-  method: ParserBuilder<TransactionMethod>;
+  method: ParserBuilder<PaymentMethod>;
 };
 
 export const paymentMethodSearchParams = {
@@ -22,7 +22,7 @@ export const loadPaymentMethodSearchParams = (searchParams: SearchParams) => {
 
   console.log("Loaded search params:", loaded);
 
-  return z.object({ method: z.enum(TransactionMethod).nullable().catch(null) }).parse(loaded);
+  return z.object({ method: z.enum(PaymentMethod).nullable().catch(null) }).parse(loaded);
 };
 export const serializePaymentMethodSearchParams =
   createSerializer(paymentMethodSearchParams);

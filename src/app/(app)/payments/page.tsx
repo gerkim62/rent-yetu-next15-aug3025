@@ -38,7 +38,7 @@ import SearchInput from "@/shared/components/search-input";
 import DetailsViewDialog from "@/shared/components/details-view-dialog";
 import { loadPaginationSearchParams } from "@/shared/search-params/pagination";
 import { loadSearchQuerySearchParams } from "@/shared/search-params/search-query";
-import { TransactionMethod } from "@prisma/client";
+import { PaymentMethod } from "@prisma/client";
 
 import {
   Building2,
@@ -79,13 +79,13 @@ export default async function PaymentsPage({
     propertyId: number;
   };
 
-  const isTransactionMethodKey = (
+  const isPaymentMethodKey = (
     v: string
-  ): v is keyof typeof TransactionMethod =>
-    Object.prototype.hasOwnProperty.call(TransactionMethod, v);
+  ): v is keyof typeof PaymentMethod =>
+    Object.prototype.hasOwnProperty.call(PaymentMethod, v);
 
-  const toTransactionMethod = (v: string): keyof typeof TransactionMethod =>
-    isTransactionMethodKey(v) ? v : "CASH";
+  const toPaymentMethod = (v: string): keyof typeof PaymentMethod =>
+    isPaymentMethodKey(v) ? v : "CASH";
 
   // Fetch payments (includes tenancies + stats now)
   const awaitedSearchParams = await searchParams;
@@ -254,7 +254,7 @@ export default async function PaymentsPage({
                         label: "All Methods",
                         value: "ALL",
                       },
-                      ...Object.values(TransactionMethod).map((m) => ({
+                      ...Object.values(PaymentMethod).map((m) => ({
                         label: m.replaceAll("_", " "),
                         value: m,
                       })),
@@ -451,7 +451,7 @@ export default async function PaymentsPage({
                                 id: p.id,
                                 amount: p.amount,
                                 paidAt: p.paidAt,
-                                method: toTransactionMethod(String(p.method)),
+                                method: toPaymentMethod(String(p.method)),
                                 description: p.description ?? undefined,
                                 reference: p.reference ?? undefined,
                                 tenancyId: p.tenancyId,

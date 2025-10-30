@@ -29,7 +29,7 @@ export const deletePayment = actionClient
     }
 
     // Ensure payment belongs to org
-    const existing = await prisma.transaction.findFirst({
+    const existing = await prisma.rentPayment.findFirst({
       where: {
         id,
         tenancy: {
@@ -59,7 +59,7 @@ export const deletePayment = actionClient
       } as const;
     }
 
-    const deleted = await prisma.transaction.delete({ where: { id } });
+    const deleted = await prisma.rentPayment.delete({ where: { id } });
 
     const actionDescription = `Deleted payment (#${id}) for tenant '${existing?.tenancy?.tenant.name}' unit '${existing?.tenancy?.unit.name}' property '${existing?.tenancy?.unit.property.name}'`;
     after(async () => {
@@ -76,7 +76,7 @@ export const deletePayment = actionClient
 
     purgeCache([
       {
-        model: "Transaction",
+        model: "RentPayment",
         orgId: ctx.organization.organizationId,
         id: deleted.id,
         mode: "immediate" as const,

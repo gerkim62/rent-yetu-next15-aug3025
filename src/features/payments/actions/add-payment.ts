@@ -7,17 +7,17 @@ import { logActivity } from "@/shared/server/logging";
 import { sendPaymentRecordedSms } from "@/shared/server/sms";
 import { prisma } from "@/lib/prisma";
 import { z } from "zod";
-import { TransactionMethod, TransactionType } from "@prisma/client";
+import { PaymentMethod, PaymentType } from "@prisma/client";
 import { purgeCache } from "@/services/caching/utils";
 
 const addPaymentSchema = z.object({
   amount: z.number().positive("Amount must be greater than 0"),
   paidAt: z.coerce.date().optional(),
-  method: z.nativeEnum(TransactionMethod),
+  method: z.nativeEnum(PaymentMethod),
   description: z.string().optional(),
   reference: z.string().optional(),
   tenancyId: z.number().int().positive(),
-  type: z.enum(TransactionType),
+  type: z.enum(PaymentType),
 });
 
 export type AddPaymentInput = z.infer<typeof addPaymentSchema>;
@@ -59,7 +59,7 @@ export const addPayment = actionClient
       } as const;
     }
 
-    const payment = await prisma.transaction.create({
+    const payment = await prisma.rentPayment.create({
       data: {
         amount: parsedInput.amount,
         paidAt: parsedInput.paidAt ?? new Date(),
@@ -94,7 +94,7 @@ export const addPayment = actionClient
 
     purgeCache([
       {
-        model: "Transaction",
+        model: "RentPayment",
         orgId: ctx.organization.organizationId,
         id: payment.id,
         mode: "immediate" as const,

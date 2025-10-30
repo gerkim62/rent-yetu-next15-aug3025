@@ -7,7 +7,7 @@ import { logActivity } from "@/shared/server/logging";
 import { diffObjects } from "@/lib/diff";
 import { prisma } from "@/lib/prisma";
 import { z } from "zod";
-import { TransactionMethod, TransactionType } from "@prisma/client";
+import { PaymentMethod, PaymentType } from "@prisma/client";
 import { Prisma } from "@prisma/client";
 import { purgeCache } from "@/services/caching/utils";
 
@@ -15,11 +15,11 @@ const editPaymentSchema = z.object({
   id: z.number().int().positive(),
   amount: z.number().positive("Amount must be greater than 0").optional(),
   paidAt: z.coerce.date().optional(),
-  method: z.enum(TransactionMethod).optional(),
+  method: z.enum(PaymentMethod).optional(),
   description: z.string().nullable().optional(),
   reference: z.string().nullable().optional(),
   tenancyId: z.number().int().positive().optional(),
-  type: z.enum(TransactionType).optional(),
+  type: z.enum(PaymentType).optional(),
 });
 
 export type EditPaymentInput = z.infer<typeof editPaymentSchema>;
@@ -41,7 +41,7 @@ export const editPayment = actionClient
     }
 
     // Fetch and ensure payment belongs to org
-    const existing = await prisma.transaction.findFirst({
+    const existing = await prisma.rentPayment.findFirst({
       where: {
         id: parsedInput.id,
         tenancy: {
@@ -81,7 +81,7 @@ export const editPayment = actionClient
       }
     }
 
-    const before = await prisma.transaction.findUnique({
+    const before = await prisma.rentPayment.findUnique({
       where: { id: parsedInput.id },
       include: {
         tenancy: {
@@ -95,7 +95,7 @@ export const editPayment = actionClient
       },
     });
 
-    const updated = await prisma.transaction.update({
+    const updated = await prisma.rentPayment.update({
       where: { id: parsedInput.id },
       data: {
         amount: parsedInput.amount ?? Prisma.skip,
@@ -155,7 +155,7 @@ export const editPayment = actionClient
 
     purgeCache([
       {
-        model: "Transaction",
+        model: "RentPayment",
         orgId: ctx.organization.organizationId,
         id: updated.id,
         mode: "immediate" as const,

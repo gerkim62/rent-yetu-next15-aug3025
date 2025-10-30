@@ -1,4 +1,4 @@
-import { TransactionMethod } from "@prisma/client";
+import { PaymentMethod } from "@prisma/client";
 import { z } from "zod";
 
 export const upsertPaymentSchema = z.object({
@@ -18,7 +18,7 @@ export const upsertPaymentSchema = z.object({
   paidAt: z.date({
     error: "Payment date is required",
   }),
-  method: z.enum(TransactionMethod),
+  method: z.enum(PaymentMethod),
   description: z.string().optional(),
   reference: z.string().optional(),
   tenancyId: z

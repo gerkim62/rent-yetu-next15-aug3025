@@ -140,7 +140,7 @@ export default async function RemovedTenantsPage({
                                 <ExportRemovedTenants
                                     visibleData={tenants.map((t) => {
                                         const tenancy = t.tenancies?.[0];
-                                        const last = tenancy?.transactions?.[0];
+                                        const last = tenancy?.rentPayments?.[0];
                                         const bal = t.balance ?? 0;
                                         return {
                                             "Tenant ID": t.id,

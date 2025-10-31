@@ -17,6 +17,9 @@ export const auth = betterAuth({
     "https://*.rentyetu.co.ke",
     "https://rentyetu.vercel.app",
   ],
+  onAPIError: {
+    errorURL: "/auth/handle-error",
+  },
   socialProviders: {
     google: {
       clientId: env.GOOGLE_CLIENT_ID,

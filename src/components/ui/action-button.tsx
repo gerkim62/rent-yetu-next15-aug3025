@@ -1,27 +1,21 @@
 "use client";
 
-import { type ComponentProps, type ReactNode, useState } from "react";
-import { Button } from "@/components/ui/button";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
-import { toast } from "sonner";
-import { LoadingSwap } from "@/components/ui/loading-swap";
 import {
   AlertDialog,
-  AlertDialogDescription,
-  AlertDialogTitle,
   AlertDialogAction,
   AlertDialogCancel,
   AlertDialogContent,
+  AlertDialogDescription,
   AlertDialogFooter,
   AlertDialogHeader,
+  AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
+import { Button } from "@/components/ui/button";
+import { LoadingSwap } from "@/components/ui/loading-swap";
 import { ActionResult, getReadableActionResult } from "@/lib/safe-action";
+import { type ComponentProps, type ReactNode, useState } from "react";
+import { toast } from "sonner";
 
 export function ActionButton({
   action,
@@ -29,15 +23,13 @@ export function ActionButton({
   areYouSureDescription = "This action cannot be undone.",
   yesText = "Yes",
   cancelText = "Cancel",
-  tooltip,
   ...props
 }: ComponentProps<typeof Button> & {
   action: () => Promise<ActionResult>;
   requireAreYouSure?: boolean;
   areYouSureDescription?: ReactNode;
   yesText?: string;
-  cancelText?: string;
-  tooltip?: ReactNode;
+    cancelText?: string;
 }) {
   const [isLoading, setIsLoading] = useState(false);
 
@@ -58,23 +50,13 @@ export function ActionButton({
     }
   }
 
-  const maybeWrapWithTooltip = (node: ReactNode) => {
-    if (!tooltip) return node;
-    return (
-      <TooltipProvider>
-        <Tooltip>
-          <TooltipTrigger asChild>{node}</TooltipTrigger>
-          <TooltipContent>{tooltip}</TooltipContent>
-        </Tooltip>
-      </TooltipProvider>
-    );
-  };
+
 
   if (requireAreYouSure) {
     return (
       <AlertDialog open={isLoading ? true : undefined}>
         <AlertDialogTrigger asChild>
-          {maybeWrapWithTooltip(<Button {...props} />)}
+          {(<Button {...props} />)}
         </AlertDialogTrigger>
         <AlertDialogContent>
           <AlertDialogHeader>
@@ -96,7 +78,7 @@ export function ActionButton({
     );
   }
 
-  return maybeWrapWithTooltip(
+  return (
     <Button
       {...props}
       disabled={props.disabled ?? isLoading}

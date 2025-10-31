@@ -9,7 +9,11 @@ export const bulkDiscountFormSchema = z
     scope: z.enum(["single", "property", "selected"]),
     tenancyIds: z.array(z.number().int().positive()).default([]),
     propertyId: z.number().int().positive().optional(),
-    amount: z.number().positive("Amount must be greater than 0"),
+    amount: z
+      .number({
+        error: "Amount is required",
+      })
+      .positive("Amount must be greater than 0"),
     paidAt: z.date(),
     description: z.string().min(1, "Description is required"),
   })
@@ -18,7 +22,7 @@ export const bulkDiscountFormSchema = z
     if (data.scope === "single" || data.scope === "selected") {
       if (data.tenancyIds.length === 0) {
         ctx.addIssue({
-          code: z.ZodIssueCode.custom,
+          code: "custom",
           message: "Please select at least one tenant",
           path: ["tenancyIds"],
         });
@@ -28,7 +32,7 @@ export const bulkDiscountFormSchema = z
     if (data.scope === "property") {
       if (data.propertyId === undefined) {
         ctx.addIssue({
-          code: z.ZodIssueCode.custom,
+          code: "custom",
           message: "Please select a property",
           path: ["propertyId"],
         });

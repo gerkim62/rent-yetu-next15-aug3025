@@ -32,9 +32,9 @@ export default async function SubscriptionPage() {
         <div className="">
             {/* Header Section */}
             <div className="mb-8">
-                <h1 className="text-4xl font-bold tracking-tight mb-2">Subscription Management</h1>
+                <h1 className="text-4xl font-bold tracking-tight mb-2">Subscription</h1>
                 <p className="text-muted-foreground text-lg">
-                    Manage your subscription and SMS balance
+                    Your subscription and SMS balance
                 </p>
             </div>
 

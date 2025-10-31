@@ -78,6 +78,8 @@ export default async function HomePage() {
         return acc;
     }, initial);
 
+    const categories: Category[] = ['core', 'financial', 'operations', 'admin'];
+
     return (
         <div className="space-y-5 pb-8">
             {/* Compact Hero Section */}
@@ -94,7 +96,7 @@ export default async function HomePage() {
                         </div>
                         <h1 className="text-lg sm:text-xl md:text-2xl font-bold tracking-tight">
                             {firstName ? (
-                                <>Hey {firstName}, <span className="text-muted-foreground font-normal">let's manage your properties</span></>
+                                <>Hey {firstName}, <span className="text-muted-foreground font-normal">let&apos;s manage your properties</span></>
                             ) : (
                                 <>Welcome to <span className="text-primary">{app.name}</span></>
                             )}
@@ -113,7 +115,7 @@ export default async function HomePage() {
 
             {/* Compact Grouped Navigation Cards */}
             <div className="space-y-5">
-                {(Object.keys(groupedSections) as Array<keyof typeof categoryLabels>).map((category) => {
+                {categories.map((category) => {
                     const CategoryIcon = categoryLabels[category].icon;
                     return (
                         <div key={category} className="space-y-2.5">

@@ -56,11 +56,11 @@ export function SubscriptionPricingSection({ activeCustomPrice }: SubscriptionPr
 
             {activeCustomPrice ? (
                 <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
-                    <div className="relative border-primary shadow-lg md:col-span-2 lg:col-span-4 bg-card p-6 rounded-lg">
+                    <div className="relative border-primary shadow-lg md:col-span-2 lg:col-span-4 bg-card p-6 rounded-lg flex flex-col h-full">
                         <div className="absolute -top-3 left-1/2 transform -translate-x-1/2">
                             <Badge className="bg-primary text-primary-foreground">Custom Plan</Badge>
                         </div>
-                        <div className="text-center">
+                        <div className="text-center flex-1">
                             <h3 className="text-xl font-semibold mb-2">Custom Pricing</h3>
                             <div className="text-3xl font-bold mb-1">
                                 KES {calculatePrice(activeCustomPrice.monthlyPrice).toLocaleString()}
@@ -71,24 +71,24 @@ export function SubscriptionPricingSection({ activeCustomPrice }: SubscriptionPr
                             <p className="text-sm text-muted-foreground mb-6">
                                 Tailored for your organization
                             </p>
-                            <LipaNaMpesaModal>
-                                <Button variant="default" className="w-full">
-                                    Pay KES {calculatePrice(activeCustomPrice.monthlyPrice).toLocaleString()}
-                                </Button>
-                            </LipaNaMpesaModal>
                         </div>
+                        <LipaNaMpesaModal>
+                            <Button variant="default" className="w-full">
+                                Pay KES {calculatePrice(activeCustomPrice.monthlyPrice).toLocaleString()}
+                            </Button>
+                        </LipaNaMpesaModal>
                     </div>
                 </div>
             ) : (
                 <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
                     {pricingPlans.map((plan) => (
-                        <div key={plan.name} className={`relative bg-card p-6 rounded-lg border ${plan.isPopular ? 'border-primary shadow-lg' : 'border-border'}`}>
+                        <div key={plan.name} className={`relative bg-card p-6 rounded-lg border ${plan.isPopular ? 'border-primary shadow-lg' : 'border-border'} flex flex-col h-full`}>
                             {plan.isPopular && (
                                 <div className="absolute -top-3 left-1/2 transform -translate-x-1/2">
                                     <Badge className="bg-primary text-primary-foreground">Most Popular</Badge>
                                 </div>
                             )}
-                            <div className="text-center">
+                            <div className="text-center flex-1">
                                 <h3 className="text-xl font-semibold mb-2">{plan.name}</h3>
                                 <div className="text-3xl font-bold mb-1">
                                     {typeof plan.monthlyPrice === 'number' ? (
@@ -107,20 +107,20 @@ export function SubscriptionPricingSection({ activeCustomPrice }: SubscriptionPr
                                 <p className="text-sm text-muted-foreground mb-6">
                                     {plan.minUnits}-{plan.maxUnits || '∞'} units
                                 </p>
-                                {plan.monthlyPrice === "Contact Us" ? (
-                                    <ContactSalesDialog>
-                                        <Button variant={plan.buttonVariant} className="w-full">
-                                            {plan.buttonText}
-                                        </Button>
-                                    </ContactSalesDialog>
-                                ) : (
-                                    <LipaNaMpesaModal>
-                                        <Button variant={plan.buttonVariant} className="w-full">
-                                            Pay KES {calculatePrice(plan.monthlyPrice).toLocaleString()}
-                                        </Button>
-                                    </LipaNaMpesaModal>
-                                )}
                             </div>
+                            {plan.monthlyPrice === "Contact Us" ? (
+                                <ContactSalesDialog>
+                                    <Button variant={plan.buttonVariant} className="w-full">
+                                        {plan.buttonText}
+                                    </Button>
+                                </ContactSalesDialog>
+                            ) : (
+                                <LipaNaMpesaModal>
+                                    <Button variant={plan.buttonVariant} className="w-full">
+                                        Pay KES {calculatePrice(plan.monthlyPrice).toLocaleString()}
+                                    </Button>
+                                </LipaNaMpesaModal>
+                            )}
                         </div>
                     ))}
                 </div>

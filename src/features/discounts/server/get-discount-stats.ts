@@ -6,8 +6,11 @@ import { zonedStartOfMonth, zonedEndOfMonth } from "@/lib/zoned-date-helpers";
 import { enrollToCaching } from "@/services/caching/utils";
 import { PaymentType } from "@prisma/client";
 import { LOCAL_TIMEZONE } from "@/shared/constants/date";
+import { getDiscountsSchema } from "../schemas/get-discounts";
+import { getActiveTenancyWhereClause } from "@/shared/utils/db";
 
 export const getDiscountStats = actionClient
+  .inputSchema(getDiscountsSchema.omit({ page: true, limit: true, q: true }))
   .use(
     authorize(
       {
@@ -16,10 +19,12 @@ export const getDiscountStats = actionClient
       { showForbiddenPage: true }
     )
   )
-  .action(async ({ ctx }) => {
+  .action(async ({ parsedInput: { propertyId, tenantStatus }, ctx }) => {
     try {
       const stats = await fetchDiscountStatsWithCaching({
         organizationId: ctx.organization.organizationId,
+        propertyId,
+        tenantStatus,
       });
 
       return {
@@ -41,8 +46,12 @@ export const getDiscountStats = actionClient
 
 async function fetchDiscountStatsWithCaching({
   organizationId,
+  propertyId,
+  tenantStatus,
 }: {
   organizationId: string;
+  propertyId: number | undefined;
+  tenantStatus: string;
 }) {
   "use cache";
   enrollToCaching({
@@ -57,8 +66,16 @@ async function fetchDiscountStatsWithCaching({
   const baseWhere = {
     tenancy: {
       unit: {
-        property: { organizationId },
+        property: {
+          organizationId,
+          ...(propertyId ? { id: propertyId } : {}),
+        },
       },
+      ...(tenantStatus === "active"
+        ? getActiveTenancyWhereClause()
+        : tenantStatus === "inactive"
+          ? { NOT: getActiveTenancyWhereClause() }
+          : {}),
     },
     type: PaymentType.VIRTUAL,
   };

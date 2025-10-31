@@ -10,6 +10,7 @@ import { getDiscountsSchema } from "../schemas/get-discounts";
 export const discountsFiltersSearchParams = {
   q: parseAsString.withDefault(""),
   propertyId: parseAsString.withDefault(""),
+  tenantStatus: parseAsString.withDefault("active"),
   page: parseAsInteger.withDefault(1),
   limit: parseAsInteger.withDefault(10),
 };

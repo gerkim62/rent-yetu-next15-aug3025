@@ -5,6 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { enrollToCaching } from "@/services/caching/utils";
 import { PaymentType, Prisma } from "@prisma/client";
 import { getDiscountsSchema } from "../schemas/get-discounts";
+import { getActiveTenancyWhereClause } from "@/shared/utils/db";
 
 export const getDiscountsGrouped = actionClient
   .inputSchema(getDiscountsSchema)
@@ -17,7 +18,10 @@ export const getDiscountsGrouped = actionClient
     )
   )
   .action(
-    async ({ parsedInput: { page, limit, q: search, propertyId }, ctx }) => {
+    async ({
+      parsedInput: { page, limit, q: search, propertyId, tenantStatus },
+      ctx,
+    }) => {
       try {
         const { groupedDiscounts, totalTenants } =
           await fetchGroupedDiscountsWithCaching({
@@ -26,6 +30,7 @@ export const getDiscountsGrouped = actionClient
             limit,
             search: search.trim(),
             propertyId,
+            tenantStatus,
           });
 
         return {
@@ -59,12 +64,14 @@ async function fetchGroupedDiscountsWithCaching({
   limit,
   search,
   propertyId,
+  tenantStatus,
 }: {
   organizationId: string;
   page: number;
   limit: number;
   search: string;
   propertyId: number | undefined;
+  tenantStatus: string;
 }) {
   "use cache";
   enrollToCaching({
@@ -91,6 +98,11 @@ async function fetchGroupedDiscountsWithCaching({
         ...(propertyId ? { id: propertyId } : {}),
       },
     },
+    ...(tenantStatus === "active"
+      ? getActiveTenancyWhereClause()
+      : tenantStatus === "inactive"
+        ? { NOT: getActiveTenancyWhereClause() }
+        : {}),
   };
 
   // Get all tenancies (including those without discounts)

@@ -40,7 +40,10 @@ export default async function DiscountsPage({
   const [result, statsResult, tenanciesResult, propertiesResult] =
     await Promise.all([
       getDiscountsGrouped(loadedParams),
-      getDiscountStats(),
+      getDiscountStats({
+        propertyId: loadedParams.propertyId,
+        tenantStatus: loadedParams.tenantStatus,
+      }),
       getTenanciesForDiscount(),
       getProperties(),
     ]);
@@ -193,6 +196,8 @@ export default async function DiscountsPage({
               hasFilters={
                 (loadedParams.propertyId !== "" &&
                   loadedParams.propertyId !== "all") ||
+                (loadedParams.tenantStatus !== "" &&
+                  loadedParams.tenantStatus !== "all") ||
                 (loadedParams.q !== "" && loadedParams.q !== undefined)
               }
             />

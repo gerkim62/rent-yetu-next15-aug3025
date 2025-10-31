@@ -103,7 +103,15 @@ export function DiscountsGroupedTable({
         </p>
         {hasFilters ? (
           <Button asChild variant="link">
-            <Link href="/discounts">Clear filters</Link>
+            <Link href={
+              {
+                pathname: "/discounts",
+                query: {
+                  tenantStatus: "all",
+                },
+
+              }
+            }>Clear filters</Link>
           </Button>
         ) : (
           <BulkDiscountModal tenancies={tenancies} properties={properties}>

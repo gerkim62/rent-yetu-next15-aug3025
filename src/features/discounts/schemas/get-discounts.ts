@@ -12,6 +12,7 @@ export const getDiscountsSchema = z
         const parsed = parseInt(val, 10);
         return isNaN(parsed) ? undefined : parsed;
       }),
+    tenantStatus: z.string().optional().default("all"),
   })
   .extend(SearchQuerySchema.shape)
   .extend(PaginationInputSchema.in.shape);

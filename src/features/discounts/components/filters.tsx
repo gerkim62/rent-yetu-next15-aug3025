@@ -14,6 +14,12 @@ export default function DiscountFilters({ properties }: Props) {
     })),
   ] satisfies [FilterOption<string>, ...FilterOption<string>[]];
 
+  const tenantStatusOptions = [
+    { label: "All Tenants", value: "all" },
+    { label: "Active Tenants", value: "active" },
+    { label: "Inactive Tenants", value: "inactive" },
+  ] satisfies [FilterOption<string>, ...FilterOption<string>[]];
+
   return (
     <div className="flex flex-col sm:flex-row gap-4 mb-6">
       <SearchInput placeholder="Search by tenant, unit, property..." />
@@ -21,8 +27,13 @@ export default function DiscountFilters({ properties }: Props) {
         filters={[
           {
             searchParam: "propertyId",
-            placeholder: "Filter by property",
+            placeholder: "Property",
             options: propertyOptions,
+          },
+          {
+            searchParam: "tenantStatus",
+            placeholder: "Tenant status",
+            options: tenantStatusOptions,
           },
         ]}
       />

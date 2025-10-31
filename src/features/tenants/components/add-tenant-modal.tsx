@@ -41,7 +41,6 @@ import {
 } from "@/components/ui/popover";
 import { toast } from "sonner";
 import { addTenant } from "../actions/add-tenant";
-import Link from "next/link";
 import { Info } from "lucide-react";
 import { NumberInput } from "@/components/ui/number-input";
 import { PhoneNumberSchema } from "@/lib/zod";
@@ -166,13 +165,13 @@ export function AddTenantModal({
             </CredenzaBody>
             <CredenzaFooter>
               <Button asChild disabled={isPending}>
-                <Link
+                <a
                   href="/units"
                   aria-label="Go to units to manage or free a unit"
                   onClick={() => setOpen(false)}
                 >
                   Go to Units
-                </Link>
+                </a>
               </Button>
               <CredenzaClose asChild>
                 <Button type="button" variant="outline" disabled={isPending}>

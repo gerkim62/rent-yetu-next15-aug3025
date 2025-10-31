@@ -44,7 +44,6 @@ import {
   type UpsertUnitInput,
   type UpsertUnitOutput,
 } from "../schemas/upsert-unit";
-import Link from "next/link";
 
 interface UnitShape {
   id: number;
@@ -184,13 +183,13 @@ export function UpsertUnitModal({
             </CredenzaBody>
             <CredenzaFooter>
               <Button asChild disabled={isLoading}>
-                <Link
+                <a
                   href="/properties"
                   aria-label="Go to properties to add a property"
                   onClick={() => setOpen(false)}
                 >
                   Go to Properties
-                </Link>
+                </a>
               </Button>
               <CredenzaClose asChild>
                 <Button type="button" variant="outline" disabled={isLoading}>

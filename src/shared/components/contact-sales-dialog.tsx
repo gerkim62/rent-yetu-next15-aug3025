@@ -44,7 +44,6 @@ export function ContactSalesDialog({ children }: ContactSalesDialogProps) {
         defaultValues: {
             name: "",
             email: "",
-            company: "",
             phone: "",
             message: "",
         },
@@ -56,16 +55,16 @@ export function ContactSalesDialog({ children }: ContactSalesDialogProps) {
             const result = await contactSalesAction(data);
 
             if (result?.serverError) {
-                toast.error("Failed to send message. Please try again.");
+                toast.error("Oops! Something went wrong. Please try again.");
                 return;
             }
 
-            toast.success(result?.data?.message || "Message sent successfully!");
+            toast.success(result?.data?.message || "Thanks! We'll get back to you soon!");
             form.reset();
             setOpen(false);
         } catch (error) {
             console.error("Contact sales submission error:", error);
-            toast.error("Failed to send message. Please try again.");
+            toast.error("Oops! Something went wrong. Please try again.");
         } finally {
             setIsSubmitting(false);
         }
@@ -78,14 +77,14 @@ export function ContactSalesDialog({ children }: ContactSalesDialogProps) {
             </CredenzaTrigger>
             <CredenzaContent className="sm:max-w-[500px]">
                 <CredenzaHeader>
-                    <CredenzaTitle>Contact Sales</CredenzaTitle>
+                    <CredenzaTitle>Let's Chat!</CredenzaTitle>
                     <CredenzaDescription>
-                        Get in touch with our sales team. We&apos;ll help you find the perfect plan for your needs.
+                        We're excited to help you find the perfect plan for your property management needs!
                     </CredenzaDescription>
                 </CredenzaHeader>
                 <CredenzaBody>
                     <Form {...form}>
-                        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+                        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-3">
                             <FormField
                                 control={form.control}
                                 name="name"
@@ -93,7 +92,7 @@ export function ContactSalesDialog({ children }: ContactSalesDialogProps) {
                                     <FormItem>
                                         <FormLabel>Name *</FormLabel>
                                         <FormControl>
-                                            <Input placeholder="Your full name" {...field} />
+                                            <Input placeholder="What's your name?" {...field} />
                                         </FormControl>
                                         <FormMessage />
                                     </FormItem>
@@ -118,25 +117,12 @@ export function ContactSalesDialog({ children }: ContactSalesDialogProps) {
                             />
                             <FormField
                                 control={form.control}
-                                name="company"
-                                render={({ field }) => (
-                                    <FormItem>
-                                        <FormLabel>Company</FormLabel>
-                                        <FormControl>
-                                            <Input placeholder="Your company name" {...field} />
-                                        </FormControl>
-                                        <FormMessage />
-                                    </FormItem>
-                                )}
-                            />
-                            <FormField
-                                control={form.control}
                                 name="phone"
                                 render={({ field }) => (
                                     <FormItem>
                                         <FormLabel>Phone</FormLabel>
                                         <FormControl>
-                                            <Input placeholder="+254 XXX XXX XXX" {...field} />
+                                            <Input placeholder="Your phone number (optional)" {...field} />
                                         </FormControl>
                                         <FormMessage />
                                     </FormItem>
@@ -150,8 +136,8 @@ export function ContactSalesDialog({ children }: ContactSalesDialogProps) {
                                         <FormLabel>Message *</FormLabel>
                                         <FormControl>
                                             <Textarea
-                                                placeholder="Tell us about your requirements..."
-                                                className="min-h-[100px]"
+                                                placeholder="Tell us about your property management needs, including how many units you have..."
+                                                className="min-h-[80px]"
                                                 {...field}
                                             />
                                         </FormControl>
@@ -173,7 +159,7 @@ export function ContactSalesDialog({ children }: ContactSalesDialogProps) {
                         disabled={isSubmitting}
                     >
                         {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                        Send Message
+                        Get in Touch
                     </Button>
                 </CredenzaFooter>
             </CredenzaContent>

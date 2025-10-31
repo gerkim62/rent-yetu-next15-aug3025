@@ -7,10 +7,6 @@ export const contactSalesSchema = z.object({
     .max(100, "Name must be less than 100 characters"),
   email: z
     .email("Please enter a valid email address"),
-  company: z
-    .string()
-    .max(100, "Company name must be less than 100 characters")
-    .optional(),
   phone: z
     .string()
     .max(20, "Phone number must be less than 20 characters")

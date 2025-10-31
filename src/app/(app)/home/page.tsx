@@ -22,6 +22,7 @@ import {
     Wrench,
     type LucideIcon
 } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 
 type Section = {
@@ -82,7 +83,18 @@ export default async function HomePage() {
             {/* Hero Section with Gradient */}
             <div className="relative overflow-hidden rounded-xl md:rounded-2xl bg-gradient-to-br from-primary/10 via-primary/5 to-background border border-primary/20 p-4 sm:p-6 md:p-8">
                 <div className="relative z-10 space-y-2 sm:space-y-3">
-                 
+                    <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary text-sm font-medium">
+                        <Image
+                            alt="RentYetu Logo"
+                            width={14}
+                            height={14}
+                            src={"/logo.png"} className="h-3.5 w-3.5" />
+                        <span>
+                            {
+                                app.name
+                            }
+                        </span>
+                    </div>
                     <h1 className="text-xl sm:text-2xl md:text-3xl lg:text-4xl font-bold tracking-tight">
                         {firstName ? (
                             <>
@@ -99,15 +111,15 @@ export default async function HomePage() {
                     <p className="text-muted-foreground text-sm sm:text-base max-w-2xl">
                         Everything you need to manage rental properties in one place.
                     </p>
-                    <Link 
-                        href="/checklist" 
+                    <Link
+                        href="/checklist"
                         className="inline-flex items-center gap-2 text-primary font-medium hover:gap-3 transition-all group"
                     >
                         <span>View setup checklist</span>
                         <ArrowRight className="h-4 w-4" />
                     </Link>
                 </div>
-                
+
                 {/* Decorative elements */}
                 <div className="absolute top-0 right-0 w-24 h-24 sm:w-32 sm:h-32 md:w-48 md:h-48 lg:w-64 lg:h-64 bg-primary/5 rounded-full blur-2xl md:blur-3xl" />
                 <div className="absolute bottom-0 left-0 w-16 h-16 sm:w-24 sm:h-24 md:w-32 md:h-32 lg:w-48 lg:h-48 bg-primary/5 rounded-full blur-2xl md:blur-3xl" />
@@ -176,7 +188,7 @@ export default async function HomePage() {
                         <p className="text-sm font-medium">Need help getting started?</p>
                         <p className="text-sm text-muted-foreground">Check out our setup checklist to configure your account.</p>
                     </div>
-                    <Link 
+                    <Link
                         href="/checklist"
                         className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground text-sm font-medium hover:bg-primary/90 transition-colors whitespace-nowrap"
                     >

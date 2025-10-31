@@ -261,7 +261,7 @@ export function UpsertDiscountModal({
                     <FormItem>
                       <FormLabel>Date</FormLabel>
                       <div className="flex gap-2">
-                        <FormControl>
+                        <FormControl className="flex-[2]">
                           <Popover open={calendarOpen} onOpenChange={setCalendarOpen}>
                             <PopoverTrigger asChild>
                               <Button
@@ -301,11 +301,11 @@ export function UpsertDiscountModal({
                             </PopoverContent>
                           </Popover>
                         </FormControl>
-                        <FormControl>
+                        <FormControl className="flex-[1]">
                           <div className="flex items-center gap-2">
                             <div className="relative">
                               <Input
-                                className="pl-8 w-[120px]"
+                                className="pl-8 min-w-[120px] w-full"
                                 type="time"
                                 step={60}
                                 disabled={isLoading}

@@ -8,6 +8,7 @@ import { z } from "zod";
 import { sendMoveOutSms } from "@/shared/server/sms";
 import { logActivity } from "@/shared/server/logging";
 import { purgeCache } from "@/services/caching/utils";
+import { getActiveTenancyWhereClause } from "@/shared/utils/db";
 
 export const endTenancy = actionClient
   .use(
@@ -34,7 +35,7 @@ export const endTenancy = actionClient
     const tenancy = await prisma.tenancy.findFirst({
       where: {
         id: tenancyId,
-        removedAt: null,
+        ...getActiveTenancyWhereClause(),
         unit: {
           property: { organizationId: ctx.organization.organizationId },
         },

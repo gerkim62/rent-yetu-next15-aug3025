@@ -77,9 +77,9 @@ export function ContactSalesDialog({ children }: ContactSalesDialogProps) {
             </CredenzaTrigger>
             <CredenzaContent className="sm:max-w-[500px]">
                 <CredenzaHeader>
-                    <CredenzaTitle>Let's Chat!</CredenzaTitle>
+                    <CredenzaTitle>Let&apos;s Chat!</CredenzaTitle>
                     <CredenzaDescription>
-                        We're excited to help you find the perfect plan for your property management needs!
+                        We&apos;re excited to help you find the perfect plan for your property management needs!
                     </CredenzaDescription>
                 </CredenzaHeader>
                 <CredenzaBody>

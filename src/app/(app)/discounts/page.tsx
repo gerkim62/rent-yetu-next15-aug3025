@@ -133,9 +133,9 @@ export default async function DiscountsPage({
           valueClassName="text-2xl font-bold text-primary"
         />
         <StatCard
-            title={`${format(new Date(), "MMMM"), {
+            title={`${format(new Date(), "MMMM", {
               timeZone: LOCAL_TIMEZONE
-            }} Discounts`}
+          })} Discounts`}
           value={formatCurrency(thisMonthAmount, "Ksh")}
           description="This month's total"
           icon={TrendingUp}

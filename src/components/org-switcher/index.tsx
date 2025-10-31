@@ -16,6 +16,7 @@ import { ErrorBody } from "./error-body";
 import { ListBody } from "./list-body";
 import { EmptyBody } from "./empty-body";
 import { useRouter } from "nextjs-toploader/app";
+import { useHideDialogOnNavigateAway } from "@/hooks/use-hide-dialog-on-navigate-away";
 
 export function OrgSwitcherModal() {
   const {
@@ -33,9 +34,12 @@ export function OrgSwitcherModal() {
   } = authClient.useListOrganizations();
 
   const [savingStoreId, setSavingStoreId] = useState<string | null>(null);
+  const [open, setOpen] = useState(false);
   const isClient = useIsClient();
 
   const router = useRouter();
+
+  useHideDialogOnNavigateAway(setOpen);
 
   const hasError = Boolean(activeError || listError);
   const isLoading = isActiveLoading || isListLoading || !!savingStoreId;
@@ -90,8 +94,17 @@ export function OrgSwitcherModal() {
     Array.isArray(organizations) &&
     organizations.length > 0;
 
+  // Auto-open dialog when no selected store and client is ready
+  useEffect(() => {
+    if (!selectedStore && isClient && !isLoading && !open) {
+      setOpen(true);
+    } else if (selectedStore && open) {
+      setOpen(false);
+    }
+  }, [selectedStore, isClient, isLoading, open]);
+
   return (
-    <AlertDialog open={!selectedStore && isClient && !isLoading}>
+    <AlertDialog open={open} onOpenChange={setOpen}>
       <AlertDialogContent>
         <AlertDialogHeader>
           {isLoading && <LoadingHeader />}

@@ -45,6 +45,7 @@ import {
   type UpsertUnitOutput,
 } from "../schemas/upsert-unit";
 import Link from "next/link";
+import { useHideDialogOnNavigateAway } from "@/hooks/use-hide-dialog-on-navigate-away";
 
 interface UnitShape {
   id: number;
@@ -72,6 +73,8 @@ export function UpsertUnitModal({
 }: UpsertUnitModalProps) {
   const [open, setOpen] = React.useState(false);
   const noProperties = properties.length === 0;
+
+  useHideDialogOnNavigateAway(setOpen);
 
   const form = useForm<UpsertUnitInput, UpsertUnitOutput>({
     resolver: zodResolver(upsertUnitSchema),

@@ -1,4 +1,3 @@
-
 import { ActionButton } from "@/components/ui/action-button";
 import { Button } from "@/components/ui/button";
 import {
@@ -66,15 +65,16 @@ export function DocumentTable({ documents }: DocumentTableProps) {
           <TableBody>
             {documents.map((doc) => (
               <TableRow key={doc.id}>
-                <TableCell className="font-medium">
-                  <Button variant="link" asChild className="p-0 h-auto font-medium">
+                <TableCell className="font-medium max-w-[300px]">
+                  <Button variant="link" asChild className="p-0 h-auto font-medium w-full justify-start">
                     <a
                       href={doc.url}
                       target="_blank"
                       rel="noopener noreferrer"
+                      className="flex items-center gap-0 overflow-hidden"
                     >
-                      {doc.name}
-                      <ExternalLink className="w-3 h-3 ml-1" />
+                      <span className="truncate">{doc.name}</span>
+                      <ExternalLink className="w-3 h-3 flex-shrink-0 -ml-2" />
                     </a>
                   </Button>
                 </TableCell>

@@ -184,6 +184,9 @@ export default async function TenantsPage({
                   "Tenancy Start Date": tenancy?.assignedAt
                     ? new Date(tenancy.assignedAt).toISOString().split("T")[0]
                     : "",
+                  "Tenancy End Date": tenancy?.removedAt
+                    ? new Date(tenancy.removedAt).toISOString().split("T")[0]
+                    : "",
                 };
               })}
             />
@@ -242,7 +245,7 @@ export default async function TenantsPage({
                             <TableHead className="w-[110px]">Rent</TableHead>
                             <TableHead className="w-[140px]">Balance</TableHead>
                             <TableHead className="w-[160px]">Last Payment</TableHead>
-                            <TableHead className="w-[120px]">Join Date</TableHead>
+                            <TableHead className="w-[160px]">Tenancy Period</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -440,10 +443,20 @@ export default async function TenantsPage({
                             )}
                           </TableCell>
                           <TableCell className="align-top py-4">
-                            {tenancy?.assignedAt ? (
-                              <div className="text-sm flex items-center gap-1.5">
-                                <Calendar className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
-                                <span className="truncate">{formatDate(new Date(tenancy.assignedAt))}</span>
+                            {tenancy ? (
+                              <div className="flex flex-col gap-1">
+                                <div className="text-sm flex items-center gap-1.5">
+                                  <Calendar className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+                                  <span className="font-medium">Start:</span>
+                                  <span className="truncate">{formatDate(new Date(tenancy.assignedAt))}</span>
+                                </div>
+                                {tenancy.removedAt && (
+                                  <div className="text-sm flex items-center gap-1.5">
+                                    <Calendar className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+                                    <span className="font-medium">End:</span>
+                                    <span className="truncate">{formatDate(new Date(tenancy.removedAt))}</span>
+                                  </div>
+                                )}
                               </div>
                             ) : (
                                 <span className="text-muted-foreground text-sm">—</span>

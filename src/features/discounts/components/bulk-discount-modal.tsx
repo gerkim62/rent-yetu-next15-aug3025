@@ -184,7 +184,7 @@ export function BulkDiscountModal({
                           </SelectTrigger>
                           <SelectContent>
                             <SelectItem value="single">
-                              Single Tenant
+                              One Tenant
                             </SelectItem>
                             <SelectItem value="property">
                               All Tenants in Property

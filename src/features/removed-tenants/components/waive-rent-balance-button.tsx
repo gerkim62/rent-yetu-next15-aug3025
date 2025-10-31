@@ -21,7 +21,7 @@ export function WaiveRentBalanceButton({
         return waiveRentBalance({ tenancyId });
       }}
       requireAreYouSure={true}
-      areYouSureDescription={`This will waive the outstanding rent balance of ${arrearsAmount} for tenant '${tenantName}'. This action cannot be undone.`}
+          areYouSureDescription={`This will waive the outstanding rent balance of ${arrearsAmount} for tenant '${tenantName}'. You can find a list of all waivers in the Discounts page.`}
       yesText="Waive Balance"
       cancelText="Cancel"
       variant="outline"

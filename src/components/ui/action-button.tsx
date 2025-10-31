@@ -29,7 +29,7 @@ export function ActionButton({
   requireAreYouSure?: boolean;
   areYouSureDescription?: ReactNode;
   yesText?: string;
-    cancelText?: string;
+  cancelText?: string;
 }) {
   const [isLoading, setIsLoading] = useState(false);
 

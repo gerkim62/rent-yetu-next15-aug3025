@@ -16,6 +16,7 @@ import { ErrorBody } from "./error-body";
 import { ListBody } from "./list-body";
 import { EmptyBody } from "./empty-body";
 import { useRouter } from "nextjs-toploader/app";
+import { usePathname } from "next/navigation";
 
 export function OrgSwitcherModal() {
   const {
@@ -33,10 +34,10 @@ export function OrgSwitcherModal() {
   } = authClient.useListOrganizations();
 
   const [savingStoreId, setSavingStoreId] = useState<string | null>(null);
-  const [open, setOpen] = useState(false);
   const isClient = useIsClient();
 
   const router = useRouter();
+  const pathname = usePathname();
 
   const hasError = Boolean(activeError || listError);
   const isLoading = isActiveLoading || isListLoading || !!savingStoreId;
@@ -91,17 +92,15 @@ export function OrgSwitcherModal() {
     Array.isArray(organizations) &&
     organizations.length > 0;
 
-  // Auto-open dialog when no selected store and client is ready
-  useEffect(() => {
-    if (!selectedStore && isClient && !isLoading && !open) {
-      setOpen(true);
-    } else if (selectedStore && open) {
-      setOpen(false);
-    }
-  }, [selectedStore, isClient, isLoading, open]);
+  // Don't show on auth page or when organization is already selected
+  if (pathname === "/auth" || selectedStore) {
+    return null;
+  }
+
+  const shouldOpen = isClient && !isLoading;
 
   return (
-    <AlertDialog open={open} onOpenChange={setOpen}>
+    <AlertDialog open={shouldOpen}>
       <AlertDialogContent>
         <AlertDialogHeader>
           {isLoading && <LoadingHeader />}

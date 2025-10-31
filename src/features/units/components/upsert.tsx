@@ -183,6 +183,7 @@ export function UpsertUnitModal({
             </CredenzaBody>
             <CredenzaFooter>
               <Button asChild disabled={isLoading}>
+                {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
                 <a
                   href="/properties"
                   aria-label="Go to properties to add a property"

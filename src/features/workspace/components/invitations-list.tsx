@@ -1,6 +1,7 @@
 "use client";
 
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { ActionButton } from "@/components/ui/action-button";
 import {
   Card,
@@ -26,7 +27,7 @@ import {
   EmptyTitle,
 } from "@/components/ui/empty";
 import { formatDistanceToNow } from "date-fns";
-import { Mail, X } from "lucide-react";
+import { Mail, X, Info } from "lucide-react";
 import { InviteMemberDialog } from "./invite-member-dialog";
 import { roleMetadata } from "@/lib/permissions";
 import { cancelInvitation } from "@/features/workspace/actions/cancel-invitation";
@@ -113,9 +114,9 @@ export function InvitationsList({
                           return roleMeta ? roleMeta.label : roleId.trim();
                         }).join(', ')}`}
                       >
-                        <Badge variant="default">
-                          {(Array.isArray(invitation.role) ? invitation.role : (invitation.role ? invitation.role.split(',') : [])).length} role{(Array.isArray(invitation.role) ? invitation.role : (invitation.role ? invitation.role.split(',') : [])).length !== 1 ? 's' : ''}
-                        </Badge>
+                        <Button variant="link" className="gap-1 p-0 h-auto">
+                          {(Array.isArray(invitation.role) ? invitation.role : (invitation.role ? invitation.role.split(',') : [])).length} role{(Array.isArray(invitation.role) ? invitation.role : (invitation.role ? invitation.role.split(',') : [])).length !== 1 ? 's' : ''} <Info className="w-3 h-3" />
+                        </Button>
                       </DetailsViewDialog>
                     </TableCell>
                     <TableCell>

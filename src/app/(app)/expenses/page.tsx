@@ -45,6 +45,7 @@ import {
   Trash2,
   TrendingUp,
   User,
+  Info,
 } from "lucide-react";
 import Link from "next/link";
 
@@ -237,9 +238,9 @@ export default async function ExpensesPage({
                               title="Expense Description"
                               description={expense.description}
                             >
-                              <button className="text-left text-primary hover:text-primary/80 underline decoration-dotted cursor-pointer truncate max-w-full">
-                                {expense.description.slice(0, 20)}...
-                              </button>
+                              <Button variant="link" className="gap-1 p-0 h-auto text-left">
+                                {expense.description.slice(0, 20)}... <Info className="w-3 h-3" />
+                              </Button>
                             </DetailsViewDialog>
                           ) : (
                             expense.description

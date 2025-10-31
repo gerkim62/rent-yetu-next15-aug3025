@@ -1,6 +1,5 @@
 
 import { ActionButton } from "@/components/ui/action-button";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   Table,
@@ -12,7 +11,7 @@ import {
 } from "@/components/ui/table";
 import { formatDate } from "@/lib/format";
 import DetailsViewDialog from "@/shared/components/details-view-dialog";
-import { ExternalLink, Pencil, Trash2 } from "lucide-react";
+import { ExternalLink, Pencil, Trash2, Info } from "lucide-react";
 import { deleteDocument } from "../actions/delete-document";
 import { EditDocumentDialog } from "./edit-document-dialog";
 
@@ -85,9 +84,9 @@ export function DocumentTable({ documents }: DocumentTableProps) {
                       title={doc.tenant.name}
                       description={`Phone: ${doc.tenant.phone}${doc.tenant.email ? `\nEmail: ${doc.tenant.email}` : ''}${doc.tenant.emergencyContact ? `\nEmergency Contact: ${doc.tenant.emergencyContact}` : ''}`}
                     >
-                      <Badge variant="secondary" className="cursor-pointer hover:bg-secondary/80">
-                        {doc.tenant.name}
-                      </Badge>
+                      <Button variant="link" className="gap-1 p-0 h-auto">
+                        {doc.tenant.name} <Info className="w-3 h-3" />
+                      </Button>
                     </DetailsViewDialog>
                   ) : (
                     <span className="text-muted-foreground">—</span>
@@ -98,9 +97,9 @@ export function DocumentTable({ documents }: DocumentTableProps) {
                     title={doc.uploadedBy.name}
                     description={`Email: ${doc.uploadedBy.email}`}
                   >
-                    <span className="cursor-pointer hover:text-primary underline">
-                      {doc.uploadedBy.name}
-                    </span>
+                    <Button variant="link" className="gap-1 p-0 h-auto">
+                      {doc.uploadedBy.name} <Info className="w-3 h-3" />
+                    </Button>
                   </DetailsViewDialog>
                 </TableCell>
                 <TableCell>{formatBytes(doc.sizeBytes)}</TableCell>

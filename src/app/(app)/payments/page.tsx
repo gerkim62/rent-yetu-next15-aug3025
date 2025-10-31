@@ -48,6 +48,7 @@ import {
   Pencil,
   Plus,
   Trash2,
+  Info,
 } from "lucide-react";
 import Link from "next/link";
 
@@ -430,9 +431,9 @@ export default async function PaymentsPage({
                                 title="Payment Description"
                                 description={p.description}
                               >
-                                <button className="text-left text-primary hover:text-primary/80 underline decoration-dotted cursor-pointer truncate max-w-full">
-                                  {p.description.slice(0, 20)}...
-                                </button>
+                                  <Button variant="link" className="gap-1 p-0 h-auto text-left">
+                                    {p.description.slice(0, 20)}... <Info className="w-3 h-3" />
+                                  </Button>
                               </DetailsViewDialog>
                             ) : (
                               <span title={p.description}>{p.description}</span>

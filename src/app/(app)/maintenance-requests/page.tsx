@@ -37,7 +37,7 @@ import DetailsViewDialog from "@/shared/components/details-view-dialog";
 import { format } from "date-fns-tz";
 import { formatCurrency } from "@/lib/format";
 import { LOCAL_TIMEZONE } from "@/shared/constants/date";
-import { Wrench, Pencil, Plus, Trash2 } from "lucide-react";
+import { Wrench, Pencil, Plus, Trash2, Info } from "lucide-react";
 import Link from "next/link";
 
 
@@ -204,11 +204,11 @@ export default async function MaintenanceRequestsPage({
                           title="Maintenance Request Description"
                           description={request.description}
                         >
-                          <button className="text-left text-primary hover:text-primary/80 underline decoration-dotted cursor-pointer truncate max-w-full">
+                          <Button variant="link" className="gap-1 p-0 h-auto text-left">
                             {request.description.length > 20
                               ? `${request.description.slice(0, 20)}...`
-                              : request.description}
-                          </button>
+                              : request.description} <Info className="w-3 h-3" />
+                          </Button>
                         </DetailsViewDialog>
                       </TableCell>
                       <TableCell>

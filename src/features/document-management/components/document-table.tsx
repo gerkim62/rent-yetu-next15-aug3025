@@ -84,7 +84,7 @@ export function DocumentTable({ documents }: DocumentTableProps) {
                       title={doc.tenant.name}
                       description={`Phone: ${doc.tenant.phone}${doc.tenant.email ? `\nEmail: ${doc.tenant.email}` : ''}${doc.tenant.emergencyContact ? `\nEmergency Contact: ${doc.tenant.emergencyContact}` : ''}`}
                     >
-                      <Button variant="link" className="gap-1 p-0 h-auto">
+                      <Button variant="link" className="gap-1 p-0 h-auto no-underline">
                         {doc.tenant.name} <Info className="w-3 h-3" />
                       </Button>
                     </DetailsViewDialog>
@@ -97,7 +97,7 @@ export function DocumentTable({ documents }: DocumentTableProps) {
                     title={doc.uploadedBy.name}
                     description={`Email: ${doc.uploadedBy.email}`}
                   >
-                    <Button variant="link" className="gap-1 p-0 h-auto">
+                    <Button variant="link" className="gap-1 p-0 h-auto no-underline">
                       {doc.uploadedBy.name} <Info className="w-3 h-3" />
                     </Button>
                   </DetailsViewDialog>

@@ -431,7 +431,7 @@ export default async function PaymentsPage({
                                 title="Payment Description"
                                 description={p.description}
                               >
-                                  <Button variant="link" className="gap-1 p-0 h-auto text-left">
+                                  <Button variant="link" className="gap-1 p-0 h-auto text-left no-underline">
                                     {p.description.slice(0, 20)}... <Info className="w-3 h-3" />
                                   </Button>
                               </DetailsViewDialog>

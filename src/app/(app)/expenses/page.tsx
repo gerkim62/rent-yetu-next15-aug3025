@@ -238,7 +238,7 @@ export default async function ExpensesPage({
                               title="Expense Description"
                               description={expense.description}
                             >
-                              <Button variant="link" className="gap-1 p-0 h-auto text-left">
+                              <Button variant="link" className="gap-1 p-0 h-auto text-left no-underline">
                                 {expense.description.slice(0, 20)}... <Info className="w-3 h-3" />
                               </Button>
                             </DetailsViewDialog>

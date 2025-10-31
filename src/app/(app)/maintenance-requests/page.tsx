@@ -204,7 +204,7 @@ export default async function MaintenanceRequestsPage({
                           title="Maintenance Request Description"
                           description={request.description}
                         >
-                          <Button variant="link" className="gap-1 p-0 h-auto text-left">
+                          <Button variant="link" className="gap-1 p-0 h-auto text-left no-underline">
                             {request.description.length > 20
                               ? `${request.description.slice(0, 20)}...`
                               : request.description} <Info className="w-3 h-3" />

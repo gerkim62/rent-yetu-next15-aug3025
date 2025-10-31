@@ -114,7 +114,7 @@ export function InvitationsList({
                           return roleMeta ? roleMeta.label : roleId.trim();
                         }).join(', ')}`}
                       >
-                        <Button variant="link" className="gap-1 p-0 h-auto">
+                        <Button variant="link" className="gap-1 p-0 h-auto no-underline">
                           {(Array.isArray(invitation.role) ? invitation.role : (invitation.role ? invitation.role.split(',') : [])).length} role{(Array.isArray(invitation.role) ? invitation.role : (invitation.role ? invitation.role.split(',') : [])).length !== 1 ? 's' : ''} <Info className="w-3 h-3" />
                         </Button>
                       </DetailsViewDialog>

@@ -16,7 +16,6 @@ import { ErrorBody } from "./error-body";
 import { ListBody } from "./list-body";
 import { EmptyBody } from "./empty-body";
 import { useRouter } from "nextjs-toploader/app";
-import { useHideDialogOnNavigateAway } from "@/hooks/use-hide-dialog-on-navigate-away";
 
 export function OrgSwitcherModal() {
   const {
@@ -38,8 +37,6 @@ export function OrgSwitcherModal() {
   const isClient = useIsClient();
 
   const router = useRouter();
-
-  useHideDialogOnNavigateAway(setOpen);
 
   const hasError = Boolean(activeError || listError);
   const isLoading = isActiveLoading || isListLoading || !!savingStoreId;

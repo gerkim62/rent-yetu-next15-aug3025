@@ -47,7 +47,6 @@ import { NumberInput } from "@/components/ui/number-input";
 import { PhoneNumberSchema } from "@/lib/zod";
 import { format } from "date-fns-tz";
 import { LOCAL_TIMEZONE } from "@/shared/constants/date";
-import { useHideDialogOnNavigateAway } from "@/hooks/use-hide-dialog-on-navigate-away";
 
 const schema = z.object({
   name: z.string().min(1, "Required"),
@@ -102,7 +101,6 @@ export function AddTenantModal({
   const [open, setOpen] = React.useState(false);
   const noVacantUnits = units.length === 0;
 
-  useHideDialogOnNavigateAway(setOpen);
   const form = useForm<InputType>({
     resolver: zodResolver(schema),
     defaultValues: {
@@ -171,6 +169,7 @@ export function AddTenantModal({
                 <Link
                   href="/units"
                   aria-label="Go to units to manage or free a unit"
+                  onClick={() => setOpen(false)}
                 >
                   Go to Units
                 </Link>

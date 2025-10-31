@@ -45,7 +45,6 @@ import {
   type UpsertUnitOutput,
 } from "../schemas/upsert-unit";
 import Link from "next/link";
-import { useHideDialogOnNavigateAway } from "@/hooks/use-hide-dialog-on-navigate-away";
 
 interface UnitShape {
   id: number;
@@ -73,8 +72,6 @@ export function UpsertUnitModal({
 }: UpsertUnitModalProps) {
   const [open, setOpen] = React.useState(false);
   const noProperties = properties.length === 0;
-
-  useHideDialogOnNavigateAway(setOpen);
 
   const form = useForm<UpsertUnitInput, UpsertUnitOutput>({
     resolver: zodResolver(upsertUnitSchema),
@@ -171,8 +168,8 @@ export function UpsertUnitModal({
             {isEditing
               ? "Update the unit details below."
               : noProperties
-              ? "You need to add a property first."
-              : "Fill in the details to add a new unit."}
+                ? "You need to add a property first."
+                : "Fill in the details to add a new unit."}
           </CredenzaDescription>
         </CredenzaHeader>
 
@@ -190,6 +187,7 @@ export function UpsertUnitModal({
                 <Link
                   href="/properties"
                   aria-label="Go to properties to add a property"
+                  onClick={() => setOpen(false)}
                 >
                   Go to Properties
                 </Link>

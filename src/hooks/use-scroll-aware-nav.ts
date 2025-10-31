@@ -1,15 +1,21 @@
+import { useEffect, useState } from "react";
+
 import { useScrollDirection } from "use-scroll-direction";
 
-function useScrollAwareNav() {
+export default function useScrollAwareNav() {
   const { scrollDirection } = useScrollDirection();
+  const [visible, setVisible] = useState(true);
 
-  // Compute visibility based on scroll direction
-  const visible = scrollDirection !== "DOWN";
+  useEffect(() => {
+    if (scrollDirection === "DOWN") {
+      setVisible(false);
+    } else if (scrollDirection === "UP") {
+      setVisible(true);
+    }
+  }, [scrollDirection]);
 
   return {
     showNav: visible,
     scrollDirection,
   };
 }
-
-export default useScrollAwareNav;

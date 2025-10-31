@@ -341,34 +341,32 @@ export function AddDocumentModal({ tenantOptions, children }: AddDocumentModalPr
                 </div>
               ) : (
                 <div className="border border-border rounded-lg p-4">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                      <div className="flex items-center justify-center rounded-full border border-border p-2">
-                        <FileText className="w-4 h-4 text-muted-foreground" />
-                      </div>
-                      <div>
-                        <p className="font-medium text-sm">{uploadedFile.fileName}</p>
-                        <p className="text-muted-foreground text-xs">
-                          {(uploadedFile.fileSize / 1024 / 1024).toFixed(2)} MB • {uploadedFile.fileType}
-                        </p>
-                      </div>
+                  <div className="grid grid-cols-[auto_1fr_auto] items-center gap-3">
+                    <div className="flex items-center justify-center rounded-full border border-border p-2">
+                      <FileText className="w-4 h-4 text-muted-foreground" />
+                    </div>
+                    <div className="overflow-hidden">
+                      <p className="font-medium text-sm truncate">{uploadedFile.fileName}</p>
+                      <p className="text-muted-foreground text-xs">
+                        {(uploadedFile.fileSize / 1024 / 1024).toFixed(2)} MB • {uploadedFile.fileType}
+                      </p>
                     </div>
                     <Button
                         type="button"
-                      variant="ghost"
-                      size="icon"
+                        variant="ghost"
+                        size="icon"
                         onClick={() => {
                           if (uploadedFile) {
-                          console.warn("Deleting file because user clicked X button to remove file");
+                            console.warn("Deleting file because user clicked X button to remove file");
                             removeFile({ fileKey: uploadedFile.fileKey });
                           }
                         }}
                         disabled={isDeletingFile}
-                      className="h-8 w-8"
-                    >
-                        <LoadingSwap isLoading={isDeletingFile}>
-                          <X className="w-4 h-4" />
-                        </LoadingSwap>
+                        className="h-8 w-8"
+                      >
+                      <LoadingSwap isLoading={isDeletingFile}>
+                        <X className="w-4 h-4" />
+                      </LoadingSwap>
                     </Button>
                   </div>
                 </div>

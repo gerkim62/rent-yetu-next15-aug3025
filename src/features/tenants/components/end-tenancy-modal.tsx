@@ -5,6 +5,7 @@ import { useAction } from "next-safe-action/hooks";
 import * as React from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
+import { endOfYesterday } from "date-fns";
 
 import {
   Credenza,
@@ -116,6 +117,18 @@ export function EndTenancyModal({
                           disabled={isPending}
                         />
                       </FormControl>
+                      <div className="flex justify-end">
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          onClick={() => field.onChange(endOfYesterday())}
+                          disabled={isPending}
+                          className="text-xs"
+                        >
+                          Yesterday
+                        </Button>
+                      </div>
                       <FormMessage />
                     </FormItem>
                   )}

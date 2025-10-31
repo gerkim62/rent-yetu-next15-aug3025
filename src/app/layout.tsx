@@ -7,6 +7,7 @@ import NextTopLoader from "nextjs-toploader";
 import { NuqsAdapter } from "nuqs/adapters/next/app";
 import "./globals.css";
 import { Suspense } from "react";
+import SplashScreen from "@/components/splash-screen";
 
 export const metadata: Metadata = {
   title: {
@@ -41,7 +42,7 @@ export default function RootLayout({
       <body className={`antialiased pb-20 sm:pb-0 ${font.className}`}>
         <Suspense fallback={
           <div className="min-h-screen bg-background flex items-center justify-center">
-            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+            <SplashScreen />
           </div>
         }>
           <ThemeProvider

@@ -20,14 +20,14 @@ export default function PropertyChecklist() {
         { id: 7, text: 'View/Explore Send SMS to Tenant', link: '/sms' },
         { id: 8, text: 'Explore Tenant Discount Page', link: '/discounts' },
         { id: 9, text: 'Invite People (e.g., Caretaker) to Workspace', link: '/access-control' },
-        { id: 10, text: 'Check Activity Logs', link: '/activity-logs' }
+        { id: 10, text: 'Check Activity Logs', link: '/activity-log' }
     ];
 
     return (
         <div className="min-h-full bg-background">
             <div className="">
                 <div className="bg-card rounded-xl sm:shadow-sm sm:border overflow-hidden">
-                    <div className="sm:p-6 lg:p-8">
+                    <div className="p-4 sm:p-6 lg:p-8">
                         <div className="mb-6">
                             <h1 className="text-xl sm:text-2xl font-semibold text-foreground mb-2">
                                 Getting Started Checklist

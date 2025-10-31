@@ -27,6 +27,7 @@ import { UpsertPaymentModal } from "@/features/payments/components/upsert";
 import { ExportRemovedTenants } from "@/features/removed-tenants/components/export-removed-tenants";
 import RemovedTenantsFilters from "@/features/removed-tenants/components/filters";
 import { RestoreTenancyModal } from "@/features/removed-tenants/components/restore-tenancy-modal";
+import { WaiveRentBalanceButton } from "@/features/removed-tenants/components/waive-rent-balance-button";
 import { getRemovedTenants } from "@/features/removed-tenants/server/get-removed-tenants";
 import { formatCurrency, formatDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -304,24 +305,33 @@ export default async function RemovedTenantsPage({
                                                                                     {formatCurrency(Math.abs(bal), "Ksh")}
                                                                                     {bal < 0 ? " Unpaid" : " Advance"}
                                                                                 </div>
-                                                                                <UpsertPaymentModal
-                                                                                    tenancies={[
-                                                                                        {
-                                                                                            id: tenancy.id,
-                                                                                            label: `${t.name} — ${tenancy.unit.property.name} / ${tenancy.unit.name}`,
-                                                                                        },
-                                                                                    ]}
-                                                                                >
-                                                                                    <Button
-                                                                                        size="sm"
-                                                                                        variant={
-                                                                                            bal > 0 ? "destructive" : "secondary"
-                                                                                        }
-                                                                                        className="h-6 px-2 text-xs w-min"
+                                                                                <div className="flex gap-2">
+                                                                                    <UpsertPaymentModal
+                                                                                        tenancies={[
+                                                                                            {
+                                                                                                id: tenancy.id,
+                                                                                                label: `${t.name} — ${tenancy.unit.property.name} / ${tenancy.unit.name}`,
+                                                                                            },
+                                                                                        ]}
                                                                                     >
-                                                                                        <Plus /> Payment
-                                                                                    </Button>
-                                                                                </UpsertPaymentModal>
+                                                                                        <Button
+                                                                                            size="sm"
+                                                                                            variant={
+                                                                                                bal > 0 ? "destructive" : "secondary"
+                                                                                            }
+                                                                                            className="h-6 px-2 text-xs w-min"
+                                                                                        >
+                                                                                            <Plus /> Payment
+                                                                                        </Button>
+                                                                                    </UpsertPaymentModal>
+                                                                                    {bal < 0 && (
+                                                                                        <WaiveRentBalanceButton
+                                                                                            tenancyId={tenancy.id}
+                                                                                            tenantName={t.name}
+                                                                                            arrearsAmount={Math.abs(bal)}
+                                                                                        />
+                                                                                    )}
+                                                                                </div>
                                                                             </div>
                                                                         );
                                                                     })()

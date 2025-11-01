@@ -92,9 +92,17 @@ export default async function Page({ params }: PageProps) {
                     <div className="flex items-center justify-between gap-4">
                         <div className="flex-1">
                             <h1 className="text-3xl font-bold tracking-tight">{unit.name}</h1>
-                            <p className="text-muted-foreground mt-1">
-                                {unit.property.name} @ {unit.property.location}
-                            </p>
+                            <div className="mt-2 space-y-1">
+                                <p className="text-muted-foreground">
+                                    {unit.property.name} @ {unit.property.location}
+                                </p>
+                                <div className="flex items-center gap-2 text-sm">
+                                    <Receipt className="h-4 w-4 text-muted-foreground" />
+                                    <span className="text-muted-foreground">
+                                        {totalCharges} {totalCharges === 1 ? 'charge' : 'charges'} assigned
+                                    </span>
+                                </div>
+                            </div>
                         </div>
                         <AssignChargeToUnitDialog
                             unitId={unit.id}

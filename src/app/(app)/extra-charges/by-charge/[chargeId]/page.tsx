@@ -92,12 +92,20 @@ export default async function Page({ params }: PageProps) {
                                 {formatFrequency(charge.frequency.type, charge.frequency.interval)}
                             </Badge>
                         </div>
-                        {charge.description && (
-                            <p className="text-muted-foreground mt-1">
-                                {charge.description}
-                            </p>
-                        )}
-                        <div className="flex items-center gap-2 mt-2">
+                        <div className="mt-2 space-y-1">
+                            {charge.description && (
+                                <p className="text-muted-foreground">
+                                    {charge.description}
+                                </p>
+                            )}
+                            <div className="flex items-center gap-2 text-sm">
+                                <Receipt className="h-4 w-4 text-muted-foreground" />
+                                <span className="text-muted-foreground">
+                                    {totalUnits} {totalUnits === 1 ? 'unit' : 'units'} assigned
+                                </span>
+                            </div>
+                        </div>
+                        <div className="flex items-center gap-2 mt-4">
                             <Button variant="outline" size="sm" asChild>
                                 <Link href="/extra-charges/catalog">
                                     View Catalog

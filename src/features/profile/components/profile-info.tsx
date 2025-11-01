@@ -10,6 +10,7 @@ import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import { formatDate } from "@/lib/format";
 import { Calendar, Shield } from "lucide-react";
+import { EditProfileForm } from "./edit-profile-form";
 
 interface User {
   id: string;
@@ -36,10 +37,15 @@ export function ProfileInfo({ user }: ProfileInfoProps) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Profile Information</CardTitle>
-        <CardDescription>
-          Your account details and verification status
-        </CardDescription>
+        <div className="flex items-center justify-between">
+          <div>
+            <CardTitle>Profile Information</CardTitle>
+            <CardDescription>
+              Your account details and verification status
+            </CardDescription>
+          </div>
+          <EditProfileForm currentName={user.name} />
+        </div>
       </CardHeader>
       <CardContent className="space-y-6">
         {/* Avatar and Basic Info */}

@@ -141,3 +141,9 @@ k
 
 
 ☐ add setting to treat any month as full month even if less than 30 days for rent calculation/ or pro-rate accordingly
+
+
+
+extracharge: what do if removed, keep history
+keep in mind during crud charges
+billing cycle: introduce a billing cycle instead of assuming it a month every time

@@ -55,6 +55,7 @@ export const updateProfile = actionClient
           entityType: "User",
           entityId: userId,
           metadata: { before, after: afterData },
+          // Profile updates are user-level, not organization-level
           organizationId: null,
           userId: userId,
         });

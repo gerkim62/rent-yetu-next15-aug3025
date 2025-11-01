@@ -24,11 +24,12 @@ import {
     TableHeader,
     TableRow,
 } from '@/components/ui/table';
-import { Calendar, CircleDollarSign, DollarSign, Pencil, Plus, Receipt, Trash2 } from 'lucide-react';
+import { Calendar, CircleDollarSign, DollarSign, History, Pencil, Plus, Receipt, Trash2 } from 'lucide-react';
 import { getUnitCharges } from '@/features/extra-charges/server/get-unit-charges';
 import { removeChargeFromUnit } from '@/features/extra-charges/actions/remove-charge-from-unit';
 import { AssignChargeToUnitDialog } from '@/features/extra-charges/components/assign-charge-to-unit-dialog';
 import { UpdateChargePriceDialog } from '@/features/extra-charges/components/update-charge-price-dialog';
+import { PriceHistorySheet } from '@/features/extra-charges/components/price-history-sheet';
 import { ErrorLoading, StatCard, StatsGrid } from '@/shared/components';
 import { formatCurrency, formatDate } from '@/lib/format';
 import { formatFrequency } from '@/features/extra-charges/utils';
@@ -255,6 +256,21 @@ export default async function Page({ params }: PageProps) {
                                                         </TableCell>
                                                         <TableCell className="text-right align-middle">
                                                             <div className="flex items-center justify-end gap-1">
+                                                                <PriceHistorySheet
+                                                                    unitExtraChargeId={charge.id}
+                                                                    chargeName={charge.name}
+                                                                    unitName={unit.name}
+                                                                    currentAmount={charge.currentAmount}
+                                                                >
+                                                                    <Button
+                                                                        variant="ghost"
+                                                                        size="sm"
+                                                                        className="h-8 w-8 p-0"
+                                                                    >
+                                                                        <History className="h-4 w-4" />
+                                                                        <span className="sr-only">View price history</span>
+                                                                    </Button>
+                                                                </PriceHistorySheet>
                                                                 <UpdateChargePriceDialog
                                                                     unitExtraChargeId={charge.id}
                                                                     chargeName={charge.name}

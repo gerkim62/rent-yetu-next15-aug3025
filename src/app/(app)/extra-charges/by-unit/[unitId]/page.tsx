@@ -273,10 +273,9 @@ export default async function Page({ params }: PageProps) {
                                                                     <Button
                                                                         variant="ghost"
                                                                         size="sm"
-                                                                        className="h-8 w-8 p-0"
                                                                     >
-                                                                        <History className="h-4 w-4" />
-                                                                        <span className="sr-only">View price history</span>
+                                                                        <History className="h-4 w-4 mr-2" />
+                                                                        Price History
                                                                     </Button>
                                                                 </PriceHistorySheet>
                                                                 <UpdateChargePriceDialog
@@ -288,10 +287,9 @@ export default async function Page({ params }: PageProps) {
                                                                     <Button
                                                                         variant="ghost"
                                                                         size="sm"
-                                                                        className="h-8 w-8 p-0"
                                                                     >
-                                                                        <Pencil className="h-4 w-4" />
-                                                                        <span className="sr-only">Update price</span>
+                                                                        <Pencil className="h-4 w-4 mr-2" />
+                                                                        Update Price
                                                                     </Button>
                                                                 </UpdateChargePriceDialog>
                                                                 <ActionButton

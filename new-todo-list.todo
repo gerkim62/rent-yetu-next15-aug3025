@@ -147,3 +147,4 @@ k
 extracharge: what do if removed, keep history
 keep in mind during crud charges
 billing cycle: introduce a billing cycle instead of assuming it a month every time
+can update extra charge price on unit, or on the extracharge itself which will affect all units linked to it

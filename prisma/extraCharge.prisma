@@ -1,43 +1,84 @@
 model ExtraCharge {
-  id             Int                  @id @default(autoincrement())
-  name           String
-  defaultAmount  Float?
-  frequencyId    Int
-  createdAt      DateTime             @default(now())
-  updatedAt      DateTime             @updatedAt
+  id          Int    @id @default(autoincrement())
+
+  name        String
+  description String
+  slug        String
+
+  frequency   ExtraChargeFrequency @relation(fields: [frequencyId], references: [id])
+  frequencyId Int
+
+  unitExtraCharge   UnitExtraCharge[] // ⬅️ all units this charge applies to
+
+  organization   Organization @relation(fields: [organizationId], references: [id])
+  organizationId String
+  createdAt DateTime          @default(now())
+  updatedAt DateTime          @updatedAt
+}
+
+model UnitExtraCharge {
+  id Int @id @default(autoincrement())
 
   // Relations
-  frequency      ExtraChargeFrequency @relation(fields: [frequencyId], references: [id])
-  priceHistory   ExtraChargePrice[]
-  payments       ExtraChargePayment[]
-}
+  unit   Unit @relation(fields: [unitId], references: [id])
+  unitId Int
 
-model ExtraChargeFrequency {
-  id          Int                 @id @default(autoincrement())
-  type        ChargeFrequencyType // DAY, WEEK, MONTH, YEAR
-  interval    Int?                // e.g., every 2 weeks
-  createdAt   DateTime            @default(now())
+  priceHistory UnitExtraChargePrice[]
 
-  // Reverse relation
-  extraCharges ExtraCharge[]
-}
+  extraCharge   ExtraCharge @relation(fields: [extraChargeId], references: [id])
+  extraChargeId Int
 
-model ExtraChargePrice {
-  id              Int          @id @default(autoincrement())
-  extraChargeId   Int
-  amount          Float
-  effectiveFrom   DateTime
-  extraCharge     ExtraCharge  @relation(fields: [extraChargeId], references: [id])
+  payments ExtraChargePayment[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([unitId, extraChargeId])
 }
 
 model ExtraChargePayment {
-  id              Int          @id @default(autoincrement())
-  extraChargeId   Int
-  amountPaid      Float
-  paymentDate     DateTime     @default(now())
-  method          String?
-  reference       String?      // e.g., transaction reference
-  extraCharge     ExtraCharge  @relation(fields: [extraChargeId], references: [id])
+  id Int @id @default(autoincrement())
+
+  amount      Float
+  paidAt      DateTime      @default(now())
+  method      PaymentMethod
+  type        PaymentType
+  description String?
+  reference   String?
+
+  tenancy   Tenancy @relation(fields: [tenancyId], references: [id])
+  tenancyId Int
+
+  unitExtraCharge   UnitExtraCharge @relation(fields: [unitExtraChargeId], references: [id])
+  unitExtraChargeId Int
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model ExtraChargeFrequency {
+  id           Int                 @id @default(autoincrement())
+
+  type         ChargeFrequencyType
+  interval     Int?
+  extraCharges ExtraCharge[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model UnitExtraChargePrice {
+  id             Int       @id @default(autoincrement())
+
+  amount         Float
+  effectiveSince DateTime
+  effectiveUntil DateTime?
+
+  unitExtraCharge   UnitExtraCharge @relation(fields: [unitExtraChargeId], references: [id])
+  unitExtraChargeId Int
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
 
 enum ChargeFrequencyType {

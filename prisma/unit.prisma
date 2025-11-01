@@ -3,11 +3,9 @@ model Unit {
   name String
 
   tenancies Tenancy[]
-
   rentHistory Rent[]
-
   expenses Expense[]
-
+  extraCharges UnitExtraCharge[]
   maintenanceRequests MaintenanceRequest[]
 
   property   Property @relation(fields: [propertyId], references: [id])

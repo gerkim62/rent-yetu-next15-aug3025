@@ -13,7 +13,6 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Pencil } from "lucide-react";
 import { updateProfile } from "../actions/update-profile";
 import { useAction } from "next-safe-action/hooks";
 import { toast } from "sonner";
@@ -21,9 +20,10 @@ import { useRouter } from "next/navigation";
 
 interface EditProfileFormProps {
   currentName: string;
+  children: React.ReactNode;
 }
 
-export function EditProfileForm({ currentName }: EditProfileFormProps) {
+export function EditProfileForm({ currentName, children }: EditProfileFormProps) {
   const [open, setOpen] = useState(false);
   const [name, setName] = useState(currentName);
   const router = useRouter();
@@ -50,12 +50,7 @@ export function EditProfileForm({ currentName }: EditProfileFormProps) {
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
-        <Button variant="outline" size="sm">
-          <Pencil className="size-4 mr-2" />
-          Edit Profile
-        </Button>
-      </DialogTrigger>
+      <DialogTrigger asChild>{children}</DialogTrigger>
       <DialogContent className="sm:max-w-[425px]">
         <form onSubmit={handleSubmit}>
           <DialogHeader>

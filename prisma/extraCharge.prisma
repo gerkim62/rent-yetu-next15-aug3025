@@ -1,17 +1,48 @@
 model ExtraCharge {
-  id          String          @id @default(cuid())
-  unitId      String
-  name        String // e.g., "Garbage Fee", "Water Bill"
-  amount      Decimal
-  frequency   ChargeFrequency // enum: MONTHLY, ONCE, CUSTOM
-  dueDate     DateTime?
-  isRecurring Boolean         @default(false)
-  active      Boolean         @default(true)
-  //   unit        Unit     @relation(fields: [unitId], references: [id])
+  id             Int                  @id @default(autoincrement())
+  name           String
+  defaultAmount  Float?
+  frequencyId    Int
+  createdAt      DateTime             @default(now())
+  updatedAt      DateTime             @updatedAt
+
+  // Relations
+  frequency      ExtraChargeFrequency @relation(fields: [frequencyId], references: [id])
+  priceHistory   ExtraChargePrice[]
+  payments       ExtraChargePayment[]
 }
 
-enum ChargeFrequency {
-  MONTHLY
-  ONCE
-  CUSTOM
+model ExtraChargeFrequency {
+  id          Int                 @id @default(autoincrement())
+  type        ChargeFrequencyType // DAY, WEEK, MONTH, YEAR
+  interval    Int?                // e.g., every 2 weeks
+  createdAt   DateTime            @default(now())
+
+  // Reverse relation
+  extraCharges ExtraCharge[]
+}
+
+model ExtraChargePrice {
+  id              Int          @id @default(autoincrement())
+  extraChargeId   Int
+  amount          Float
+  effectiveFrom   DateTime
+  extraCharge     ExtraCharge  @relation(fields: [extraChargeId], references: [id])
+}
+
+model ExtraChargePayment {
+  id              Int          @id @default(autoincrement())
+  extraChargeId   Int
+  amountPaid      Float
+  paymentDate     DateTime     @default(now())
+  method          String?
+  reference       String?      // e.g., transaction reference
+  extraCharge     ExtraCharge  @relation(fields: [extraChargeId], references: [id])
+}
+
+enum ChargeFrequencyType {
+  DAY
+  WEEK
+  MONTH
+  YEAR
 }

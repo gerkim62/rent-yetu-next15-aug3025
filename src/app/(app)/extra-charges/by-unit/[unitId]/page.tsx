@@ -23,12 +23,10 @@ import {
     TableHeader,
     TableRow,
 } from '@/components/ui/table';
-import { Calendar, CircleDollarSign, Clock, DollarSign, History, Plus, PlusIcon, Receipt } from 'lucide-react';
+import { Calendar, CircleDollarSign, DollarSign, Plus, Receipt } from 'lucide-react';
 import { getUnitCharges } from '@/features/extra-charges/server/get-unit-charges';
 import { AssignChargeToUnitDialog } from '@/features/extra-charges/components/assign-charge-to-unit-dialog';
-import { UpdateChargePriceDialog } from '@/features/extra-charges/components/update-charge-price-dialog';
-import { PriceHistorySheet } from '@/features/extra-charges/components/price-history-sheet';
-import { SetChargeActiveUntilDialog } from '@/features/extra-charges/components/set-charge-active-until-dialog';
+import { ChargeActionsMenu } from '@/features/extra-charges/components/charge-actions-menu';
 import { ErrorLoading, StatCard, StatsGrid } from '@/shared/components';
 import { formatCurrency, formatDate } from '@/lib/format';
 import { formatFrequency } from '@/features/extra-charges/utils';
@@ -281,54 +279,16 @@ export default async function Page({ params }: PageProps) {
                                                             )}
                                                         </TableCell>
                                                         <TableCell className="text-right align-middle">
-                                                            <div className="flex items-center justify-end gap-1">
-                                                                <PriceHistorySheet
-                                                                    unitExtraChargeId={charge.id}
-                                                                    chargeName={charge.name}
-                                                                    unitName={unit.name}
-                                                                >
-                                                                    <Button
-                                                                        variant="ghost"
-                                                                        size="sm"
-                                                                    >
-                                                                        <History className="h-4 w-4 mr-2" />
-                                                                        Price History
-                                                                    </Button>
-                                                                </PriceHistorySheet>
-                                                                <UpdateChargePriceDialog
-                                                                    unitExtraChargeId={charge.id}
-                                                                    chargeName={charge.name}
-                                                                    unitName={unit.name}
-                                                                    currentAmount={charge.currentAmount}
-                                                                >
-                                                                    <Button
-                                                                        variant="ghost"
-                                                                        size="sm"
-                                                                    >
-                                                                        <PlusIcon className="h-4 w-4 mr-2" />
-                                                                        Update Price
-                                                                    </Button>
-                                                                </UpdateChargePriceDialog>
-                                                                <SetChargeActiveUntilDialog
-                                                                    unitExtraChargeId={charge.id}
-                                                                    chargeName={charge.name}
-                                                                    unitName={unit.name}
-                                                                    currentActiveUntil={charge.activeUntil ? new Date(charge.activeUntil) : null}
-                                                                >
-                                                                    <Button
-                                                                        variant="ghost"
-                                                                        size="sm"
-                                                                        className={
-                                                                            charge.isActive
-                                                                                ? ''
-                                                                                : 'text-orange-600 hover:text-orange-700'
-                                                                        }
-                                                                    >
-                                                                        <Clock className="h-4 w-4 mr-2" />
-                                                                        Set Expiry
-                                                                    </Button>
-                                                                </SetChargeActiveUntilDialog>
-                                                            </div>
+                                                            <ChargeActionsMenu
+                                                                charge={{
+                                                                    id: charge.id,
+                                                                    name: charge.name,
+                                                                    currentAmount: charge.currentAmount,
+                                                                    activeUntil: charge.activeUntil,
+                                                                    isActive: charge.isActive,
+                                                                }}
+                                                                unitName={unit.name}
+                                                            />
                                                         </TableCell>
                                                     </TableRow>
                                                 ))}

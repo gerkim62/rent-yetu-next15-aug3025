@@ -1,4 +1,3 @@
-import { ActionButton } from '@/components/ui/action-button';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -24,10 +23,10 @@ import {
     TableHeader,
     TableRow,
 } from '@/components/ui/table';
-import { Building2, Calendar, CircleDollarSign, DollarSign, Home, Pencil, Receipt, Trash2 } from 'lucide-react';
+import { Building2, Calendar, CircleDollarSign, Clock, DollarSign, Home, Pencil, Receipt } from 'lucide-react';
 import { getChargeUnits } from '@/features/extra-charges/server/get-charge-units';
-import { removeChargeFromUnit } from '@/features/extra-charges/actions/remove-charge-from-unit';
 import { UpdateChargesPriceBulkDialog } from '@/features/extra-charges/components/update-charge-prices-bulk-dialog';
+import { SetChargeActiveUntilDialog } from '@/features/extra-charges/components/set-charge-active-until-dialog';
 import { ErrorLoading, StatCard, StatsGrid } from '@/shared/components';
 import { formatCurrency, formatDate } from '@/lib/format';
 import { formatFrequency } from '@/features/extra-charges/utils';
@@ -203,6 +202,7 @@ export default async function Page({ params }: PageProps) {
                                                 <TableRow>
                                                     <TableHead>Unit</TableHead>
                                                     <TableHead>Property</TableHead>
+                                                        <TableHead>Status</TableHead>
                                                     <TableHead className="text-right">Current Amount</TableHead>
                                                     <TableHead className="text-right">Total Paid</TableHead>
                                                     <TableHead>Last Payment</TableHead>
@@ -231,6 +231,24 @@ export default async function Page({ params }: PageProps) {
                                                                     @ {unit.property.location}
                                                                 </div>
                                                             </div>
+                                                        </TableCell>
+                                                        <TableCell className="align-middle">
+                                                            {unit.isActive ? (
+                                                                <Badge variant="default" className="font-normal">
+                                                                    Active
+                                                                </Badge>
+                                                            ) : (
+                                                                <div className="space-y-1">
+                                                                    <Badge variant="destructive" className="font-normal">
+                                                                        Expired
+                                                                    </Badge>
+                                                                    {unit.activeUntil && (
+                                                                        <div className="text-xs text-muted-foreground">
+                                                                            {formatDate(new Date(unit.activeUntil))}
+                                                                        </div>
+                                                                    )}
+                                                                </div>
+                                                            )}
                                                         </TableCell>
                                                         <TableCell className="align-middle text-right">
                                                             <div className="font-semibold">
@@ -275,20 +293,25 @@ export default async function Page({ params }: PageProps) {
                                                             </div>
                                                         </TableCell>
                                                         <TableCell className="text-right align-middle">
-                                                            <ActionButton
-                                                                action={removeChargeFromUnit.bind(null, {
-                                                                    unitExtraChargeId: unit.id,
-                                                                })}
-                                                                requireAreYouSure
-                                                                areYouSureDescription={`Remove "${charge.name}" from unit "${unit.unitName}"? This cannot be undone.`}
-                                                                yesText="Yes, remove"
-                                                                variant="ghost"
-                                                                size="sm"
-                                                                className="h-8 w-8 p-0 text-destructive hover:text-destructive"
+                                                            <SetChargeActiveUntilDialog
+                                                                unitExtraChargeId={unit.id}
+                                                                chargeName={charge.name}
+                                                                unitName={unit.unitName}
+                                                                currentActiveUntil={unit.activeUntil ? new Date(unit.activeUntil) : null}
                                                             >
-                                                                <Trash2 className="h-4 w-4" />
-                                                                <span className="sr-only">Remove from unit</span>
-                                                            </ActionButton>
+                                                                <Button
+                                                                    variant="ghost"
+                                                                    size="sm"
+                                                                    className={
+                                                                        unit.isActive
+                                                                            ? ''
+                                                                            : 'text-orange-600 hover:text-orange-700'
+                                                                    }
+                                                                >
+                                                                    <Clock className="h-4 w-4 mr-2" />
+                                                                    Set Expiry
+                                                                </Button>
+                                                            </SetChargeActiveUntilDialog>
                                                         </TableCell>
                                                     </TableRow>
                                                 ))}

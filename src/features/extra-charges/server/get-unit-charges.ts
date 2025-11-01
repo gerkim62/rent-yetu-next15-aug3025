@@ -39,6 +39,8 @@ export const getUnitCharges = actionClient
       const charges = unitData.extraCharges.map((uc) => {
         const latestPrice = uc.priceHistory[0];
         const totalPaid = uc.payments.reduce((sum, p) => sum + p.amount, 0);
+        const now = new Date();
+        const isActive = !uc.activeUntil || uc.activeUntil > now;
 
         return {
           id: uc.id,
@@ -57,6 +59,8 @@ export const getUnitCharges = actionClient
                 method: uc.payments[0].method,
               }
             : null,
+          activeUntil: uc.activeUntil,
+          isActive,
           createdAt: uc.createdAt,
         };
       });
@@ -147,6 +151,7 @@ async function fetchUnitChargesWithCaching({
         select: {
           id: true,
           createdAt: true,
+          activeUntil: true,
           extraCharge: {
             select: {
               id: true,

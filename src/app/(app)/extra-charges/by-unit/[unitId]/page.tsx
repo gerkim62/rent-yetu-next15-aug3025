@@ -1,4 +1,3 @@
-import { ActionButton } from '@/components/ui/action-button';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -24,12 +23,12 @@ import {
     TableHeader,
     TableRow,
 } from '@/components/ui/table';
-import { Calendar, CircleDollarSign, DollarSign, History, Pencil, Plus, PlusIcon, Receipt, Trash2 } from 'lucide-react';
+import { Calendar, CircleDollarSign, Clock, DollarSign, History, Plus, PlusIcon, Receipt } from 'lucide-react';
 import { getUnitCharges } from '@/features/extra-charges/server/get-unit-charges';
-import { removeChargeFromUnit } from '@/features/extra-charges/actions/remove-charge-from-unit';
 import { AssignChargeToUnitDialog } from '@/features/extra-charges/components/assign-charge-to-unit-dialog';
 import { UpdateChargePriceDialog } from '@/features/extra-charges/components/update-charge-price-dialog';
 import { PriceHistorySheet } from '@/features/extra-charges/components/price-history-sheet';
+import { SetChargeActiveUntilDialog } from '@/features/extra-charges/components/set-charge-active-until-dialog';
 import { ErrorLoading, StatCard, StatsGrid } from '@/shared/components';
 import { formatCurrency, formatDate } from '@/lib/format';
 import { formatFrequency } from '@/features/extra-charges/utils';
@@ -193,6 +192,7 @@ export default async function Page({ params }: PageProps) {
                                                 <TableRow>
                                                     <TableHead>Charge Name</TableHead>
                                                     <TableHead>Frequency</TableHead>
+                                                        <TableHead>Status</TableHead>
                                                     <TableHead className="text-right">Current Amount</TableHead>
                                                     <TableHead className="text-right">Total Paid</TableHead>
                                                     <TableHead>Last Payment</TableHead>
@@ -224,6 +224,24 @@ export default async function Page({ params }: PageProps) {
                                                             <Badge variant="secondary" className="font-normal">
                                                                 {formatFrequency(charge.frequency.type, charge.frequency.interval)}
                                                             </Badge>
+                                                        </TableCell>
+                                                        <TableCell className="align-middle">
+                                                            {charge.isActive ? (
+                                                                <Badge variant="default" className="font-normal">
+                                                                    Active
+                                                                </Badge>
+                                                            ) : (
+                                                                <div className="space-y-1">
+                                                                    <Badge variant="destructive" className="font-normal">
+                                                                        Expired
+                                                                    </Badge>
+                                                                    {charge.activeUntil && (
+                                                                        <div className="text-xs text-muted-foreground">
+                                                                            {formatDate(new Date(charge.activeUntil))}
+                                                                        </div>
+                                                                    )}
+                                                                </div>
+                                                            )}
                                                         </TableCell>
                                                         <TableCell className="align-middle text-right">
                                                             <div className="font-semibold">
@@ -291,20 +309,25 @@ export default async function Page({ params }: PageProps) {
                                                                         Update Price
                                                                     </Button>
                                                                 </UpdateChargePriceDialog>
-                                                                <ActionButton
-                                                                    action={removeChargeFromUnit.bind(null, {
-                                                                        unitExtraChargeId: charge.id,
-                                                                    })}
-                                                                    requireAreYouSure
-                                                                    areYouSureDescription={`Remove "${charge.name}" from this unit? This cannot be undone.`}
-                                                                    yesText="Yes, remove"
-                                                                    variant="ghost"
-                                                                    size="sm"
-                                                                    className="h-8 w-8 p-0 text-destructive hover:text-destructive"
+                                                                <SetChargeActiveUntilDialog
+                                                                    unitExtraChargeId={charge.id}
+                                                                    chargeName={charge.name}
+                                                                    unitName={unit.name}
+                                                                    currentActiveUntil={charge.activeUntil ? new Date(charge.activeUntil) : null}
                                                                 >
-                                                                    <Trash2 className="h-4 w-4" />
-                                                                    <span className="sr-only">Remove charge</span>
-                                                                </ActionButton>
+                                                                    <Button
+                                                                        variant="ghost"
+                                                                        size="sm"
+                                                                        className={
+                                                                            charge.isActive
+                                                                                ? ''
+                                                                                : 'text-orange-600 hover:text-orange-700'
+                                                                        }
+                                                                    >
+                                                                        <Clock className="h-4 w-4 mr-2" />
+                                                                        Set Expiry
+                                                                    </Button>
+                                                                </SetChargeActiveUntilDialog>
                                                             </div>
                                                         </TableCell>
                                                     </TableRow>

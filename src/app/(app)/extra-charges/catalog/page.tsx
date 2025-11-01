@@ -424,16 +424,16 @@ export default function ExtraChargesCatalog() {
     }
   };
 
-  const formatFrequency = (frequency: string): string => {
-    const freq = frequency.toLowerCase();
-    if (freq === 'one-time') return 'One-time';
-    if (freq === 'monthly') return 'per month';
-    if (freq === 'quarterly') return 'per quarter';
-    if (freq === 'yearly' || freq === 'annual') return 'per year';
-    if (freq === 'weekly') return 'per week';
-    if (freq === 'daily') return 'per day';
-    return frequency; // fallback to original
-  };
+    const formatFrequency = (frequency: string): string => {
+        const freq = frequency.toLowerCase();
+        if (freq === 'one-time') return 'One-time';
+        if (freq === 'monthly') return 'per month';
+        if (freq === 'quarterly') return 'per quarter';
+        if (freq === 'yearly' || freq === 'annual') return 'per year';
+        if (freq === 'weekly') return 'per week';
+        if (freq === 'daily') return 'per day';
+        return frequency; // fallback to original
+    };
 
     const handleOpenAppliedDialog = (charge: Charge) => {
         let items: string[] = [];
@@ -626,7 +626,7 @@ export default function ExtraChargesCatalog() {
                         </button>
                       </TableCell>
                       <TableCell>
-                        <Badge variant="outline">{formatFrequency(charge.frequency)}</Badge>
+                              <Badge variant="outline">{formatFrequency(charge.frequency)}</Badge>
                       </TableCell>
                       <TableCell>
                         <div>

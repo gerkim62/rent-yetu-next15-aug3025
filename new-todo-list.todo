@@ -148,3 +148,9 @@ extracharge: what do if removed, keep history
 keep in mind during crud charges
 billing cycle: introduce a billing cycle instead of assuming it a month every time
 can update extra charge price on unit, or on the extracharge itself which will affect all units linked to it
+select active price for extra charge properly
+remove all revalidatepath
+payments for extra charges
+payment history for extra charges in unit view (select which tenant to show for unit with multiple tenants history)
+payment history for extra charges in unit view (select which tenant to show for unit with multiple tenants history)
+price history for extra charges per unit

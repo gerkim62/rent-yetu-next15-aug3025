@@ -29,6 +29,7 @@ import { UpsertExtraCharge } from '@/features/extra-charges/components/upsert-ex
 import { DeleteExtraChargeDialog } from '@/features/extra-charges/components/delete-extra-charge-dialog';
 import { formatFrequency } from '@/features/extra-charges/utils';
 import { ErrorLoading, StatCard, StatsGrid } from '@/shared/components';
+import Link from 'next/link';
 
 export default async function Page() {
     const result = await getExtraCharges();
@@ -70,12 +71,19 @@ export default async function Page() {
                 <div className="flex flex-col items-center justify-between">
                     <div className="flex items-center justify-between gap-4 w-full">
                         <h1 className="text-3xl font-bold tracking-tight">Extra Charges</h1>
-                        <UpsertExtraCharge>
-                            <Button>
-                                <Plus className="h-4 w-4" />
-                                Add Charge
+                        <div className="flex items-center gap-2">
+                            <Button variant="outline" asChild>
+                                <Link href="/extra-charges/by-unit">
+                                    View by Unit
+                                </Link>
                             </Button>
-                        </UpsertExtraCharge>
+                            <UpsertExtraCharge>
+                                <Button>
+                                    <Plus className="h-4 w-4" />
+                                    Add Charge
+                                </Button>
+                            </UpsertExtraCharge>
+                        </div>
                     </div>
                     <p className="hidden md:block text-muted-foreground mt-1 w-full">
                         Manage additional charges for your properties
@@ -163,7 +171,15 @@ export default async function Page() {
                                                     <TableRow key={charge.id}>
                                                         <TableCell className="align-middle">
                                                             <div className="space-y-1">
-                                                                <div className="font-medium leading-none">{charge.name}</div>
+                                                                <Button
+                                                                    variant="link"
+                                                                    className="px-0 h-auto font-medium"
+                                                                    asChild
+                                                                >
+                                                                    <Link href={`/extra-charges/by-charge/${charge.id}`}>
+                                                                        {charge.name}
+                                                                    </Link>
+                                                                </Button>
                                                                 {charge.description && (
                                                                     <div className="text-sm text-muted-foreground">
                                                                         {charge.description}
@@ -177,12 +193,24 @@ export default async function Page() {
                                                             </Badge>
                                                         </TableCell>
                                                         <TableCell className="align-middle">
-                                                            <div className="flex items-center gap-1.5">
-                                                                <span className="font-medium">{charge.unitsAssigned}</span>
-                                                                <span className="text-xs text-muted-foreground">
-                                                                    {charge.unitsAssigned === 1 ? 'unit' : 'units'}
-                                                                </span>
-                                                            </div>
+                                                            {charge.unitsAssigned > 0 ? (
+                                                                <Button
+                                                                    variant="link"
+                                                                    className="px-0 h-auto"
+                                                                    asChild
+                                                                >
+                                                                    <Link href={`/extra-charges/by-charge/${charge.id}`}>
+                                                                        <div className="flex items-center gap-1.5">
+                                                                            <span className="font-medium">{charge.unitsAssigned}</span>
+                                                                            <span className="text-xs text-muted-foreground">
+                                                                                {charge.unitsAssigned === 1 ? 'unit' : 'units'}
+                                                                            </span>
+                                                                        </div>
+                                                                    </Link>
+                                                                </Button>
+                                                            ) : (
+                                                                <span className="text-sm text-muted-foreground">No units</span>
+                                                            )}
                                                         </TableCell>
                                                         <TableCell className="text-right align-middle">
                                                             <div className="flex items-center gap-1 sm:gap-2 justify-end">

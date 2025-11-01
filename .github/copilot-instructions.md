@@ -42,6 +42,12 @@ use #file:action-button.tsx  instead of a custom confirmation dialog for actions
 
 * **`shared/`** → reusable, shared features across the app
 
+
+cache
+if the calling page uses changed resource, purgecache with immediate mode.
+for other cache purges, use swr mode as it is not access by caller page
+prefer swr mode unless caller page uses the changed resource
+
 ---
 
 ## ⚡ Actions vs Server Functions

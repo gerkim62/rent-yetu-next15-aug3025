@@ -1,4 +1,5 @@
 <!-- IMPORTANT, IGNORING WILL THROW ERRORS -->
+ALL DIALOG RECEIVE children PROP, that acts as trigger for the dialog (unless specified otherwise or valid reason not to)
 DO NOT EDIT ESLINT.CONFIG FILE AT ANY COST, WITHOUT ASKING
 
 🚨 STRICT CODING RULES — NON-NEGOTIABLE 🚨

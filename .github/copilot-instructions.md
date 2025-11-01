@@ -1,6 +1,11 @@
 <!-- IMPORTANT, IGNORING WILL THROW ERRORS -->
 ALL DIALOG RECEIVE children PROP, that acts as trigger for the dialog (unless specified otherwise or valid reason not to)
+WE ARE USING ZOD V4, NOT ZOD V3 SO MAKE SURE TO USE ZOD V4 SYNTAX (BREAKING CHANGES FROM V3)
 DO NOT EDIT ESLINT.CONFIG FILE AT ANY COST, WITHOUT ASKING
+
+most standalone components should not receive any on* events, so it can be called from a server component, server component cant pass unserializable props
+
+use #file:action-button.tsx  instead of a custom confirmation dialog for actions that mutate data/ delete etc
 
 🚨 STRICT CODING RULES — NON-NEGOTIABLE 🚨
 

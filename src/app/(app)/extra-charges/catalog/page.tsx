@@ -1,6 +1,20 @@
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
+import {
+    Card,
+    CardContent,
+    CardDescription,
+    CardHeader,
+    CardTitle,
+} from '@/components/ui/card';
+import {
+    Empty,
+    EmptyContent,
+    EmptyDescription,
+    EmptyHeader,
+    EmptyMedia,
+    EmptyTitle,
+} from '@/components/ui/empty';
 import {
     Table,
     TableBody,
@@ -9,126 +23,197 @@ import {
     TableHeader,
     TableRow,
 } from '@/components/ui/table';
-import { Pencil, Plus, Trash2 } from 'lucide-react';
+import { Building2, CircleDollarSign, Pencil, Plus, Receipt } from 'lucide-react';
+import { getExtraCharges } from '@/features/extra-charges/server/get-extra-charges';
+import { UpsertExtraCharge } from '@/features/extra-charges/components/upsert-extra-charge';
+import { DeleteExtraChargeDialog } from '@/features/extra-charges/components/delete-extra-charge-dialog';
+import { formatFrequency } from '@/features/extra-charges/utils';
+import { ErrorLoading, StatCard, StatsGrid } from '@/shared/components';
 
-const templates = [
-    {
-        id: 'ec_1',
-        name: 'Security Fee',
-        description: 'Monthly security service charge',
-        frequency: 'Monthly',
-        unitsAssigned: 35,
-    },
-    {
-        id: 'ec_2',
-        name: 'Garbage Collection',
-        description: 'Weekly garbage collection service',
-        frequency: 'Monthly',
-        unitsAssigned: 28,
-    },
-    {
-        id: 'ec_3',
-        name: 'Parking Fee',
-        description: 'Dedicated parking space',
-        frequency: 'Monthly',
-        unitsAssigned: 12,
-    },
-    {
-        id: 'ec_4',
-        name: 'Water Bill',
-        description: 'Individual water consumption',
-        frequency: 'Monthly',
-        unitsAssigned: 8,
-    },
-    {
-        id: 'ec_5',
-        name: 'Pet Deposit',
-        description: 'One-time pet deposit fee',
-        frequency: 'One-time',
-        unitsAssigned: 1,
-    },
-];
+export default async function Page() {
+    const result = await getExtraCharges();
 
-const formatFrequency = (frequency: string) => {
-    const f = frequency.toLowerCase();
-    if (f === 'one-time') return 'One-time';
-    if (f === 'monthly') return 'per month';
-    if (f === 'quarterly') return 'per quarter';
-    if (f === 'yearly' || f === 'annual') return 'per year';
-    if (f === 'weekly') return 'per week';
-    if (f === 'daily') return 'per day';
-    return frequency;
-};
-
-export default function Page() {
-    return (
-        <div className="flex-1 space-y-6">
-            <div className="flex items-center justify-between">
-                <div>
-                    <h1 className="text-3xl font-bold tracking-tight">
-                        Extra Charges Catalog
-                    </h1>
+    if (!result?.data?.success || !result?.data?.payload) {
+        return (
+            <div className="min-h-full bg-background">
+                <div className="space-y-8">
+                    <div className="flex flex-col items-center justify-between">
+                        <div className="flex items-center justify-between gap-4 w-full">
+                            <h1 className="text-3xl font-bold tracking-tight">Extra Charges</h1>
+                        </div>
+                    </div>
+                    <Card>
+                        <CardContent className="py-8">
+                            <ErrorLoading
+                                title="Error loading extra charges"
+                                subtitle={result?.data?.message || 'Failed to load extra charges'}
+                                icon={<Receipt />}
+                            />
+                        </CardContent>
+                    </Card>
                 </div>
-                <Button className="gap-2">
-                    <Plus className="h-4 w-4" />
-                    Extra Charge
-                </Button>
             </div>
+        );
+    }
 
-            <Card>
-                <CardContent className="sm:px-6 py-0">
-                    <Table>
-                        <TableHeader>
-                            <TableRow className="hover:bg-transparent">
-                                <TableHead className="w-[40%]">Charge Name</TableHead>
-                                <TableHead className="w-[20%]">Frequency</TableHead>
-                                <TableHead className="w-[20%]">Units Assigned</TableHead>
-                                <TableHead className="w-[20%] text-right">Actions</TableHead>
-                            </TableRow>
-                        </TableHeader>
-                        <TableBody>
-                            {templates.map((t) => (
-                                <TableRow key={t.id}>
-                                    <TableCell>
-                                        <div className="space-y-1">
-                                            <div className="font-medium leading-none">{t.name}</div>
-                                            <div className="text-sm text-muted-foreground">
-                                                {t.description}
-                                            </div>
-                                        </div>
-                                    </TableCell>
-                                    <TableCell>
-                                        <Badge variant="secondary" className="font-normal">
-                                            {formatFrequency(t.frequency)}
-                                        </Badge>
-                                    </TableCell>
-                                    <TableCell>
-                                        <span className="font-medium">{t.unitsAssigned}</span>
-                                    </TableCell>
-                                    <TableCell className="text-right">
-                                        <div className="flex items-center gap-2 justify-end">
-                                            <Button
-                                                variant="outline"
-                                                size="icon"
-                                                className="h-8 w-8"
-                                            >
-                                                <Pencil className="h-4 w-4" />
-                                            </Button>
-                                            <Button
-                                                variant="outline"
-                                                size="icon"
-                                                className="h-8 w-8 text-destructive hover:bg-destructive/10"
-                                            >
-                                                <Trash2 className="h-4 w-4" />
-                                            </Button>
-                                        </div>
-                                    </TableCell>
-                                </TableRow>
-                            ))}
-                        </TableBody>
-                    </Table>
-                </CardContent>
-            </Card>
+    const extraCharges = result.data.payload;
+
+    const totalCharges = extraCharges.length;
+    const totalUnitsAssigned = extraCharges.reduce((sum, charge) => sum + charge.unitsAssigned, 0);
+    const oneTimeCharges = extraCharges.filter((c) => c.frequency.type === 'ONCE').length;
+    const recurringCharges = extraCharges.filter((c) => c.frequency.type !== 'ONCE').length;
+
+    return (
+        <div className="min-h-full bg-background">
+            <div className="space-y-8">
+                {/* Header */}
+                <div className="flex flex-col items-center justify-between">
+                    <div className="flex items-center justify-between gap-4 w-full">
+                        <h1 className="text-3xl font-bold tracking-tight">Extra Charges</h1>
+                        <UpsertExtraCharge>
+                            <Button>
+                                <Plus className="h-4 w-4" />
+                                Add Charge
+                            </Button>
+                        </UpsertExtraCharge>
+                    </div>
+                    <p className="hidden md:block text-muted-foreground mt-1 w-full">
+                        Manage additional charges for your properties
+                    </p>
+                </div>
+
+                {/* Summary Cards */}
+                <StatsGrid>
+                    <StatCard
+                        title="Total Charges"
+                        value={totalCharges}
+                        description={`${recurringCharges} recurring, ${oneTimeCharges} one-time`}
+                        icon={Receipt}
+                    />
+                    <StatCard
+                        title="Units Assigned"
+                        value={totalUnitsAssigned}
+                        description="Total charge assignments"
+                        icon={Building2}
+                    />
+                    <StatCard
+                        title="Recurring Charges"
+                        value={recurringCharges}
+                        description="Active recurring charges"
+                        icon={CircleDollarSign}
+                    />
+                    <StatCard
+                        title="One-Time Charges"
+                        value={oneTimeCharges}
+                        description="One-time charge types"
+                        icon={Receipt}
+                    />
+                </StatsGrid>
+
+                {/* Charges Table */}
+                <Card className="bg-card rounded-xl shadow-none border-0 sm:shadow-sm sm:border py-0">
+                    <div className="sm:p-6 lg:p-8">
+                        <CardHeader className="px-0">
+                            <div className="flex items-center justify-between">
+                                <div>
+                                    <CardTitle>Charge Catalog ({totalCharges})</CardTitle>
+                                    <CardDescription>
+                                        Manage your extra charge types
+                                    </CardDescription>
+                                </div>
+                            </div>
+                        </CardHeader>
+                        <CardContent className="px-0">
+                            {extraCharges.length === 0 ? (
+                                <div className="py-8">
+                                    <Empty>
+                                        <EmptyHeader>
+                                            <EmptyMedia variant="icon">
+                                                <Receipt />
+                                            </EmptyMedia>
+                                            <EmptyTitle>No extra charges found</EmptyTitle>
+                                            <EmptyDescription>
+                                                Get started by creating your first extra charge type.
+                                            </EmptyDescription>
+                                        </EmptyHeader>
+                                        <EmptyContent>
+                                            <UpsertExtraCharge>
+                                                <Button>
+                                                    <Plus className="mr-2 h-4 w-4" />
+                                                    Add Charge
+                                                </Button>
+                                            </UpsertExtraCharge>
+                                        </EmptyContent>
+                                    </Empty>
+                                </div>
+                            ) : (
+                                <div className="rounded border sm:border-0">
+                                    <div className="w-full overflow-x-auto">
+                                        <Table>
+                                            <TableHeader>
+                                                <TableRow>
+                                                    <TableHead>Charge Name</TableHead>
+                                                    <TableHead>Frequency</TableHead>
+                                                    <TableHead>Units Assigned</TableHead>
+                                                    <TableHead className="text-right">Actions</TableHead>
+                                                </TableRow>
+                                            </TableHeader>
+                                            <TableBody>
+                                                {extraCharges.map((charge) => (
+                                                    <TableRow key={charge.id}>
+                                                        <TableCell className="align-middle">
+                                                            <div className="space-y-1">
+                                                                <div className="font-medium leading-none">{charge.name}</div>
+                                                                {charge.description && (
+                                                                    <div className="text-sm text-muted-foreground">
+                                                                        {charge.description}
+                                                                    </div>
+                                                                )}
+                                                            </div>
+                                                        </TableCell>
+                                                        <TableCell className="align-middle">
+                                                            <Badge variant="secondary" className="font-normal">
+                                                                {formatFrequency(charge.frequency.type, charge.frequency.interval)}
+                                                            </Badge>
+                                                        </TableCell>
+                                                        <TableCell className="align-middle">
+                                                            <div className="flex items-center gap-1.5">
+                                                                <span className="font-medium">{charge.unitsAssigned}</span>
+                                                                <span className="text-xs text-muted-foreground">
+                                                                    {charge.unitsAssigned === 1 ? 'unit' : 'units'}
+                                                                </span>
+                                                            </div>
+                                                        </TableCell>
+                                                        <TableCell className="text-right align-middle">
+                                                            <div className="flex items-center gap-1 sm:gap-2 justify-end">
+                                                                <UpsertExtraCharge extraCharge={charge}>
+                                                                    <Button
+                                                                        variant="ghost"
+                                                                        size="sm"
+                                                                        className="h-8 w-8 p-0 sm:h-8 sm:w-8"
+                                                                    >
+                                                                        <Pencil className="h-4 w-4" />
+                                                                        <span className="sr-only">Edit charge</span>
+                                                                    </Button>
+                                                                </UpsertExtraCharge>
+                                                                <DeleteExtraChargeDialog
+                                                                    extraChargeId={charge.id}
+                                                                    extraChargeName={charge.name}
+                                                                    unitsAssigned={charge.unitsAssigned}
+                                                                />
+                                                            </div>
+                                                        </TableCell>
+                                                    </TableRow>
+                                                ))}
+                                            </TableBody>
+                                        </Table>
+                                    </div>
+                                </div>
+                            )}
+                        </CardContent>
+                    </div>
+                </Card>
+            </div>
         </div>
     );
 }

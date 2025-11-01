@@ -82,6 +82,7 @@ model UnitExtraChargePrice {
 }
 
 enum ChargeFrequencyType {
+  ONCE
   DAY
   WEEK
   MONTH

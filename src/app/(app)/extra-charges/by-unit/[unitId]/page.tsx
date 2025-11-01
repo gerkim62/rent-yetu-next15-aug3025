@@ -24,10 +24,11 @@ import {
     TableHeader,
     TableRow,
 } from '@/components/ui/table';
-import { Calendar, CircleDollarSign, DollarSign, Plus, Receipt, Trash2 } from 'lucide-react';
+import { Calendar, CircleDollarSign, DollarSign, Pencil, Plus, Receipt, Trash2 } from 'lucide-react';
 import { getUnitCharges } from '@/features/extra-charges/server/get-unit-charges';
 import { removeChargeFromUnit } from '@/features/extra-charges/actions/remove-charge-from-unit';
 import { AssignChargeToUnitDialog } from '@/features/extra-charges/components/assign-charge-to-unit-dialog';
+import { UpdateChargePriceDialog } from '@/features/extra-charges/components/update-charge-price-dialog';
 import { ErrorLoading, StatCard, StatsGrid } from '@/shared/components';
 import { formatCurrency, formatDate } from '@/lib/format';
 import { formatFrequency } from '@/features/extra-charges/utils';
@@ -253,20 +254,37 @@ export default async function Page({ params }: PageProps) {
                                                             )}
                                                         </TableCell>
                                                         <TableCell className="text-right align-middle">
-                                                            <ActionButton
-                                                                action={removeChargeFromUnit.bind(null, {
-                                                                    unitExtraChargeId: charge.id,
-                                                                })}
-                                                                requireAreYouSure
-                                                                areYouSureDescription={`Remove "${charge.name}" from this unit? This cannot be undone.`}
-                                                                yesText="Yes, remove"
-                                                                variant="ghost"
-                                                                size="sm"
-                                                                className="h-8 w-8 p-0 text-destructive hover:text-destructive"
-                                                            >
-                                                                <Trash2 className="h-4 w-4" />
-                                                                <span className="sr-only">Remove charge</span>
-                                                            </ActionButton>
+                                                            <div className="flex items-center justify-end gap-1">
+                                                                <UpdateChargePriceDialog
+                                                                    unitExtraChargeId={charge.id}
+                                                                    chargeName={charge.name}
+                                                                    unitName={unit.name}
+                                                                    currentAmount={charge.currentAmount}
+                                                                >
+                                                                    <Button
+                                                                        variant="ghost"
+                                                                        size="sm"
+                                                                        className="h-8 w-8 p-0"
+                                                                    >
+                                                                        <Pencil className="h-4 w-4" />
+                                                                        <span className="sr-only">Update price</span>
+                                                                    </Button>
+                                                                </UpdateChargePriceDialog>
+                                                                <ActionButton
+                                                                    action={removeChargeFromUnit.bind(null, {
+                                                                        unitExtraChargeId: charge.id,
+                                                                    })}
+                                                                    requireAreYouSure
+                                                                    areYouSureDescription={`Remove "${charge.name}" from this unit? This cannot be undone.`}
+                                                                    yesText="Yes, remove"
+                                                                    variant="ghost"
+                                                                    size="sm"
+                                                                    className="h-8 w-8 p-0 text-destructive hover:text-destructive"
+                                                                >
+                                                                    <Trash2 className="h-4 w-4" />
+                                                                    <span className="sr-only">Remove charge</span>
+                                                                </ActionButton>
+                                                            </div>
                                                         </TableCell>
                                                     </TableRow>
                                                 ))}

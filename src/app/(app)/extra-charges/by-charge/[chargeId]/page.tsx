@@ -24,9 +24,10 @@ import {
     TableHeader,
     TableRow,
 } from '@/components/ui/table';
-import { Building2, Calendar, CircleDollarSign, DollarSign, Home, Receipt, Trash2 } from 'lucide-react';
+import { Building2, Calendar, CircleDollarSign, DollarSign, Home, Pencil, Receipt, Trash2 } from 'lucide-react';
 import { getChargeUnits } from '@/features/extra-charges/server/get-charge-units';
 import { removeChargeFromUnit } from '@/features/extra-charges/actions/remove-charge-from-unit';
+import { UpdateChargesPriceBulkDialog } from '@/features/extra-charges/components/update-charge-prices-bulk-dialog';
 import { ErrorLoading, StatCard, StatsGrid } from '@/shared/components';
 import { formatCurrency, formatDate } from '@/lib/format';
 import { formatFrequency } from '@/features/extra-charges/utils';
@@ -102,6 +103,23 @@ export default async function Page({ params }: PageProps) {
                                     View Catalog
                                 </Link>
                             </Button>
+                            {units.length > 0 && (
+                                <UpdateChargesPriceBulkDialog
+                                    chargeName={charge.name}
+                                    units={units.map((u) => ({
+                                        id: u.id,
+                                        unitId: u.unitId,
+                                        unitName: u.unitName,
+                                        propertyName: u.property.name,
+                                        currentAmount: u.currentAmount,
+                                    }))}
+                                >
+                                    <Button variant="default" size="sm">
+                                        <Pencil className="h-4 w-4 mr-2" />
+                                        Update Prices
+                                    </Button>
+                                </UpdateChargesPriceBulkDialog>
+                            )}
                         </div>
                     </div>
                 </div>

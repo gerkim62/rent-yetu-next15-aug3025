@@ -24,7 +24,7 @@ import {
     TableHeader,
     TableRow,
 } from '@/components/ui/table';
-import { Calendar, CircleDollarSign, DollarSign, History, Pencil, Plus, Receipt, Trash2 } from 'lucide-react';
+import { Calendar, CircleDollarSign, DollarSign, History, Pencil, Plus, PlusIcon, Receipt, Trash2 } from 'lucide-react';
 import { getUnitCharges } from '@/features/extra-charges/server/get-unit-charges';
 import { removeChargeFromUnit } from '@/features/extra-charges/actions/remove-charge-from-unit';
 import { AssignChargeToUnitDialog } from '@/features/extra-charges/components/assign-charge-to-unit-dialog';
@@ -268,7 +268,6 @@ export default async function Page({ params }: PageProps) {
                                                                     unitExtraChargeId={charge.id}
                                                                     chargeName={charge.name}
                                                                     unitName={unit.name}
-                                                                    currentAmount={charge.currentAmount}
                                                                 >
                                                                     <Button
                                                                         variant="ghost"
@@ -288,7 +287,7 @@ export default async function Page({ params }: PageProps) {
                                                                         variant="ghost"
                                                                         size="sm"
                                                                     >
-                                                                        <Pencil className="h-4 w-4 mr-2" />
+                                                                        <PlusIcon className="h-4 w-4 mr-2" />
                                                                         Update Price
                                                                     </Button>
                                                                 </UpdateChargePriceDialog>

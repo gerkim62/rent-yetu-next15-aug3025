@@ -26,6 +26,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { ChevronLeft, ChevronRight, History, Pencil } from "lucide-react";
 import { getPriceHistory } from "../server/get-price-history";
 import { CorrectPriceDialog } from "./correct-price-dialog";
+import { ExportPriceHistory } from "./export-price-history";
 import { formatCurrency, formatDate } from "@/lib/format";
 
 interface PriceRecord {
@@ -41,8 +42,7 @@ interface PriceHistorySheetProps {
   children: React.ReactNode;
   unitExtraChargeId: number;
   chargeName: string;
-  unitName: string;
-  currentAmount: number;
+    unitName: string;
 }
 
 const ITEMS_PER_PAGE = 10;
@@ -51,8 +51,7 @@ export function PriceHistorySheet({
   children,
   unitExtraChargeId,
   chargeName,
-  unitName,
-  currentAmount,
+    unitName,
 }: PriceHistorySheetProps) {
   const [open, setOpen] = React.useState(false);
   const [prices, setPrices] = React.useState<PriceRecord[]>([]);
@@ -103,19 +102,31 @@ export function PriceHistorySheet({
                 {chargeName} - Complete price change history
               </SheetDescription>
             </div>
-            {/* TODO: Add export button here if needed */}
+                      {!isPending && prices.length > 0 && (
+                          <ExportPriceHistory
+                              unitName={unitName}
+                              chargeName={chargeName}
+                              visibleData={prices.map((price, index) => ({
+                                  "Price ID": price.id,
+                                  "Unit Name": unitName,
+                                  "Charge Name": chargeName,
+                                  "Amount (Ksh)": formatCurrency(price.amount, "Ksh").replace("Ksh ", ""),
+                                  "Effective From": new Date(price.effectiveSince)
+                                      .toISOString()
+                                      .split("T")[0],
+                                  "Effective Until": price.effectiveUntil
+                                      ? new Date(price.effectiveUntil).toISOString().split("T")[0]
+                                      : "Unspecified",
+                                  Status: price.isActive ? "Active" : "Past",
+                                  "Duration (Days)": price.durationDays,
+                                  "Entry Number": prices.length - index,
+                              }))}
+                          />
+                      )}
           </div>
         </SheetHeader>
 
-        <div className="mt-6 pb-6">
-          {/* Current Price Badge */}
-          <div className="rounded-lg border bg-muted/50 p-4 mb-4">
-            <div className="text-sm text-muted-foreground">Current Price</div>
-            <div className="text-2xl font-semibold">
-              {formatCurrency(currentAmount, "Ksh")}
-            </div>
-          </div>
-
+              <div className="mt-6 pb-6">
           {/* Price History Table */}
           <div className="border rounded-lg">
             <Table>

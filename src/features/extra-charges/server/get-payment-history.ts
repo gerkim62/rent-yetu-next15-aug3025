@@ -4,11 +4,14 @@ import { prisma } from "@/lib/prisma";
 import actionClient from "@/lib/safe-action";
 import { authorize } from "@/lib/safe-action/middlewares";
 import { enrollToCaching } from "@/services/caching/utils";
+import { createPaginationMeta } from "@/shared/utils/pagination";
 import { z } from "zod";
 
 const schema = z.object({
   unitExtraChargeId: z.number().int().positive(),
   tenancyId: z.number().int().positive().optional(),
+  page: z.number().int().min(1).default(1),
+  limit: z.number().int().min(1).max(100).default(10),
 });
 
 export const getPaymentHistory = actionClient
@@ -23,10 +26,15 @@ export const getPaymentHistory = actionClient
   .inputSchema(schema)
   .action(async ({ ctx, parsedInput }) => {
     try {
-      const paymentData = await fetchPaymentHistoryWithCaching({
+      const { unitExtraChargeId, tenancyId, page, limit } = parsedInput;
+      const skip = (page - 1) * limit;
+
+      const { paymentData, totalCount } = await fetchPaymentHistoryWithCaching({
         organizationId: ctx.organization.organizationId,
-        unitExtraChargeId: parsedInput.unitExtraChargeId,
-        tenancyId: parsedInput.tenancyId,
+        unitExtraChargeId,
+        tenancyId,
+        skip,
+        limit,
       });
 
       if (!paymentData) {
@@ -93,7 +101,11 @@ export const getPaymentHistory = actionClient
           payments,
           tenancies: allTenancies,
         },
-        pagination: false,
+        pagination: createPaginationMeta({
+          page,
+          limit,
+          total: totalCount,
+        }),
         logged: false,
       } as const;
     } catch (error) {
@@ -110,10 +122,14 @@ async function fetchPaymentHistoryWithCaching({
   organizationId,
   unitExtraChargeId,
   tenancyId,
+  skip,
+  limit,
 }: {
   organizationId: string;
   unitExtraChargeId: number;
   tenancyId?: number;
+  skip: number;
+  limit: number;
 }) {
   "use cache";
   enrollToCaching({
@@ -125,15 +141,36 @@ async function fetchPaymentHistoryWithCaching({
     orgId: organizationId,
   });
 
-  return prisma.unitExtraCharge.findFirst({
-    where: {
-      id: unitExtraChargeId,
-      unit: {
-        property: {
-          organizationId,
+  const whereClause = {
+    id: unitExtraChargeId,
+    unit: {
+      property: {
+        organizationId,
+      },
+    },
+  };
+
+  const paymentWhereClause = tenancyId ? { tenancyId } : undefined;
+
+  // Get total count of payments (for pagination)
+  const unitExtraCharge = await prisma.unitExtraCharge.findFirst({
+    where: whereClause,
+    select: {
+      _count: {
+        select: {
+          payments: {
+            where: paymentWhereClause,
+          },
         },
       },
     },
+  });
+
+  const totalCount = unitExtraCharge?._count.payments ?? 0;
+
+  // Get paginated data
+  const paymentData = await prisma.unitExtraCharge.findFirst({
+    where: whereClause,
     select: {
       id: true,
       extraCharge: {
@@ -165,7 +202,7 @@ async function fetchPaymentHistoryWithCaching({
         },
       },
       payments: {
-        where: tenancyId ? { tenancyId } : undefined,
+        where: paymentWhereClause,
         select: {
           id: true,
           amount: true,
@@ -194,7 +231,11 @@ async function fetchPaymentHistoryWithCaching({
         orderBy: {
           paidAt: "desc",
         },
+        skip,
+        take: limit,
       },
     },
   });
+
+  return { paymentData, totalCount };
 }

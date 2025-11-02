@@ -58,19 +58,16 @@ export function PaymentHistorySheet({
       execute({
         unitExtraChargeId,
         tenancyId: selectedTenancyId === "all" ? undefined : parseInt(selectedTenancyId),
+        page: currentPage,
+        limit: itemsPerPage,
       });
     }
-  }, [open, selectedTenancyId, unitExtraChargeId, execute]);
+  }, [open, selectedTenancyId, currentPage, unitExtraChargeId, execute]);
 
   const data = result?.data;
   const payments = data?.success && data.payload ? data.payload.payments : [];
   const tenancies = data?.success && data.payload ? data.payload.tenancies : [];
-
-  // Client-side pagination
-  const totalPages = Math.ceil(payments.length / itemsPerPage);
-  const startIndex = (currentPage - 1) * itemsPerPage;
-  const endIndex = startIndex + itemsPerPage;
-  const paginatedPayments = payments.slice(startIndex, endIndex);
+  const pagination = data?.success && data.pagination ? data.pagination : null;
 
   const handleOpenChange = (newOpen: boolean) => {
     setOpen(newOpen);
@@ -107,7 +104,9 @@ export function PaymentHistorySheet({
                   <SelectValue placeholder="Select tenant" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="all">All Tenants ({payments.length} payments)</SelectItem>
+                  <SelectItem value="all">
+                    All Tenants {pagination && `(${pagination.total} payments)`}
+                  </SelectItem>
                   {tenancies.map((tenancy) => (
                     <SelectItem key={tenancy.id} value={tenancy.id.toString()}>
                       <div className="flex items-center gap-2">
@@ -148,20 +147,17 @@ export function PaymentHistorySheet({
           </div>
 
           {/* Summary */}
-          {!isPending && payments.length > 0 && (
+          {!isPending && pagination && pagination.total > 0 && (
             <div className="bg-muted rounded-lg p-4">
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-sm text-muted-foreground">Total Payments</p>
-                  <p className="text-2xl font-bold">{payments.length}</p>
+                  <p className="text-2xl font-bold">{pagination.total}</p>
                 </div>
                 <div>
-                  <p className="text-sm text-muted-foreground">Total Amount</p>
+                  <p className="text-sm text-muted-foreground">Showing Page</p>
                   <p className="text-2xl font-bold">
-                    {formatCurrency(
-                      payments.reduce((sum, p) => sum + p.amount, 0),
-                      "Ksh"
-                    )}
+                    {pagination.page} of {pagination.totalPages}
                   </p>
                 </div>
               </div>
@@ -199,7 +195,7 @@ export function PaymentHistorySheet({
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {paginatedPayments.map((payment) => (
+                    {payments.map((payment) => (
                       <TableRow key={payment.id}>
                         <TableCell>
                           <div className="space-y-1">
@@ -259,39 +255,49 @@ export function PaymentHistorySheet({
               </div>
 
               {/* Pagination */}
-              {totalPages > 1 && (
+              {pagination && pagination.totalPages > 1 && (
                 <div className="flex items-center justify-between">
                   <p className="text-sm text-muted-foreground">
-                    Showing {startIndex + 1} to {Math.min(endIndex, payments.length)} of{" "}
-                    {payments.length} payments
+                    Showing {(pagination.page - 1) * pagination.limit + 1} to{" "}
+                    {Math.min(pagination.page * pagination.limit, pagination.total)} of{" "}
+                    {pagination.total} payments
                   </p>
                   <div className="flex gap-2">
                     <Button
                       variant="outline"
                       size="sm"
                       onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-                      disabled={currentPage === 1}
+                      disabled={!pagination.hasPrev || isPending}
                     >
                       Previous
                     </Button>
                     <div className="flex items-center gap-1">
-                      {[...Array(totalPages)].map((_, i) => (
-                        <Button
-                          key={i}
-                          variant={currentPage === i + 1 ? "default" : "outline"}
-                          size="sm"
-                          onClick={() => setCurrentPage(i + 1)}
-                          className={cn("w-10", currentPage === i + 1 && "pointer-events-none")}
-                        >
-                          {i + 1}
-                        </Button>
-                      ))}
+                      {pagination.totalPages <= 10 ? (
+                        // Show all pages if 10 or less
+                        [...Array(pagination.totalPages)].map((_, i) => (
+                          <Button
+                            key={i}
+                            variant={currentPage === i + 1 ? "default" : "outline"}
+                            size="sm"
+                            onClick={() => setCurrentPage(i + 1)}
+                            disabled={isPending}
+                            className={cn("w-10", currentPage === i + 1 && "pointer-events-none")}
+                          >
+                            {i + 1}
+                          </Button>
+                        ))
+                      ) : (
+                        // Show current page info for many pages
+                        <span className="text-sm font-medium px-3">
+                          Page {pagination.page} of {pagination.totalPages}
+                        </span>
+                      )}
                     </div>
                     <Button
                       variant="outline"
                       size="sm"
-                      onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
-                      disabled={currentPage === totalPages}
+                      onClick={() => setCurrentPage((p) => Math.min(pagination.totalPages, p + 1))}
+                      disabled={!pagination.hasNext || isPending}
                     >
                       Next
                     </Button>

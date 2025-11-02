@@ -157,3 +157,4 @@ price history for extra charges per unit
 assign unit btn when viewing the extra charge by id
 use previous day of price effective date when updating price so that new price takes effect from that date
 purgecache properly when add price or update price / bulk
+fix the payments and bulk payments page

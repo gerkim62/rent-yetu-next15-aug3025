@@ -38,3 +38,23 @@ Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/bui
 
  ME: 60:F2:62:4E:EE:22
  JOSHUA: A0:88:B4:C7:5A:A4
+
+ Description: [F:]USB Mass Storage Device(NAND USB2DISK)
+Device Type:  Mass Storage Device
+
+Protocal Version: USB 2.00
+Current Speed: High Speed
+Max Current: 100mA
+
+USB Device ID: VID = FFFF PID = 1201
+
+Device Revision: 0000
+
+Manufacturer: NAND
+Product Model: USB2DISK
+Product Revision: 0.00
+
+Controller Vendor: FirstChip
+Controller Part-Number: FC1178BC
+
+Tools on web: http://dl.mydigit.net/search/?type=all&q=FC1178BC

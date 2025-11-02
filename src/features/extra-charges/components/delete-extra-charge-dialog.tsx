@@ -19,6 +19,7 @@ export function DeleteExtraChargeDialog({
 
   return (
     <ActionButton
+
       action={async () => {
         return await deleteExtraCharge({ id: extraChargeId });
       }}
@@ -28,8 +29,7 @@ export function DeleteExtraChargeDialog({
           <span className="text-destructive font-medium">
             Cannot delete &quot;{extraChargeName}&quot; because it is currently
             assigned to {unitsAssigned} unit{unitsAssigned > 1 ? "s" : ""}.
-            Please remove all unit assignments before deleting this extra
-            charge.
+        
           </span>
         ) : (
           <>

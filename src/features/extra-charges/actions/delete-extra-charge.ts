@@ -60,7 +60,7 @@ export const deleteExtraCharge = actionClient
     if (existingCharge._count.unitExtraCharge > 0) {
       return {
         success: false,
-        message: `Cannot delete this extra charge because it is assigned to ${existingCharge._count.unitExtraCharge} unit${existingCharge._count.unitExtraCharge > 1 ? "s" : ""}. Remove all unit assignments first.`,
+        message: `Cannot delete this extra charge because it is assigned to ${existingCharge._count.unitExtraCharge} unit${existingCharge._count.unitExtraCharge > 1 ? "s" : ""}.`,
         logged: false,
       } as const;
     }

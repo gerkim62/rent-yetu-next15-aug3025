@@ -1,6 +1,8 @@
 import { staticRoute, dynamicRoute } from "./factory";
 import { BreadcrumbConfig } from "@/types/breadcrumbs";
 import { getPropertyName } from "@/features/properties/actions/get-property-name";
+import { getUnitName } from "@/features/units/actions/get-unit-name";
+import { getExtraChargeName } from "@/features/extra-charges/actions/get-extra-charge-name";
 import { getReadableActionResult } from "@/lib/safe-action";
 
 // Client-safe function to resolve property name for breadcrumbs
@@ -15,6 +17,38 @@ async function resolvePropertyName(propertyId: string): Promise<string> {
   } catch (error) {
     console.error("Failed to resolve property name:", error);
     return `Property ...`;
+  }
+}
+
+// Client-safe function to resolve unit name for breadcrumbs
+async function resolveUnitName(unitId: string): Promise<string> {
+  try {
+    const result = await getUnitName({ id: parseInt(unitId) });
+    const readableResult = getReadableActionResult(result);
+    if (readableResult.success && typeof readableResult.data === "string") {
+      return readableResult.data;
+    }
+    throw new Error(readableResult.message || "Failed to fetch unit name");
+  } catch (error) {
+    console.error("Failed to resolve unit name:", error);
+    return `Unit ...`;
+  }
+}
+
+// Client-safe function to resolve extra charge name for breadcrumbs
+async function resolveExtraChargeName(chargeId: string): Promise<string> {
+  try {
+    const result = await getExtraChargeName({ id: parseInt(chargeId) });
+    const readableResult = getReadableActionResult(result);
+    if (readableResult.success && typeof readableResult.data === "string") {
+      return readableResult.data;
+    }
+    throw new Error(
+      readableResult.message || "Failed to fetch extra charge name"
+    );
+  } catch (error) {
+    console.error("Failed to resolve extra charge name:", error);
+    return `Charge ...`;
   }
 }
 
@@ -80,6 +114,40 @@ const breadcrumbConfig: BreadcrumbConfig = [
   staticRoute({
     pathSegment: "discounts",
     displayName: "Discounts",
+  }),
+  staticRoute({
+    pathSegment: "extra-charges",
+    displayName: "Extra Charges",
+    subRoutes: [
+      staticRoute({
+        pathSegment: "catalog",
+        displayName: "Catalog",
+      }),
+      staticRoute({
+        pathSegment: "by-unit",
+        displayName: "By Unit",
+        subRoutes: [
+          dynamicRoute({
+            pathSegment: ":unitId",
+            resolveDisplayName: resolveUnitName,
+          }),
+        ],
+      }),
+      staticRoute({
+        pathSegment: "by-charge",
+        displayName: "By Charge",
+        subRoutes: [
+          dynamicRoute({
+            pathSegment: ":chargeId",
+            resolveDisplayName: resolveExtraChargeName,
+          }),
+        ],
+      }),
+      staticRoute({
+        pathSegment: "payments",
+        displayName: "Payments",
+      }),
+    ],
   }),
   staticRoute({
     pathSegment: "activity-log",

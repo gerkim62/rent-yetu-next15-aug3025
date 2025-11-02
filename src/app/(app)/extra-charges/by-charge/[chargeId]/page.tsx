@@ -113,12 +113,15 @@ export default async function Page({ params }: PageProps) {
                             {units.length > 0 && (
                                 <UpdateChargesPriceBulkDialog
                                     chargeName={charge.name}
+                                    frequencyType={charge.frequency.type}
+                                    frequencyInterval={charge.frequency.interval}
                                     units={units.map((u) => ({
                                         id: u.id,
                                         unitId: u.unitId,
                                         unitName: u.unitName,
                                         propertyName: u.property.name,
                                         currentAmount: u.currentAmount,
+                                        latestEffectiveDate: u.effectiveSince,
                                     }))}
                                 >
                                     <Button variant="default" size="sm">

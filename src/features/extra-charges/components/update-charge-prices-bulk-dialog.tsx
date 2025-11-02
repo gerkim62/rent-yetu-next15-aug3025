@@ -31,10 +31,13 @@ import { NumberInput } from "@/components/ui/number-input";
 import { DatePicker } from "@/components/date-picker";
 import { Checkbox } from "@/components/ui/checkbox";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { X } from "lucide-react";
+import { X, AlertCircle } from "lucide-react";
 import { updateChargesPriceBulk } from "../actions/update-charge-prices-bulk";
 import { formatCurrency } from "@/lib/format";
+import { getMinimumNextEffectiveDate, isValidEffectiveDate, formatFrequency } from "../utils";
+import { ChargeFrequencyType } from "@prisma/client";
 import { z } from "zod";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 
 const schema = z.object({
   bulkAmount: z.number().positive("Bulk amount must be greater than 0"),
@@ -49,17 +52,22 @@ interface UnitCharge {
   unitName: string;
   propertyName: string;
   currentAmount: number;
+  latestEffectiveDate: Date;
 }
 
 interface UpdateChargesPriceBulkDialogProps {
   children: React.ReactNode;
   chargeName: string;
+  frequencyType: ChargeFrequencyType;
+  frequencyInterval: number | null;
   units: UnitCharge[];
 }
 
 export function UpdateChargesPriceBulkDialog({
   children,
   chargeName,
+  frequencyType,
+  frequencyInterval,
   units,
 }: UpdateChargesPriceBulkDialogProps) {
   const [open, setOpen] = React.useState(false);
@@ -139,6 +147,111 @@ export function UpdateChargesPriceBulkDialog({
     defaultValue: 0,
   });
 
+  const effectiveDate = useWatch({
+    control: form.control,
+    name: "effectiveDate",
+    defaultValue: new Date(),
+  });
+
+  // Validate effective date for all selected units
+  const dateValidation = React.useMemo(() => {
+    if (selectedUnits.size === 0) {
+      return { isValid: true, invalidUnits: [], errorMessage: null };
+    }
+
+    const invalidUnits = units
+      .filter((u) => selectedUnits.has(u.id))
+      .filter((u) => !isValidEffectiveDate(
+        frequencyType,
+        frequencyInterval,
+        u.latestEffectiveDate,
+        effectiveDate
+      ))
+      .map((u) => {
+        const minDate = getMinimumNextEffectiveDate(
+          frequencyType,
+          frequencyInterval,
+          u.latestEffectiveDate
+        );
+        return {
+          unitName: u.unitName,
+          minDate,
+          latestEffectiveDate: u.latestEffectiveDate,
+          isTooEarly: effectiveDate < minDate,
+        };
+      });
+
+    // Generate helpful error message based on frequency type
+    let errorMessage = null;
+    if (invalidUnits.length > 0) {
+      const firstInvalid = invalidUnits[0];
+      if (!firstInvalid) {
+        return { isValid: true, invalidUnits: [], errorMessage: null };
+      }
+
+      // Check if the issue is that the date is too early (before minimum)
+      const isTooEarly = firstInvalid.isTooEarly;
+      const requiredDay = firstInvalid.latestEffectiveDate.getDate();
+
+      switch (frequencyType) {
+        case "MONTH": {
+          if (isTooEarly) {
+            const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+            const minMonth = firstInvalid.minDate.getMonth();
+            const minYear = firstInvalid.minDate.getFullYear();
+            errorMessage = `Too early. Must be on day ${requiredDay} of ${months[minMonth]} ${minYear} or later`;
+          } else {
+            errorMessage = `Must be on day ${requiredDay} of the month (current prices started on day ${requiredDay})`;
+          }
+          break;
+        }
+        case "WEEK": {
+          const dayNames = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+          const requiredDayOfWeek = firstInvalid.latestEffectiveDate.getDay();
+          const selectedDayOfWeek = effectiveDate.getDay();
+          if (isTooEarly) {
+            const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+            const minMonth = firstInvalid.minDate.getMonth();
+            const minDay = firstInvalid.minDate.getDate();
+            errorMessage = `Too early. Next allowed ${dayNames[requiredDayOfWeek]} is ${months[minMonth]} ${minDay}`;
+          } else {
+            errorMessage = `Must be on ${dayNames[requiredDayOfWeek]} (current prices started on ${dayNames[requiredDayOfWeek]}, selected date is ${dayNames[selectedDayOfWeek]})`;
+          }
+          break;
+        }
+        case "YEAR": {
+          const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+          const requiredMonth = firstInvalid.latestEffectiveDate.getMonth();
+          const requiredDayOfMonth = firstInvalid.latestEffectiveDate.getDate();
+          if (isTooEarly) {
+            const minYear = firstInvalid.minDate.getFullYear();
+            errorMessage = `Too early. Must be ${months[requiredMonth]} ${requiredDayOfMonth}, ${minYear} or later`;
+          } else {
+            errorMessage = `Must be on ${months[requiredMonth]} ${requiredDayOfMonth} (current prices started on ${months[requiredMonth]} ${requiredDayOfMonth})`;
+          }
+          break;
+        }
+        case "DAY": {
+          const intervalValue = frequencyInterval ?? 1;
+          const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+          const minMonth = firstInvalid.minDate.getMonth();
+          const minDay = firstInvalid.minDate.getDate();
+          const minYear = firstInvalid.minDate.getFullYear();
+          errorMessage = `Must be ${intervalValue} day${intervalValue > 1 ? 's' : ''} after the last price change. Earliest: ${months[minMonth]} ${minDay}, ${minYear}`;
+          break;
+        }
+        default:
+          errorMessage = "Invalid date alignment";
+      }
+    }
+
+    return {
+      isValid: invalidUnits.length === 0,
+      invalidUnits,
+      errorMessage,
+    };
+  }, [selectedUnits, units, frequencyType, frequencyInterval, effectiveDate]);
+
   // Calculate preview stats
   const selectedUnitsData = units.filter((u) => selectedUnits.has(u.id));
   const priceChanges = selectedUnitsData.map((u) => {
@@ -202,6 +315,31 @@ export function UpdateChargesPriceBulkDialog({
                   )}
                 />
               </div>
+
+              {/* Frequency Info */}
+              <Alert className="py-2">
+                <AlertCircle className="h-3 w-3" />
+                <AlertDescription className="text-xs">
+                  This is a <strong>{formatFrequency(frequencyType, frequencyInterval)}</strong> charge.
+                  Price changes must align with the billing period to avoid confusion.
+                </AlertDescription>
+              </Alert>
+
+              {/* Date Validation Warning */}
+              {!dateValidation.isValid && selectedUnits.size > 0 && (
+                <Alert variant="destructive" className="py-2">
+                  <AlertCircle className="h-3 w-3" />
+                  <AlertDescription className="text-xs space-y-1">
+                    <div className="font-medium">{dateValidation.errorMessage}</div>
+                    {dateValidation.invalidUnits.length > 0 && (
+                      <div className="text-muted-foreground">
+                        Affects {dateValidation.invalidUnits.length} unit(s): {dateValidation.invalidUnits.slice(0, 3).map(u => u.unitName).join(", ")}
+                        {dateValidation.invalidUnits.length > 3 && ` and ${dateValidation.invalidUnits.length - 3} more`}
+                      </div>
+                    )}
+                  </AlertDescription>
+                </Alert>
+              )}
 
               {/* Unit Selection */}
               <div className="space-y-2">
@@ -311,7 +449,7 @@ export function UpdateChargesPriceBulkDialog({
               </CredenzaClose>
               <Button
                 type="submit"
-                disabled={isPending || selectedUnits.size === 0 || !hasAnyChanges}
+                disabled={isPending || selectedUnits.size === 0 || !hasAnyChanges || !dateValidation.isValid}
               >
                 <LoadingSwap isLoading={isPending}>
                   Update {selectedUnits.size} Unit{selectedUnits.size !== 1 ? "s" : ""}

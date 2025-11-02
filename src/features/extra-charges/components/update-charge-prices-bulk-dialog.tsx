@@ -26,12 +26,12 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
-  FormDescription,
 } from "@/components/ui/form";
 import { NumberInput } from "@/components/ui/number-input";
 import { DatePicker } from "@/components/date-picker";
 import { Checkbox } from "@/components/ui/checkbox";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { X } from "lucide-react";
 import { updateChargesPriceBulk } from "../actions/update-charge-prices-bulk";
 import { formatCurrency } from "@/lib/format";
 import { z } from "zod";
@@ -164,27 +164,24 @@ export function UpdateChargesPriceBulkDialog({
         </CredenzaHeader>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)}>
-            <CredenzaBody className="space-y-4">
+            <CredenzaBody className="space-y-3">
               {/* Bulk Price Input */}
-              <div className="space-y-2 rounded-lg border bg-muted/50 p-3">
+              <div className="grid grid-cols-2 gap-3 rounded-lg border bg-muted/50 p-3">
                 <FormField
                   control={form.control}
                   name="bulkAmount"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Bulk Price (applies to all selected)</FormLabel>
+                      <FormLabel className="text-xs">Bulk Price</FormLabel>
                       <FormControl>
                         <NumberInput
-                          placeholder="Enter bulk amount"
+                          placeholder="Enter amount"
                           value={field.value}
                           onChange={field.onChange}
                           min={0}
                           step={0.01}
                         />
                       </FormControl>
-                      <FormDescription>
-                        This price will apply to all selected units unless you set a custom price below
-                      </FormDescription>
                       <FormMessage />
                     </FormItem>
                   )}
@@ -195,7 +192,7 @@ export function UpdateChargesPriceBulkDialog({
                   name="effectiveDate"
                   render={({ field }) => (
                     <FormItem className="flex flex-col">
-                      <FormLabel>Effective Date</FormLabel>
+                      <FormLabel className="text-xs">Effective Date</FormLabel>
                       <DatePicker
                         date={field.value}
                         onDateChange={(date) => field.onChange(date)}
@@ -208,26 +205,26 @@ export function UpdateChargesPriceBulkDialog({
 
               {/* Unit Selection */}
               <div className="space-y-2">
-                <div className="flex items-center justify-between">
+                <div className="flex items-center justify-between px-1">
                   <div className="flex items-center gap-2">
                     <Checkbox
                       id="select-all"
                       checked={selectedUnits.size === units.length && units.length > 0}
                       onCheckedChange={toggleSelectAll}
                     />
-                    <label htmlFor="select-all" className="text-sm font-medium cursor-pointer">
-                      Select All ({units.length} units)
+                    <label htmlFor="select-all" className="text-xs font-medium cursor-pointer">
+                      Select All ({units.length})
                     </label>
                   </div>
                   {selectedUnits.size > 0 && (
-                    <span className="text-sm text-muted-foreground">
+                    <span className="text-xs text-muted-foreground">
                       {selectedUnits.size} selected
                     </span>
                   )}
                 </div>
 
-                <ScrollArea className="h-[300px] rounded-lg border">
-                  <div className="space-y-1 p-2">
+                <ScrollArea className="h-[200px] rounded-lg border">
+                  <div className="space-y-0.5 p-2">
                     {units.map((unit) => {
                       const isSelected = selectedUnits.has(unit.id);
                       const customAmount = customAmounts[unit.id];
@@ -235,7 +232,7 @@ export function UpdateChargesPriceBulkDialog({
                       return (
                         <div
                           key={unit.id}
-                          className={`flex items-center gap-3 rounded-md p-2 transition-colors ${
+                          className={`flex items-center gap-2 rounded-md p-1.5 transition-colors ${
                             isSelected ? "bg-accent" : "hover:bg-accent/50"
                           }`}
                         >
@@ -246,32 +243,33 @@ export function UpdateChargesPriceBulkDialog({
                           />
                           <label
                             htmlFor={`unit-${unit.id}`}
-                            className="flex-1 cursor-pointer text-sm"
+                            className="flex-1 cursor-pointer text-xs"
                           >
                             <div className="font-medium">{unit.unitName}</div>
-                            <div className="text-xs text-muted-foreground">
-                              {unit.propertyName} • Current: {formatCurrency(unit.currentAmount, "Ksh")}
+                            <div className="text-[10px] text-muted-foreground">
+                              {unit.propertyName} • {formatCurrency(unit.currentAmount, "Ksh")}
                             </div>
                           </label>
                           {isSelected && (
-                            <div className="flex items-center gap-2">
+                            <div className="flex items-center gap-1.5">
                               <NumberInput
                                 placeholder="Custom"
-                                value={customAmount ?? 0}
+                                value={customAmount ?? bulkAmount}
                                 onChange={(val) => updateCustomAmount(unit.id, val || null)}
                                 min={0}
                                 step={0.01}
-                                className="w-28 h-8"
+                                className="w-24 h-7 text-xs"
                               />
                               {customAmount !== null && (
                                 <Button
                                   type="button"
                                   variant="ghost"
-                                  size="sm"
+                                  size="icon"
                                   onClick={() => updateCustomAmount(unit.id, null)}
-                                  className="h-8 px-2 text-xs"
+                                  className="h-7 w-7 shrink-0"
+                                  title="Clear custom price (use bulk price)"
                                 >
-                                  Use Bulk
+                                  <X className="h-3 w-3" />
                                 </Button>
                               )}
                             </div>
@@ -284,29 +282,24 @@ export function UpdateChargesPriceBulkDialog({
               </div>
 
               {/* Preview */}
-              {selectedUnits.size > 0 && (
-                <div className="rounded-lg border bg-muted/30 p-3 text-sm space-y-1">
-                  <div className="font-medium">Preview Changes:</div>
-                  {priceChanges.filter((c) => c.hasChanged).length > 0 ? (
-                    <ul className="space-y-1 text-muted-foreground">
-                      {priceChanges
-                        .filter((c) => c.hasChanged)
-                        .slice(0, 3)
-                        .map((change, i) => (
-                          <li key={i}>
-                            {change.unitName}: {formatCurrency(change.oldAmount, "Ksh")} →{" "}
-                            {formatCurrency(change.newAmount, "Ksh")}
-                          </li>
-                        ))}
-                      {priceChanges.filter((c) => c.hasChanged).length > 3 && (
-                        <li>
-                          ...and {priceChanges.filter((c) => c.hasChanged).length - 3} more
+              {selectedUnits.size > 0 && hasAnyChanges && (
+                <div className="rounded-lg border bg-muted/30 p-2 text-xs space-y-1">
+                  <div className="font-medium">Preview ({priceChanges.filter((c) => c.hasChanged).length} changes):</div>
+                  <ul className="space-y-0.5 text-muted-foreground">
+                    {priceChanges
+                      .filter((c) => c.hasChanged)
+                      .slice(0, 2)
+                      .map((change, i) => (
+                        <li key={i}>
+                          {change.unitName}: {formatCurrency(change.oldAmount, "Ksh")} → {formatCurrency(change.newAmount, "Ksh")}
                         </li>
-                      )}
-                    </ul>
-                  ) : (
-                    <div className="text-muted-foreground">No price changes detected</div>
-                  )}
+                      ))}
+                    {priceChanges.filter((c) => c.hasChanged).length > 2 && (
+                      <li className="font-medium">
+                        +{priceChanges.filter((c) => c.hasChanged).length - 2} more
+                      </li>
+                    )}
+                  </ul>
                 </div>
               )}
             </CredenzaBody>

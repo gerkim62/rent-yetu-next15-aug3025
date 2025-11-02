@@ -236,3 +236,95 @@ export function getCompletePeriodsBetweenDates(
   // Calculate how many complete periods fit in the time span
   return Math.floor(totalUnits / intervalValue);
 }
+
+/**
+ * Generate a user-friendly error message explaining why an effective date is invalid.
+ * Handles two cases: wrong date alignment and dates that are too early.
+ * 
+ * @param frequencyType - The type of charge frequency
+ * @param frequencyInterval - The interval for the frequency
+ * @param latestEffectiveDate - The date when the current price became effective
+ * @param proposedDate - The proposed date that failed validation
+ * @param minimumDate - The minimum allowed date (from getMinimumNextEffectiveDate)
+ * @returns A user-friendly error message explaining the issue
+ */
+export function getEffectiveDateErrorMessage(
+  frequencyType: ChargeFrequencyType,
+  frequencyInterval: number | null,
+  latestEffectiveDate: Date,
+  proposedDate: Date,
+  minimumDate: Date
+): string {
+  const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const dayNames = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+  
+  const isTooEarly = proposedDate < minimumDate;
+  const requiredDay = latestEffectiveDate.getDate();
+
+  switch (frequencyType) {
+    case ChargeFrequencyType.MONTH: {
+      if (isTooEarly) {
+        const minMonth = minimumDate.getMonth();
+        const minYear = minimumDate.getFullYear();
+        const nextMonth = new Date(minimumDate);
+        nextMonth.setMonth(nextMonth.getMonth() + (frequencyInterval ?? 1));
+        const nextMonthName = months[nextMonth.getMonth()];
+        return `Too early. Next valid: ${months[minMonth]} ${requiredDay}, ${minYear} (then ${nextMonthName} ${requiredDay}...)`;
+      } else {
+        return `Must be on day ${requiredDay} of the month (current prices started on day ${requiredDay})`;
+      }
+    }
+
+    case ChargeFrequencyType.WEEK: {
+      const requiredDayOfWeek = latestEffectiveDate.getDay();
+      const selectedDayOfWeek = proposedDate.getDay();
+      
+      if (isTooEarly) {
+        const minMonth = minimumDate.getMonth();
+        const minDay = minimumDate.getDate();
+        const nextWeek = new Date(minimumDate);
+        nextWeek.setDate(nextWeek.getDate() + (7 * (frequencyInterval ?? 1)));
+        const nextWeekDay = nextWeek.getDate();
+        return `Too early. Next valid: ${months[minMonth]} ${minDay} (${dayNames[requiredDayOfWeek]}), then ${nextWeekDay}...`;
+      } else {
+        return `Must be on ${dayNames[requiredDayOfWeek]} (current prices started on ${dayNames[requiredDayOfWeek]}, selected date is ${dayNames[selectedDayOfWeek]})`;
+      }
+    }
+
+    case ChargeFrequencyType.YEAR: {
+      const requiredMonth = latestEffectiveDate.getMonth();
+      const requiredDayOfMonth = latestEffectiveDate.getDate();
+      
+      if (isTooEarly) {
+        const minYear = minimumDate.getFullYear();
+        const nextYear = minYear + (frequencyInterval ?? 1);
+        return `Too early. Next valid: ${months[requiredMonth]} ${requiredDayOfMonth}, ${minYear} (then ${months[requiredMonth]} ${requiredDayOfMonth}, ${nextYear}...)`;
+      } else {
+        return `Must be on ${months[requiredMonth]} ${requiredDayOfMonth} (current prices started on ${months[requiredMonth]} ${requiredDayOfMonth})`;
+      }
+    }
+
+    case ChargeFrequencyType.DAY: {
+      const intervalValue = frequencyInterval ?? 1;
+      const minMonth = minimumDate.getMonth();
+      const minDay = minimumDate.getDate();
+      
+      // Calculate next few valid dates
+      const nextDate1 = new Date(minimumDate);
+      nextDate1.setDate(nextDate1.getDate() + intervalValue);
+      const next1Day = nextDate1.getDate();
+      
+      const nextDate2 = new Date(nextDate1);
+      nextDate2.setDate(nextDate2.getDate() + intervalValue);
+      const next2Day = nextDate2.getDate();
+      
+      return `Must be in ${intervalValue}-day interval${intervalValue > 1 ? 's' : ''}. Earliest: ${months[minMonth]} ${minDay} (then ${next1Day}, ${next2Day}...)`;
+    }
+
+    case ChargeFrequencyType.ONCE:
+      return "One-time charges can be updated at any time";
+
+    default:
+      return "Invalid date alignment";
+  }
+}

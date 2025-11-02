@@ -34,7 +34,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { X, AlertCircle } from "lucide-react";
 import { updateChargesPriceBulk } from "../actions/update-charge-prices-bulk";
 import { formatCurrency } from "@/lib/format";
-import { getMinimumNextEffectiveDate, isValidEffectiveDate, formatFrequency } from "../utils";
+import { getMinimumNextEffectiveDate, isValidEffectiveDate, formatFrequency, getEffectiveDateErrorMessage } from "../utils";
 import { ChargeFrequencyType } from "@prisma/client";
 import { z } from "zod";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -189,60 +189,13 @@ export function UpdateChargesPriceBulkDialog({
         return { isValid: true, invalidUnits: [], errorMessage: null };
       }
 
-      // Check if the issue is that the date is too early (before minimum)
-      const isTooEarly = firstInvalid.isTooEarly;
-      const requiredDay = firstInvalid.latestEffectiveDate.getDate();
-
-      switch (frequencyType) {
-        case "MONTH": {
-          if (isTooEarly) {
-            const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-            const minMonth = firstInvalid.minDate.getMonth();
-            const minYear = firstInvalid.minDate.getFullYear();
-            errorMessage = `Too early. Must be on day ${requiredDay} of ${months[minMonth]} ${minYear} or later`;
-          } else {
-            errorMessage = `Must be on day ${requiredDay} of the month (current prices started on day ${requiredDay})`;
-          }
-          break;
-        }
-        case "WEEK": {
-          const dayNames = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
-          const requiredDayOfWeek = firstInvalid.latestEffectiveDate.getDay();
-          const selectedDayOfWeek = effectiveDate.getDay();
-          if (isTooEarly) {
-            const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-            const minMonth = firstInvalid.minDate.getMonth();
-            const minDay = firstInvalid.minDate.getDate();
-            errorMessage = `Too early. Next allowed ${dayNames[requiredDayOfWeek]} is ${months[minMonth]} ${minDay}`;
-          } else {
-            errorMessage = `Must be on ${dayNames[requiredDayOfWeek]} (current prices started on ${dayNames[requiredDayOfWeek]}, selected date is ${dayNames[selectedDayOfWeek]})`;
-          }
-          break;
-        }
-        case "YEAR": {
-          const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-          const requiredMonth = firstInvalid.latestEffectiveDate.getMonth();
-          const requiredDayOfMonth = firstInvalid.latestEffectiveDate.getDate();
-          if (isTooEarly) {
-            const minYear = firstInvalid.minDate.getFullYear();
-            errorMessage = `Too early. Must be ${months[requiredMonth]} ${requiredDayOfMonth}, ${minYear} or later`;
-          } else {
-            errorMessage = `Must be on ${months[requiredMonth]} ${requiredDayOfMonth} (current prices started on ${months[requiredMonth]} ${requiredDayOfMonth})`;
-          }
-          break;
-        }
-        case "DAY": {
-          const intervalValue = frequencyInterval ?? 1;
-          const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-          const minMonth = firstInvalid.minDate.getMonth();
-          const minDay = firstInvalid.minDate.getDate();
-          const minYear = firstInvalid.minDate.getFullYear();
-          errorMessage = `Must be ${intervalValue} day${intervalValue > 1 ? 's' : ''} after the last price change. Earliest: ${months[minMonth]} ${minDay}, ${minYear}`;
-          break;
-        }
-        default:
-          errorMessage = "Invalid date alignment";
-      }
+      errorMessage = getEffectiveDateErrorMessage(
+        frequencyType,
+        frequencyInterval,
+        firstInvalid.latestEffectiveDate,
+        effectiveDate,
+        firstInvalid.minDate
+      );
     }
 
     return {

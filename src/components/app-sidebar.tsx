@@ -66,7 +66,7 @@ const propertyNavigation: NavigationItem[] = [
 
 // Financial management items
 const financialNavigation: NavigationItem[] = [
-  { title: "Payments", url: "/payments", icon: CreditCard },
+  { title: "Rent Payments", url: "/payments", icon: CreditCard },
   { title: "Expenses", url: "/expenses", icon: Receipt },
   { title: "Extra Charges", url: "/extra-charges", icon: Receipt },
   { title: "Discounts", url: "/discounts", icon: Percent },

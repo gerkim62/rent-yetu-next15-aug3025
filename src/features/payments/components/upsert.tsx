@@ -130,11 +130,11 @@ export function UpsertPaymentModal({
   const { execute: execAdd, isPending: adding } = useAction(addPayment, {
     onSuccess: ({ data }) => {
       if (data?.success) {
-        toast.success("Payment recorded");
+        toast.success("Rent payment recorded");
         setOpen(false);
         form.reset();
       } else {
-        toast.error(data?.message || "Failed to record payment");
+        toast.error(data?.message || "Failed to record rent payment");
       }
     },
     onError: ({ error }) =>
@@ -144,11 +144,11 @@ export function UpsertPaymentModal({
   const { execute: execEdit, isPending: editing } = useAction(editPayment, {
     onSuccess: ({ data }) => {
       if (data?.success) {
-        toast.success("Payment updated");
+        toast.success("Rent payment updated");
         setOpen(false);
         form.reset();
       } else {
-        toast.error(data?.message || "Failed to update payment");
+        toast.error(data?.message || "Failed to update rent payment");
       }
     },
     onError: ({ error }) =>
@@ -189,12 +189,12 @@ export function UpsertPaymentModal({
       <CredenzaContent className="sm:max-w-[520px]!">
         <CredenzaHeader>
           <CredenzaTitle>
-            {isEditing ? "Edit Payment" : "Record Payment"}
+            {isEditing ? "Edit Rent Payment" : "Record Rent Payment"}
           </CredenzaTitle>
           <CredenzaDescription>
             {isEditing
-              ? "Update the payment details below."
-              : "Enter details to record a new payment."}
+              ? "Update the rent payment details below."
+              : "Enter details to record a new rent payment."}
           </CredenzaDescription>
         </CredenzaHeader>
 
@@ -425,7 +425,7 @@ export function UpsertPaymentModal({
                 className="min-w-[120px]"
               >
                 <LoadingSwap isLoading={isLoading}>
-                  {isEditing ? "Update" : "Record"} Payment
+                  {isEditing ? "Update" : "Record"} Rent Payment
                 </LoadingSwap>
               </Button>
             </CredenzaFooter>

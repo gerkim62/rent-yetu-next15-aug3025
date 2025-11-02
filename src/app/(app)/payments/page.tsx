@@ -106,7 +106,7 @@ export default async function PaymentsPage({
       <div className="flex-1 space-y-4">
         <div className="flex flex-col items-center justify-between">
           <div className="flex items-center justify-between gap-4 w-full">
-            <h1 className="text-3xl font-bold tracking-tight">Payments</h1>
+            <h1 className="text-3xl font-bold tracking-tight">Rent Payments</h1>
           </div>
           <p className="text-muted-foreground mt-1 w-full">
             {paymentsResult?.data?.message || "Failed to load payments"}
@@ -167,16 +167,16 @@ export default async function PaymentsPage({
       <div className="space-y-8">
         <div className="flex flex-col items-center justify-between">
           <div className="flex items-center justify-between gap-4 w-full">
-            <h1 className="text-3xl font-bold tracking-tight">Payments</h1>
+            <h1 className="text-3xl font-bold tracking-tight">Rent Payments</h1>
             <UpsertPaymentModal tenancies={tenancyOptions}>
               <Button>
                 <Plus />
-                <span className="hidden -mr-1 xs:inline">Record</span> Payment
+                <span className="hidden -mr-1 xs:inline">Record</span> Rent Payment
               </Button>
             </UpsertPaymentModal>
           </div>
           <p className="text-muted-foreground mt-1 w-full">
-            Track payments{" "}
+            Track rent payments{" "}
             <span className="hidden sm:inline">made by tenants</span>
           </p>
         </div>
@@ -300,7 +300,7 @@ export default async function PaymentsPage({
                       <UpsertPaymentModal tenancies={tenancyOptions}>
                         <Button size="sm">
                           <Plus className="h-4 w-4 mr-1" />
-                          Add Payment
+                            Add Rent Payment
                         </Button>
                       </UpsertPaymentModal>
                     )}
@@ -464,7 +464,7 @@ export default async function PaymentsPage({
                                 className="h-8 w-8 p-0"
                               >
                                 <Pencil className="h-4 w-4" />
-                                <span className="sr-only">Edit payment</span>
+                                  <span className="sr-only">Edit rent payment</span>
                               </Button>
                             </UpsertPaymentModal>
                             <ActionButton
@@ -472,14 +472,14 @@ export default async function PaymentsPage({
                                 id: Number(p.id),
                               })}
                               requireAreYouSure
-                              areYouSureDescription="This will permanently delete this payment."
+                                areYouSureDescription="This will permanently delete this rent payment."
                               yesText="Yes, delete"
                               variant="ghost"
                               size="sm"
                               className="h-8 w-8 p-0 text-destructive hover:text-destructive"
                             >
                               <Trash2 className="h-4 w-4" />
-                              <span className="sr-only">Delete payment</span>
+                                <span className="sr-only">Delete rent payment</span>
                             </ActionButton>
                           </div>
                         </TableCell>

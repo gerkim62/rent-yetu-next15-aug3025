@@ -15,7 +15,7 @@ export function ExportRemovedTenants({ visibleData }: ExportRemovedTenantsProps)
         if (!result?.data?.success || !result.data.payload) {
             return {
                 success: false as const,
-                message: result?.data?.message || "Failed to fetch removed tenants for export",
+                message: result?.data?.message || "Failed to fetch past tenants for export",
             };
         }
 

@@ -40,7 +40,7 @@ export const getRemovedTenants = actionClient
 
       return {
         success: true as const,
-        message: "Removed tenants fetched successfully",
+        message: "Past tenants fetched successfully",
         logged: false as const,
         payload: tenants,
         pagination: createPaginationMeta({ page, limit, total: count }),
@@ -48,10 +48,10 @@ export const getRemovedTenants = actionClient
         totalArrears,
       };
     } catch (error) {
-      console.error("Error fetching removed tenants:", error);
+      console.error("Error fetching past tenants:", error);
       return {
         success: false as const,
-        message: "Failed to fetch removed tenants",
+        message: "Failed to fetch past tenants",
         logged: false as const,
       };
     }

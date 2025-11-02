@@ -97,7 +97,7 @@ const breadcrumbConfig: BreadcrumbConfig = [
   }),
   staticRoute({
     pathSegment: "removed-tenants",
-    displayName: "Removed Tenants",
+    displayName: "Past Tenants",
   }),
   staticRoute({
     pathSegment: "rent",

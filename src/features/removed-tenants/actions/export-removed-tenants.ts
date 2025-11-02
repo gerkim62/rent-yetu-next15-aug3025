@@ -151,7 +151,7 @@ export const exportRemovedTenants = actionClient
 
     return {
       success: true,
-      message: "Removed tenants exported successfully",
+      message: "Past tenants exported successfully",
       payload: formatted,
       pagination: false,
       logged: false,

@@ -59,14 +59,14 @@ export default async function RemovedTenantsPage({
             <div className="space-y-8">
                 <div className="flex items-center justify-between">
                     <div>
-                        <h1 className="text-3xl font-bold tracking-tight">Removed Tenants</h1>
+                        <h1 className="text-3xl font-bold tracking-tight">Past Tenants</h1>
                     </div>
                 </div>
                 <Card>
                     <CardContent className="py-8">
                         <ErrorLoading
-                            title="Error loading removed tenants"
-                            subtitle={tenantsRes?.data?.message || "Failed to load removed tenants"}
+                            title="Error loading past tenants"
+                            subtitle={tenantsRes?.data?.message || "Failed to load past tenants"}
                             icon={<Users />}
                         />
                     </CardContent>
@@ -135,8 +135,8 @@ export default async function RemovedTenantsPage({
                         <CardHeader className="px-0">
                             <div className="flex items-center justify-between gap-2">
                                 <div>
-                                    <CardTitle>Removed Tenants Directory</CardTitle>
-                                    <CardDescription>Search and view removed tenants</CardDescription>
+                                    <CardTitle>Past Tenants Directory</CardTitle>
+                                    <CardDescription>Search and view past tenants</CardDescription>
                                 </div>
                                 <ExportRemovedTenants
                                     visibleData={tenants.map((t) => {
@@ -176,7 +176,7 @@ export default async function RemovedTenantsPage({
                             {/* Results Count */}
                             <div className="flex items-center justify-between mb-4">
                                 <p className="text-sm text-muted-foreground">
-                                    Showing {tenants.length} of {totalRemoved} removed tenants
+                                    Showing {tenants.length} of {totalRemoved} past tenants
                                 </p>
                             </div>
 
@@ -190,7 +190,7 @@ export default async function RemovedTenantsPage({
                                                     <EmptyMedia variant="icon">
                                                         <Users />
                                                     </EmptyMedia>
-                                                    <EmptyTitle>No removed tenants found</EmptyTitle>
+                                                    <EmptyTitle>No past tenants found</EmptyTitle>
                                                     <EmptyDescription>
                                                         {q
                                                             ? "Try adjusting your search."

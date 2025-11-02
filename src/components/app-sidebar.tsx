@@ -61,7 +61,7 @@ const propertyNavigation: NavigationItem[] = [
   { title: "Properties", url: "/properties", icon: Building2 },
   { title: "Units", url: "/units", icon: UnitsIcon },
   { title: "Active Tenants", url: "/tenants", icon: TenantsIcon },
-  { title: "Removed Tenants", url: "/removed-tenants", icon: UserX },
+  { title: "Past Tenants", url: "/removed-tenants", icon: UserX },
 ];
 
 // Financial management items

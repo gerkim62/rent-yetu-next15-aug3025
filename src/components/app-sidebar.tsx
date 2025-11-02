@@ -18,19 +18,19 @@ import {
 } from "@/components/ui/sidebar";
 import { cn } from "@/lib/utils";
 import { app } from "@/shared/constants/app";
+import { TenantsIcon, UnitsIcon } from "@/shared/components/icons";
 import {
   Building2,
   CreditCard,
   DollarSign,
-  FileText,
+  Folder,
   HistoryIcon,
-  Home,
   MessageSquare,
   Percent,
   Receipt,
   Settings,
   Shield,
-  Users,
+  UserX,
   Wrench,
   Crown,
 } from "lucide-react";
@@ -59,9 +59,9 @@ interface NavigationSubItem {
 // Property management items
 const propertyNavigation: NavigationItem[] = [
   { title: "Properties", url: "/properties", icon: Building2 },
-  { title: "Units", url: "/units", icon: Home },
-  { title: "Active Tenants", url: "/tenants", icon: Users },
-  { title: "Removed Tenants", url: "/removed-tenants", icon: Users },
+  { title: "Units", url: "/units", icon: UnitsIcon },
+  { title: "Active Tenants", url: "/tenants", icon: TenantsIcon },
+  { title: "Removed Tenants", url: "/removed-tenants", icon: UserX },
 ];
 
 // Financial management items
@@ -76,7 +76,7 @@ const financialNavigation: NavigationItem[] = [
 const operationsNavigation: NavigationItem[] = [
   { title: "Expenses", url: "/expenses", icon: Receipt },
   { title: "Maintenance", url: "/maintenance-requests", icon: Wrench },
-  { title: "Documents", url: "/documents", icon: FileText },
+  { title: "Documents", url: "/documents", icon: Folder },
   { title: "Messages", url: "/sms", icon: MessageSquare },
 ];
 

@@ -8,8 +8,8 @@ import {
     CreditCard,
     Crown,
     DollarSign,
-    FileText,
     Folder,
+    HistoryIcon,
     LucideProps,
     MessageSquare,
     Percent,
@@ -48,7 +48,7 @@ const sections: Section[] = [
     { title: "Maintenance", href: "/maintenance-requests", description: "Track maintenance requests and costs.", icon: Wrench, category: "operations", accent: "from-orange-500 to-red-500" },
     { title: "Communications", href: "/sms", description: "Send SMS updates to tenants.", icon: MessageSquare, category: "operations", accent: "from-sky-500 to-blue-500" },
     { title: "Documents", href: "/documents", description: "Manage property documents and files.", icon: Folder, category: "operations", accent: "from-blue-500 to-indigo-500" },
-    { title: "Activity Log", href: "/activity-log", description: "Audit trail for important activities in the system.", icon: FileText, category: "admin", accent: "from-slate-500 to-gray-500" },
+    { title: "Activity Log", href: "/activity-log", description: "Audit trail for important activities in the system.", icon: HistoryIcon, category: "admin", accent: "from-slate-500 to-gray-500" },
     { title: "Access Control", href: "/access-control", description: "Invite users (e.g caretaker) and configure their permissions.", icon: Shield, category: "admin", accent: "from-indigo-500 to-blue-500" },
     { title: "Settings", href: "/settings", description: "Configure application preferences and account settings.", icon: Settings, category: "admin", accent: "from-gray-500 to-slate-500" },
 ];

@@ -67,15 +67,14 @@ const propertyNavigation: NavigationItem[] = [
 // Financial management items
 const financialNavigation: NavigationItem[] = [
   { title: "Rent Payments", url: "/payments", icon: CreditCard },
-  { title: "Expenses", url: "/expenses", icon: Receipt },
   { title: "Extra Charges", url: "/extra-charges", icon: Receipt },
   { title: "Discounts", url: "/discounts", icon: Percent },
   { title: "Manage Rent", url: "/rent", icon: DollarSign },
-  { title: "Subscription", url: "/subscription", icon: Crown },
 ];
 
 // Operations items
 const operationsNavigation: NavigationItem[] = [
+  { title: "Expenses", url: "/expenses", icon: Receipt },
   { title: "Maintenance", url: "/maintenance-requests", icon: Wrench },
   { title: "Documents", url: "/documents", icon: FileText },
   { title: "Messages", url: "/sms", icon: MessageSquare },
@@ -83,6 +82,7 @@ const operationsNavigation: NavigationItem[] = [
 
 // System items
 const systemNavigation: NavigationItem[] = [
+  { title: "Subscription", url: "/subscription", icon: Crown },
   { title: "Access Control", url: "/access-control", icon: Shield },
   { title: "Activity Log", url: "/activity-log", icon: HistoryIcon },
   { title: "Settings", url: "/settings", icon: Settings },
@@ -206,10 +206,10 @@ function SidebarNavigation() {
 
       <SidebarSeparator className="mx-4" />
 
-      {/* System */}
+      {/* Administration */}
       <SidebarGroup className="py-4">
         <SidebarGroupLabel className="px-2 text-xs font-medium text-sidebar-foreground/70 uppercase tracking-wider">
-          System
+          Administration
         </SidebarGroupLabel>
         <SidebarGroupContent>
           {renderNavigationGroup(systemNavigation)}

@@ -43,6 +43,7 @@ const sections: Section[] = [
     { title: "Manage Rent", href: "/rent", description: "View and Manage rent amounts", icon: DollarSign, category: "financial", accent: "from-green-500 to-emerald-500" },
     { title: "Subscription", href: "/subscription", description: "Manage your subscription and SMS balance.", icon: Crown, category: "admin", accent: "from-yellow-500 to-amber-500" },
     { title: "Expenses", href: "/expenses", description: "Track property expenses and their costs.", icon: Receipt, category: "financial", accent: "from-red-500 to-pink-500" },
+    { title: "Extra Charges", href: "/extra-charges", description: "Manage additional charges for units.", icon: Receipt, category: "financial", accent: "from-purple-500 to-violet-500" },
     { title: "Discounts", href: "/discounts", description: "Manage tenant discounts and concessions.", icon: Percent, category: "financial", accent: "from-fuchsia-500 to-pink-500" },
     { title: "Maintenance", href: "/maintenance-requests", description: "Track maintenance requests and costs.", icon: Wrench, category: "operations", accent: "from-orange-500 to-red-500" },
     { title: "Communications", href: "/sms", description: "Send SMS updates to tenants.", icon: MessageSquare, category: "operations", accent: "from-sky-500 to-blue-500" },

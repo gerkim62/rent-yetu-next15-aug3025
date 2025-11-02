@@ -94,9 +94,9 @@ export function SetChargeActiveUntilDialog({
             <div onClick={() => setOpen(true)}>{children}</div>
             <DialogContent className="sm:max-w-[425px]">
                 <DialogHeader>
-                    <DialogTitle>Set Charge Expiry</DialogTitle>
+                    <DialogTitle>Set Charge End Date</DialogTitle>
                     <DialogDescription>
-                        Set when "{chargeName}" should expire for unit "{unitName}". Leave empty for no expiry.
+                        Set when to stop charging "{chargeName}" for unit "{unitName}". Leave empty to keep charging indefinitely.
                     </DialogDescription>
                 </DialogHeader>
                 <Form {...form}>
@@ -106,16 +106,16 @@ export function SetChargeActiveUntilDialog({
                             name="activeUntil"
                             render={({ field }) => (
                                 <FormItem className="flex flex-col">
-                                    <FormLabel>Active Until</FormLabel>
+                                    <FormLabel>End Date</FormLabel>
                                     <FormControl>
                                         <DatePicker
                                             date={field.value === null ? undefined : field.value}
                                             onDateChange={(date) => field.onChange(date ?? null)}
-                                            placeholder="Select expiry date"
+                                            placeholder="Select end date"
                                         />
                                     </FormControl>
                                     <FormDescription>
-                                        The charge will be considered inactive after this date. Leave empty to keep it active indefinitely.
+                                        The charge will stop being applied after this date. Leave empty to keep it active indefinitely.
                                     </FormDescription>
                                     <FormMessage />
                                 </FormItem>
@@ -140,7 +140,7 @@ export function SetChargeActiveUntilDialog({
                                 disabled={isExecuting}
                             >
                                 {isExecuting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                                Set as Active
+                                Keep Active
                             </Button>
                             <Button type="submit" disabled={isExecuting}>
                                 {isExecuting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}

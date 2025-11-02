@@ -98,7 +98,7 @@ export function ChargeActionsMenu({ charge, unitName }: ChargeActionsMenuProps) 
         >
           <DropdownMenuItem onSelect={(e) => e.preventDefault()}>
             <Clock className="mr-2 h-4 w-4" />
-            <span>Set Expiry</span>
+            <span>Set End Date</span>
           </DropdownMenuItem>
         </SetChargeActiveUntilDialog>
       </DropdownMenuContent>

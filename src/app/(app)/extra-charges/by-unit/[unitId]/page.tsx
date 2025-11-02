@@ -231,11 +231,11 @@ export default async function Page({ params }: PageProps) {
                                                             ) : (
                                                                 <div className="space-y-1">
                                                                     <Badge variant="destructive" className="font-normal">
-                                                                        Expired
+                                                                        Inactive
                                                                     </Badge>
                                                                     {charge.activeUntil && (
                                                                         <div className="text-xs text-muted-foreground">
-                                                                            {formatDate(new Date(charge.activeUntil))}
+                                                                            Ended {formatDate(new Date(charge.activeUntil))}
                                                                         </div>
                                                                     )}
                                                                 </div>

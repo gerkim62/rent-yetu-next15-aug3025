@@ -243,11 +243,11 @@ export default async function Page({ params }: PageProps) {
                                                             ) : (
                                                                 <div className="space-y-1">
                                                                     <Badge variant="destructive" className="font-normal">
-                                                                        Expired
+                                                                        Inactive
                                                                     </Badge>
                                                                     {unit.activeUntil && (
                                                                         <div className="text-xs text-muted-foreground">
-                                                                            {formatDate(new Date(unit.activeUntil))}
+                                                                            Ended {formatDate(new Date(unit.activeUntil))}
                                                                         </div>
                                                                     )}
                                                                 </div>
@@ -312,7 +312,7 @@ export default async function Page({ params }: PageProps) {
                                                                     }
                                                                 >
                                                                     <Clock className="h-4 w-4 mr-2" />
-                                                                    Set Expiry
+                                                                    Set End Date
                                                                 </Button>
                                                             </SetChargeActiveUntilDialog>
                                                         </TableCell>

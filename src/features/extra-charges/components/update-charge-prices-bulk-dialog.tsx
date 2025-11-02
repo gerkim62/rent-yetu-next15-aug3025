@@ -272,7 +272,7 @@ export function UpdateChargesPriceBulkDialog({
               {/* Frequency Info */}
               <Alert className="py-2">
                 <AlertCircle className="h-3 w-3" />
-                <AlertDescription className="text-xs">
+                <AlertDescription className="text-xs inline">
                   This is a <strong>{formatFrequency(frequencyType, frequencyInterval)}</strong> charge.
                   Price changes must align with the billing period to avoid confusion.
                 </AlertDescription>

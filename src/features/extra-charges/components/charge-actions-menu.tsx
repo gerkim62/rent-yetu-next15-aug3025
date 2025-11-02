@@ -9,11 +9,12 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { Clock, DollarSign, History, MoreVertical, PlusIcon } from 'lucide-react';
+import { Clock, DollarSign, History, MoreVertical, PlusIcon, Receipt } from 'lucide-react';
 import { PriceHistorySheet } from './price-history-sheet';
 import { UpdateChargePriceDialog } from './update-charge-price-dialog';
 import { RecordExtraChargePaymentDialog } from './record-extra-charge-payment-dialog';
 import { SetChargeActiveUntilDialog } from './set-charge-active-until-dialog';
+import { PaymentHistorySheet } from './payment-history-sheet';
 
 interface ChargeActionsMenuProps {
   charge: {
@@ -76,6 +77,19 @@ export function ChargeActionsMenu({ charge, unitName }: ChargeActionsMenuProps) 
           </DropdownMenuItem>
         </PriceHistorySheet>
         
+              <PaymentHistorySheet
+                  unitExtraChargeId={charge.id}
+                  chargeName={charge.name}
+                  unitName={unitName}
+              >
+                  <DropdownMenuItem onSelect={(e) => e.preventDefault()}>
+                      <Receipt className="mr-2 h-4 w-4" />
+                      <span>Payment History</span>
+                  </DropdownMenuItem>
+              </PaymentHistorySheet>
+
+              <DropdownMenuSeparator />
+
         <SetChargeActiveUntilDialog
           unitExtraChargeId={charge.id}
           chargeName={charge.name}

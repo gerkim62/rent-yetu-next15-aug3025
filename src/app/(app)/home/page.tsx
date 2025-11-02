@@ -56,7 +56,7 @@ const sections: Section[] = [
 type Category = "core" | "financial" | "operations" | "admin";
 
 const categoryLabels = {
-    core: { label: "Core Management", icon: HomeIcon },
+    core: { label: "Management", icon: HomeIcon },
     financial: { label: "Financial", icon: Wallet },
     operations: { label: "Operations", icon: Cog },
     admin: { label: "Administration", icon: ShieldCheck }

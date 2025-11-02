@@ -170,10 +170,10 @@ function SidebarNavigation() {
 
   return (
     <SidebarContent className="gap-0 overflow-x-hidden scrollbar-thin">
-      {/* Property Management */}
+      {/* Management */}
       <SidebarGroup className="py-4">
         <SidebarGroupLabel className="px-2 text-xs font-medium text-sidebar-foreground/70 uppercase tracking-wider">
-          Property Management
+          Management
         </SidebarGroupLabel>
         <SidebarGroupContent>
           {renderNavigationGroup(propertyNavigation)}

@@ -206,7 +206,7 @@ export default async function Page({ params }: PageProps) {
                                                                 className="px-0 h-auto font-medium"
                                                                 asChild
                                                             >
-                                                                <Link href={`/extra-charges/by-charge/${charge.extraChargeId}`}>
+                                                                <Link href={`/extra-charges/${charge.extraChargeId}`}>
                                                                     {charge.name}
                                                                 </Link>
                                                             </Button>

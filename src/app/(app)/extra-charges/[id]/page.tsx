@@ -37,13 +37,13 @@ import { notFound } from 'next/navigation';
 
 interface PageProps {
     params: Promise<{
-        chargeId: string;
+        id: string;
     }>;
 }
 
 export default async function Page({ params }: PageProps) {
-    const { chargeId } = await params;
-    const chargeIdNum = parseInt(chargeId, 10);
+    const { id } = await params;
+    const chargeIdNum = parseInt(id, 10);
 
     if (isNaN(chargeIdNum)) {
         notFound();

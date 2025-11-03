@@ -133,15 +133,9 @@ const breadcrumbConfig: BreadcrumbConfig = [
           }),
         ],
       }),
-      staticRoute({
-        pathSegment: "by-charge",
-        displayName: "By Charge",
-        subRoutes: [
-          dynamicRoute({
-            pathSegment: ":chargeId",
-            resolveDisplayName: resolveExtraChargeName,
-          }),
-        ],
+      dynamicRoute({
+        pathSegment: ":id",
+        resolveDisplayName: resolveExtraChargeName,
       }),
       staticRoute({
         pathSegment: "payments",

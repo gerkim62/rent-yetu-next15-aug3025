@@ -175,7 +175,7 @@ export default async function Page() {
                                 className="px-0 h-auto font-medium"
                                 asChild
                               >
-                                <Link href={`/extra-charges/by-charge/${charge.id}`}>
+                                <Link href={`/extra-charges/${charge.id}`}>
                                   {charge.name}
                                 </Link>
                               </Button>
@@ -192,7 +192,7 @@ export default async function Page() {
                                   className="px-0 h-auto"
                                   asChild
                                 >
-                                  <Link href={`/extra-charges/by-charge/${charge.id}`}>
+                                  <Link href={`/extra-charges/${charge.id}`}>
                                     <div className="flex items-center gap-1.5">
                                       <span className="font-medium">{charge.unitsAssigned}</span>
                                       <span className="text-xs text-muted-foreground">

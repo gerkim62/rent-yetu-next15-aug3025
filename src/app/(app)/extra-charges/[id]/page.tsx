@@ -23,15 +23,15 @@ import {
     TableHeader,
     TableRow,
 } from '@/components/ui/table';
-import { Building2, Calendar, CircleDollarSign, Clock, DollarSign, Home, Pencil, Plus, Receipt } from 'lucide-react';
-import { getChargeUnits } from '@/features/extra-charges/server/get-charge-units';
-import { getAvailableUnitsForCharge } from '@/features/extra-charges/server/get-available-units-for-charge';
-import { UpdateChargesPriceBulkDialog } from '@/features/extra-charges/components/update-charge-prices-bulk-dialog';
-import { SetChargeActiveUntilDialog } from '@/features/extra-charges/components/set-charge-active-until-dialog';
 import { AssignChargeToUnitsDialog } from '@/features/extra-charges/components/assign-charge-to-units-dialog';
-import { ErrorLoading, StatCard, StatsGrid } from '@/shared/components';
-import { formatCurrency, formatDate } from '@/lib/format';
+import { UnitChargeActionsMenu } from '@/features/extra-charges/components/unit-charge-actions-menu';
+import { UpdateChargesPriceBulkDialog } from '@/features/extra-charges/components/update-charge-prices-bulk-dialog';
+import { getAvailableUnitsForCharge } from '@/features/extra-charges/server/get-available-units-for-charge';
+import { getChargeUnits } from '@/features/extra-charges/server/get-charge-units';
 import { formatFrequency } from '@/features/extra-charges/utils';
+import { formatCurrency, formatDate } from '@/lib/format';
+import { ErrorLoading, StatCard, StatsGrid } from '@/shared/components';
+import { Building2, Calendar, CircleDollarSign, DollarSign, Home, Plus, Receipt } from 'lucide-react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 
@@ -88,27 +88,28 @@ export default async function Page({ params }: PageProps) {
     return (
         <div className="min-h-full bg-background">
             <div className="space-y-8">
-                {/* Header */}
-                <div className="flex flex-col gap-4">
-                    <div className="flex-1">
-                        <div className="flex items-center gap-3">
-                            <h1 className="text-3xl font-bold tracking-tight">{charge.name}</h1>
-                            <Badge variant="secondary" className="font-normal">
-                                {formatFrequency(charge.frequency.type, charge.frequency.interval)}
-                            </Badge>
-                        </div>
-                        <div className="mt-2 space-y-1">
-                            <div className="flex items-center gap-2 text-sm">
-                                <Receipt className="h-4 w-4 text-muted-foreground" />
-                                <span className="text-muted-foreground">
+            {/* Header */}
+                <div className="flex flex-col gap-6">
+                    <div className="flex items-start justify-between gap-4 flex-wrap">
+                        <div className="space-y-3">
+                            <div className="flex items-center gap-3 flex-wrap">
+                                <h1 className="text-3xl font-bold tracking-tight">{charge.name}</h1>
+                                <Badge variant="secondary" className="font-normal text-sm">
+                                    {formatFrequency(charge.frequency.type, charge.frequency.interval)}
+                                </Badge>
+                            </div>
+                            <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                                <Receipt className="h-4 w-4" />
+                                <span>
                                     {totalUnits} {totalUnits === 1 ? 'unit' : 'units'} assigned
                                 </span>
                             </div>
                         </div>
-                        <div className="flex items-center gap-2 mt-4">
-                            <Button variant="outline" size="sm" asChild>
+
+                        <div className="flex items-center gap-2 flex-wrap">
+                            <Button variant="link" size="sm" asChild>
                                 <Link href="/extra-charges">
-                                    View All Charges
+                                    View all Charges
                                 </Link>
                             </Button>
                             <AssignChargeToUnitsDialog
@@ -136,7 +137,7 @@ export default async function Page({ params }: PageProps) {
                                     }))}
                                 >
                                     <Button variant="default" size="sm">
-                                        <Pencil className="h-4 w-4 mr-2" />
+                                        {/* <Pencil className="h-4 w-4 mr-2" /> */}
                                         Update Prices
                                     </Button>
                                 </UpdateChargesPriceBulkDialog>
@@ -307,25 +308,13 @@ export default async function Page({ params }: PageProps) {
                                                             </div>
                                                         </TableCell>
                                                         <TableCell className="text-right align-middle">
-                                                            <SetChargeActiveUntilDialog
+                                                            <UnitChargeActionsMenu
                                                                 unitExtraChargeId={unit.id}
                                                                 chargeName={charge.name}
                                                                 unitName={unit.unitName}
                                                                 currentActiveUntil={unit.activeUntil ? new Date(unit.activeUntil) : null}
-                                                            >
-                                                                <Button
-                                                                    variant="ghost"
-                                                                    size="sm"
-                                                                    className={
-                                                                        unit.isActive
-                                                                            ? ''
-                                                                            : 'text-orange-600 hover:text-orange-700'
-                                                                    }
-                                                                >
-                                                                    <Clock className="h-4 w-4 mr-2" />
-                                                                    Set End Date
-                                                                </Button>
-                                                            </SetChargeActiveUntilDialog>
+                                                                isActive={unit.isActive}
+                                                            />
                                                         </TableCell>
                                                     </TableRow>
                                                 ))}

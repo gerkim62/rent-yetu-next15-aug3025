@@ -80,7 +80,7 @@ export default async function Page() {
               <UpsertExtraCharge>
                 <Button>
                   <Plus className="h-4 w-4" />
-                  Add Charge
+                  New Charge
                 </Button>
               </UpsertExtraCharge>
             </div>
@@ -148,7 +148,7 @@ export default async function Page() {
                       <UpsertExtraCharge>
                         <Button>
                           <Plus className="mr-2 h-4 w-4" />
-                          Add Charge
+                          New Charge
                         </Button>
                       </UpsertExtraCharge>
                     </EmptyContent>

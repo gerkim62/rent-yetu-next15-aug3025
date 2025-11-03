@@ -3,8 +3,10 @@ import type { Metadata } from 'next';
 import { app } from '@/shared/constants/app';
 import { env } from '@/env';
 
+const seoTitle = `${app.name} — Rental Property Management in Kenya`;
+
 export const metadata: Metadata = {
-  title: 'Home',
+  title: seoTitle,
   description: app.description,
   keywords: [
     'rental management software',
@@ -13,20 +15,24 @@ export const metadata: Metadata = {
     'landlord tools',
     'rent collection',
     'Kenya property management',
+    'property manager',
+    'rental tracking',
+    'lease management',
   ],
   openGraph: {
-    title: `${app.name} | ${app.short_description}`,
+    title: seoTitle,
     description: app.description,
     url: env.NEXT_PUBLIC_APP_URL,
     type: 'website',
+    siteName: app.name,
   },
   twitter: {
     card: 'summary_large_image',
-    title: `${app.name} | ${app.short_description}`,
+    title: seoTitle,
     description: app.description,
   },
   alternates: {
-    canonical: env.NEXT_PUBLIC_APP_URL,
+    canonical: new URL('/', env.NEXT_PUBLIC_APP_URL).toString(),
   },
 };
 

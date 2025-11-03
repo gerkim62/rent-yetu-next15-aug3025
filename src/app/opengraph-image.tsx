@@ -20,10 +20,11 @@ export default async function Image() {
     (
       <div
         style={{
-          background: "#1e1e1e", // Claude dark background
+          background: "#1e1e1e", // Dark background
           width: "100%",
           height: "100%",
           display: "flex",
+          flexDirection: "column",
           alignItems: "center",
           justifyContent: "center",
           position: "relative",
@@ -38,7 +39,7 @@ export default async function Image() {
             right: "-5%",
             width: "40%",
             height: "60%",
-            background: "radial-gradient(circle, rgba(204, 157, 102, 0.15) 0%, transparent 70%)", // Claude accent with opacity
+            background: "radial-gradient(circle, rgba(204, 157, 102, 0.15) 0%, transparent 70%)",
             borderRadius: "50%",
           }}
         />
@@ -54,83 +55,57 @@ export default async function Image() {
           }}
         />
 
-        {/* Content card */}
-        <div
+        {/* Logo */}
+        <img
+          src={logoSrc}
+          alt="Logo"
+          width={150}
+          height={150}
           style={{
-            background: "#2a2a2a", // Claude card background
-            borderRadius: "24px",
-            padding: "80px 100px",
-            display: "flex",
-            flexDirection: "column",
-            alignItems: "center",
-            justifyContent: "center",
+            marginBottom: 40,
+          }}
+        />
+
+        {/* Title */}
+        <h1
+          style={{
+            fontSize: 84,
+            fontWeight: 800,
+            marginBottom: 24,
+            color: "#e8e8e8",
+            letterSpacing: "-0.02em",
+            lineHeight: 1,
             textAlign: "center",
-            boxShadow: "0 20px 60px rgba(0, 0, 0, 0.5)",
-            border: "1px solid #3a3a3a", // Subtle border
-            maxWidth: "900px",
           }}
         >
-          {/* Logo with glow effect */}
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              marginBottom: "10px",
-              background: "transparent", // Claude accent (warm copper/gold)
-              borderRadius: "50%",
-              padding: "24px",
-             
-            }}
-          >
-            <img
-              src={logoSrc}
-              alt="Logo"
-              width={150}
-              height={150}
-            
-            />
-          </div>
+          {app.name}
+        </h1>
 
-          {/* Title */}
-          <h1
-            style={{
-              fontSize: 84,
-              fontWeight: 800,
-              marginBottom: 24,
-              color: "#e8e8e8", // Claude text color
-              letterSpacing: "-0.02em",
-              lineHeight: 1,
-            }}
-          >
-            {app.name}
-          </h1>
+        {/* Description */}
+        <p
+          style={{
+            fontSize: 36,
+            color: "#a0a0a0",
+            margin: 0,
+            fontWeight: 500,
+            lineHeight: 1.4,
+            maxWidth: "700px",
+            textAlign: "center",
+          }}
+        >
+          {app.short_description}
+        </p>
 
-          {/* Description */}
-          <p
-            style={{
-              fontSize: 36,
-              color: "#a0a0a0", // Claude muted text
-              margin: 0,
-              fontWeight: 500,
-              lineHeight: 1.4,
-              maxWidth: "700px",
-            }}
-          >
-            {app.short_description}
-          </p>
-
-          {/* Accent line */}
-          <div
-            style={{
-              width: "120px",
-              height: "6px",
-              background: "#cc9d66", // Claude accent
-              borderRadius: "3px",
-              marginTop: "32px",
-            }}
-          />
-        </div>
+        {/* Accent line */}
+        <div
+          style={{
+            width: "120px",
+            height: "6px",
+            background: "#cc9d66",
+            borderRadius: "3px",
+            marginTop: "32px",
+          }}
+        />
       </div>
     ),
     {

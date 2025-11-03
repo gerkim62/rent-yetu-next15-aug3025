@@ -20,6 +20,7 @@ export const viewport: Viewport = {
   initialScale: 1,
   maximumScale: 5,
   userScalable: true,
+  colorScheme: "light dark",
   themeColor: [
     { media: "(prefers-color-scheme: light)", color: "#fafaf9" },
     { media: "(prefers-color-scheme: dark)", color: "#1e293b" },
@@ -57,7 +58,6 @@ export const metadata: Metadata = {
   applicationName: app.name,
 
   referrer: "origin-when-cross-origin",
-  colorScheme: "light dark",
 
   manifest: "/site.webmanifest",
 

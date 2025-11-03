@@ -9,11 +9,9 @@ export const createExtraChargeSchema = z.object({
     .min(1, "Charge name is required")
     .max(100, "Charge name is too long"),
   description: z
-    .string({
-      error: "Description is required",
-    })
-    .min(1, "Description is required")
-    .max(500, "Description is too long"),
+    .string()
+    .max(500, "Description is too long")
+    .optional(),
   isRecurring: z.boolean(),
   frequencyType: z.enum(ChargeFrequencyType, {
     error: "Required",

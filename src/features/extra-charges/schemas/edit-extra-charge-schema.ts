@@ -10,7 +10,6 @@ export const editExtraChargeSchema = z.object({
     .optional(),
   description: z
     .string()
-    .min(1, "Description is required")
     .max(500, "Description is too long")
     .optional(),
   isRecurring: z.boolean().optional(),

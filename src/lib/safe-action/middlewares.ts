@@ -1,7 +1,7 @@
 import "server-only";
 
 import { createMiddleware } from "next-safe-action";
-import { forbidden, unauthorized } from "next/navigation";
+import { forbidden, redirect, unauthorized } from "next/navigation";
 import {
   getActiveMember,
   getHasPermission,
@@ -55,7 +55,7 @@ export const authorize = function (
 
       if (!organization) {
         console.log("No active organization found in authorize middleware");
-        throw new Error("No active organization found");
+        redirect("/switch-workspace");
       }
 
       return next({

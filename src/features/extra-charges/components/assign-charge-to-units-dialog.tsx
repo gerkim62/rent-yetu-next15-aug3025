@@ -121,14 +121,14 @@ export function AssignChargeToUnitsDialog({
                       value={field.value > 0 ? field.value.toString() : undefined}
                     >
                       <FormControl>
-                        <SelectTrigger>
+                        <SelectTrigger className="w-full">
                           <SelectValue placeholder="Choose a unit" />
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
                         {availableUnits.length === 0 ? (
                           <div className="px-2 py-3 text-sm text-muted-foreground">
-                            All units already have this charge assigned.
+                                        No unassigned units
                           </div>
                         ) : (
                           availableUnits.map((unit) => (
@@ -169,7 +169,7 @@ export function AssignChargeToUnitsDialog({
                 )}
               />
             </CredenzaBody>
-            <CredenzaFooter>
+            <CredenzaFooter className="sm:mt-4">
               <CredenzaClose asChild>
                 <Button type="button" variant="outline" disabled={isPending}>
                   Cancel

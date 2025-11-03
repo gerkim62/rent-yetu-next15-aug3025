@@ -51,7 +51,7 @@ import {
 interface ExtraCharge {
   id: number;
   name: string;
-  description: string;
+  description: string | null;
   frequency: {
     type: ChargeFrequencyType;
     interval: number | null;
@@ -174,7 +174,7 @@ export function UpsertExtraCharge({
                 name="description"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Description</FormLabel>
+                    <FormLabel>Description (Optional)</FormLabel>
                     <FormControl>
                       <Textarea
                         placeholder="Describe what this charge covers"

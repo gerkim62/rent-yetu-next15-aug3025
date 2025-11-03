@@ -98,11 +98,6 @@ export default async function Page({ params }: PageProps) {
                             </Badge>
                         </div>
                         <div className="mt-2 space-y-1">
-                            {charge.description && (
-                                <p className="text-muted-foreground">
-                                    {charge.description}
-                                </p>
-                            )}
                             <div className="flex items-center gap-2 text-sm">
                                 <Receipt className="h-4 w-4 text-muted-foreground" />
                                 <span className="text-muted-foreground">

@@ -170,22 +170,15 @@ export default async function Page() {
                         {extraCharges.map((charge) => (
                           <TableRow key={charge.id}>
                             <TableCell className="align-middle">
-                              <div className="space-y-1">
-                                <Button
-                                  variant="link"
-                                  className="px-0 h-auto font-medium"
-                                  asChild
-                                >
-                                  <Link href={`/extra-charges/by-charge/${charge.id}`}>
-                                    {charge.name}
-                                  </Link>
-                                </Button>
-                                {charge.description && (
-                                  <div className="text-sm text-muted-foreground">
-                                    {charge.description}
-                                  </div>
-                                )}
-                              </div>
+                              <Button
+                                variant="link"
+                                className="px-0 h-auto font-medium"
+                                asChild
+                              >
+                                <Link href={`/extra-charges/by-charge/${charge.id}`}>
+                                  {charge.name}
+                                </Link>
+                              </Button>
                             </TableCell>
                             <TableCell className="align-middle">
                               <Badge variant="secondary" className="font-normal">

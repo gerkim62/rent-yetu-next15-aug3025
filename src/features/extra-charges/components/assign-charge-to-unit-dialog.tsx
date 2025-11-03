@@ -52,7 +52,7 @@ interface AssignChargeToUnitDialogProps {
   availableCharges: Array<{
     id: number;
     name: string;
-    description: string;
+    description: string | null;
   }>;
 }
 
@@ -132,14 +132,7 @@ export function AssignChargeToUnitDialog({
                         ) : (
                           availableCharges.map((charge) => (
                             <SelectItem key={charge.id} value={charge.id.toString()}>
-                              <div>
-                                <div className="font-medium">{charge.name}</div>
-                                {charge.description && (
-                                  <div className="text-xs text-muted-foreground">
-                                    {charge.description}
-                                  </div>
-                                )}
-                              </div>
+                              {charge.name}
                             </SelectItem>
                           ))
                         )}

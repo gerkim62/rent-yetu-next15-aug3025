@@ -2,7 +2,7 @@ model ExtraCharge {
   id          Int    @id @default(autoincrement())
 
   name        String
-  description String
+  description String?
   slug        String
 
   frequency   ExtraChargeFrequency @relation(fields: [frequencyId], references: [id])

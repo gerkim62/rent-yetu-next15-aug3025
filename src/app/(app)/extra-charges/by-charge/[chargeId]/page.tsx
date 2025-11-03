@@ -23,10 +23,12 @@ import {
     TableHeader,
     TableRow,
 } from '@/components/ui/table';
-import { Building2, Calendar, CircleDollarSign, Clock, DollarSign, Home, Pencil, Receipt } from 'lucide-react';
+import { Building2, Calendar, CircleDollarSign, Clock, DollarSign, Home, Pencil, Plus, Receipt } from 'lucide-react';
 import { getChargeUnits } from '@/features/extra-charges/server/get-charge-units';
+import { getAvailableUnitsForCharge } from '@/features/extra-charges/server/get-available-units-for-charge';
 import { UpdateChargesPriceBulkDialog } from '@/features/extra-charges/components/update-charge-prices-bulk-dialog';
 import { SetChargeActiveUntilDialog } from '@/features/extra-charges/components/set-charge-active-until-dialog';
+import { AssignChargeToUnitsDialog } from '@/features/extra-charges/components/assign-charge-to-units-dialog';
 import { ErrorLoading, StatCard, StatsGrid } from '@/shared/components';
 import { formatCurrency, formatDate } from '@/lib/format';
 import { formatFrequency } from '@/features/extra-charges/utils';
@@ -48,6 +50,7 @@ export default async function Page({ params }: PageProps) {
     }
 
     const result = await getChargeUnits({ chargeId: chargeIdNum });
+    const availableUnitsResult = await getAvailableUnitsForCharge({ chargeId: chargeIdNum });
 
     if (!result?.data?.success || !result?.data?.payload) {
         return (
@@ -73,6 +76,9 @@ export default async function Page({ params }: PageProps) {
     }
 
     const { charge, units } = result.data.payload;
+    const availableUnits = availableUnitsResult?.data?.success
+        ? availableUnitsResult.data.payload
+        : [];
 
     const totalUnits = units.length;
     const totalAmount = units.reduce((sum, u) => sum + u.currentAmount, 0);
@@ -110,6 +116,16 @@ export default async function Page({ params }: PageProps) {
                                     View Catalog
                                 </Link>
                             </Button>
+                            <AssignChargeToUnitsDialog
+                                chargeId={charge.id}
+                                chargeName={charge.name}
+                                availableUnits={availableUnits}
+                            >
+                                <Button variant="outline" size="sm">
+                                    <Plus className="h-4 w-4 mr-2" />
+                                    Assign to Unit
+                                </Button>
+                            </AssignChargeToUnitsDialog>
                             {units.length > 0 && (
                                 <UpdateChargesPriceBulkDialog
                                     chargeName={charge.name}

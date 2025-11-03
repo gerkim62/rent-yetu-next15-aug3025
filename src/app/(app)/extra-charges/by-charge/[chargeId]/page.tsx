@@ -112,8 +112,8 @@ export default async function Page({ params }: PageProps) {
                         </div>
                         <div className="flex items-center gap-2 mt-4">
                             <Button variant="outline" size="sm" asChild>
-                                <Link href="/extra-charges/catalog">
-                                    View Catalog
+                                <Link href="/extra-charges">
+                                    View All Charges
                                 </Link>
                             </Button>
                             <AssignChargeToUnitsDialog

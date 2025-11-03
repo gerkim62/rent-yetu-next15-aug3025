@@ -70,8 +70,8 @@ export default async function Page() {
                     <div className="flex items-center justify-between gap-4 w-full">
                         <h1 className="text-3xl font-bold tracking-tight">Extra Charges by Unit</h1>
                         <Button variant="outline" asChild>
-                            <Link href="/extra-charges/catalog">
-                                View Catalog
+                            <Link href="/extra-charges">
+                                View All Charges
                             </Link>
                         </Button>
                     </div>

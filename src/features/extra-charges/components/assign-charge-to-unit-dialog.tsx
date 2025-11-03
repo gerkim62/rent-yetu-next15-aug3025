@@ -127,7 +127,7 @@ export function AssignChargeToUnitDialog({
                       <SelectContent>
                         {availableCharges.length === 0 ? (
                           <div className="px-2 py-3 text-sm text-muted-foreground">
-                            No charges available. Create charges in the catalog first.
+                            No charges available. Create charges first.
                           </div>
                         ) : (
                           availableCharges.map((charge) => (

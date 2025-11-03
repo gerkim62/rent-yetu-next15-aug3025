@@ -165,7 +165,7 @@ export default async function Page({ params }: PageProps) {
                                             </EmptyMedia>
                                             <EmptyTitle>No charges assigned</EmptyTitle>
                                             <EmptyDescription>
-                                                This unit doesn&apos;t have any extra charges yet. Assign charges from your catalog.
+                                                This unit doesn&apos;t have any extra charges yet. Assign charges to get started.
                                             </EmptyDescription>
                                         </EmptyHeader>
                                         <EmptyContent>

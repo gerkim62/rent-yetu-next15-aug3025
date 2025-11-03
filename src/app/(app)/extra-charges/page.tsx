@@ -74,7 +74,7 @@ export default async function Page() {
             <div className="flex items-center gap-2">
               <Button variant="outline" asChild>
                 <Link href="/extra-charges/by-unit">
-                  View by Unit
+                  View Units
                 </Link>
               </Button>
               <UpsertExtraCharge>
@@ -86,7 +86,7 @@ export default async function Page() {
             </div>
           </div>
           <p className="hidden md:block text-muted-foreground mt-1 w-full">
-            Manage additional charges for your properties
+            Manage charge types and pricing
           </p>
         </div>
 
@@ -141,7 +141,7 @@ export default async function Page() {
                       </EmptyMedia>
                       <EmptyTitle>No extra charges found</EmptyTitle>
                       <EmptyDescription>
-                        Get started by creating your first extra charge type.
+                        Create your first charge type to get started.
                       </EmptyDescription>
                     </EmptyHeader>
                     <EmptyContent>

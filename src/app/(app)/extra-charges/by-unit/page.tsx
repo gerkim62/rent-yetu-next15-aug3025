@@ -68,19 +68,17 @@ export default async function Page() {
                 {/* Header */}
                 <div className="flex flex-col items-center justify-between">
                     <div className="flex items-center justify-between gap-4 w-full">
-                        <h1 className="text-3xl font-bold tracking-tight">Extra Charges by Unit</h1>
+                        <h1 className="text-3xl font-bold tracking-tight">Units</h1>
                         <Button variant="outline" asChild>
                             <Link href="/extra-charges">
-                                View All Charges
+                                View Charges
                             </Link>
                         </Button>
                     </div>
                     <p className="hidden md:block text-muted-foreground mt-1 w-full">
-                        View and manage extra charges for each unit
+                        View and manage charges for each unit
                     </p>
-                </div>
-
-                {/* Summary Cards */}
+                </div>                {/* Summary Cards */}
                 <StatsGrid>
                     <StatCard
                         title="Total Units"
@@ -131,7 +129,7 @@ export default async function Page() {
                                             </EmptyMedia>
                                             <EmptyTitle>No units found</EmptyTitle>
                                             <EmptyDescription>
-                                                Create units in your properties to assign extra charges.
+                                                Create units in your properties to assign charges.
                                             </EmptyDescription>
                                         </EmptyHeader>
                                         <EmptyContent>

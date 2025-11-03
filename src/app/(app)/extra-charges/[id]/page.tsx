@@ -109,7 +109,7 @@ export default async function Page({ params }: PageProps) {
                         <div className="flex items-center gap-2 flex-wrap">
                             <Button variant="link" size="sm" asChild>
                                 <Link href="/extra-charges">
-                                    View all Charges
+                                    Back to Charges
                                 </Link>
                             </Button>
                             <AssignChargeToUnitsDialog
@@ -197,15 +197,20 @@ export default async function Page({ params }: PageProps) {
                                             </EmptyMedia>
                                             <EmptyTitle>No units assigned</EmptyTitle>
                                             <EmptyDescription>
-                                                This charge hasn&apos;t been assigned to any units yet. Assign it from the unit details page.
+                                                This charge has not been assigned to any units yet.
                                             </EmptyDescription>
                                         </EmptyHeader>
                                         <EmptyContent>
-                                            <Button asChild>
-                                                <Link href="/extra-charges/by-unit">
-                                                    Go to Units
-                                                </Link>
-                                            </Button>
+                                            <AssignChargeToUnitsDialog
+                                                chargeId={charge.id}
+                                                chargeName={charge.name}
+                                                availableUnits={availableUnits}
+                                            >
+                                                <Button>
+                                                    <Plus className="mr-2 h-4 w-4" />
+                                                    Assign to Unit
+                                                </Button>
+                                            </AssignChargeToUnitsDialog>
                                         </EmptyContent>
                                     </Empty>
                                 </div>

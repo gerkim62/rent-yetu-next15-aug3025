@@ -86,8 +86,15 @@ export default async function Page({ params }: PageProps) {
             <div className="space-y-8">
                 {/* Header */}
                 <div className="flex flex-col gap-4">
-                    <div className="flex items-center justify-between gap-4">
+                    <div className="flex items-center justify-between gap-4 flex-wrap">
                         <div className="flex-1">
+                            <div className="flex items-center gap-2 mb-2">
+                                <Button variant="link" size="sm" className="px-0" asChild>
+                                    <Link href="/extra-charges/by-unit">
+                                        ← Back to Units
+                                    </Link>
+                                </Button>
+                            </div>
                             <h1 className="text-3xl font-bold tracking-tight">{unit.name}</h1>
                             <div className="mt-2 space-y-1">
                                 <p className="text-muted-foreground">
@@ -165,7 +172,7 @@ export default async function Page({ params }: PageProps) {
                                             </EmptyMedia>
                                             <EmptyTitle>No charges assigned</EmptyTitle>
                                             <EmptyDescription>
-                                                This unit doesn&apos;t have any extra charges yet. Assign charges to get started.
+                                                This unit has no extra charges assigned yet.
                                             </EmptyDescription>
                                         </EmptyHeader>
                                         <EmptyContent>

@@ -12,6 +12,22 @@ import { auth } from "@/lib/auth";
 import { getHeadersSafely } from "@/lib/cached-auth-fns";
 import { redirect } from "next/navigation";
 import dynamic from "next/dynamic";
+import type { Metadata } from "next";
+import { env } from "@/env";
+
+export const metadata: Metadata = {
+  title: "Sign In",
+  description: `Sign in to your ${app.name} account to manage your rental properties, tenants, and more.`,
+  openGraph: {
+    title: `Sign In | ${app.name}`,
+    description: `Access your ${app.name} account`,
+    url: `${env.NEXT_PUBLIC_APP_URL}/auth`,
+  },
+  robots: {
+    index: false,
+    follow: true,
+  },
+};
 
 const AuthButton = dynamic(
   () =>

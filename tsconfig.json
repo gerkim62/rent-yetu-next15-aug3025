@@ -37,12 +37,7 @@
     "src/types/global.d.ts",
     "**/*.mts"
   ],
-  "exclude": [
-    "node_modules",
-    "src/prisma.gen/**/*",
-    ".next",
-    
-  ],
+  "exclude": ["node_modules", "**/node_modules", "src/prisma.gen/**/*", ".next"],
   "noImplicitAny": true,
   "extends": "@tsconfig/strictest/tsconfig.json"
 }

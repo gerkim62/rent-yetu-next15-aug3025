@@ -16,33 +16,66 @@ export const getUnitsWithCharges = actionClient
   )
   .action(async ({ ctx }) => {
     try {
-      const units = await fetchUnitsWithChargesWithCaching({
-        organizationId: ctx.organization.organizationId,
-      });
+      const [units, allCharges] = await Promise.all([
+        fetchUnitsWithChargesWithCaching({
+          organizationId: ctx.organization.organizationId,
+        }),
+        prisma.extraCharge.findMany({
+          where: {
+            organizationId: ctx.organization.organizationId,
+          },
+          select: {
+            id: true,
+            name: true,
+            description: true,
+          },
+        }),
+      ]);
+
+      const now = new Date();
 
       // Format for UI
-      const formatted = units.map((unit) => ({
-        id: unit.id,
-        name: unit.name,
-        property: {
-          id: unit.property.id,
-          name: unit.property.name,
-          location: unit.property.location,
-        },
-        chargesCount: unit._count.extraCharges,
-        monthlyChargesTotal: unit.extraCharges
-          .filter((ec) => ec.extraCharge.frequency.type === "MONTH")
-          .reduce((sum, ec) => {
-            const latestPrice = ec.priceHistory[0];
-            return sum + (latestPrice?.amount ?? 0);
-          }, 0),
-        oneTimeChargesTotal: unit.extraCharges
-          .filter((ec) => ec.extraCharge.frequency.type === "ONCE")
-          .reduce((sum, ec) => {
-            const latestPrice = ec.priceHistory[0];
-            return sum + (latestPrice?.amount ?? 0);
-          }, 0),
-      }));
+      const formatted = units.map((unit) => {
+        const assignedChargeIds = unit.extraCharges.map(
+          (ec) => ec.extraCharge.id
+        );
+        const availableCharges = allCharges.filter(
+          (charge) => !assignedChargeIds.includes(charge.id)
+        );
+        const activeChargesCount = unit.extraCharges.filter(
+          (ec) => !ec.activeUntil || ec.activeUntil > now
+        ).length;
+
+        return {
+          id: unit.id,
+          name: unit.name,
+          property: {
+            id: unit.property.id,
+            name: unit.property.name,
+            location: unit.property.location,
+          },
+          chargesCount: unit._count.extraCharges,
+          activeChargesCount,
+          availableCharges,
+          charges: unit.extraCharges.map((ec) => ({
+            id: ec.id,
+            name: ec.extraCharge.name,
+            currentAmount: ec.priceHistory[0]?.amount ?? 0,
+          })),
+          monthlyChargesTotal: unit.extraCharges
+            .filter((ec) => ec.extraCharge.frequency.type === "MONTH")
+            .reduce((sum, ec) => {
+              const latestPrice = ec.priceHistory[0];
+              return sum + (latestPrice?.amount ?? 0);
+            }, 0),
+          oneTimeChargesTotal: unit.extraCharges
+            .filter((ec) => ec.extraCharge.frequency.type === "ONCE")
+            .reduce((sum, ec) => {
+              const latestPrice = ec.priceHistory[0];
+              return sum + (latestPrice?.amount ?? 0);
+            }, 0),
+        };
+      });
 
       return {
         success: true,
@@ -100,6 +133,7 @@ async function fetchUnitsWithChargesWithCaching({
       extraCharges: {
         select: {
           id: true,
+          activeUntil: true,
           extraCharge: {
             select: {
               id: true,

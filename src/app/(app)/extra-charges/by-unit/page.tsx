@@ -25,6 +25,7 @@ import {
 } from '@/components/ui/table';
 import { Building2, CircleDollarSign, DollarSign, Home } from 'lucide-react';
 import { getUnitsWithCharges } from '@/features/extra-charges/server/get-units-with-charges';
+import { UnitActionsMenu } from '@/features/extra-charges/components/unit-actions-menu';
 import { ErrorLoading, StatCard, StatsGrid } from '@/shared/components';
 import { formatCurrency } from '@/lib/format';
 import Link from 'next/link';
@@ -152,6 +153,7 @@ export default async function Page() {
                                                     <TableHead>Charges</TableHead>
                                                     <TableHead className="text-right">Monthly Total</TableHead>
                                                     <TableHead className="text-right">One-Time Total</TableHead>
+                                                    <TableHead className="text-right">Actions</TableHead>
                                                 </TableRow>
                                             </TableHeader>
                                             <TableBody>
@@ -202,6 +204,16 @@ export default async function Page() {
                                                             ) : (
                                                                 <span className="text-sm text-muted-foreground">—</span>
                                                             )}
+                                                        </TableCell>
+                                                        <TableCell className="text-right align-middle">
+                                                            <UnitActionsMenu
+                                                                unitId={unit.id}
+                                                                unitName={unit.name}
+                                                                chargesCount={unit.chargesCount}
+                                                                activeChargesCount={unit.activeChargesCount}
+                                                                availableCharges={unit.availableCharges}
+                                                                charges={unit.charges}
+                                                            />
                                                         </TableCell>
                                                     </TableRow>
                                                 ))}

@@ -86,7 +86,7 @@ export default async function Page() {
             </div>
           </div>
           <p className="hidden md:block text-muted-foreground mt-1 w-full">
-            Manage extra charges and pricing frequency
+            Manage extra charges and their pricing frequency
           </p>
         </div>
 
@@ -113,7 +113,7 @@ export default async function Page() {
           <StatCard
             title="One-Time Charges"
             value={oneTimeCharges}
-            description="One-time charge types"
+            description="One-time Charges"
             icon={Receipt}
           />
         </StatsGrid>
@@ -126,7 +126,7 @@ export default async function Page() {
                 <div>
                   <CardTitle>All Charges ({totalCharges})</CardTitle>
                   <CardDescription>
-                    Manage your extra charge types
+                    Manage your extra Charges
                   </CardDescription>
                 </div>
               </div>
@@ -141,7 +141,7 @@ export default async function Page() {
                       </EmptyMedia>
                       <EmptyTitle>No extra charges found</EmptyTitle>
                       <EmptyDescription>
-                        Create your first charge type to get started.
+                        Create your first Charge to get started.
                       </EmptyDescription>
                     </EmptyHeader>
                     <EmptyContent>

@@ -118,7 +118,7 @@ export function AssignChargeToUnitDialog({
                 name="extraChargeId"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Charge Type</FormLabel>
+                    <FormLabel>Charge</FormLabel>
                     <Select
                       onValueChange={(value) => field.onChange(parseInt(value, 10))}
                       value={field.value?.toString()}

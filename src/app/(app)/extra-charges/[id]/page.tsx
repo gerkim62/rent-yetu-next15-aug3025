@@ -24,7 +24,7 @@ import {
     TableRow,
 } from '@/components/ui/table';
 import { AssignChargeToUnitsDialog } from '@/features/extra-charges/components/assign-charge-to-units-dialog';
-import { UnitChargeActionsMenu } from '@/features/extra-charges/components/unit-charge-actions-menu';
+import { ChargeActionsMenu } from '@/features/extra-charges/components/charge-actions-menu';
 import { UpdateChargesPriceBulkDialog } from '@/features/extra-charges/components/update-charge-prices-bulk-dialog';
 import { getAvailableUnitsForCharge } from '@/features/extra-charges/server/get-available-units-for-charge';
 import { getChargeUnits } from '@/features/extra-charges/server/get-charge-units';
@@ -313,12 +313,15 @@ export default async function Page({ params }: PageProps) {
                                                             </div>
                                                         </TableCell>
                                                         <TableCell className="text-right align-middle">
-                                                            <UnitChargeActionsMenu
-                                                                unitExtraChargeId={unit.id}
-                                                                chargeName={charge.name}
+                                                            <ChargeActionsMenu
+                                                                charge={{
+                                                                    id: unit.id,
+                                                                    name: charge.name,
+                                                                    currentAmount: unit.currentAmount,
+                                                                    activeUntil: unit.activeUntil,
+                                                                    isActive: unit.isActive
+                                                                }}
                                                                 unitName={unit.unitName}
-                                                                currentActiveUntil={unit.activeUntil ? new Date(unit.activeUntil) : null}
-                                                                isActive={unit.isActive}
                                                             />
                                                         </TableCell>
                                                     </TableRow>

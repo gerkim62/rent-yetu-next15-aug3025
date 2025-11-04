@@ -31,8 +31,7 @@ import { formatCurrency, formatDate, formatTime } from "@/lib/format";
 import { getPaymentHistory } from "../server/get-payment-history";
 import { getUnitTenancies } from "../server/get-unit-tenancies";
 import { ExportPaymentHistory } from "./export-payment-history";
-import { Calendar, Receipt, User } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { Calendar, Receipt, User, History, ChevronLeft, ChevronRight } from "lucide-react";
 
 interface PaymentHistorySheetProps {
   children: React.ReactNode;
@@ -109,19 +108,43 @@ export function PaymentHistorySheet({
   return (
     <Sheet open={open} onOpenChange={handleOpenChange}>
       <div onClick={() => setOpen(true)}>{children}</div>
-      <SheetContent className="w-full sm:max-w-3xl overflow-y-auto">
-        <SheetHeader>
-          <SheetTitle>Payment History</SheetTitle>
-          <SheetDescription>
-            {chargeName} - {unitName}
-          </SheetDescription>
+      <SheetContent className="w-[90%] sm:max-w-3xl overflow-y-auto px-2">
+        <SheetHeader className="px-1">
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-2">
+            <div>
+              <SheetTitle className="flex items-center gap-2">
+                <History className="w-5 h-5" />
+                Payment History - {unitName}
+              </SheetTitle>
+              <SheetDescription>
+                {chargeName}
+              </SheetDescription>
+            </div>
+            {!isPending && payments.length > 0 && (
+              <ExportPaymentHistory
+                chargeName={chargeName}
+                unitName={unitName}
+                visibleData={payments.map((payment) => ({
+                  "Payment ID": payment.id,
+                  "Date": formatDate(new Date(payment.paidAt)),
+                  "Time": formatTime(new Date(payment.paidAt)),
+                  "Tenant Name": payment.tenant.name,
+                  "Tenant Status": payment.tenancy.isActive ? "Current" : "Past",
+                  "Amount (Ksh)": payment.amount.toFixed(2),
+                  "Payment Method": payment.method.replace(/_/g, " "),
+                  "Payment Type": payment.type,
+                  "Reference": payment.reference ?? "",
+                  "Description": payment.description ?? "",
+                }))}
+              />
+            )}
+          </div>
         </SheetHeader>
 
-        <div className="mt-6 space-y-4">
+        <div className="mt-6 pb-6">
           {/* Loading State - while fetching initial data */}
           {(isFetchingTenancies || (open && !tenanciesResult)) ? (
             <div className="space-y-2">
-              <p className="text-sm text-muted-foreground text-center">Loading tenants...</p>
               {[...Array(3)].map((_, i) => (
                 <Skeleton key={i} className="h-16 w-full" />
               ))}
@@ -137,9 +160,9 @@ export function PaymentHistorySheet({
               </div>
             ) : (
               <>
-                  {/* Tenant Filter */}
-                  <div className="flex items-center justify-between gap-4">
-                    <div className="flex-1">
+                {/* Tenant Filter */}
+                  <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-4">
+                    <div className="flex-1 w-full sm:w-auto">
                       <label className="text-sm font-medium mb-2 block">Filter by Tenant</label>
                       <Select
                         value={selectedTenancyId ?? undefined}
@@ -167,54 +190,41 @@ export function PaymentHistorySheet({
                         </SelectContent>
                       </Select>
                     </div>
-
-                    {/* Export Button */}
-                    {payments.length > 0 && (
-                      <div className="pt-6">
-                        <ExportPaymentHistory
-                          chargeName={chargeName}
-                          unitName={unitName}
-                          visibleData={payments.map((payment) => ({
-                            "Payment ID": payment.id,
-                            "Date": formatDate(new Date(payment.paidAt)),
-                            "Time": formatTime(new Date(payment.paidAt)),
-                            "Tenant Name": payment.tenant.name,
-                            "Tenant Status": payment.tenancy.isActive ? "Current" : "Past",
-                            "Amount (Ksh)": payment.amount.toFixed(2),
-                            "Payment Method": payment.method.replace(/_/g, " "),
-                            "Payment Type": payment.type,
-                            "Reference": payment.reference ?? "",
-                            "Description": payment.description ?? "",
-                          }))}
-                        />
-                      </div>
-                    )}
-                  </div>
-
-          {/* Summary */}
-          {!isPending && pagination && pagination.total > 0 && (
-            <div className="bg-muted rounded-lg p-4">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-sm text-muted-foreground">Total Payments</p>
-                  <p className="text-2xl font-bold">{pagination.total}</p>
-                </div>
-                <div>
-                  <p className="text-sm text-muted-foreground">Showing Page</p>
-                  <p className="text-2xl font-bold">
-                    {pagination.page} of {pagination.totalPages}
-                  </p>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* Payments Table */}
+                  </div>          {/* Payments Table */}
           {isPending ? (
-            <div className="space-y-2">
-              {[...Array(5)].map((_, i) => (
-                <Skeleton key={i} className="h-16 w-full" />
-              ))}
+                    <div className="border rounded-lg">
+                      <Table>
+                        <TableHeader>
+                          <TableRow>
+                            <TableHead>Date & Time</TableHead>
+                            <TableHead>Tenant</TableHead>
+                            <TableHead className="text-right">Amount</TableHead>
+                            <TableHead>Method</TableHead>
+                            <TableHead>Reference</TableHead>
+                          </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                          {[...Array(3)].map((_, i) => (
+                            <TableRow key={i}>
+                              <TableCell>
+                                <Skeleton className="h-4 w-28" />
+                              </TableCell>
+                              <TableCell>
+                                <Skeleton className="h-4 w-32" />
+                              </TableCell>
+                              <TableCell>
+                                <Skeleton className="h-4 w-24 ml-auto" />
+                              </TableCell>
+                              <TableCell>
+                                <Skeleton className="h-6 w-20" />
+                              </TableCell>
+                              <TableCell>
+                                <Skeleton className="h-4 w-24" />
+                              </TableCell>
+                            </TableRow>
+                          ))}
+                        </TableBody>
+                      </Table>
             </div>
           ) : payments.length === 0 ? (
             <div className="text-center py-12">
@@ -299,42 +309,24 @@ export function PaymentHistorySheet({
 
               {/* Pagination */}
               {pagination && pagination.totalPages > 1 && (
-                <div className="flex items-center justify-between">
-                  <p className="text-sm text-muted-foreground">
+                            <div className="flex flex-col sm:flex-row items-center justify-between mt-4 px-2 gap-2">
+                              <div className="text-sm text-muted-foreground">
                     Showing {(pagination.page - 1) * pagination.limit + 1} to{" "}
                     {Math.min(pagination.page * pagination.limit, pagination.total)} of{" "}
-                    {pagination.total} payments
-                  </p>
-                  <div className="flex gap-2">
+                                {pagination.total} entries
+                              </div>
+                              <div className="flex items-center gap-2">
                     <Button
                       variant="outline"
                       size="sm"
                       onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
                       disabled={!pagination.hasPrev || isPending}
                     >
+                                  <ChevronLeft className="w-4 h-4 mr-1" />
                       Previous
                     </Button>
-                    <div className="flex items-center gap-1">
-                      {pagination.totalPages <= 10 ? (
-                        // Show all pages if 10 or less
-                        [...Array(pagination.totalPages)].map((_, i) => (
-                          <Button
-                            key={i}
-                            variant={currentPage === i + 1 ? "default" : "outline"}
-                            size="sm"
-                            onClick={() => setCurrentPage(i + 1)}
-                            disabled={isPending}
-                            className={cn("w-10", currentPage === i + 1 && "pointer-events-none")}
-                          >
-                            {i + 1}
-                          </Button>
-                        ))
-                      ) : (
-                        // Show current page info for many pages
-                        <span className="text-sm font-medium px-3">
-                          Page {pagination.page} of {pagination.totalPages}
-                        </span>
-                      )}
+                                <div className="text-sm font-medium">
+                                  Page {pagination.page} of {pagination.totalPages}
                     </div>
                     <Button
                       variant="outline"
@@ -343,6 +335,7 @@ export function PaymentHistorySheet({
                       disabled={!pagination.hasNext || isPending}
                     >
                       Next
+                                  <ChevronRight className="w-4 h-4 ml-1" />
                     </Button>
                   </div>
                 </div>

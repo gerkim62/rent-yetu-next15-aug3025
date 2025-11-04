@@ -55,7 +55,7 @@ export default async function Page({ params }: PageProps) {
             <div className="min-h-full bg-background">
                 <div className="space-y-8">
                     <div className="flex items-center gap-4">
-                        <h1 className="text-3xl font-bold tracking-tight">Unit Charge Details</h1>
+                        <h1 className="text-3xl font-bold tracking-tight">Charge Details</h1>
                     </div>
                     <Card>
                         <CardContent className="py-8">

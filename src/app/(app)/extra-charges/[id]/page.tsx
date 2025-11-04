@@ -58,7 +58,7 @@ export default async function Page({ params }: PageProps) {
                 <div className="space-y-8">
                     <div className="flex flex-col items-center justify-between">
                         <div className="flex items-center justify-between gap-4 w-full">
-                            <h1 className="text-3xl font-bold tracking-tight">Charge Details</h1>
+                            <h1 className="text-3xl font-bold tracking-tight">Charge Assignments</h1>
                         </div>
                     </div>
                     <Card>
@@ -109,7 +109,7 @@ export default async function Page({ params }: PageProps) {
                         <div className="flex items-center gap-2 flex-wrap">
                             <Button variant="link" size="sm" asChild>
                                 <Link href="/extra-charges">
-                                    Back to Charges
+                                    ← Back to Definitions
                                 </Link>
                             </Button>
                             <AssignChargeToUnitsDialog

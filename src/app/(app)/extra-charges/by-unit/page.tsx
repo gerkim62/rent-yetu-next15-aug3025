@@ -38,7 +38,7 @@ export default async function Page() {
                 <div className="space-y-8">
                     <div className="flex flex-col items-center justify-between">
                         <div className="flex items-center justify-between gap-4 w-full">
-                            <h1 className="text-3xl font-bold tracking-tight">Extra Charges by Unit</h1>
+                            <h1 className="text-3xl font-bold tracking-tight">Charges by Unit</h1>
                         </div>
                     </div>
                     <Card>
@@ -68,10 +68,10 @@ export default async function Page() {
                 {/* Header */}
                 <div className="flex flex-col items-center justify-between">
                     <div className="flex items-center justify-between gap-4 w-full">
-                        <h1 className="text-3xl font-bold tracking-tight">Units</h1>
+                        <h1 className="text-3xl font-bold tracking-tight">Units with Charges</h1>
                         <Button variant="outline" asChild>
                             <Link href="/extra-charges">
-                                View Charges
+                                Charge Definitions
                             </Link>
                         </Button>
                     </div>

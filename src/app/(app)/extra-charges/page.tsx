@@ -70,11 +70,11 @@ export default async function Page() {
         {/* Header */}
         <div className="flex flex-col items-center justify-between">
           <div className="flex items-center justify-between gap-4 w-full">
-            <h1 className="text-3xl font-bold tracking-tight">Extra Charges Catalog</h1>
+            <h1 className="text-3xl font-bold tracking-tight">Charge Definitions</h1>
             <div className="flex items-center gap-2">
               <Button variant="outline" asChild>
                 <Link href="/extra-charges/by-unit">
-                  View Units
+                  View by Units
                 </Link>
               </Button>
               <UpsertExtraCharge>
@@ -86,7 +86,7 @@ export default async function Page() {
             </div>
           </div>
           <p className="hidden md:block text-muted-foreground mt-1 w-full">
-            Manage extra charges and their pricing frequency
+            Create and manage charge definitions (water, garbage, parking, etc.)
           </p>
         </div>
 
@@ -126,7 +126,7 @@ export default async function Page() {
                 <div>
                   <CardTitle>All Charges ({totalCharges})</CardTitle>
                   <CardDescription>
-                    Manage your extra Charges
+                    Charge definitions in your catalog
                   </CardDescription>
                 </div>
               </div>

@@ -21,7 +21,7 @@ export function DeleteExtraChargeDialog({
     <ActionButton
 
       action={async () => {
-        return await deleteExtraCharge({ id: extraChargeId });
+        return deleteExtraCharge({ id: extraChargeId });
       }}
       requireAreYouSure={!hasAssignedUnits}
       areYouSureDescription={

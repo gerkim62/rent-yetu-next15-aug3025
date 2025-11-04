@@ -7,7 +7,7 @@ import { enrollToCaching } from "@/services/caching/utils";
 import { createPaginationMeta } from "@/shared/utils/pagination";
 import { PaginationInputSchema } from "@/shared/schemas/pagination";
 import { SearchQuerySchema } from "@/shared/schemas/search";
-import { Prisma } from "@prisma/client";
+import { Prisma, PaymentMethod } from "@prisma/client";
 import { z } from "zod";
 import { paymentFiltersSchema } from "../schemas/payment-filters";
 
@@ -99,7 +99,7 @@ async function fetchPaymentsWithCaching({
   unitId?: number;
   extraChargeId?: number;
   tenancyId?: number;
-  method?: string;
+  method?: PaymentMethod;
   dateFrom?: Date;
   dateTo?: Date;
 }) {
@@ -125,7 +125,7 @@ async function fetchPaymentsWithCaching({
       ...(extraChargeId && { extraChargeId }),
     },
     ...(tenancyId && { tenancyId }),
-    ...(method && { method: method as any }),
+    ...(method && { method }),
     ...(dateFrom && dateTo
       ? {
           paidAt: {

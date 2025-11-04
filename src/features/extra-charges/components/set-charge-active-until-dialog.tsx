@@ -96,7 +96,7 @@ export function SetChargeActiveUntilDialog({
                 <DialogHeader>
                     <DialogTitle>Set Charge End Date</DialogTitle>
                     <DialogDescription>
-                        Set when to stop charging "{chargeName}" for unit "{unitName}". Leave empty to keep charging indefinitely.
+                        Set when to stop charging &ldquo;{chargeName}&rdquo; for unit &ldquo;{unitName}&rdquo;. Leave empty to keep charging indefinitely.
                     </DialogDescription>
                 </DialogHeader>
                 <Form {...form}>

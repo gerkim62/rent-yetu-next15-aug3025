@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useAction } from "next-safe-action/hooks";
 import { toast } from "sonner";
@@ -85,7 +85,10 @@ export function UpsertExtraCharge({
     },
   });
 
-  const watchIsRecurring = form.watch("isRecurring");
+  const watchIsRecurring = useWatch({
+    control: form.control,
+    name: "isRecurring",
+  });
 
   // Update frequencyType when isRecurring changes
   React.useEffect(() => {

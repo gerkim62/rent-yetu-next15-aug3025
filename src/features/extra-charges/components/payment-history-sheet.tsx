@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import React, { useState, useEffect } from "react";
 import { useAction } from "next-safe-action/hooks";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -49,7 +49,6 @@ export function PaymentHistorySheet({
   const [open, setOpen] = useState(false);
   const [selectedTenancyId, setSelectedTenancyId] = useState<string | null>(null);
   const [currentPage, setCurrentPage] = useState(1);
-  const [hasFetchedTenancies, setHasFetchedTenancies] = useState(false);
   const itemsPerPage = 10;
 
   const { execute: executeTenancies, result: tenanciesResult, isPending: isFetchingTenancies } = useAction(getUnitTenancies);
@@ -57,29 +56,39 @@ export function PaymentHistorySheet({
 
   const data = result?.data;
   const tenanciesData = tenanciesResult?.data;
-  const tenancies = tenanciesData?.success && tenanciesData.payload
-    ? tenanciesData.payload.tenancies
-    : (data?.success && data.payload ? data.payload.tenancies : []);
+  const tenancies = React.useMemo(() => {
+    return tenanciesData?.success && tenanciesData.payload
+      ? tenanciesData.payload.tenancies
+      : (data?.success && data.payload ? data.payload.tenancies : []);
+  }, [tenanciesData, data]);
 
   // Fetch tenancies list when sheet opens
   useEffect(() => {
-    if (open && !hasFetchedTenancies) {
+    if (open) {
       executeTenancies({ unitExtraChargeId });
-      setHasFetchedTenancies(true);
     }
-  }, [open, hasFetchedTenancies, unitExtraChargeId, executeTenancies]);
+  }, [open, unitExtraChargeId, executeTenancies]);
 
-  // Preselect active tenant on first load
+  // Preselect active tenant when tenancies are loaded
   useEffect(() => {
-    if (open && selectedTenancyId === null && tenancies.length > 0) {
-      const activeTenancy = tenancies.find((t) => t.isActive);
-      if (activeTenancy) {
-        setSelectedTenancyId(activeTenancy.id.toString());
-      } else if (tenancies[0]) {
-        // If no active tenant, select the first one
-        setSelectedTenancyId(tenancies[0].id.toString());
-      }
+    if (!(open && selectedTenancyId === null && tenancies.length > 0 && !isFetchingTenancies)) {
+      return;
     }
+
+    const activeTenancy = tenancies.find((t) => t.isActive);
+    const defaultTenancy = activeTenancy || tenancies[0];
+    if (!defaultTenancy) {
+      return;
+    }
+
+    // Use setTimeout to defer setState to next tick
+    const timeoutId = setTimeout(() => {
+      setSelectedTenancyId(defaultTenancy.id.toString());
+    }, 0);
+    
+    return () => {
+      clearTimeout(timeoutId);
+    };
   }, [open, tenancies, selectedTenancyId, isFetchingTenancies]);
 
   useEffect(() => {
@@ -101,7 +110,6 @@ export function PaymentHistorySheet({
     if (!newOpen) {
       setSelectedTenancyId(null);
       setCurrentPage(1);
-      setHasFetchedTenancies(false);
     }
   };
 

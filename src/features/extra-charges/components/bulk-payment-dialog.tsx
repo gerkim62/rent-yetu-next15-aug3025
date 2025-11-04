@@ -75,10 +75,7 @@ export function BulkPaymentDialog({
     const { execute, isPending } = useAction(recordBulkExtraChargePayments, {
         onSuccess: (result) => {
             if (result.data?.success) {
-                const payload = result.data.payload as {
-                    successful: Array<{ chargeId: number; chargeName: string; unitName: string; tenantName: string; amount: number }>;
-                    failed: Array<{ chargeId: number; chargeName: string; unitName: string; reason: string }>;
-                };
+                const payload = result.data.payload;
                 const { failed } = payload;
 
                 if (failed.length > 0) {
@@ -149,14 +146,19 @@ export function BulkPaymentDialog({
         }
 
         execute({
-            payments: validPayments.map((p) => ({
-                unitExtraChargeId: p.unitExtraChargeId!,
-                amount: parseFloat(p.amount),
-                paidAt: p.paidAt,
-                method: p.method,
-                reference: p.reference || undefined,
-                description: p.description || undefined,
-            })),
+            payments: validPayments.map((p) => {
+                if (p.unitExtraChargeId === null) {
+                    throw new Error("Invalid payment: missing unitExtraChargeId");
+                }
+                return {
+                    unitExtraChargeId: p.unitExtraChargeId,
+                    amount: parseFloat(p.amount),
+                    paidAt: p.paidAt,
+                    method: p.method,
+                    reference: p.reference || undefined,
+                    description: p.description || undefined,
+                };
+            }),
         });
     };
 
@@ -267,9 +269,13 @@ export function BulkPaymentDialog({
                                         <Label>Payment Method *</Label>
                                         <Select
                                             value={payment.method}
-                                            onValueChange={(value) =>
-                                                updatePayment(payment.id, { method: value as PaymentMethod })
-                                            }
+                                            onValueChange={(value: string) => {
+                                                const paymentMethodValues = Object.values(PaymentMethod);
+                                                const validMethod = paymentMethodValues.find(pm => pm === value);
+                                                if (validMethod) {
+                                                    updatePayment(payment.id, { method: validMethod });
+                                                }
+                                            }}
                                         >
                                             <SelectTrigger>
                                                 <SelectValue />

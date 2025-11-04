@@ -34,6 +34,7 @@ import { PaymentFiltersClient } from "@/features/extra-charges/components/paymen
 import { BulkPaymentDialogWrapper } from "@/features/extra-charges/components/bulk-payment-dialog-wrapper";
 import ExportCSV from "@/shared/components/export-csv";
 import type { PageProps } from "@/types/page-props";
+import { PaymentMethod } from "@prisma/client";
 
 export default async function ExtraChargePaymentsPage({
     searchParams,
@@ -43,24 +44,34 @@ export default async function ExtraChargePaymentsPage({
     const { q } = loadSearchQuerySearchParams(awaitedSearchParams);
 
     // Parse filter params
-    const unitId = awaitedSearchParams["unitId"]
-        ? parseInt(awaitedSearchParams["unitId"] as string)
-        : undefined;
-    const extraChargeId = awaitedSearchParams["chargeId"]
-        ? parseInt(awaitedSearchParams["chargeId"] as string)
-        : undefined;
-    const tenancyId = awaitedSearchParams["tenancyId"]
-        ? parseInt(awaitedSearchParams["tenancyId"] as string)
-        : undefined;
-    const method = awaitedSearchParams["method"]
-        ? (awaitedSearchParams["method"] as import("@prisma/client").PaymentMethod)
-        : undefined;
-    const dateFrom = awaitedSearchParams["dateFrom"]
-        ? new Date(awaitedSearchParams["dateFrom"] as string)
-        : undefined;
-    const dateTo = awaitedSearchParams["dateTo"]
-        ? new Date(awaitedSearchParams["dateTo"] as string)
-        : undefined;
+    const unitId =
+        awaitedSearchParams["unitId"] && typeof awaitedSearchParams["unitId"] === "string"
+            ? parseInt(awaitedSearchParams["unitId"])
+            : undefined;
+    const extraChargeId =
+        awaitedSearchParams["chargeId"] && typeof awaitedSearchParams["chargeId"] === "string"
+            ? parseInt(awaitedSearchParams["chargeId"])
+            : undefined;
+    const tenancyId =
+        awaitedSearchParams["tenancyId"] && typeof awaitedSearchParams["tenancyId"] === "string"
+            ? parseInt(awaitedSearchParams["tenancyId"])
+            : undefined;
+    const method = (() => {
+        const methodParam = awaitedSearchParams["method"];
+        if (!methodParam || typeof methodParam !== "string") {
+            return undefined;
+        }
+        const paymentMethods = Object.values(PaymentMethod);
+        return paymentMethods.find(pm => pm === methodParam);
+    })();
+    const dateFrom =
+        awaitedSearchParams["dateFrom"] && typeof awaitedSearchParams["dateFrom"] === "string"
+            ? new Date(awaitedSearchParams["dateFrom"])
+            : undefined;
+    const dateTo =
+        awaitedSearchParams["dateTo"] && typeof awaitedSearchParams["dateTo"] === "string"
+            ? new Date(awaitedSearchParams["dateTo"])
+            : undefined;
 
     const result = await getExtraChargePayments({
         page,

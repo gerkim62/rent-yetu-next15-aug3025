@@ -27,7 +27,6 @@ import { Building2, CircleDollarSign, DollarSign, Home } from 'lucide-react';
 import { getUnitsWithCharges } from '@/features/extra-charges/server/get-units-with-charges';
 import { UnitActionsMenu } from '@/features/extra-charges/components/unit-actions-menu';
 import { ErrorLoading, StatCard, StatsGrid } from '@/shared/components';
-import { formatCurrency } from '@/lib/format';
 import Link from 'next/link';
 
 export default async function Page() {

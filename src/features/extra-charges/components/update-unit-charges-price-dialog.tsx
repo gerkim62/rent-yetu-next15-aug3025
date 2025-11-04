@@ -63,15 +63,23 @@ export function UpdateUnitChargesPriceDialog({
     });
 
     useEffect(() => {
-        if (open && charges.length > 0) {
-            // Initialize prices with current amounts
+        if (!(open && charges.length > 0 && Object.keys(prices).length === 0)) {
+            return;
+        }
+
+        // Initialize prices with current amounts - defer to next tick
+        const timeoutId = setTimeout(() => {
             const initialPrices: Record<number, string> = {};
             charges.forEach((c) => {
                 initialPrices[c.id] = c.currentAmount.toString();
             });
             setPrices(initialPrices);
-        }
-    }, [open, charges]);
+        }, 0);
+        
+        return () => {
+            clearTimeout(timeoutId);
+        };
+    }, [open, charges, prices]);
 
     const handleSubmit = () => {
         const updates = Object.entries(prices)
@@ -108,7 +116,7 @@ export function UpdateUnitChargesPriceDialog({
                 <DialogHeader>
                     <DialogTitle>Update All Charge Prices</DialogTitle>
                     <DialogDescription>
-                        Update prices for all charges assigned to unit "{unitName}"
+                        Update prices for all charges assigned to unit &ldquo;{unitName}&rdquo;
                     </DialogDescription>
                 </DialogHeader>
 

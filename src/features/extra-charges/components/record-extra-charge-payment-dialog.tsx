@@ -152,7 +152,7 @@ export function RecordExtraChargePaymentDialog({
         <DialogHeader>
           <DialogTitle>Record Payment</DialogTitle>
           <DialogDescription>
-            Record a payment for "{chargeName}" in unit "{unitName}". Payment will be recorded for
+            Record a payment for &ldquo;{chargeName}&rdquo; in unit &ldquo;{unitName}&rdquo;. Payment will be recorded for
             the current active tenant.
           </DialogDescription>
         </DialogHeader>

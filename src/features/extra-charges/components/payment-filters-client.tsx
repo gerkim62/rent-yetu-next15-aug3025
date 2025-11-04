@@ -53,14 +53,14 @@ export function PaymentFiltersClient({
     const [selectedMethod, setSelectedMethod] = useState(
         searchParams.get("method") || "all"
     );
-    const [dateFrom, setDateFrom] = useState<Date | undefined>(
-        searchParams.get("dateFrom")
-            ? new Date(searchParams.get("dateFrom")!)
-            : undefined
-    );
-    const [dateTo, setDateTo] = useState<Date | undefined>(
-        searchParams.get("dateTo") ? new Date(searchParams.get("dateTo")!) : undefined
-    );
+    const [dateFrom, setDateFrom] = useState<Date | undefined>(() => {
+        const dateFromParam = searchParams.get("dateFrom");
+        return dateFromParam ? new Date(dateFromParam) : undefined;
+    });
+    const [dateTo, setDateTo] = useState<Date | undefined>(() => {
+        const dateToParam = searchParams.get("dateTo");
+        return dateToParam ? new Date(dateToParam) : undefined;
+    });
 
     const updateFilters = (updates: Record<string, string | undefined>) => {
         const params = new URLSearchParams(searchParams.toString());

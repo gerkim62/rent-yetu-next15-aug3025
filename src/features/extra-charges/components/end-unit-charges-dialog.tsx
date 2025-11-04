@@ -75,7 +75,7 @@ export function EndUnitChargesDialog({
                     <DialogTitle>End All Active Charges</DialogTitle>
                     <DialogDescription>
                         Set an end date for all {activeChargesCount} active{' '}
-                        {activeChargesCount === 1 ? 'charge' : 'charges'} on unit "{unitName}"
+                        {activeChargesCount === 1 ? 'charge' : 'charges'} on unit &ldquo;{unitName}&rdquo;
                     </DialogDescription>
                 </DialogHeader>
 

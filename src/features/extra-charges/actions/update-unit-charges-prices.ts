@@ -120,36 +120,56 @@ export const updateUnitChargesPrices = actionClient
         } as const;
       }
 
-      // Update prices in transaction
-      await prisma.$transaction(async (tx) => {
-        for (const chargeUpdate of chargesToUpdate) {
-          const existingCharge = unitExtraCharges.find(
-            (ec) => ec.id === chargeUpdate.unitExtraChargeId
-          );
-          const currentPrice = existingCharge?.priceHistory[0];
+      // Helper function to create price update promises for a single charge
+      const createPriceUpdatePromises = (
+        chargeUpdate: { unitExtraChargeId: number; newAmount: number },
+        tx: Parameters<Parameters<typeof prisma.$transaction>[0]>[0]
+      ) => {
+        const existingCharge = unitExtraCharges.find(
+          (ec) => ec.id === chargeUpdate.unitExtraChargeId
+        );
+        const currentPrice = existingCharge?.priceHistory[0];
 
-          // Set effectiveUntil on current price if it exists
-          if (currentPrice) {
-            await tx.unitExtraChargePrice.update({
+        const promises = [];
+
+        // Set effectiveUntil on current price if it exists
+        if (currentPrice) {
+          promises.push(
+            tx.unitExtraChargePrice.update({
               where: {
                 id: currentPrice.id,
               },
               data: {
                 effectiveUntil: parsedInput.effectiveDate,
               },
-            });
-          }
+            })
+          );
+        }
 
-          // Create new price record
-          await tx.unitExtraChargePrice.create({
+        // Create new price record
+        promises.push(
+          tx.unitExtraChargePrice.create({
             data: {
               unitExtraChargeId: chargeUpdate.unitExtraChargeId,
               amount: chargeUpdate.newAmount,
               effectiveSince: parsedInput.effectiveDate,
               effectiveUntil: null,
             },
-          });
-        }
+          })
+        );
+
+        return promises;
+      };
+
+      // Update prices in transaction
+      await prisma.$transaction(async (tx) => {
+        // Prepare all updates to run in parallel
+        const priceUpdatePromises = chargesToUpdate.flatMap((chargeUpdate) =>
+          createPriceUpdatePromises(chargeUpdate, tx)
+        );
+
+        // Execute all updates in parallel
+        await Promise.all(priceUpdatePromises);
       });
 
       // Log the action
@@ -165,6 +185,19 @@ export const updateUnitChargesPrices = actionClient
 
       const actionDescription = `Update Prices for ${chargesToUpdate.length} ${chargesToUpdate.length === 1 ? "charge" : "charges"} on Unit '${unit.name}' — ${chargeNames}, effective from ${parsedInput.effectiveDate.toLocaleDateString()}`;
 
+      // Prepare update details for logging
+      const updateDetails = chargesToUpdate.map((cu) => {
+        const charge = unitExtraCharges.find(
+          (ec) => ec.id === cu.unitExtraChargeId
+        );
+        return {
+          unitExtraChargeId: cu.unitExtraChargeId,
+          chargeName: charge?.extraCharge.name,
+          oldAmount: charge?.priceHistory[0]?.amount ?? 0,
+          newAmount: cu.newAmount,
+        };
+      });
+
       after(async () => {
         await logActivity({
           organizationId: ctx.organization.organizationId,
@@ -176,22 +209,12 @@ export const updateUnitChargesPrices = actionClient
             unitName: unit.name,
             chargesUpdated: chargesToUpdate.length,
             effectiveDate: parsedInput.effectiveDate.toISOString(),
-            updates: chargesToUpdate.map((cu) => {
-              const charge = unitExtraCharges.find(
-                (ec) => ec.id === cu.unitExtraChargeId
-              );
-              return {
-                unitExtraChargeId: cu.unitExtraChargeId,
-                chargeName: charge?.extraCharge.name,
-                oldAmount: charge?.priceHistory[0]?.amount ?? 0,
-                newAmount: cu.newAmount,
-              };
-            }),
+            updates: updateDetails,
           },
         });
 
         // Purge cache - immediate mode since caller page uses this data
-        await purgeCache({
+         purgeCache({
           model: "UnitExtraCharge",
           orgId: ctx.organization.organizationId,
           mode: "immediate",

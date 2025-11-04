@@ -110,13 +110,13 @@ export function PaymentHistorySheet({
       <div onClick={() => setOpen(true)}>{children}</div>
       <SheetContent className="w-[90%] sm:max-w-3xl overflow-y-auto px-2">
         <SheetHeader className="px-1">
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-2">
-            <div>
-              <SheetTitle className="flex items-center gap-2">
-                <History className="w-5 h-5" />
-                Payment History - {unitName}
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex-1 min-w-0">
+              <SheetTitle className="flex items-center gap-2 text-base">
+                <History className="w-4 h-4 flex-shrink-0" />
+                <span className="truncate">Payment History - {unitName}</span>
               </SheetTitle>
-              <SheetDescription>
+              <SheetDescription className="truncate text-xs">
                 {chargeName}
               </SheetDescription>
             </div>
@@ -141,207 +141,198 @@ export function PaymentHistorySheet({
           </div>
         </SheetHeader>
 
-        <div className="mt-6 pb-6">
+        <div className="mt-4 pb-4">
           {/* Loading State - while fetching initial data */}
           {(isFetchingTenancies || (open && !tenanciesResult)) ? (
-            <div className="space-y-2">
+            <div className="space-y-1">
               {[...Array(3)].map((_, i) => (
-                <Skeleton key={i} className="h-16 w-full" />
+                <Skeleton key={i} className="h-12 w-full" />
               ))}
             </div>
           ) : /* No Tenants State */
             tenancies.length === 0 ? (
-              <div className="text-center py-12">
-                <User className="mx-auto h-12 w-12 text-muted-foreground" />
-                <h3 className="mt-4 text-lg font-semibold">No tenants found</h3>
-                <p className="text-muted-foreground mt-2">
+              <div className="text-center py-8">
+                <User className="mx-auto h-10 w-10 text-muted-foreground" />
+                <h3 className="mt-3 text-base font-semibold">No tenants found</h3>
+                <p className="text-muted-foreground mt-1 text-sm">
                   This unit has no tenant history yet. Assign a tenant to start tracking payments.
                 </p>
               </div>
             ) : (
               <>
                 {/* Tenant Filter */}
-                  <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-4">
-                    <div className="flex-1 w-full sm:w-auto">
-                      <label className="text-sm font-medium mb-2 block">Filter by Tenant</label>
-                      <Select
-                        value={selectedTenancyId ?? undefined}
-                        onValueChange={(value) => {
-                          setSelectedTenancyId(value);
-                          setCurrentPage(1); // Reset to first page when filter changes
-                        }}
-                      >
-                        <SelectTrigger>
-                          <SelectValue placeholder="Select tenant" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {tenancies.map((tenancy) => (
-                            <SelectItem key={tenancy.id} value={tenancy.id.toString()}>
-                              <div className="flex items-center gap-2">
-                                <span>{tenancy.tenant.name}</span>
-                                {tenancy.isActive && (
-                                  <Badge variant="default" className="text-xs">
-                                    Current
-                                  </Badge>
-                                )}
-                              </div>
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    </div>
-                  </div>          {/* Payments Table */}
-          {isPending ? (
-                    <div className="border rounded-lg">
-                      <Table>
-                        <TableHeader>
-                          <TableRow>
-                            <TableHead>Date & Time</TableHead>
-                            <TableHead>Tenant</TableHead>
-                            <TableHead className="text-right">Amount</TableHead>
-                            <TableHead>Method</TableHead>
-                            <TableHead>Reference</TableHead>
-                          </TableRow>
-                        </TableHeader>
-                        <TableBody>
-                          {[...Array(3)].map((_, i) => (
-                            <TableRow key={i}>
-                              <TableCell>
-                                <Skeleton className="h-4 w-28" />
-                              </TableCell>
-                              <TableCell>
-                                <Skeleton className="h-4 w-32" />
-                              </TableCell>
-                              <TableCell>
-                                <Skeleton className="h-4 w-24 ml-auto" />
-                              </TableCell>
-                              <TableCell>
-                                <Skeleton className="h-6 w-20" />
-                              </TableCell>
-                              <TableCell>
-                                <Skeleton className="h-4 w-24" />
-                              </TableCell>
-                            </TableRow>
-                          ))}
-                        </TableBody>
-                      </Table>
-            </div>
-          ) : payments.length === 0 ? (
-            <div className="text-center py-12">
-              <Receipt className="mx-auto h-12 w-12 text-muted-foreground" />
-              <h3 className="mt-4 text-lg font-semibold">No payments found</h3>
-              <p className="text-muted-foreground mt-2">
-                          No payments found for the selected tenant.
-              </p>
-            </div>
-          ) : (
-            <>
-              <div className="border rounded-lg">
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>Date & Time</TableHead>
-                      <TableHead>Tenant</TableHead>
-                      <TableHead className="text-right">Amount</TableHead>
-                      <TableHead>Method</TableHead>
-                      <TableHead>Reference</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {payments.map((payment) => (
-                      <TableRow key={payment.id}>
-                        <TableCell>
-                          <div className="space-y-1">
-                            <div className="flex items-center gap-1 text-sm font-medium">
-                              <Calendar className="h-3 w-3" />
-                              {formatDate(new Date(payment.paidAt))}
-                            </div>
-                            <div className="text-xs text-muted-foreground">
-                              {formatTime(new Date(payment.paidAt))}
-                            </div>
-                          </div>
-                        </TableCell>
-                        <TableCell>
-                          <div className="flex items-center gap-2">
-                            <User className="h-4 w-4 text-muted-foreground" />
-                            <div>
-                              <div className="font-medium">{payment.tenant.name}</div>
-                              {payment.tenancy.isActive && (
-                                <Badge variant="default" className="text-xs mt-1">
+                  <div className="mb-3">
+                    <label className="text-xs font-medium mb-1 block">Tenant</label>
+                    <Select
+                      value={selectedTenancyId ?? undefined}
+                      onValueChange={(value) => {
+                        setSelectedTenancyId(value);
+                        setCurrentPage(1);
+                      }}
+                    >
+                      <SelectTrigger className="h-9">
+                        <SelectValue placeholder="Select tenant" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {tenancies.map((tenancy) => (
+                          <SelectItem key={tenancy.id} value={tenancy.id.toString()}>
+                            <div className="flex items-center gap-2">
+                              <span>{tenancy.tenant.name}</span>
+                              {tenancy.isActive && (
+                                <Badge variant="default" className="text-xs">
                                   Current
                                 </Badge>
                               )}
                             </div>
-                          </div>
-                        </TableCell>
-                        <TableCell className="text-right">
-                          <div className="font-semibold">
-                            {formatCurrency(payment.amount, "Ksh")}
-                          </div>
-                          <div className="text-xs text-muted-foreground capitalize">
-                            {payment.type.toLowerCase()}
-                          </div>
-                        </TableCell>
-                        <TableCell>
-                          <Badge variant="secondary" className="font-normal">
-                            {payment.method.replace(/_/g, " ")}
-                          </Badge>
-                        </TableCell>
-                        <TableCell>
-                          <div className="max-w-[200px]">
-                            {payment.reference ? (
-                              <div className="text-sm">{payment.reference}</div>
-                            ) : (
-                              <span className="text-sm text-muted-foreground">—</span>
-                            )}
-                            {payment.description && (
-                              <div className="text-xs text-muted-foreground mt-1 truncate">
-                                {payment.description}
-                              </div>
-                            )}
-                          </div>
-                        </TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
-              </div>
-
-              {/* Pagination */}
-              {pagination && pagination.totalPages > 1 && (
-                            <div className="flex flex-col sm:flex-row items-center justify-between mt-4 px-2 gap-2">
-                              <div className="text-sm text-muted-foreground">
-                    Showing {(pagination.page - 1) * pagination.limit + 1} to{" "}
-                    {Math.min(pagination.page * pagination.limit, pagination.total)} of{" "}
-                                {pagination.total} entries
-                              </div>
-                              <div className="flex items-center gap-2">
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-                      disabled={!pagination.hasPrev || isPending}
-                    >
-                                  <ChevronLeft className="w-4 h-4 mr-1" />
-                      Previous
-                    </Button>
-                                <div className="text-sm font-medium">
-                                  Page {pagination.page} of {pagination.totalPages}
-                    </div>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => setCurrentPage((p) => Math.min(pagination.totalPages, p + 1))}
-                      disabled={!pagination.hasNext || isPending}
-                    >
-                      Next
-                                  <ChevronRight className="w-4 h-4 ml-1" />
-                    </Button>
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
                   </div>
-                </div>
-              )}
-            </>
-          )}
+
+                  {/* Payments Table */}
+                  {isPending ? (
+                    <div className="border rounded-lg">
+                      <Table>
+                        <TableHeader>
+                          <TableRow className="h-9">
+                            <TableHead className="h-9 py-2 text-xs">Date</TableHead>
+                            <TableHead className="h-9 py-2 text-xs">Tenant</TableHead>
+                            <TableHead className="h-9 py-2 text-xs text-right">Amount</TableHead>
+                            <TableHead className="h-9 py-2 text-xs">Method</TableHead>
+                            <TableHead className="h-9 py-2 text-xs">Reference</TableHead>
+                          </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                          {[...Array(3)].map((_, i) => (
+                          <TableRow key={i} className="h-12">
+                            <TableCell className="py-2">
+                              <Skeleton className="h-3 w-20" />
+                            </TableCell>
+                            <TableCell className="py-2">
+                              <Skeleton className="h-3 w-24" />
+                            </TableCell>
+                            <TableCell className="py-2">
+                              <Skeleton className="h-3 w-16 ml-auto" />
+                            </TableCell>
+                            <TableCell className="py-2">
+                              <Skeleton className="h-5 w-16" />
+                            </TableCell>
+                            <TableCell className="py-2">
+                              <Skeleton className="h-3 w-20" />
+                            </TableCell>
+                          </TableRow>
+                        ))}
+                        </TableBody>
+                      </Table>
+                    </div>
+                  ) : payments.length === 0 ? (
+                      <div className="text-center py-8">
+                        <Receipt className="mx-auto h-10 w-10 text-muted-foreground" />
+                        <h3 className="mt-3 text-base font-semibold">No payments found</h3>
+                        <p className="text-muted-foreground mt-1 text-sm">
+                          No payments found for the selected tenant.
+                        </p>
+                      </div>
+                    ) : (
+                      <>
+                        <div className="border rounded-lg">
+                          <Table>
+                            <TableHeader>
+                                <TableRow className="h-9">
+                                  <TableHead className="h-9 py-2 text-xs">Date</TableHead>
+                                  <TableHead className="h-9 py-2 text-xs">Tenant</TableHead>
+                                  <TableHead className="h-9 py-2 text-xs text-right">Amount</TableHead>
+                                  <TableHead className="h-9 py-2 text-xs">Method</TableHead>
+                                  <TableHead className="h-9 py-2 text-xs">Reference</TableHead>
+                                </TableRow>
+                              </TableHeader>
+                              <TableBody>
+                                {payments.map((payment) => (
+                            <TableRow key={payment.id} className="h-12">
+                              <TableCell className="py-2">
+                                <div className="flex items-center gap-1 text-xs font-medium">
+                                  <Calendar className="h-3 w-3" />
+                                  <span>{formatDate(new Date(payment.paidAt))}</span>
+                                </div>
+                                <div className="text-[10px] text-muted-foreground">
+                                  {formatTime(new Date(payment.paidAt))}
+                                </div>
+                              </TableCell>
+                              <TableCell className="py-2">
+                                <div className="font-medium text-xs">{payment.tenant.name}</div>
+                                {payment.tenancy.isActive && (
+                                  <Badge variant="default" className="text-[10px] h-4 mt-0.5">
+                                    Current
+                                  </Badge>
+                                )}
+                              </TableCell>
+                              <TableCell className="py-2 text-right">
+                                <div className="font-semibold text-xs">
+                                  {formatCurrency(payment.amount, "Ksh")}
+                                </div>
+                                <div className="text-[10px] text-muted-foreground capitalize">
+                                  {payment.type.toLowerCase()}
+                                </div>
+                              </TableCell>
+                              <TableCell className="py-2">
+                                <Badge variant="secondary" className="font-normal text-[10px] h-5">
+                                  {payment.method.replace(/_/g, " ")}
+                                </Badge>
+                              </TableCell>
+                              <TableCell className="py-2">
+                                <div className="max-w-[150px]">
+                                  {payment.reference ? (
+                                    <div className="text-xs truncate">{payment.reference}</div>
+                                  ) : (
+                                    <span className="text-xs text-muted-foreground">—</span>
+                                  )}
+                                  {payment.description && (
+                                    <div className="text-[10px] text-muted-foreground mt-0.5 truncate">
+                                      {payment.description}
+                                    </div>
+                                  )}
+                                </div>
+                              </TableCell>
+                            </TableRow>
+                          ))}
+                              </TableBody>
+                            </Table>
+                          </div>
+
+                          {/* Pagination */}
+                          {pagination && pagination.totalPages > 1 && (
+                            <div className="flex items-center justify-between mt-3 px-1">
+                              <div className="text-xs text-muted-foreground">
+                                {(pagination.page - 1) * pagination.limit + 1}-{Math.min(pagination.page * pagination.limit, pagination.total)} of {pagination.total}
+                              </div>
+                              <div className="flex items-center gap-1">
+                                <Button
+                                  variant="outline"
+                                  size="sm"
+                                  onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+                                  disabled={!pagination.hasPrev || isPending}
+                                  className="h-8 px-2"
+                                >
+                                  <ChevronLeft className="w-3 h-3" />
+                                </Button>
+                                <div className="text-xs font-medium px-2">
+                                  {pagination.page}/{pagination.totalPages}
+                                </div>
+                                <Button
+                                  variant="outline"
+                                  size="sm"
+                                  onClick={() => setCurrentPage((p) => Math.min(pagination.totalPages, p + 1))}
+                                  disabled={!pagination.hasNext || isPending}
+                                  className="h-8 px-2"
+                                >
+                              <ChevronRight className="w-3 h-3" />
+                            </Button>
+                          </div>
+                        </div>
+                      )}
+                    </>
+                  )}
               </>
             )}
         </div>

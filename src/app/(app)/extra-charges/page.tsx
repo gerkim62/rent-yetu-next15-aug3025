@@ -70,7 +70,7 @@ export default async function Page() {
         {/* Header */}
         <div className="flex flex-col items-center justify-between">
           <div className="flex items-center justify-between gap-4 w-full">
-            <h1 className="text-3xl font-bold tracking-tight">Extra Charges</h1>
+            <h1 className="text-3xl font-bold tracking-tight">Extra Charges Catalog</h1>
             <div className="flex items-center gap-2">
               <Button variant="outline" asChild>
                 <Link href="/extra-charges/by-unit">
@@ -86,7 +86,7 @@ export default async function Page() {
             </div>
           </div>
           <p className="hidden md:block text-muted-foreground mt-1 w-full">
-            Manage charge types and pricing
+            Manage extra charges and pricing frequency
           </p>
         </div>
 

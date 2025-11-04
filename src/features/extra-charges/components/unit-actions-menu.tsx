@@ -73,7 +73,7 @@ export function UnitActionsMenu({
                         disabled={chargesCount === 0}
                     >
                         <DollarSign className="mr-2 h-4 w-4" />
-                        <span>Update All Prices</span>
+                        <span>Update  Prices</span>
                     </DropdownMenuItem>
                 </UpdateUnitChargesPriceDialog>
 
@@ -87,7 +87,7 @@ export function UnitActionsMenu({
                         disabled={activeChargesCount === 0}
                     >
                         <XCircle className="mr-2 h-4 w-4 text-destructive" />
-                        <span>End All Active Charges</span>
+                        <span>End Active Charges</span>
                     </DropdownMenuItem>
                 </EndUnitChargesDialog>
 

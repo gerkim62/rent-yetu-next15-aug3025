@@ -150,8 +150,8 @@ export default async function Page() {
                                                     <TableHead>Unit</TableHead>
                                                     <TableHead>Property</TableHead>
                                                     <TableHead>Charges</TableHead>
-                                                        <TableHead className="text-right">Recurring</TableHead>
-                                                        <TableHead className="text-right">One-Time</TableHead>
+                                                        <TableHead className="hidden sm:table-cell text-right">Recurring</TableHead>
+                                                        <TableHead className="hidden sm:table-cell text-right">One-Time</TableHead>
                                                     <TableHead className="text-right">Actions</TableHead>
                                                 </TableRow>
                                             </TableHeader>
@@ -172,7 +172,7 @@ export default async function Page() {
                                                         <TableCell className="align-middle">
                                                             <div className="flex items-center gap-2">
                                                                 <span className="font-medium">{unit.property.name}</span>
-                                                                <span className="text-xs text-muted-foreground">
+                                                                <span className="hidden sm:inline text-xs text-muted-foreground">
                                                                     @ {unit.property.location}
                                                                 </span>
                                                             </div>
@@ -186,7 +186,7 @@ export default async function Page() {
                                                                 <span className="text-sm text-muted-foreground">No charges</span>
                                                             )}
                                                         </TableCell>
-                                                        <TableCell className="align-middle text-right">
+                                                        <TableCell className="hidden sm:table-cell align-middle text-right">
                                                             {unit.recurringCount > 0 ? (
                                                                 <span className="font-medium">
                                                                     {unit.recurringCount}
@@ -195,7 +195,7 @@ export default async function Page() {
                                                                 <span className="text-sm text-muted-foreground">—</span>
                                                             )}
                                                         </TableCell>
-                                                        <TableCell className="align-middle text-right">
+                                                        <TableCell className="hidden sm:table-cell align-middle text-right">
                                                             {unit.oneTimeCount > 0 ? (
                                                                 <span className="font-medium">
                                                                     {unit.oneTimeCount}

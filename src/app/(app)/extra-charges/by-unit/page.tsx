@@ -60,8 +60,8 @@ export default async function Page() {
 
     const totalUnits = units.length;
     const unitsWithCharges = units.filter((u) => u.chargesCount > 0).length;
-    const totalMonthlyCharges = units.reduce((sum, u) => sum + u.monthlyChargesTotal, 0);
-    const totalOneTimeCharges = units.reduce((sum, u) => sum + u.oneTimeChargesTotal, 0);
+    const totalRecurringCharges = units.reduce((sum, u) => sum + u.recurringCount, 0);
+    const totalOneTimeCharges = units.reduce((sum, u) => sum + u.oneTimeCount, 0);
 
     return (
         <div className="min-h-full bg-background">
@@ -94,14 +94,14 @@ export default async function Page() {
                         icon={Building2}
                     />
                     <StatCard
-                        title="Monthly Charges"
-                        value={formatCurrency(totalMonthlyCharges, 'Ksh')}
-                        description="Total recurring monthly"
+                        title="Recurring Charges"
+                        value={totalRecurringCharges}
+                        description="Total recurring charges"
                         icon={CircleDollarSign}
                     />
                     <StatCard
                         title="One-Time Charges"
-                        value={formatCurrency(totalOneTimeCharges, 'Ksh')}
+                        value={totalOneTimeCharges}
                         description="Total one-time charges"
                         icon={DollarSign}
                     />
@@ -151,8 +151,8 @@ export default async function Page() {
                                                     <TableHead>Unit</TableHead>
                                                     <TableHead>Property</TableHead>
                                                     <TableHead>Charges</TableHead>
-                                                    <TableHead className="text-right">Monthly Total</TableHead>
-                                                    <TableHead className="text-right">One-Time Total</TableHead>
+                                                        <TableHead className="text-right">Recurring</TableHead>
+                                                        <TableHead className="text-right">One-Time</TableHead>
                                                     <TableHead className="text-right">Actions</TableHead>
                                                 </TableRow>
                                             </TableHeader>
@@ -188,18 +188,18 @@ export default async function Page() {
                                                             )}
                                                         </TableCell>
                                                         <TableCell className="align-middle text-right">
-                                                            {unit.monthlyChargesTotal > 0 ? (
+                                                            {unit.recurringCount > 0 ? (
                                                                 <span className="font-medium">
-                                                                    {formatCurrency(unit.monthlyChargesTotal, 'Ksh')}
+                                                                    {unit.recurringCount}
                                                                 </span>
                                                             ) : (
                                                                 <span className="text-sm text-muted-foreground">—</span>
                                                             )}
                                                         </TableCell>
                                                         <TableCell className="align-middle text-right">
-                                                            {unit.oneTimeChargesTotal > 0 ? (
+                                                            {unit.oneTimeCount > 0 ? (
                                                                 <span className="font-medium">
-                                                                    {formatCurrency(unit.oneTimeChargesTotal, 'Ksh')}
+                                                                    {unit.oneTimeCount}
                                                                 </span>
                                                             ) : (
                                                                 <span className="text-sm text-muted-foreground">—</span>

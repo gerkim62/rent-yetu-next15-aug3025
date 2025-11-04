@@ -46,6 +46,14 @@ export const getUnitsWithCharges = actionClient
           (ec) => !ec.activeUntil || ec.activeUntil > now
         ).length;
 
+        const oneTimeCount = unit.extraCharges.filter(
+          (ec) => ec.extraCharge.frequency.type === "ONCE"
+        ).length;
+
+        const recurringCount = unit.extraCharges.filter(
+          (ec) => ec.extraCharge.frequency.type !== "ONCE"
+        ).length;
+
         return {
           id: unit.id,
           name: unit.name,
@@ -57,23 +65,13 @@ export const getUnitsWithCharges = actionClient
           chargesCount: unit._count.extraCharges,
           activeChargesCount,
           availableCharges,
+          recurringCount,
+          oneTimeCount,
           charges: unit.extraCharges.map((ec) => ({
             id: ec.id,
             name: ec.extraCharge.name,
             currentAmount: ec.priceHistory[0]?.amount ?? 0,
           })),
-          monthlyChargesTotal: unit.extraCharges
-            .filter((ec) => ec.extraCharge.frequency.type === "MONTH")
-            .reduce((sum, ec) => {
-              const latestPrice = ec.priceHistory[0];
-              return sum + (latestPrice?.amount ?? 0);
-            }, 0),
-          oneTimeChargesTotal: unit.extraCharges
-            .filter((ec) => ec.extraCharge.frequency.type === "ONCE")
-            .reduce((sum, ec) => {
-              const latestPrice = ec.priceHistory[0];
-              return sum + (latestPrice?.amount ?? 0);
-            }, 0),
         };
       });
 

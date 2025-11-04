@@ -29,6 +29,7 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 import { formatCurrency, formatDate, formatTime } from "@/lib/format";
 import { getPaymentHistory } from "../server/get-payment-history";
+import { getUnitTenancies } from "../server/get-unit-tenancies";
 import { ExportPaymentHistory } from "./export-payment-history";
 import { Calendar, Receipt, User } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -47,33 +48,61 @@ export function PaymentHistorySheet({
   unitName,
 }: PaymentHistorySheetProps) {
   const [open, setOpen] = useState(false);
-  const [selectedTenancyId, setSelectedTenancyId] = useState<string>("all");
+  const [selectedTenancyId, setSelectedTenancyId] = useState<string | null>(null);
   const [currentPage, setCurrentPage] = useState(1);
+  const [hasFetchedTenancies, setHasFetchedTenancies] = useState(false);
   const itemsPerPage = 10;
 
+  const { execute: executeTenancies, result: tenanciesResult, isPending: isFetchingTenancies } = useAction(getUnitTenancies);
   const { execute, result, isPending } = useAction(getPaymentHistory);
 
+  const data = result?.data;
+  const tenanciesData = tenanciesResult?.data;
+  const tenancies = tenanciesData?.success && tenanciesData.payload
+    ? tenanciesData.payload.tenancies
+    : (data?.success && data.payload ? data.payload.tenancies : []);
+
+  // Fetch tenancies list when sheet opens
   useEffect(() => {
-    if (open) {
+    if (open && !hasFetchedTenancies) {
+      executeTenancies({ unitExtraChargeId });
+      setHasFetchedTenancies(true);
+    }
+  }, [open, hasFetchedTenancies, unitExtraChargeId, executeTenancies]);
+
+  // Preselect active tenant on first load
+  useEffect(() => {
+    if (open && selectedTenancyId === null && tenancies.length > 0) {
+      const activeTenancy = tenancies.find((t) => t.isActive);
+      if (activeTenancy) {
+        setSelectedTenancyId(activeTenancy.id.toString());
+      } else if (tenancies[0]) {
+        // If no active tenant, select the first one
+        setSelectedTenancyId(tenancies[0].id.toString());
+      }
+    }
+  }, [open, tenancies, selectedTenancyId, isFetchingTenancies]);
+
+  useEffect(() => {
+    if (open && selectedTenancyId && selectedTenancyId !== null) {
       execute({
         unitExtraChargeId,
-        tenancyId: selectedTenancyId === "all" ? undefined : parseInt(selectedTenancyId),
+        tenancyId: parseInt(selectedTenancyId),
         page: currentPage,
         limit: itemsPerPage,
       });
     }
   }, [open, selectedTenancyId, currentPage, unitExtraChargeId, execute]);
 
-  const data = result?.data;
   const payments = data?.success && data.payload ? data.payload.payments : [];
-  const tenancies = data?.success && data.payload ? data.payload.tenancies : [];
   const pagination = data?.success && data.pagination ? data.pagination : null;
 
   const handleOpenChange = (newOpen: boolean) => {
     setOpen(newOpen);
     if (!newOpen) {
-      setSelectedTenancyId("all");
+      setSelectedTenancyId(null);
       setCurrentPage(1);
+      setHasFetchedTenancies(false);
     }
   };
 
@@ -89,62 +118,78 @@ export function PaymentHistorySheet({
         </SheetHeader>
 
         <div className="mt-6 space-y-4">
-          {/* Tenant Filter */}
-          <div className="flex items-center justify-between gap-4">
-            <div className="flex-1">
-              <label className="text-sm font-medium mb-2 block">Filter by Tenant</label>
-              <Select
-                value={selectedTenancyId}
-                onValueChange={(value) => {
-                  setSelectedTenancyId(value);
-                  setCurrentPage(1); // Reset to first page when filter changes
-                }}
-              >
-                <SelectTrigger>
-                  <SelectValue placeholder="Select tenant" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">
-                    All Tenants {pagination && `(${pagination.total} payments)`}
-                  </SelectItem>
-                  {tenancies.map((tenancy) => (
-                    <SelectItem key={tenancy.id} value={tenancy.id.toString()}>
-                      <div className="flex items-center gap-2">
-                        <span>{tenancy.tenant.name}</span>
-                        {tenancy.isActive && (
-                          <Badge variant="default" className="text-xs">
-                            Current
-                          </Badge>
-                        )}
-                      </div>
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+          {/* Loading State - while fetching initial data */}
+          {(isFetchingTenancies || (open && !tenanciesResult)) ? (
+            <div className="space-y-2">
+              <p className="text-sm text-muted-foreground text-center">Loading tenants...</p>
+              {[...Array(3)].map((_, i) => (
+                <Skeleton key={i} className="h-16 w-full" />
+              ))}
             </div>
-
-            {/* Export Button */}
-            {payments.length > 0 && (
-              <div className="pt-6">
-                <ExportPaymentHistory
-                  chargeName={chargeName}
-                  unitName={unitName}
-                  visibleData={payments.map((payment) => ({
-                    "Payment ID": payment.id,
-                    "Date": formatDate(new Date(payment.paidAt)),
-                    "Time": formatTime(new Date(payment.paidAt)),
-                    "Tenant Name": payment.tenant.name,
-                    "Tenant Status": payment.tenancy.isActive ? "Current" : "Past",
-                    "Amount (Ksh)": payment.amount.toFixed(2),
-                    "Payment Method": payment.method.replace(/_/g, " "),
-                    "Payment Type": payment.type,
-                    "Reference": payment.reference ?? "",
-                    "Description": payment.description ?? "",
-                  }))}
-                />
+          ) : /* No Tenants State */
+            tenancies.length === 0 ? (
+              <div className="text-center py-12">
+                <User className="mx-auto h-12 w-12 text-muted-foreground" />
+                <h3 className="mt-4 text-lg font-semibold">No tenants found</h3>
+                <p className="text-muted-foreground mt-2">
+                  This unit has no tenant history yet. Assign a tenant to start tracking payments.
+                </p>
               </div>
-            )}
-          </div>
+            ) : (
+              <>
+                  {/* Tenant Filter */}
+                  <div className="flex items-center justify-between gap-4">
+                    <div className="flex-1">
+                      <label className="text-sm font-medium mb-2 block">Filter by Tenant</label>
+                      <Select
+                        value={selectedTenancyId ?? undefined}
+                        onValueChange={(value) => {
+                          setSelectedTenancyId(value);
+                          setCurrentPage(1); // Reset to first page when filter changes
+                        }}
+                      >
+                        <SelectTrigger>
+                          <SelectValue placeholder="Select tenant" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {tenancies.map((tenancy) => (
+                            <SelectItem key={tenancy.id} value={tenancy.id.toString()}>
+                              <div className="flex items-center gap-2">
+                                <span>{tenancy.tenant.name}</span>
+                                {tenancy.isActive && (
+                                  <Badge variant="default" className="text-xs">
+                                    Current
+                                  </Badge>
+                                )}
+                              </div>
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+
+                    {/* Export Button */}
+                    {payments.length > 0 && (
+                      <div className="pt-6">
+                        <ExportPaymentHistory
+                          chargeName={chargeName}
+                          unitName={unitName}
+                          visibleData={payments.map((payment) => ({
+                            "Payment ID": payment.id,
+                            "Date": formatDate(new Date(payment.paidAt)),
+                            "Time": formatTime(new Date(payment.paidAt)),
+                            "Tenant Name": payment.tenant.name,
+                            "Tenant Status": payment.tenancy.isActive ? "Current" : "Past",
+                            "Amount (Ksh)": payment.amount.toFixed(2),
+                            "Payment Method": payment.method.replace(/_/g, " "),
+                            "Payment Type": payment.type,
+                            "Reference": payment.reference ?? "",
+                            "Description": payment.description ?? "",
+                          }))}
+                        />
+                      </div>
+                    )}
+                  </div>
 
           {/* Summary */}
           {!isPending && pagination && pagination.total > 0 && (
@@ -176,9 +221,7 @@ export function PaymentHistorySheet({
               <Receipt className="mx-auto h-12 w-12 text-muted-foreground" />
               <h3 className="mt-4 text-lg font-semibold">No payments found</h3>
               <p className="text-muted-foreground mt-2">
-                {selectedTenancyId === "all"
-                  ? "No payments have been recorded for this charge yet."
-                  : "No payments found for the selected tenant."}
+                          No payments found for the selected tenant.
               </p>
             </div>
           ) : (
@@ -306,6 +349,8 @@ export function PaymentHistorySheet({
               )}
             </>
           )}
+              </>
+            )}
         </div>
       </SheetContent>
     </Sheet>

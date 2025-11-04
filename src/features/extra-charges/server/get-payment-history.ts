@@ -9,7 +9,7 @@ import { z } from "zod";
 
 const schema = z.object({
   unitExtraChargeId: z.number().int().positive(),
-  tenancyId: z.number().int().positive().optional(),
+  tenancyId: z.number().int().positive(),
   page: z.number().int().min(1).default(1),
   limit: z.number().int().min(1).max(100).default(10),
 });
@@ -127,7 +127,7 @@ async function fetchPaymentHistoryWithCaching({
 }: {
   organizationId: string;
   unitExtraChargeId: number;
-  tenancyId?: number;
+  tenancyId: number;
   skip: number;
   limit: number;
 }) {
@@ -150,7 +150,7 @@ async function fetchPaymentHistoryWithCaching({
     },
   };
 
-  const paymentWhereClause = tenancyId ? { tenancyId } : undefined;
+  const paymentWhereClause = { tenancyId };
 
   // Get total count of payments (for pagination)
   const unitExtraCharge = await prisma.unitExtraCharge.findFirst({

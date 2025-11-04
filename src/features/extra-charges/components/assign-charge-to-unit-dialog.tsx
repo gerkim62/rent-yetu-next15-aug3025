@@ -37,10 +37,12 @@ import {
 import { NumberInput } from "@/components/ui/number-input";
 import { assignChargeToUnit } from "../actions/assign-charge-to-unit";
 import { z } from "zod";
+import { DatePicker } from "@/components/date-picker";
 
 const schema = z.object({
   extraChargeId: z.number().int().positive(),
   amount: z.number().positive("Amount must be greater than 0"),
+  startDate: z.date(),
 });
 
 type FormInput = z.infer<typeof schema>;
@@ -69,6 +71,7 @@ export function AssignChargeToUnitDialog({
     defaultValues: {
       extraChargeId: 0,
       amount: 0,
+      startDate: new Date(),
     },
   });
 
@@ -93,6 +96,7 @@ export function AssignChargeToUnitDialog({
       unitId,
       extraChargeId: data.extraChargeId,
       amount: data.amount,
+      startDate: data.startDate,
     });
   };
 
@@ -120,14 +124,14 @@ export function AssignChargeToUnitDialog({
                       value={field.value?.toString()}
                     >
                       <FormControl>
-                        <SelectTrigger>
+                        <SelectTrigger className="w-full">
                           <SelectValue placeholder="Select a charge" />
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
                         {availableCharges.length === 0 ? (
                           <div className="px-2 py-3 text-sm text-muted-foreground">
-                            No charges available. Create charges first.
+                            No unassigned charge.
                           </div>
                         ) : (
                           availableCharges.map((charge) => (
@@ -156,6 +160,23 @@ export function AssignChargeToUnitDialog({
                         onChange={field.onChange}
                         min={0}
                         step={0.01}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="startDate"
+                render={({ field }) => (
+                  <FormItem className="flex flex-col">
+                    <FormLabel>Start Date</FormLabel>
+                    <FormControl>
+                      <DatePicker
+                        date={field.value}
+                        onDateChange={field.onChange}
                       />
                     </FormControl>
                     <FormMessage />

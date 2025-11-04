@@ -12,6 +12,7 @@ const schema = z.object({
   unitId: z.number(),
   extraChargeId: z.number(),
   amount: z.number().positive("Amount must be greater than 0"),
+  startDate: z.coerce.date(),
 });
 
 export const assignChargeToUnit = actionClient
@@ -104,13 +105,13 @@ export const assignChargeToUnit = actionClient
           priceHistory: {
             create: {
               amount: parsedInput.amount,
-              effectiveSince: new Date(),
+              effectiveSince: parsedInput.startDate,
             },
           },
         },
       });
 
-      const actionDescription = `Assign Charge '${extraCharge.name}' to Unit '${unit.name}' — amount set to ${parsedInput.amount}, effective immediately`;
+      const actionDescription = `Assign Charge '${extraCharge.name}' to Unit '${unit.name}' — amount set to ${parsedInput.amount}, effective from ${parsedInput.startDate.toLocaleDateString()}`;
 
       after(async () => {
         await logActivity({
@@ -125,6 +126,7 @@ export const assignChargeToUnit = actionClient
             extraChargeId: extraCharge.id,
             chargeName: extraCharge.name,
             amount: parsedInput.amount,
+            startDate: parsedInput.startDate.toISOString(),
           },
           organizationId: ctx.organization?.organizationId ?? null,
           userId: ctx.organization?.userId ?? null,

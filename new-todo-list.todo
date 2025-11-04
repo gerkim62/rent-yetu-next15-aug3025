@@ -160,9 +160,4 @@ purgecache properly when add price or update price / bulk
 fix the payments and bulk payments page
 ability to select start of billing cycle when adding extra charge 
 
-button to add unit from extra charge view page
-add by-id page in /extra-charge page
-button to add extra charge from unit view page
 
-
-get rid of extra-charge/catalog page and instead have all extra charges created from /extra-charges page and the links remain the same and functionality too. just remove the catalog concept

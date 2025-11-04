@@ -37,10 +37,12 @@ import {
 import { NumberInput } from "@/components/ui/number-input";
 import { assignChargeToUnit } from "../actions/assign-charge-to-unit";
 import { z } from "zod";
+import { DatePicker } from "@/components/date-picker";
 
 const schema = z.object({
   unitId: z.number().int().positive("Please select a unit"),
   amount: z.number().positive("Amount must be greater than 0"),
+  startDate: z.date(),
 });
 
 type FormInput = z.infer<typeof schema>;
@@ -70,6 +72,7 @@ export function AssignChargeToUnitsDialog({
     defaultValues: {
       unitId: 0,
       amount: 0,
+      startDate: new Date(),
     },
   });
 
@@ -94,6 +97,7 @@ export function AssignChargeToUnitsDialog({
       unitId: data.unitId,
       extraChargeId: chargeId,
       amount: data.amount,
+      startDate: data.startDate,
     });
   };
 
@@ -162,6 +166,23 @@ export function AssignChargeToUnitsDialog({
                         onChange={field.onChange}
                         min={0}
                         step={0.01}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="startDate"
+                render={({ field }) => (
+                  <FormItem className="flex flex-col">
+                    <FormLabel>Start Date</FormLabel>
+                    <FormControl>
+                      <DatePicker
+                        date={field.value}
+                        onDateChange={field.onChange}
                       />
                     </FormControl>
                     <FormMessage />
